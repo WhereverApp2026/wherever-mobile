@@ -191,6 +191,7 @@ Bugs conocidos del área: Bienvenida en horizontal (✅ nv-55); enlaces corridos
 |---|---|---|---|
 | Negocios en staging | `/categorias` y `/lugares` vacíos; falta `POST /admin/negocios/importar` con `docs/semilla-negocios.csv` (cuenta de administrador) | Inicio, Explorar, ficha, reservas | Estado vacío |
 | SMTP en staging | No salen los correos de verificación ni de recuperación | nv-08 | Pegar el enlace en "Revisa tu correo" |
+| `POST /auth/verificar-correo` (backend nv-91, 2026-11-25, ya en staging) | Pide `{codigo}` de 6 dígitos y sesión; la app aún manda `{token}` del enlace: verificar el correo falla | nv-08, Perfil | Spec `specs/nv-58` (borrador); restablecer sigue con enlace |
 | `APP_LINK_BASE` | Necesita dominio `https` con `/.well-known/assetlinks.json` | Enlaces del correo | `wherever://restablecer` |
 | `GET /usuarios/yo/insignias` | No existe | Insignias (nv-14) | `LocalBadgesRepository` |
 | Tipos de push | Faltan reserva, "pide tu reseña" y "Es hora de salir" | nv-18, nv-27, nv-30 | Destino genérico Avisos |
