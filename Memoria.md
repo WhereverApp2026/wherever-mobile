@@ -418,3 +418,8 @@
 
 ## Mapa de fases
 - `nv-00` = constitución, stack y gobernanza · `nv-01` = foundation (proyecto, tema, navegación, red segura, Room) · `nv-02` = molde Repository→ViewModel→UiState · `nv-03` = puerta de calidad incremental (advisory). Funcionalidades desde `nv-04`.
+
+## nv-58 códigos de 6 dígitos del correo (2026-11-27, Borre)
+- Estado: spec en borrador en `feat/nv-58-codigos-correo`, sin código. El backend cambió los dos enlaces del correo por códigos de 6 dígitos (nv-91 verificar, 2026-11-25; nv-94 restablecer, 2026-11-27) y los dos ya están en staging: hoy la app no puede verificar el correo ni restablecer la contraseña.
+- Decisión: una sola spec para los dos flujos, con un `CodeField` compartido; recuperar va directo a NuevaContrasena con el correo en la ruta; se quitan `EmailLink`, `PendingEmailLink`, VerificarCorreo y los hosts `restablecer`/`verificar` del manifiesto (el esquema `wherever://` se queda por `canje`).
+- A evitar: dar por fijo un contrato del backend por su spec. nv-91 decía que restablecer «sigue con enlace» (D-1) y dos días después nv-94 lo cambió. Antes de escribir o codificar contra auth, revisar los commits recientes de `wherever-backend` y comprobar staging con una petición sin efectos (cuerpo vacío o sin sesión).

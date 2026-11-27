@@ -1,85 +1,101 @@
-# NV-58 — Verificación de correo con código de 6 dígitos
+# NV-58 — Códigos de 6 dígitos del correo: verificar el correo y restablecer la contraseña
 
 > Rector: `.specify/memory/constitution.md`. Plantilla: `.specify/templates/spec-template.md`. Arquitectura: `specs/nv-04/spec.md`.
-> Sale del cambio del backend nv-91 (`WhereverApp2026/wherever-backend` PR #156, 2026-11-25), ya en staging: `POST /auth/verificar-correo` sin sesión responde 401 `no_autenticado`. Modifica lo hecho en `nv-08` (04_RevisaCorreo y VerificarCorreo).
+> Sale de dos cambios del backend (`WhereverApp2026/wherever-backend`), los dos ya en staging:
+> - **nv-91** (PR #156, 2026-11-25): verificación de correo con código. `POST /auth/verificar-correo` sin sesión responde 401 `no_autenticado`.
+> - **nv-94** (`dbe9187`, 2026-11-27): restablecer la contraseña con código. `POST /auth/restablecer` con `{}` responde 422 y pide `correo`, `codigo` y `password_nuevo`.
+>
+> Modifica lo hecho en `nv-08`: 03_Recuperar, 04_RevisaCorreo, NuevaContrasena y VerificarCorreo.
 
 ## 1. Objetivo
 
-Que la persona verifique su correo escribiendo en la app el código de 6 dígitos que le llega, en lugar de abrir un enlace. Desde nv-91 la app ya no puede verificar: manda `{token}` a una ruta que ahora pide `{codigo}` y sesión.
+Que la persona escriba en la app el código de 6 dígitos que le llega por correo, para verificar su correo y para restablecer su contraseña, en lugar de abrir un enlace. Desde nv-91 y nv-94 la app no puede hacer ninguna de las dos cosas: manda `{token}` del enlace y el backend ya pide el código.
 
 ## 2. Alcance / No-alcance
 
 ### Historias y criterios de aceptación
 
-- [ ] 04_RevisaCorreo en modo verificación (se abre desde el aviso de Perfil) muestra un campo de 6 dígitos, «Verificar» y «Reenviar código». Ya no ofrece pegar un enlace.
-- [ ] El campo acepta solo dígitos y como máximo 6, con teclado numérico (`KeyboardType.NumberPassword`). «Verificar» se habilita con 6 dígitos.
-- [ ] Código correcto → aviso «Correo verificado», se refresca el perfil (`GET /usuarios/yo`) y vuelve a Perfil sin el aviso de verificar.
-- [ ] Código incorrecto, vencido o ya usado (400) → «El código no es válido o venció. Pide uno nuevo.» bajo el campo; el campo se limpia.
-- [ ] 5 intentos fallidos (423) → «Hiciste demasiados intentos. Pide un código nuevo.»; «Verificar» se desactiva hasta reenviar.
-- [ ] «Reenviar código» (`POST /auth/reenviar-verificacion`): invalida el anterior, avisa «Te enviamos un código nuevo» y espera 60 s. Con 429 usa `Retry-After` para la cuenta atrás (el tope de 10 al día puede dar horas: se muestra en horas y minutos).
-- [ ] Al abrir la pantalla no se manda un código: el registro y el cambio de correo ya lo mandan. El texto dice «Escribe el código que te enviamos a a***@correo.com».
-- [ ] Correo ya verificado (200 sin revisar el código) → mismo camino que el correcto.
-- [ ] Sin red → aviso de sin conexión, el código escrito se conserva.
-- [ ] Modo recuperación sin cambios: sigue con enlace y la opción de pegarlo (D-1 del backend).
+**A. Restablecer la contraseña (nv-94)**
+
+- [ ] 03_Recuperar dice «te mandamos un código» y el botón es «Enviar código». Con 202 abre NuevaContrasena con el correo (enmascarado en pantalla).
+- [ ] NuevaContrasena pide el código de 6 dígitos, la contraseña nueva y su confirmación, y tiene «Reenviar código» (`POST /auth/recuperar` otra vez, 60 s de espera).
+- [ ] Código correcto → sesión nueva y entra como hoy (Inicio, Gustos o cuenta en eliminación).
+- [ ] 400 → «El código no es válido o venció. Pide uno nuevo.»; el código se limpia y la contraseña se conserva. El mismo texto vale para un correo sin cuenta (el backend no lo distingue).
+- [ ] 423 → «Hiciste demasiados intentos. Pide un código nuevo.»; «Cambiar contraseña» se desactiva hasta reenviar.
+- [ ] 422 con el campo `password_nuevo` → error bajo la contraseña (8 a 128, letra y número), como hoy.
+- [ ] 429 → cuenta atrás con `Retry-After`. Ojo: `recuperar` responde 202 aunque no mande nada por el tope (60 s o 5 al día), así que la app no puede saber si el código salió; el texto dice «Si no te llega en unos minutos, revisa spam o pide otro».
+
+**B. Verificar el correo (nv-91)**
+
+- [ ] 04_RevisaCorreo (se abre desde el aviso de Perfil) muestra el campo de 6 dígitos, «Verificar» y «Reenviar código». Ya no ofrece pegar un enlace.
+- [ ] Código correcto, o correo ya verificado (200) → «Correo verificado», refresca el perfil y vuelve a Perfil sin el aviso.
+- [ ] 400 y 422 → código no válido; 423 → demasiados intentos, como en A.
+- [ ] «Reenviar código» (`POST /auth/reenviar-verificacion`): 60 s de espera; con 429, `Retry-After` (el tope de 10 al día puede dar horas: se muestra en horas y minutos).
+- [ ] Al abrir no se manda un código: el registro y el cambio de correo ya lo mandan.
+
+**Comunes**
+
+- [ ] El campo de código acepta solo dígitos, como máximo 6, con teclado numérico. El botón principal se habilita con 6 dígitos (y en A con la contraseña válida y confirmada).
+- [ ] Sin red → aviso de sin conexión; lo escrito se conserva.
+- [ ] Un enlace viejo (`wherever://restablecer#token=…`, `…/verificar#token=…`) ya no abre ninguna pantalla.
 
 ### No-alcance
 
-- **Restablecer la contraseña** sigue con enlace (`POST /auth/restablecer {token}`): decisión D-1 de nv-91 del backend, porque la ruta es pública y abre una sesión.
-- Ofrecer la verificación justo después del registro: hoy se llega desde el aviso de Perfil (nv-08); cambiarlo es otra historia.
-- Pinning y App Links `https` del enlace de restablecer (siguen en `docs/revision-jorge.md`).
+- La descarga de «mis datos» sigue con enlace (backend nv-94 §2).
+- Ofrecer la verificación justo después del registro: hoy se llega desde el aviso de Perfil (nv-08).
+- App Links `https` (`APP_LINK_BASE`): ya no hacen falta para estos dos correos; se quita la fila de `docs/revision-jorge.md` si no la usa otra cosa.
 
 ### Decisiones
 
-- **D-58a — se reutiliza 04_RevisaCorreo** en lugar de una pantalla nueva. Porqué: ya tiene el modo `VERIFICATION`, el correo enmascarado y la cuenta atrás de reenvío. **Para revisar con Jorge:** no hay maqueta del campo de código en Figma; se arma con los componentes del sistema de diseño.
-- **D-58b — se quitan `EmailLink.VerifyEmail`, `VerifyEmailRoute` y la pantalla VerificarCorreo.** Porqué: los enlaces de verificación ya enviados no coinciden con ningún código y vencen solos en el backend; dejar la ruta abriría una pantalla que siempre falla. Un enlace viejo `…/verificar#token=` pegado o abierto se trata como enlace no válido.
-- **D-58c — 400 de este endpoint = código no válido.** Porqué: el backend responde 400 genérico (`apperr.BadRequest`) para código malo, vencido, usado o inexistente; `mapApiError` lo da como `AppError.Unknown` con el mensaje de la API. El ViewModel trata cualquier fallo que no sea 423, 429, sin red o 5xx como código no válido, con el texto propio de `strings.xml`.
+- **D-58a — un componente de código compartido.** `CodeField` en `feature/auth/ui` (6 dígitos, solo números) usado por 04_RevisaCorreo y NuevaContrasena. **Para revisar con Jorge:** no hay maqueta del campo en Figma; se arma con los componentes del sistema de diseño. Si debe vivir en `core/designsystem`, va por Issue.
+- **D-58b — recuperar va directo a NuevaContrasena** (`NewPasswordRoute(email)`), sin pasar por 04_RevisaCorreo. Porqué: el código se escribe en la misma pantalla que la contraseña nueva (backend nv-94 §7) y `restablecer` necesita el correo. 04_RevisaCorreo queda solo para verificar. El correo viaja en la ruta como hoy en `CheckEmailRoute` (dato personal, solo en la pila, enmascarado en pantalla).
+- **D-58c — se quitan los enlaces del correo:** `EmailLink`, `PendingEmailLink`, VerificarCorreo (`VerifyEmailRoute`), «¿Ya tienes el enlace?» y los hosts `restablecer` y `verificar` del manifiesto. Porqué: los enlaces ya enviados no coinciden con ningún código y vencen solos; dejarlos abriría pantallas que siempre fallan. El esquema `wherever://` se queda (lo usa `wherever://canje/{codigo}`). **Toca `navigation/MainViewModel.kt` y `AndroidManifest.xml`:** el cambio es solo quitar estos dos casos, se avisa a Jorge en el PR.
+- **D-58d — 400 de estas rutas = código no válido.** Porqué: el backend responde 400 genérico (`apperr.BadRequest`) y `mapApiError` lo da como `AppError.Unknown` con el mensaje de la API. El ViewModel lo traduce al texto propio de `strings.xml`; 422 con `campos` sigue a su campo.
 
 ### Estados
 
-Cargando (verificando o reenviando), error de código, bloqueado (423), esperando reenvío (60 s o `Retry-After`), sin red y verificado.
+Cargando (enviando, verificando, restableciendo), error de código, bloqueado (423), esperando reenvío (60 s o `Retry-After`), sin red y listo.
 
 ## 3. Contratos (API y navegación)
 
-Backend `docs/endpoints.md` (nv-04 J1, nv-91):
+Backend `docs/endpoints.md` (nv-04 J1, nv-91, nv-94):
 
 | Método | Ruta | Cuerpo | Auth | Códigos |
 |---|---|---|---|---|
-| POST | `/api/v1/auth/verificar-correo` | `{codigo}` (6 dígitos) → `{correo_verificado: true}` | JWT | 200/400/401/403/422/423/429 |
-| POST | `/api/v1/auth/reenviar-verificacion` | — (código nuevo, invalida el anterior; 1 cada 60 s, 10 al día) | JWT | 202/401/403/429 |
+| POST | `/api/v1/auth/recuperar` | `{correo}` → 202; código de 15 min, invalida el anterior; 60 s y 5 al día (sin aviso) | no | 202/400/422/429 |
+| POST | `/api/v1/auth/restablecer` | `{correo, codigo, password_nuevo, dispositivo?}` → tokens; cierra las otras sesiones | código | 200/400/422/423/429 |
+| POST | `/api/v1/auth/verificar-correo` | `{codigo}` → `{correo_verificado: true}` | JWT | 200/400/401/403/422/423/429 |
+| POST | `/api/v1/auth/reenviar-verificacion` | — (código nuevo; 60 s y 10 al día, `Retry-After`) | JWT | 202/401/403/429 |
 
-- 422: el código no tiene 6 dígitos (la app no lo manda así; si llega, mismo texto que 400).
-- 401: lo atiende el `Authenticator` (renueva una vez); si falla, sesión cerrada como en el resto de la app.
-- 403: cuenta en eliminación o no activa → error genérico.
-- Navegación: `CheckEmailRoute(mode, email)` sin cambios. Se quita `VerifyEmailRoute` de `navigation/Routes.kt`, `WhereverNavHost.kt` y `docs/routes.md`.
+- Navegación: `NewPasswordRoute` pasa a `NewPasswordRoute(email)`; se quita `VerifyEmailRoute`. `CheckEmailRoute(mode, email)` queda solo con `VERIFICATION` (se quita el modo). Cambios en `navigation/Routes.kt`, `WhereverNavHost.kt` y `docs/routes.md`.
 
 ## 4. Modelo de datos
 
-- DTO: `EmailTokenRequestDto(token)` → `EmailCodeRequestDto(@SerialName("codigo") code)`.
-- Dominio: `AuthRepository.verifyEmail(code: String)`; con éxito refresca el perfil como hoy.
-- `EmailLink` queda solo con `ResetPassword`; `PendingEmailLink.verifyToken()` se quita.
+- DTO: `ResetPasswordRequestDto(correo, codigo, password_nuevo, dispositivo?)` en lugar de `{token, …}`; `EmailCodeRequestDto(codigo)` en lugar de `EmailTokenRequestDto(token)`.
+- Dominio: `AuthRepository.resetPassword(email, code, password)` y `verifyEmail(code)`.
 - Sin Room ni migraciones.
 
 ## 5. Seguridad y privacidad
 
-- El código no se guarda en disco, no va en rutas ni en logs (`RedactedLogging` ya redacta cuerpos de `auth/`; se agrega `codigo` a los campos redactados si no lo está).
-- `SavedStateHandle` no guarda el código: se pierde al morir el proceso y la persona lo vuelve a escribir.
-- Solo HTTPS; la ruta exige sesión, así que no se puede verificar sin haber entrado (constitución §6).
+- El código y la contraseña no se guardan en disco, no van en rutas, `SavedStateHandle` ni logs (`RedactedLogging`; se agrega `codigo` a los campos redactados si falta).
+- La ruta lleva el correo, no el código. Solo HTTPS.
+- La app no intenta adivinar ni reintentar códigos sola; respeta 423 y 429.
 
 ## 6. Tests / Gates
 
-- Unit: `CheckEmailViewModelTest` (modo verificación): solo dígitos y máximo 6, habilitar con 6, éxito, 400 y 422 = código no válido y campo limpio, 423 bloquea hasta reenviar, reenviar con 60 s y con `Retry-After`, sin red conserva el código. `EmailLinkTest`: `…/verificar#token=` ya no se reconoce; `…/restablecer#token=` sigue.
-- Data: `AuthRepositoryImplTest` con MockWebServer: `POST /auth/verificar-correo` manda `{"codigo":"123456"}` con `Authorization`, 200 refresca `GET /usuarios/yo`, 400/423/429 a su `AppError`. `EmailLinksIntegrationTest` sin el caso de verificación.
-- Security: `SourceSecurityTest` y `ArchitectureTest` verdes; prueba de que el código no aparece en los logs redactados.
-- UI: captura de Roborazzi `04_revisa_correo_codigo` (claro, oscuro, letra grande) y el estado de error.
-- Prueba en teléfono contra staging con una cuenta sin verificar (registro nuevo o cambio de correo).
+- Unit: `NewPasswordViewModelTest` (código y contraseña, 400 limpia el código, 423 bloquea hasta reenviar, 422 a su campo, reenviar con 60 s y `Retry-After`, éxito a su destino) y `CheckEmailViewModelTest` en verificación (mismos casos, 200 refresca el perfil). `RecoverViewModelTest`: 202 navega con el correo.
+- Data: `AuthRepositoryImplTest` con MockWebServer: los cuerpos exactos `{"correo","codigo","password_nuevo"}` y `{"codigo"}` (este con `Authorization`), y 400/422/423/429 a su `AppError`. `EmailLinksIntegrationTest` y `MainViewModelTest` sin enlaces.
+- Security: el código y la contraseña no salen en los logs redactados; `SourceSecurityTest` y `ArchitectureTest` verdes.
+- UI: capturas de Roborazzi de 03_Recuperar, 04_RevisaCorreo y NuevaContrasena con código (claro, oscuro, letra grande) y su estado de error.
+- Prueba en teléfono contra staging: restablecer con una cuenta QA y verificar con una cuenta nueva o un cambio de correo. Depende de que staging mande correos (ver `docs/pendientes.md`).
 
 ## 7. Plan de entrega
 
-Un PR: "feat(nv-58): verificación de correo con código de 6 dígitos". Ver `plan.md`, `task.md` y `checklists/gates.md`.
+Un PR: "feat(nv-58): códigos de 6 dígitos para verificar el correo y restablecer la contraseña". Ver `plan.md`, `task.md` y `checklists/gates.md`.
 
 ## Aprobación
 - [ ] Revisor: Osmar — fecha:
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador (Borre, 2026-11-26), sin código. Pendiente de Osmar; D-58a para revisar con Jorge.
+**Estado:** Borrador (Borre, 2026-11-27), sin código. Pendiente de Osmar; D-58a y D-58c para revisar con Jorge.
