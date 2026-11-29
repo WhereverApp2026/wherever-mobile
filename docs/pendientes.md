@@ -1,12 +1,12 @@
 # Pendientes — Wherever Móvil
 
-> Actualizado: 2026-11-25. Una rama y un PR por spec. Pruebas que esperan el teléfono: `docs/pruebas-telefono.md`.
+> Actualizado: 2026-11-29. Una rama y un PR por spec. Pruebas que esperan el teléfono: `docs/pruebas-telefono.md`.
 > Métrica: pantallas que funcionan de verdad / 162 frames de la maqueta (detalle y registro de cortes en `docs/avance.md`).
 > Una pantalla cuenta si tiene código, llama a la API real, maneja carga, error y vacío, tiene pruebas y se probó en el teléfono.
 
 ## % real
 
-**101 de 162 = 62,3 %** con la API real (2026-11-25, `main` con todas las ramas con avance integradas). Tabla por área en `docs/avance.md`.
+**110 de 162 = 67,9 %** con la API real (2026-11-29, Social probado contra staging). Tabla por área en `docs/avance.md`.
 
 ## Lo que falta, por área (2026-11-25, para repartir)
 

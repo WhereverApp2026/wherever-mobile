@@ -431,6 +431,11 @@
 - A evitar: fijar números esperados en una prueba con una estimación mental (las teselas de Cafe Madero estaban mal); calcularlos antes con una herramienta.
 - A evitar: agregar una cadena sin buscar si ya existe (`map_attribution` ya estaba en Explorar); `check_strings.sh` marca duplicados y el segundo `sed` borra el que no es.
 
+- Estado (2026-11-29): Social probado contra staging en el Samsung SM-A346M (Diego): 25_MiCodigo (escanear), 42_Compartir, `ChatAmigo · *`, las dos variantes de GrupoChat y 47_PuntoMedio → 110/162 (67,9 %). En Social solo faltan 07_EncuentraAmigos y su variante (agenda real, #17).
+- A recordar: la URL de staging que vale es la de CloudFront (`wherever.stagingApiBaseUrl` en `gradle.properties`); un `API_BASE_URL` viejo en `local.properties` (sslip.io) ya no responde y la app dice «No se pudo establecer una conexión segura».
+- A recordar: la app de prueba se instala como `com.wherever.mobile.qa` con un init script fuera del repo (`applicationIdSuffix ".qa"` y, si hace falta, `API_BASE_URL` de staging en `afterEvaluate`). El login tiene `FLAG_SECURE`: la captura sale negra; se maneja con `uiautomator dump`.
+- A evitar: escribir con `adb shell input text` sin revisar el árbol: si el teclado mueve el campo, el texto cae en el campo anterior. Escribir un campo, revisar con `uiautomator dump` y seguir.
+
 ## Pendientes de decidir
 - Numeración única de pantallas: los frames repiten números con pantallas sin relación (D23).
 - Proveedor de mapa y de catálogo de lugares: licencias (D25).
