@@ -419,6 +419,18 @@
 - A evitar: tocar el teléfono mientras la persona lo usa; antes de cada gesto, leer qué pantalla está al frente y, si cambió sin que yo la moviera, detenerse.
 - A recordar: «Cafe Prueba QA» (cuenta Prueba QA) está en revisión; sus fotos no salen en Explorar hasta que un administrador lo apruebe.
 
+## nv-30 mapas del plan (2026-11-26, Borre)
+- Estado: rama `feat/nv-30-mapas`. 13_Mapa y 14_MapaFull con osmdroid: pin numerado por parada (coordenadas de `GET /lugares/{id}`), línea recta entre paradas, traslados reales del plan, «Cómo llegar» e «Iniciar ruta» a la app de mapas. Entrada: «Ver mapa» en 39_Plan. Verificado: ktlint, Konsist, pruebas de Planes, suite completa y `koverVerifyDebug`; en el Samsung con un plan de QA B (pin real en Tula, Iniciar ruta abre Google Maps).
+- Decisión: 15_Llegar y 18_Navegando no se construyen (D-30f). Porqué: piden instrucciones calle por calle y tiempos por modo; osmdroid no calcula rutas y la API no las da. Inventarlas viola constitución §2.7. Hace falta que Jorge elija un proveedor de rutas (OSRM o GraphHopper) con su excepción de stack.
+- A evitar: al restaurar las capturas que Roborazzi regraba por las fuentes, devolver también las de pantallas que el slice cambió a propósito (aquí 39_Plan y su variante «Paseo familiar» por «Ver mapa»). Antes de restaurar, listar qué pantallas tocó el slice y cuáles las reutilizan.
+- A recordar: los planes de QA B en staging tienen una sola parada; para ver la línea y los traslados en el teléfono hace falta un plan con 2 o más.
+
+## Portada de mapa sin foto (2026-11-26, Borre)
+- Estado: rama `feat/portada-mapa` (nv-21, D-21a a D-21c). Sin foto, las tarjetas de Explorar, «Cerca de ti» y la portada de la ficha muestran el mapa de OSM de la ubicación real (teselas con Coil, `User-Agent` propio, pin y «© OpenStreetMap»). Probado en el Samsung contra staging.
+- Hallazgo: staging no tiene fotos de negocios (`foto_portada: ""`, `fotos: []` en todos); solo las sube el dueño desde 87_NegGaleria. No era un error de la app.
+- A evitar: fijar números esperados en una prueba con una estimación mental (las teselas de Cafe Madero estaban mal); calcularlos antes con una herramienta.
+- A evitar: agregar una cadena sin buscar si ya existe (`map_attribution` ya estaba en Explorar); `check_strings.sh` marca duplicados y el segundo `sed` borra el que no es.
+
 ## Pendientes de decidir
 - Numeración única de pantallas: los frames repiten números con pantallas sin relación (D23).
 - Proveedor de mapa y de catálogo de lugares: licencias (D25).
@@ -427,6 +439,17 @@
 
 ## Mapa de fases
 - `nv-00` = constitución, stack y gobernanza · `nv-01` = foundation (proyecto, tema, navegación, red segura, Room) · `nv-02` = molde Repository→ViewModel→UiState · `nv-03` = puerta de calidad incremental (advisory). Funcionalidades desde `nv-04`.
+
+## CodeQL sin memoria (2026-11-27, Borre)
+- Hallazgo: desde el 2026-11-26 CodeQL se caía a los ~49 min con «The hosted runner lost communication with the server» (#76, #79 y `main`), y a ratos pasaba en 4 min (#77). No eran errores del código: el paso «Compilar» dejaba vivos el daemon de Gradle (`-Xmx4g`) y el de Kotlin, y «Analizar» se quedaba sin memoria.
+- Decisión: compilar con `--no-daemon` y `kotlin.compiler.execution.strategy=in-process`, y detener los daemons antes de analizar (`specs/nv-39` §2.7).
+- A evitar: relanzar un CodeQL caído varias veces sin leer la anotación del job; «lost communication» es la máquina, no una falla del análisis.
+
+## Caché de Robolectric en la CI (2026-11-28, Borre)
+- Hallazgo: `ScreenshotTest` y `PostcardExifSecurityTest` fallaban a ratos en la CI con `MavenArtifactFetcher` → `IOException` (#77 dos veces, nv-29): Robolectric baja sus jars de Android de Maven Central en cada corrida y a veces la descarga falla. No es el código: el otro gate del mismo commit pasaba.
+- Decisión: guardar `~/.m2/repository/org/robolectric` con `actions/cache` (v6.1.0 fijado por SHA), llave por `libs.versions.toml` y restauración parcial (`specs/nv-39` §2.2).
+- A evitar: encadenar `git push` detrás de un comando de pruebas sin mirar su salida: el 2026-11-28 se subió #77 con la suite local en rojo (5 capturas bloqueadas por el Control de aplicaciones de Windows y un check-in inestable). Leer el resultado antes de subir.
+- A recordar: en este equipo, Windows (Control de aplicaciones / Smart App Control) puede bloquear `libandroid_runtime.dll` de Robolectric: las capturas fallan en local con `UnsatisfiedLinkError` aunque en la CI pasen.
 
 ## nv-58 códigos de 6 dígitos del correo (2026-11-27, Borre)
 - Estado: spec en borrador en `feat/nv-58-codigos-correo`, sin código. El backend cambió los dos enlaces del correo por códigos de 6 dígitos (nv-91 verificar, 2026-11-25; nv-94 restablecer, 2026-11-27) y los dos ya están en staging: hoy la app no puede verificar el correo ni restablecer la contraseña.

@@ -34,7 +34,7 @@ Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código 
 - P3 · Variantes `ChatAmigo · *`, `GrupoChat · *` y `PerfilAmigo · *`: revisar contra Figma y probar.
 
 ### 3. Planes/IA (14/22)
-- P1 · nv-30 El día del plan: 13_Mapa, 14_MapaFull, 15_Llegar y 18_Navegando con osmdroid (D25).
+- P1 · nv-30: 13_Mapa y 14_MapaFull hechos con osmdroid (`feat/nv-30-mapas`, 2026-11-26), probados en teléfono con un plan de QA B. 15_Llegar y 18_Navegando esperan un proveedor de rutas (instrucciones calle por calle y tiempos por modo; OSRM o GraphHopper con excepción de stack): decisión de Jorge (D-30f).
 - P1 · Probar 26_CheckinOk en el teléfono con un check-in real dentro de un plan.
 - P2 · nv-26: variantes `Vaca · *` (saldada, sin gastos) y probarlas.
 - P2 · nv-23: 4.º paso de `Generando` y probarlo contra staging.
@@ -45,6 +45,7 @@ Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código 
 - P2 · nv-27: 38_CambiarHora y 27_Cancelar contra staging con una reserva QA.
 - P2 · nv-27: variantes `DetReserva · *`.
 - P3 · nv-21: la variante que falta de `Detalle · *` con un negocio real.
+- ✅ nv-21 D-21a (`feat/portada-mapa`, 2026-11-26): sin foto, la tarjeta y la ficha muestran el mapa de OSM de la ubicación real. Staging no tiene fotos de negocios (`foto_portada` vacía, `fotos: []`); las sube el dueño desde 87_NegGaleria (cuenta Prueba QA para Cafe Madero).
 
 ### 5. Inicio/Feed (9/15)
 - P1 · Probar 29_PlanAmigo, `PlanAmigo · *` y 14_MeApunto con un momento de staging que tenga `plan_id`.
