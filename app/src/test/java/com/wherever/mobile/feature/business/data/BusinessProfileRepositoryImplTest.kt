@@ -66,6 +66,17 @@ class BusinessProfileRepositoryImplTest {
         }
     }
 
+    /** nv-64: QR del mostrador tal como lo manda la API (`GET /negocios/{id}/qr`). */
+    @Test
+    fun `qr del mostrador pide su ruta y devuelve el contenido`() = runTest {
+        enqueue(200, """{"contenido":"wherever://checkin/QR7K2M"}""")
+
+        val qr = repository.counterQr("n1")
+
+        assertEquals(Result.Success("wherever://checkin/QR7K2M"), qr)
+        assertEquals("/negocios/n1/qr", take().url.encodedPath)
+    }
+
     @Test
     fun `perfil junta mios y panel`() = runTest {
         routeProfile()

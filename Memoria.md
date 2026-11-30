@@ -502,3 +502,8 @@
 - Decisión: selector con `horizontalScroll`; `start` limpia el estado si cambia el negocio y `load` cancela el `Job` anterior. Prueba que falla sin el arreglo (respuesta vieja más lenta).
 - A evitar: un ViewModel que cambia de llave (negocio, día, plan) y lanza cargas sin cancelar la anterior.
 - A recordar: detekt (largo de línea 120, `ReturnCount` 2) solo corre en la CI; antes de subir, revisar los `.kt` cambiados con un conteo de caracteres (no de bytes).
+## nv-64 QR del mostrador (2026-11-30, Borre)
+- Hallazgo: «Por reseñar» sale de los check-ins del viajero (`POST /checkins`), no de las reservas; lejos del negocio solo hay check-in con el QR del mostrador, y la app del negocio no lo mostraba. Además, la llegada rechazaba el QR real (`wherever://checkin/…`) porque validaba el texto completo.
+- Decisión: fila «QR del mostrador» en Negocio (`GET /negocios/{id}/qr`, `QrCode` de 25_MiCodigo; sin maqueta, D-64a para Jorge) y `checkinCodeFromQr` en la llegada.
+- A recordar: con un solo teléfono, se captura el QR con `adb exec-out screencap` y se abre en la computadora para escanearlo desde la otra cuenta.
+- A evitar: dar por hecho que «llegó» del negocio (código de reserva) y el check-in del viajero son lo mismo: son dos flujos y solo el segundo habilita la reseña.

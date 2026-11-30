@@ -38,6 +38,7 @@ fun sampleBizProfile(photos: Int = 4, state: String = "aprobado", paused: Boolea
 class FakeBusinessProfileRepository : BusinessProfileRepository {
     val calls = mutableListOf<String>()
     var profileResult: Result<BusinessProfile> = Result.Success(sampleBizProfile())
+    var qrResult: Result<String> = Result.Success("wherever://checkin/QR7K2M")
     var updateResult: Result<BusinessProfile>? = null
     var acceptsResult: Result<BusinessProfile>? = null
     var pauseResult: Result<Unit> = Result.Success(Unit)
@@ -60,6 +61,8 @@ class FakeBusinessProfileRepository : BusinessProfileRepository {
     val versionsSent = mutableListOf<Long>()
     var orderSent: List<String>? = null
     var taxSent: TaxData? = null
+
+    override suspend fun counterQr(businessId: String) = qrResult.also { calls += "qr $businessId" }
 
     override suspend fun profile(businessId: String) = profileResult.also { calls += "perfil" }
 

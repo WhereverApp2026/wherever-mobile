@@ -41,6 +41,7 @@ import com.wherever.mobile.feature.business.ui.BusinessVerifyPreview
 import com.wherever.mobile.feature.business.ui.CapacityPreview
 import com.wherever.mobile.feature.business.ui.CheckinEmptyPreview
 import com.wherever.mobile.feature.business.ui.CheckinPreview
+import com.wherever.mobile.feature.business.ui.CounterQrPreview
 import com.wherever.mobile.feature.business.ui.CouponFormPreview
 import com.wherever.mobile.feature.business.ui.CouponsEmptyPreview
 import com.wherever.mobile.feature.business.ui.CouponsPreview
@@ -261,6 +262,7 @@ class ScreenshotTest {
         "45_agregar_gasto_personalizado" to { AddExpenseCustomPreview() },
         "48_neg_panel" to { BusinessPanelPreview() },
         "48_neg_panel_dos_negocios" to { BusinessPanelTwoBusinessesPreview() },
+        "neg_qr_mostrador" to { CounterQrPreview() },
         "48_neg_panel_semana_vacia" to { BusinessPanelEmptyWeekPreview() },
         "49_neg_reservas" to { BusinessReservationsPreview() },
         "49_neg_reservas_vacio" to { BusinessReservationsEmptyPreview() },
