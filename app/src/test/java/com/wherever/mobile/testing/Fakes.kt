@@ -242,7 +242,7 @@ class FakeAuthRepository : AuthRepository {
     var resendResult: Result<Unit> = Result.Success(Unit)
     var resetResult: Result<PostAuthDestination> = Result.Success(PostAuthDestination.HOME)
     var verifyResult: Result<Unit> = Result.Success(Unit)
-    val resetCalls = mutableListOf<Pair<String, String>>()
+    val resetCalls = mutableListOf<Triple<String, String, String>>()
     val verifyCalls = mutableListOf<String>()
     var sessionsResult: Result<List<ActiveSession>> = Result.Success(emptyList())
     var closeResult: Result<Unit> = Result.Success(Unit)
@@ -258,13 +258,13 @@ class FakeAuthRepository : AuthRepository {
 
     override suspend fun hasSession(): Boolean = session
 
-    override suspend fun resetPassword(token: String, newPassword: String): Result<PostAuthDestination> {
-        resetCalls += token to newPassword
+    override suspend fun resetPassword(email: String, code: String, newPassword: String): Result<PostAuthDestination> {
+        resetCalls += Triple(email, code, newPassword)
         return resetResult
     }
 
-    override suspend fun verifyEmail(token: String): Result<Unit> {
-        verifyCalls += token
+    override suspend fun verifyEmail(code: String): Result<Unit> {
+        verifyCalls += code
         return verifyResult
     }
 

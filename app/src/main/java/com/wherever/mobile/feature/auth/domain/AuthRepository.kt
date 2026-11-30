@@ -35,11 +35,11 @@ interface AuthRepository {
 
     suspend fun resendVerification(): Result<Unit>
 
-    /** NuevaContrasena (nv-08): `POST /auth/restablecer`; guarda la sesión que devuelve. */
-    suspend fun resetPassword(token: String, newPassword: String): Result<PostAuthDestination>
+    /** NuevaContrasena (nv-58): `POST /auth/restablecer` con el código del correo; guarda la sesión que devuelve. */
+    suspend fun resetPassword(email: String, code: String, newPassword: String): Result<PostAuthDestination>
 
-    /** `POST /auth/verificar-correo`; con sesión, refresca el perfil. */
-    suspend fun verifyEmail(token: String): Result<Unit>
+    /** 04_RevisaCorreo (nv-58): `POST /auth/verificar-correo` con el código; con sesión, refresca el perfil. */
+    suspend fun verifyEmail(code: String): Result<Unit>
 
     suspend fun sessions(): Result<List<ActiveSession>>
 

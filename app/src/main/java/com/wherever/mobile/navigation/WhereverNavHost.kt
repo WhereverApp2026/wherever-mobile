@@ -21,16 +21,13 @@ import com.wherever.mobile.core.notifications.PushDestination
 import com.wherever.mobile.feature.account.ui.ChangeEmailRoute as ChangeEmailScreen
 import com.wherever.mobile.feature.account.ui.ChangePasswordRoute as ChangePasswordScreen
 import com.wherever.mobile.feature.account.ui.MyDataRoute as MyDataScreen
-import com.wherever.mobile.feature.auth.domain.EmailLink
 import com.wherever.mobile.feature.auth.domain.PostAuthDestination
-import com.wherever.mobile.feature.auth.ui.CheckEmailMode
 import com.wherever.mobile.feature.auth.ui.CheckEmailRoute as CheckEmailScreen
 import com.wherever.mobile.feature.auth.ui.LoginRoute as LoginScreen
 import com.wherever.mobile.feature.auth.ui.NewPasswordRoute as NewPasswordScreen
 import com.wherever.mobile.feature.auth.ui.PermissionsRoute as PermissionsScreen
 import com.wherever.mobile.feature.auth.ui.RecoverRoute as RecoverScreen
 import com.wherever.mobile.feature.auth.ui.RegisterRoute as RegisterScreen
-import com.wherever.mobile.feature.auth.ui.VerifyEmailRoute as VerifyEmailScreen
 import com.wherever.mobile.feature.auth.ui.WelcomeScreen
 import com.wherever.mobile.feature.business.ui.BusinessHomeRoute as BusinessHomeScreen
 import com.wherever.mobile.feature.business.ui.BusinessOnboardingRoute as BusinessOnboardingScreen
@@ -107,15 +104,9 @@ import com.wherever.mobile.feature.vaca.ui.AddExpenseRoute as AddExpenseScreen
 import com.wherever.mobile.feature.vaca.ui.VacaRoute as VacaScreen
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.emptyFlow
 
 @Composable
-fun WhereverNavHost(
-    start: StartDestination,
-    rootEvents: Flow<RootEvent>,
-    pushes: Flow<PushDestination>,
-    links: Flow<EmailLink> = emptyFlow()
-) {
+fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes: Flow<PushDestination>) {
     val navController = rememberNavController()
     LaunchedEffect(navController) {
         rootEvents.collect { event ->
@@ -131,11 +122,6 @@ fun WhereverNavHost(
                 popUpTo<HomeRoute> { inclusive = false }
                 launchSingleTop = true
             }
-        }
-    }
-    LaunchedEffect(navController) {
-        links.collect { link ->
-            navController.navigate(link.route()) { launchSingleTop = true }
         }
     }
     val destination = navController.currentBackStackEntryAsState().value?.destination
@@ -185,9 +171,7 @@ fun WhereverNavHost(
         composable<RecoverRoute> { e ->
             RecoverScreen(
                 onBack = { navController.popFrom(e) },
-                onSent = { email ->
-                    navController.navigateOnResult(e, CheckEmailRoute(CheckEmailMode.RECOVERY.name, email))
-                }
+                onSent = { email -> navController.navigateOnResult(e, NewPasswordRoute(email)) }
             )
         }
         composable<CheckEmailRoute>(
@@ -198,21 +182,16 @@ fun WhereverNavHost(
         ) { e ->
             CheckEmailScreen(
                 onBack = { navController.popFrom(e) },
-                onLink = { link -> navController.navigateFrom(e, link.route()) }
+                onVerified = { navController.popOnResult(e) }
             )
         }
         composable<NewPasswordRoute> { e ->
             NewPasswordScreen(
+                onBack = { navController.popFrom(e) },
                 onDone = { destination ->
                     navController.navigateOnResult(e, destination.route()) { clearStack(navController) }
-                },
-                onRequestAnother = { navController.navigateFrom(e, RecoverRoute) }
+                }
             )
-        }
-        composable<VerifyEmailRoute> { e ->
-            VerifyEmailScreen(onContinue = {
-                if (!navController.popBackStack()) navController.navigate(WelcomeRoute) { clearStack(navController) }
-            })
         }
         composable<TastesRoute> { e ->
             TastesScreen(
@@ -578,9 +557,7 @@ fun WhereverNavHost(
                     onMyReviews = { navController.navigateFrom(e, MyReviewsRoute) },
                     onCoupons = { navController.navigateFrom(e, CouponsRoute) },
                     onPendingReviews = { navController.navigateFrom(e, PendingReviewsRoute) },
-                    onVerifyEmail = { email ->
-                        navController.navigateFrom(e, CheckEmailRoute(CheckEmailMode.VERIFICATION.name, email))
-                    },
+                    onVerifyEmail = { email -> navController.navigateFrom(e, CheckEmailRoute(email)) },
                     onPostcard = { navController.navigateFrom(e, PostcardRoute(it)) },
                     onPlan = { navController.navigateFrom(e, PlanRoute(it)) },
                     onPlace = { navController.navigateFrom(e, PlaceRoute(it)) }
@@ -746,11 +723,6 @@ private fun PostAuthDestination.route(): Any = when (this) {
     PostAuthDestination.HOME -> HomeRoute
     PostAuthDestination.TASTES -> TastesRoute()
     PostAuthDestination.DELETION_PENDING -> DeletionPendingRoute
-}
-
-private fun EmailLink.route(): Any = when (this) {
-    is EmailLink.ResetPassword -> NewPasswordRoute
-    is EmailLink.VerifyEmail -> VerifyEmailRoute
 }
 
 /** Reseñar una visita pendiente (77_ResPend y la pestaña Por reseñar de 79_MisRes). */

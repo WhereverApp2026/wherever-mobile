@@ -49,7 +49,7 @@ Que la persona escriba en la app el código de 6 dígitos que le llega por corre
 
 - **D-58a — un componente de código compartido.** `CodeField` en `feature/auth/ui` (6 dígitos, solo números) usado por 04_RevisaCorreo y NuevaContrasena. **Para revisar con Jorge:** no hay maqueta del campo en Figma; se arma con los componentes del sistema de diseño. Si debe vivir en `core/designsystem`, va por Issue.
 - **D-58b — recuperar va directo a NuevaContrasena** (`NewPasswordRoute(email)`), sin pasar por 04_RevisaCorreo. Porqué: el código se escribe en la misma pantalla que la contraseña nueva (backend nv-94 §7) y `restablecer` necesita el correo. 04_RevisaCorreo queda solo para verificar. El correo viaja en la ruta como hoy en `CheckEmailRoute` (dato personal, solo en la pila, enmascarado en pantalla).
-- **D-58c — se quitan los enlaces del correo:** `EmailLink`, `PendingEmailLink`, VerificarCorreo (`VerifyEmailRoute`), «¿Ya tienes el enlace?» y los hosts `restablecer` y `verificar` del manifiesto. Porqué: los enlaces ya enviados no coinciden con ningún código y vencen solos; dejarlos abriría pantallas que siempre fallan. El esquema `wherever://` se queda (lo usa `wherever://canje/{codigo}`). **Toca `navigation/MainViewModel.kt` y `AndroidManifest.xml`:** el cambio es solo quitar estos dos casos, se avisa a Jorge en el PR.
+- **D-58c — se quitan los enlaces del correo:** `EmailLink`, `PendingEmailLink`, VerificarCorreo (`VerifyEmailRoute`), «¿Ya tienes el enlace?» y los hosts `restablecer` y `verificar` del manifiesto. Porqué: los enlaces ya enviados no coinciden con ningún código y vencen solos; dejarlos abriría pantallas que siempre fallan. **Corrección al implementar (2026-11-29):** el filtro `wherever://` del manifiesto solo tenía los hosts `restablecer` y `verificar`; `wherever://canje/{codigo}` es el contenido del QR de canje, no un enlace que abra la app. Por eso se quita el filtro entero. **Toca `navigation/MainViewModel.kt`, `MainActivity.kt` y `AndroidManifest.xml`:** el cambio es solo quitar estos casos, se avisa a Jorge en el PR.
 - **D-58d — 400 de estas rutas = código no válido.** Porqué: el backend responde 400 genérico (`apperr.BadRequest`) y `mapApiError` lo da como `AppError.Unknown` con el mensaje de la API. El ViewModel lo traduce al texto propio de `strings.xml`; 422 con `campos` sigue a su campo.
 
 ### Estados
@@ -98,4 +98,4 @@ Un PR: "feat(nv-58): códigos de 6 dígitos para verificar el correo y restablec
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador (Borre, 2026-11-27), sin código. Pendiente de Osmar; D-58a y D-58c para revisar con Jorge.
+**Estado:** Borrador con evidencia (Borre, 2026-11-30): código hecho; 871 pruebas, ktlint, Android Lint y kover en verde (detekt: CI). En el teléfono contra staging, verificar con código funciona (#33); restablecer (#32) falta probarlo en el teléfono. Pendiente de Osmar; D-58a y D-58c para revisar con Jorge.

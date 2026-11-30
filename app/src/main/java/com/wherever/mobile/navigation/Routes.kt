@@ -16,18 +16,15 @@ data object RegisterRoute
 @Serializable
 data object RecoverRoute
 
-/** `mode` y `email` los lee CheckEmailViewModel de SavedStateHandle por su nombre. */
+/** 04_RevisaCorreo para verificar con código (nv-58). `email` lo lee CheckEmailViewModel de SavedStateHandle. */
 @Serializable
-data class CheckEmailRoute(val mode: String, val email: String)
+data class CheckEmailRoute(val email: String)
+
+/** NuevaContrasena (nv-58): `email` lo lee NewPasswordViewModel; el código nunca va en la ruta. */
+@Serializable
+data class NewPasswordRoute(val email: String)
 
 /** `fromSettings` lo lee TastesViewModel de SavedStateHandle por su nombre. */
-/** El token queda en `PendingEmailLink` (memoria), nunca en la ruta (nv-08). */
-@Serializable
-data object NewPasswordRoute
-
-@Serializable
-data object VerifyEmailRoute
-
 @Serializable
 data class TastesRoute(val fromSettings: Boolean = false)
 
