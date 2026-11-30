@@ -9,7 +9,7 @@
 | `LoginRoute` | Iniciar sesión | ninguno | release | nv-07 |
 | `RegisterRoute` | Registro | ninguno | release | nv-09 |
 | `RecoverRoute` | Recuperar contraseña | ninguno | release | nv-08 |
-| `CheckEmailRoute(mode, email)` | Revisa tu correo | ninguno | release | nv-08 |
+| `CheckEmailRoute(email)` | Revisa tu correo: verificar con el código de 6 dígitos | ninguno | release | nv-08, nv-58 |
 | `TastesRoute(fromSettings)` | Gustos | ninguno | release | nv-10 |
 | `PermissionsRoute` | Permisos (paso 3 de 3) | ninguno | release | nv-11 |
 | `HomeRoute` | Inicio con recomendaciones, clima y eventos | ubicación aproximada (opcional, en contexto) | release | nv-47 |
@@ -29,8 +29,7 @@
 | `PostcardEditorRoute(source, placeId, placeName, planId, date)` | Tu postal: estilo, texto, guardar y compartir (72_Postal) | ninguno | release | nv-31 |
 | `PostcardRoute(id)` | Postal con lugar y plan, compartir, descargar y eliminar (75_PostalVer) | ninguno | release | nv-31 |
 | `CreateMomentRoute(postcardId)` | Nuevo momento: Foto, Plan (pronto) y Reseña (70_CrearPub) | ninguno | release | nv-31 |
-| `NewPasswordRoute(token)` | Nueva contraseña desde el enlace del correo | ninguno | release | nv-08 |
-| `VerifyEmailRoute(token)` | Verificar correo desde el enlace | ninguno | release | nv-08 |
+| `NewPasswordRoute(email)` | Nueva contraseña con el código del correo (desde 03_Recuperar) | ninguno | release | nv-08, nv-58 |
 | `SearchRoute(query)` | Buscar: lugares, personas y planes; recientes, ideas y sin resultados | ninguno | release | nv-19 |
 | `FavoritesRoute` | Mis favoritos | ninguno | release | nv-47 |
 | `BadgesRoute` | Insignias: nivel, puntos, ganadas y por desbloquear | ninguno | release | nv-14 |
@@ -93,4 +92,4 @@
 | `DeletionPendingRoute` | Eliminación pendiente | ninguno | release | nv-15 |
 | `debug/conexion` | Estado de conexión con la API (`/health`, `/ready`). Sin implementar | ninguno | solo debug | nv-01 |
 
-Convención: rutas tipadas (`@Serializable`, en `navigation/Routes.kt`), sin parámetros sensibles (nunca tokens). `email` en `CheckEmailRoute` es un dato personal: vive solo en la pila de navegación y se muestra enmascarado.
+Convención: rutas tipadas (`@Serializable`, en `navigation/Routes.kt`), sin parámetros sensibles (nunca tokens ni códigos). `email` en `CheckEmailRoute` y `NewPasswordRoute` es un dato personal: vive solo en la pila de navegación y se muestra enmascarado.

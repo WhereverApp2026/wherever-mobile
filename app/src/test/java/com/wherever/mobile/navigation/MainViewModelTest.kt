@@ -30,11 +30,9 @@ class MainViewModelTest {
     private val sessionEvents = SessionEvents()
     private val devices = FakeDeviceRegistration()
 
-    private val pendingLink = com.wherever.mobile.feature.auth.domain.PendingEmailLink()
-
     private val inApp = com.wherever.mobile.core.notifications.InAppPushes()
 
-    private fun viewModel() = MainViewModel(auth, profiles, sessionEvents, devices, pendingLink, inApp)
+    private fun viewModel() = MainViewModel(auth, profiles, sessionEvents, devices, inApp)
 
     @Test
     fun `push con la app visible se muestra como aviso, Ver navega y se va solo`() = runTest {
@@ -66,18 +64,6 @@ class MainViewModelTest {
         viewModel.onForeground(false)
         assertFalse(inApp.offer(com.wherever.mobile.core.notifications.InAppPush(null, null, emptyMap())))
         assertEquals(null, viewModel.banner.value)
-    }
-
-    @Test
-    fun `un enlace de correo valido se guarda y se emite y uno raro se ignora`() = runTest {
-        val viewModel = viewModel()
-        viewModel.links.test {
-            viewModel.onLinkOpened("wherever://verificar#token=t9")
-            assertEquals(com.wherever.mobile.feature.auth.domain.EmailLink.VerifyEmail("t9"), awaitItem())
-            viewModel.onLinkOpened("https://otro.mx/nada")
-            expectNoEvents()
-        }
-        assertEquals("t9", pendingLink.verifyToken())
     }
 
     private val votePush = mapOf("tipo" to "votacion_abierta", "grupo_id" to "g1", "votacion_id" to "v1")

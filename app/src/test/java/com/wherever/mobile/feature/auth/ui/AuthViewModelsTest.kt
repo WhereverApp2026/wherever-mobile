@@ -23,6 +23,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -297,83 +298,103 @@ class AuthViewModelsTest {
         assertEquals(12L, viewModel.state.value.retryAfterSeconds)
     }
 
-    // Revisa tu correo
+    // 04_RevisaCorreo: verificar con código (nv-58)
 
-    private fun checkEmail(mode: CheckEmailMode) = CheckEmailViewModel(
-        SavedStateHandle(mapOf("email" to "osmar@correo.com", "mode" to mode.name)),
-        repository,
-        pendingLink
+    private fun checkEmail() = CheckEmailViewModel(
+        SavedStateHandle(mapOf("email" to "osmar@correo.com")),
+        repository
     )
 
-    private val pendingLink = com.wherever.mobile.feature.auth.domain.PendingEmailLink()
-
     @Test
-    fun `pegar el enlace del correo lo guarda en memoria y lo emite`() = runTest {
-        val viewModel = checkEmail(CheckEmailMode.RECOVERY)
-        viewModel.onLinkChange("https://app.ejemplo.mx/restablecer#token=abc")
-
-        viewModel.links.test {
-            viewModel.openPastedLink()
-            assertEquals(com.wherever.mobile.feature.auth.domain.EmailLink.ResetPassword("abc"), awaitItem())
-        }
-        assertEquals("abc", pendingLink.resetToken())
-        assertEquals("", viewModel.state.value.pastedLink)
-    }
-
-    @Test
-    fun `pegar texto que no es enlace marca el error`() = runTest {
-        val viewModel = checkEmail(CheckEmailMode.RECOVERY)
-        viewModel.onLinkChange("hola")
-        viewModel.openPastedLink()
-
-        assertEquals(UiText.Res(R.string.check_email_link_invalid), viewModel.state.value.linkError)
-        assertEquals(null, pendingLink.resetToken())
-    }
-
-    @Test
-    fun `recuperacion arranca con 60 segundos y reenvia a recuperar`() = runTest {
-        val viewModel = checkEmail(CheckEmailMode.RECOVERY)
-        runCurrent()
+    fun `verificar con 6 digitos manda el codigo y avisa`() = runTest {
+        val viewModel = checkEmail()
         assertEquals("os•••@correo.com", viewModel.state.value.maskedEmail)
-        assertEquals(60L, viewModel.state.value.secondsLeft)
+        viewModel.onCodeChange("12 34-5a6789")
+        assertEquals("123456", viewModel.state.value.code)
 
-        viewModel.resend()
-        runCurrent()
-        assertTrue(repository.recoverCalls.isEmpty())
-
-        advanceTimeBy(60_000)
-        runCurrent()
-        assertTrue(viewModel.state.value.canResend)
-
-        viewModel.resend()
-        runCurrent()
-        assertEquals(listOf("osmar@correo.com"), repository.recoverCalls)
-        assertEquals(0, repository.resendCalls)
-        assertEquals(60L, viewModel.state.value.secondsLeft)
+        viewModel.verified.test {
+            viewModel.verify()
+            awaitItem()
+        }
+        assertEquals(listOf("123456"), repository.verifyCalls)
+        assertTrue(viewModel.state.value.verified)
+        assertFalse(viewModel.state.value.canResend)
     }
 
     @Test
-    fun `verificacion puede reenviar de inmediato y usa su endpoint`() = runTest {
-        val viewModel = checkEmail(CheckEmailMode.VERIFICATION)
+    fun `verificar no sale con menos de 6 digitos`() = runTest {
+        val viewModel = checkEmail()
+        viewModel.onCodeChange("12345")
+        viewModel.verify()
         runCurrent()
-        assertTrue(viewModel.state.value.canResend)
+
+        assertFalse(viewModel.state.value.canVerify)
+        assertTrue(repository.verifyCalls.isEmpty())
+    }
+
+    @Test
+    fun `codigo incorrecto 400 lo limpia y avisa`() = runTest {
+        val viewModel = checkEmail()
+        repository.verifyResult = Result.Failure(AppError.Unknown("código inválido"))
+        viewModel.onCodeChange("111111")
+        viewModel.verify()
+        runCurrent()
+
+        assertEquals("", viewModel.state.value.code)
+        assertEquals(UiText.Res(R.string.code_invalid), viewModel.state.value.codeError)
+        assertFalse(viewModel.state.value.locked)
+    }
+
+    @Test
+    fun `423 bloquea hasta pedir otro codigo`() = runTest {
+        val viewModel = checkEmail()
+        repository.verifyResult = Result.Failure(AppError.Locked())
+        viewModel.onCodeChange("111111")
+        viewModel.verify()
+        runCurrent()
+        assertEquals(UiText.Res(R.string.code_locked), viewModel.state.value.codeError)
+        viewModel.onCodeChange("222222")
+        assertFalse(viewModel.state.value.canVerify)
 
         viewModel.resend()
         runCurrent()
 
         assertEquals(1, repository.resendCalls)
-        assertTrue(repository.recoverCalls.isEmpty())
+        assertFalse(viewModel.state.value.locked)
         assertTrue(viewModel.state.value.resent)
+        assertEquals(60L, viewModel.state.value.secondsLeft)
+    }
+
+    @Test
+    fun `al abrir no manda codigo y puede reenviar de inmediato`() = runTest {
+        val viewModel = checkEmail()
+        runCurrent()
+        assertEquals(0, repository.resendCalls)
+        assertTrue(viewModel.state.value.canResend)
     }
 
     @Test
     fun `reenviar 429 usa el tiempo de Retry-After`() = runTest {
-        val viewModel = checkEmail(CheckEmailMode.VERIFICATION)
-        repository.resendResult = Result.Failure(AppError.RateLimited(25))
+        val viewModel = checkEmail()
+        repository.resendResult = Result.Failure(AppError.RateLimited(7_200))
 
         viewModel.resend()
         runCurrent()
 
-        assertEquals(25L, viewModel.state.value.secondsLeft)
+        assertEquals(7_200L, viewModel.state.value.secondsLeft)
+        assertFalse(viewModel.state.value.canResend)
+    }
+
+    @Test
+    fun `sin red al verificar conserva el codigo`() = runTest {
+        val viewModel = checkEmail()
+        repository.verifyResult = Result.Failure(AppError.Network)
+        viewModel.onCodeChange("123456")
+        viewModel.verify()
+        runCurrent()
+
+        assertEquals("123456", viewModel.state.value.code)
+        assertEquals(null, viewModel.state.value.codeError)
+        assertNotNull(viewModel.state.value.error)
     }
 }

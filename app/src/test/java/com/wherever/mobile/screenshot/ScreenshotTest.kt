@@ -11,9 +11,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.wherever.mobile.feature.auth.ui.CheckEmailCodeErrorPreview
 import com.wherever.mobile.feature.auth.ui.CheckEmailPreview
 import com.wherever.mobile.feature.auth.ui.LoginPreview
-import com.wherever.mobile.feature.auth.ui.NewPasswordExpiredPreview
+import com.wherever.mobile.feature.auth.ui.NewPasswordCodeErrorPreview
 import com.wherever.mobile.feature.auth.ui.NewPasswordPreview
 import com.wherever.mobile.feature.auth.ui.PermissionsPreview
 import com.wherever.mobile.feature.auth.ui.RecoverPreview
@@ -164,7 +165,8 @@ class ScreenshotTest {
         "03_recuperar" to { RecoverPreview() },
         "04_revisa_correo" to { CheckEmailPreview() },
         "nueva_contrasena" to { NewPasswordPreview() },
-        "nueva_contrasena_vencida" to { NewPasswordExpiredPreview() },
+        "nueva_contrasena_codigo_bloqueado" to { NewPasswordCodeErrorPreview() },
+        "04_revisa_correo_codigo_malo" to { CheckEmailCodeErrorPreview() },
         "05_registro" to { RegisterPreview() },
         "06_gustos" to { TastesPreview() },
         "08_permisos" to { PermissionsPreview() },

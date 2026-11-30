@@ -58,6 +58,10 @@ Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código 
 ### 6. Otros (6/6)
 - ✅ nv-29 Cupones: 29_Cupones, 47_DetCupon y `DetCupon · *` probados en teléfono contra staging con la cuenta QA B (2026-11-26, `docs/pruebas-telefono.md` #26). PR #75. Las variantes de monto y regalo, con cupones creados en Cafe Madero, también (2026-11-30, #35).
 
+### 6b. Cuenta y acceso: correcciones por el backend (2026-11-27)
+- P0 · nv-58: códigos de 6 dígitos del correo. Desde nv-91 y nv-94 del backend (ya en staging) **no se puede verificar el correo ni restablecer la contraseña** en la app: manda el `token` del enlace y el backend pide el código. **Código hecho el 2026-11-29** (`specs/nv-58`, PR #84), pendiente de Osmar y de la prueba en teléfono; Jorge revisa el campo de código (sin maqueta) y quitar los enlaces de `MainViewModel`, `MainActivity` y el manifiesto. Sin esto, una cuenta nueva no puede reservar (`POST /reservas` da 403 `correo_no_verificado`).
+- Prueba en teléfono: `docs/pruebas-telefono.md` #36 (restablecer) y #37 (verificar). Antes, confirmar con Osmar que staging manda correos (la fila «SMTP en staging» dice que no).
+
 ### 7. Técnico (no suma frames)
 - Subir a SDK 37 + AGP 9.1 para poder integrar AGP 9.5.2 (#65), coil 3.6.3 (#63) y los PR #8–#12.
 - Arreglar las 16 pruebas JVM que fallan por MockK (ByteBuddy no se adjunta a la JVM local).
@@ -196,6 +200,7 @@ Bugs conocidos del área: Bienvenida en horizontal (✅ nv-55); enlaces corridos
 |---|---|---|---|
 | Negocios en staging | `/categorias` y `/lugares` vacíos; falta `POST /admin/negocios/importar` con `docs/semilla-negocios.csv` (cuenta de administrador) | Inicio, Explorar, ficha, reservas | Estado vacío |
 | SMTP en staging | No salen los correos de verificación ni de recuperación | nv-08 | Pegar el enlace en "Revisa tu correo" |
+| `POST /auth/verificar-correo` y `POST /auth/restablecer` (backend nv-91 del 2026-11-25 y nv-94 del 2026-11-27, los dos ya en staging) | Piden el código de 6 dígitos del correo (`{codigo}` con sesión; `{correo, codigo, password_nuevo}`); la app manda el código desde nv-58 | nv-08, Perfil | `specs/nv-58`, PR #84 (sin fusionar) |
 | `APP_LINK_BASE` | Necesita dominio `https` con `/.well-known/assetlinks.json` | Enlaces del correo | `wherever://restablecer` |
 | `GET /usuarios/yo/insignias` | No existe | Insignias (nv-14) | `LocalBadgesRepository` |
 | Tipos de push | Faltan reserva, "pide tu reseña" y "Es hora de salir" | nv-18, nv-27, nv-30 | Destino genérico Avisos |

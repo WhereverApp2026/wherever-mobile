@@ -19,7 +19,7 @@ fail() {
 [ -d "$NAV_DIR" ] || fail "falta $NAV_DIR"
 grep -q '^| Ruta |' "$ROUTES_DOC" || fail "la tabla de rutas no tiene cabecera"
 
-# `CheckEmailRoute(mode, email)` y `debug/conexion` se normalizan igual que en código.
+# `CheckEmailRoute(email)` y `debug/conexion` se normalizan igual que en código.
 normalize() {
     printf '%s' "$1" | sed 's/(.*//' | tr '[:upper:]' '[:lower:]' | sed 's/conexion/connection/g; s/[^a-z0-9]//g'
 }

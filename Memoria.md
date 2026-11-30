@@ -507,3 +507,14 @@
 - Decisión: fila «QR del mostrador» en Negocio (`GET /negocios/{id}/qr`, `QrCode` de 25_MiCodigo; sin maqueta, D-64a para Jorge) y `checkinCodeFromQr` en la llegada.
 - A recordar: con un solo teléfono, se captura el QR con `adb exec-out screencap` y se abre en la computadora para escanearlo desde la otra cuenta.
 - A evitar: dar por hecho que «llegó» del negocio (código de reserva) y el check-in del viajero son lo mismo: son dos flujos y solo el segundo habilita la reseña.
+## nv-58 códigos de 6 dígitos del correo (2026-11-27, Borre)
+- Estado: spec en borrador en `feat/nv-58-codigos-correo`, sin código. El backend cambió los dos enlaces del correo por códigos de 6 dígitos (nv-91 verificar, 2026-11-25; nv-94 restablecer, 2026-11-27) y los dos ya están en staging: hoy la app no puede verificar el correo ni restablecer la contraseña.
+- Decisión: una sola spec para los dos flujos, con un `CodeField` compartido; recuperar va directo a NuevaContrasena con el correo en la ruta; se quitan `EmailLink`, `PendingEmailLink`, VerificarCorreo y los hosts `restablecer`/`verificar` del manifiesto (el esquema `wherever://` se queda por `canje`).
+- A evitar: dar por fijo un contrato del backend por su spec. nv-91 decía que restablecer «sigue con enlace» (D-1) y dos días después nv-94 lo cambió. Antes de escribir o codificar contra auth, revisar los commits recientes de `wherever-backend` y comprobar staging con una petición sin efectos (cuerpo vacío o sin sesión).
+
+## nv-58 implementado (2026-11-29, Borre)
+- Estado: código en `feat/nv-58-codigos-correo` (PR #84). 03_Recuperar manda el código y abre NuevaContrasena (`NewPasswordRoute(email)`) con código, contraseña, confirmación y «Reenviar código»; 04_RevisaCorreo (`CheckEmailRoute(email)`) verifica con el código. Sin `EmailLink`, `PendingEmailLink`, VerificarCorreo ni filtro de enlaces en el manifiesto. Falta la prueba en teléfono (depende de que staging mande correos) y la revisión de Osmar y Jorge.
+- Decisión: implementar antes de que Osmar aprobara la spec, a pedido del usuario. Porqué: la cuenta de prueba «Borre» no puede reservar sin verificar el correo (403 `correo_no_verificado`) y eso bloquea 49_NegReservas y 50_NegCheckin.
+- Decisión: 400 genérico (`solicitud_invalida` → `AppError.Unknown`), 410 o 422 con `codigo` = código no válido; 423 = bloqueado hasta reenviar (`codeProblem()` en `EmailCode.kt`). El código se limpia y la contraseña se conserva.
+- A evitar: escribir una contraseña de ejemplo en una vista previa: `SourceSecurityTest` la marca como credencial (con razón).
+- A recordar: `wherever://canje/{codigo}` no es un enlace de la app, es el texto del QR de canje; el filtro `wherever://` del manifiesto solo servía para los dos correos.

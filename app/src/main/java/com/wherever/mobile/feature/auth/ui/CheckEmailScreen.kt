@@ -11,11 +11,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardActions
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Email
 import androidx.compose.material3.Icon
@@ -31,7 +28,6 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.input.ImeAction
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -41,31 +37,31 @@ import com.wherever.mobile.core.designsystem.BackCircleButton
 import com.wherever.mobile.core.designsystem.ErrorBanner
 import com.wherever.mobile.core.designsystem.FormScreen
 import com.wherever.mobile.core.designsystem.InfoBanner
-import com.wherever.mobile.core.designsystem.LabeledTextField
 import com.wherever.mobile.core.designsystem.Mint
 import com.wherever.mobile.core.designsystem.Sizes
 import com.wherever.mobile.core.designsystem.Spacing
-import com.wherever.mobile.core.designsystem.SurfaceCard
 import com.wherever.mobile.core.designsystem.WhereverOutlinedButton
 import com.wherever.mobile.core.designsystem.WhereverPrimaryButton
 import com.wherever.mobile.core.designsystem.WhereverTextLink
 import com.wherever.mobile.core.designsystem.WhereverTheme
-import com.wherever.mobile.core.ui.formatCountdown
-import com.wherever.mobile.feature.auth.domain.EmailLink
+import com.wherever.mobile.core.designsystem.rememberFormSubmit
+import com.wherever.mobile.core.ui.UiText
 
-/** 04_RevisaCorreo */
+/** 04_RevisaCorreo (specs/nv-58): verificar el correo con el código de 6 dígitos. */
 @Composable
-fun CheckEmailRoute(onBack: () -> Unit, onLink: (EmailLink) -> Unit, viewModel: CheckEmailViewModel = hiltViewModel()) {
+fun CheckEmailRoute(onBack: () -> Unit, onVerified: () -> Unit, viewModel: CheckEmailViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
-    LaunchedEffect(viewModel) { viewModel.links.collect(onLink) }
+    LaunchedEffect(viewModel) { viewModel.verified.collect { onVerified() } }
     CheckEmailContent(
         state,
-        onResend = viewModel::resend,
-        onOpenMail = { openMailApp(context) },
-        onBack = onBack,
-        onLinkChange = viewModel::onLinkChange,
-        onOpenLink = viewModel::openPastedLink
+        CheckEmailActions(
+            onCodeChange = viewModel::onCodeChange,
+            onVerify = viewModel::verify,
+            onResend = viewModel::resend,
+            onOpenMail = { openMailApp(context) },
+            onBack = onBack
+        )
     )
 }
 
@@ -81,38 +77,41 @@ private fun openMailApp(context: Context) {
     }
 }
 
+internal data class CheckEmailActions(
+    val onCodeChange: (String) -> Unit = {},
+    val onVerify: () -> Unit = {},
+    val onResend: () -> Unit = {},
+    val onOpenMail: () -> Unit = {},
+    val onBack: () -> Unit = {}
+)
+
 @Composable
-private fun CheckEmailContent(
-    state: CheckEmailUiState,
-    onResend: () -> Unit,
-    onOpenMail: () -> Unit,
-    onBack: () -> Unit,
-    onLinkChange: (String) -> Unit = {},
-    onOpenLink: () -> Unit = {}
-) {
+internal fun CheckEmailContent(state: CheckEmailUiState, actions: CheckEmailActions) {
+    val verify = rememberFormSubmit(actions.onVerify)
     FormScreen(
         footer = {
             WhereverPrimaryButton(
+                text = stringResource(R.string.check_email_verify),
+                onClick = verify,
+                enabled = state.canVerify,
+                loading = state.verifying,
+                tag = "check_email_verify"
+            )
+            WhereverOutlinedButton(
                 text = stringResource(R.string.check_email_open),
-                onClick = onOpenMail,
-                icon = Icons.Outlined.Email,
+                onClick = actions.onOpenMail,
+                modifier = Modifier.fillMaxWidth(),
                 tag = "check_email_open"
             )
             WhereverTextLink(
-                text = if (state.canResend) {
-                    stringResource(R.string.check_email_resend)
-                } else {
-                    stringResource(R.string.check_email_resend_in, formatCountdown(state.secondsLeft))
-                },
-                onClick = onResend,
+                text = resendLabel(state.secondsLeft),
+                onClick = actions.onResend,
+                modifier = Modifier.testTag("check_email_resend"),
                 enabled = state.canResend
             )
-            if (state.mode == CheckEmailMode.RECOVERY) {
-                WhereverTextLink(stringResource(R.string.check_email_other), onBack)
-            }
         }
     ) {
-        BackCircleButton(onClick = onBack)
+        BackCircleButton(onClick = actions.onBack)
         Spacer(Modifier.height(Spacing.L))
         Column(
             modifier = Modifier.fillMaxWidth(),
@@ -135,13 +134,7 @@ private fun CheckEmailContent(
             }
             Text(text = stringResource(R.string.check_email_title), style = MaterialTheme.typography.headlineLarge)
             Text(
-                text = stringResource(
-                    if (state.mode == CheckEmailMode.RECOVERY) {
-                        R.string.check_email_body_recovery
-                    } else {
-                        R.string.check_email_body_verification
-                    }
-                ),
+                text = stringResource(R.string.check_email_body_verification),
                 style = MaterialTheme.typography.bodyLarge,
                 textAlign = TextAlign.Center,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -151,52 +144,18 @@ private fun CheckEmailContent(
                 style = MaterialTheme.typography.titleMedium,
                 modifier = Modifier.testTag("check_email_address")
             )
-            Text(
-                text = stringResource(
-                    if (state.mode == CheckEmailMode.RECOVERY) {
-                        R.string.check_email_expires_recovery
-                    } else {
-                        R.string.check_email_expires_verification
-                    }
-                ),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
         }
-        SurfaceCard {
-            Text(
-                text = stringResource(R.string.check_email_help),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.padding(Spacing.L)
-            )
-        }
-        PastedLinkField(state, onLinkChange, onOpenLink)
-        if (state.resent) InfoBanner(stringResource(R.string.check_email_resent))
-        state.error?.let { ErrorBanner(it.asString()) }
-    }
-}
-
-/** Si el enlace abre en el navegador (o en otro teléfono), se pega aquí (nv-08, D11). */
-@Composable
-private fun PastedLinkField(state: CheckEmailUiState, onLinkChange: (String) -> Unit, onOpenLink: () -> Unit) {
-    LabeledTextField(
-        label = stringResource(R.string.check_email_link_label),
-        value = state.pastedLink,
-        onValueChange = onLinkChange,
-        error = state.linkError?.asString(),
-        supporting = stringResource(R.string.check_email_link_help),
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Uri, imeAction = ImeAction.Go),
-        keyboardActions = KeyboardActions(onGo = { onOpenLink() }),
-        tag = "check_email_link"
-    )
-    if (state.pastedLink.isNotBlank()) {
-        WhereverOutlinedButton(
-            text = stringResource(R.string.check_email_link_open),
-            onClick = onOpenLink,
-            modifier = Modifier.fillMaxWidth(),
-            tag = "check_email_link_open"
+        CodeField(
+            value = state.code,
+            onValueChange = actions.onCodeChange,
+            error = state.codeError?.asString(),
+            tag = "check_email_code",
+            imeAction = ImeAction.Done,
+            onDone = { if (state.canVerify) verify() }
         )
+        if (state.verified) InfoBanner(stringResource(R.string.check_email_verified))
+        if (state.resent) InfoBanner(stringResource(R.string.code_resent))
+        state.error?.let { ErrorBanner(it.asString()) }
     }
 }
 
@@ -204,7 +163,16 @@ private fun PastedLinkField(state: CheckEmailUiState, onLinkChange: (String) -> 
 @Preview(uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 internal fun CheckEmailPreview() {
+    WhereverTheme { CheckEmailContent(CheckEmailUiState("tu•••@ejemplo.com", code = "1234"), CheckEmailActions()) }
+}
+
+@Preview
+@Composable
+internal fun CheckEmailCodeErrorPreview() {
     WhereverTheme {
-        CheckEmailContent(CheckEmailUiState(CheckEmailMode.RECOVERY, "tu•••@ejemplo.com", secondsLeft = 45), {}, {}, {})
+        CheckEmailContent(
+            CheckEmailUiState("tu•••@ejemplo.com", codeError = UiText.Res(R.string.code_invalid), secondsLeft = 45),
+            CheckEmailActions()
+        )
     }
 }

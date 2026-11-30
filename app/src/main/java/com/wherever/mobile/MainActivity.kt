@@ -41,7 +41,6 @@ class MainActivity : FragmentActivity() {
         // Tocar un push abre esta actividad con `data` como extras (specs/nv-46).
         if (savedInstanceState == null) {
             openPush(intent)
-            viewModel.onLinkOpened(intent?.dataString)
         }
         enableEdgeToEdge()
         setContent {
@@ -58,7 +57,7 @@ class MainActivity : FragmentActivity() {
                 val integrityState by integrity.state.collectAsStateWithLifecycle()
                 val locked by appLock.locked.collectAsStateWithLifecycle()
                 Box(Modifier.fillMaxSize()) {
-                    start?.let { WhereverNavHost(it, viewModel.events, viewModel.pushes, viewModel.links) }
+                    start?.let { WhereverNavHost(it, viewModel.events, viewModel.pushes) }
                     InAppPushBanner(banner, viewModel::onBannerOpen, viewModel::onBannerLater)
                     // 89_SinConexion, mantenimiento y versión mínima (specs/nv-16) quedan sobre todo lo demás.
                     AppStatusOverlay(appStatus, status::retry, status::dismiss)
@@ -88,7 +87,6 @@ class MainActivity : FragmentActivity() {
         super.onNewIntent(intent)
         setIntent(intent)
         openPush(intent)
-        viewModel.onLinkOpened(intent.dataString)
     }
 
     private fun openPush(intent: Intent?) {
