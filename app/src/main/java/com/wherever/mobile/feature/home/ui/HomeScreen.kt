@@ -43,6 +43,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
@@ -457,7 +458,12 @@ private fun PopularPlanCard(plan: PopularPlan, onCopy: () -> Unit) {
             Column(modifier = Modifier.weight(1f)) {
                 Text(plan.name, style = MaterialTheme.typography.titleSmall)
                 Text(
-                    stringResource(R.string.home_popular_detail, plan.stops.size, plan.costPerPerson, plan.copies),
+                    stringResource(
+                        R.string.home_popular_detail,
+                        pluralStringResource(R.plurals.plan_stops_count, plan.stops.size, plan.stops.size),
+                        plan.costPerPerson,
+                        pluralStringResource(R.plurals.home_popular_copies, plan.copies, plan.copies)
+                    ),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
