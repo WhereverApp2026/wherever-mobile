@@ -16,6 +16,7 @@ import com.wherever.mobile.feature.feed.domain.ReactionTab
 import com.wherever.mobile.feature.feed.domain.Reactions
 import com.wherever.mobile.feature.feed.domain.StoryMoment
 import com.wherever.mobile.feature.feed.domain.StoryPerson
+import com.wherever.mobile.testing.FakeFriendsRepository
 import com.wherever.mobile.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -85,7 +86,9 @@ class MomentSocialViewModelsTest {
 
     private val social = FakeMomentSocial()
 
-    private fun vm() = MomentSocialViewModel(SavedStateHandle(mapOf("id" to "m1")), social)
+    private val friends = FakeFriendsRepository()
+
+    private fun vm() = MomentSocialViewModel(SavedStateHandle(mapOf("id" to "m1")), social, friends)
 
     @Test
     fun `sabe si yo di me gusta y lo quita al instante`() = runTest {
@@ -212,5 +215,52 @@ class MomentSocialViewModelsTest {
         val row = StoriesViewModel(social)
         advanceUntilIdle()
         assertEquals(listOf("u1", "u2"), row.state.value.people.map { it.authorId })
+    }
+
+    @Test
+    fun `agregar desde reacciones manda la solicitud una vez y la fila pasa a pendiente`() = runTest {
+        social.reactions = Reactions(
+            2,
+            2,
+            0,
+            listOf(
+                ReactionPerson("u3", "QA C", null, null, "ninguna", 1, liked = true, going = false),
+                ReactionPerson("u2", "QA B", null, null, "amigo", 0, liked = true, going = false)
+            )
+        )
+        val vm = vm()
+        vm.openReactions(ReactionTab.ALL)
+        advanceUntilIdle()
+        val people = vm.state.value.sheet?.data?.people.orEmpty()
+        assertTrue(people.first { it.id == "u3" }.canAdd)
+        assertFalse(people.first { it.id == "u2" }.canAdd)
+
+        vm.requestFriend("u3")
+        vm.requestFriend("u3")
+        vm.requestFriend("u2")
+        advanceUntilIdle()
+        assertEquals(listOf("request:u3"), friends.calls)
+        val sent = vm.state.value.sheet?.data?.people?.first { it.id == "u3" }
+        assertTrue(sent?.requestSent == true)
+        assertTrue(vm.state.value.sheet?.requesting.orEmpty().isEmpty())
+    }
+
+    @Test
+    fun `si la solicitud falla la fila sigue en agregar y se avisa`() = runTest {
+        social.reactions = Reactions(
+            1,
+            1,
+            0,
+            listOf(ReactionPerson("u3", "QA C", null, null, "ninguna", 0, liked = true, going = false))
+        )
+        friends.requestResult = Result.Failure(AppError.Network)
+        val vm = vm()
+        vm.openReactions(ReactionTab.ALL)
+        advanceUntilIdle()
+
+        vm.requestFriend("u3")
+        advanceUntilIdle()
+        assertTrue(vm.state.value.sheet?.data?.people?.single()?.canAdd == true)
+        assertTrue(vm.state.value.error != null)
     }
 }

@@ -181,13 +181,13 @@ internal fun ReactionsContent(sheet: ReactionsSheet, actions: MomentSocialAction
                 stringResource(R.string.reactions_empty),
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
-            else -> totals.people.forEach { ReactionRow(it, actions) }
+            else -> totals.people.forEach { ReactionRow(it, it.id in sheet.requesting, actions) }
         }
     }
 }
 
 @Composable
-private fun ReactionRow(person: ReactionPerson, actions: MomentSocialActions) {
+private fun ReactionRow(person: ReactionPerson, requesting: Boolean, actions: MomentSocialActions) {
     Row(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(Spacing.M),
@@ -207,8 +207,22 @@ private fun ReactionRow(person: ReactionPerson, actions: MomentSocialActions) {
                 )
             }
         }
-        if (!person.isMe) {
-            WhereverTextLink(stringResource(R.string.reactions_see_profile), { actions.onPerson(person.id) })
+        // Figma 13_Reacciones: «Agregar» a quien no es amigo y «Pendiente» si ya le mandé solicitud.
+        when {
+            person.isMe -> Unit
+            person.requestSent -> Text(
+                stringResource(R.string.reactions_pending),
+                style = MaterialTheme.typography.labelLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.testTag("reaction_pending_${person.id}")
+            )
+            person.canAdd -> WhereverTextLink(
+                stringResource(R.string.friends_add),
+                { actions.onAddFriend(person.id) },
+                enabled = !requesting,
+                modifier = Modifier.testTag("reaction_add_${person.id}")
+            )
+            else -> WhereverTextLink(stringResource(R.string.reactions_see_profile), { actions.onPerson(person.id) })
         }
     }
 }

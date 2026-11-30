@@ -45,6 +45,17 @@ data class ReactionPerson(
     val going: Boolean
 ) {
     val isMe: Boolean get() = relation == "yo"
+
+    /** Sin amistad ni solicitud: 13_Reacciones ofrece «Agregar». */
+    val canAdd: Boolean get() = relation == RELATION_NONE
+
+    /** Ya le mandé solicitud: `Reacciones · solicitud enviada` muestra «Pendiente». */
+    val requestSent: Boolean get() = relation == RELATION_SENT
+
+    companion object {
+        const val RELATION_NONE = "ninguna"
+        const val RELATION_SENT = "solicitud_enviada"
+    }
 }
 
 data class Reactions(val all: Int, val likes: Int, val going: Int, val people: List<ReactionPerson>) {
