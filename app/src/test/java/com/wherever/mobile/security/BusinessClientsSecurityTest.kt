@@ -39,7 +39,7 @@ class BusinessClientsSecurityTest {
         server.enqueue(
             MockResponse.Builder().code(200).body(
                 """{"fecha":"2026-10-17","items":[{"id":"r1","codigo":"WH-1","fecha_hora":"2026-10-17T23:00:00Z",
-                "cliente":"$CLIENT","personas":2,"anticipo":0,"estado":"confirmada","version":1}]}"""
+                "cliente":"$CLIENT","personas":2,"anticipo":{"monto_centavos":0,"tipo":"fijo"},"estado":"confirmada","version":1}]}"""
             ).build()
         )
 

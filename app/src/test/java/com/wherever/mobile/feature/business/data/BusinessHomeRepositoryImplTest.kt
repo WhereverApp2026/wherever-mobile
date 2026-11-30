@@ -36,9 +36,10 @@ class BusinessHomeRepositoryImplTest {
     }
     private lateinit var repository: BusinessHomeRepositoryImpl
 
+    /** Como la manda la API: `anticipo` es `{monto_centavos, tipo}` (`AgendaItem` del backend; nv-62). */
     private val reservationJson = """
         {"id":"r1","codigo":"WH-4821","fecha_hora":"2026-10-17T23:00:00Z","cliente":"Mariana G.",
-        "personas":2,"anticipo":7400,"estado":"confirmada","version":3}
+        "personas":2,"anticipo":{"monto_centavos":7400,"tipo":"fijo"},"estado":"confirmada","version":3}
     """.trimIndent()
 
     @Before
