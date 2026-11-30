@@ -12,7 +12,7 @@
 
 Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código en `main` y solo falta probar contra staging (suma rápido al %), luego lo que falta construir. Una línea = una tarea = una rama y un PR.
 
-### 1. Negocios/Sello (0/27 en `main`; 22/27 probadas el 2026-11-30, cuentan al fusionar los PR)
+### 1. Negocios/Sello (1/27 en `main`; 23/27 probadas el 2026-11-30, las otras 22 cuentan al fusionar los PR)
 - ✅ Resuelto (backend `0481d82`, 2026-11-25: el expediente usa el bucket privado; «Cafe Prueba QA» llegó a revisión el 2026-11-26). Antes: P1 · Backend (Osmar): arreglar el 503 «expediente no disponible» de `POST /negocios/{id}/documentos` en staging; bloquea enviar el alta a revisión y todo el Modo negocio. Según el contrato, ese 503 sale «sin `DATA_KEYS` o sin bucket»: es configuración de staging, no código.
 - Cómo probar el alta en staging (Osmar, 2026-11-25):
   - **409 `alta_cerrada`:** solo se suben documentos a un negocio en `borrador` o `rechazado`. Con uno ya aprobado (p. ej. «Restaurante Cafe Madero» de la cuenta QA) siempre da 409: hay que crear un alta nueva.
@@ -29,7 +29,7 @@ Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código 
 - P3 · Confirmación manual de reservas: la API la soporta (`confirmacion: manual`), pero ninguna pantalla deja elegirla; nv-61 guarda `automatica` (D-61b).
 - P3 · `groups/ui/MeetingPointViewModel.kt` manda la hora con `OffsetDateTime.toString()`, que omite los segundos en cero (el mismo 422 de nv-60). Área de Diego.
 - P1 · Backend/Jorge: tras crear el negocio la API manda `requiere_refresh: true` (agrega el rol `comerciante`), pero la app no renueva el token y `TokenRefreshAuthenticator` solo actúa ante 401; las rutas del dueño dan 403. Arreglo en `core/network`: Issue #78 (asignado a Jorge; ver `specs/nv-57` No-alcance).
-- P3 · Probar 34_Sello con «Restaurante Cafe Madero», que ya tiene Sello en staging (#43).
+- ✅ 34_Sello probado el 2026-11-30 desde la ficha de Restaurante Cafe Madero (#43).
 - P3 · Marcar en las specs nv-34, nv-35 y nv-37 los frames ya construidos (las casillas siguen sin marcar).
 
 ### 2. Social (32/40)
