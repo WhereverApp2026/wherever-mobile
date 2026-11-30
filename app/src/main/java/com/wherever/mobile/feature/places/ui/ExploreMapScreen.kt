@@ -346,15 +346,17 @@ private fun rememberMeIcon(color: Color): Drawable {
     val ring = with(density) { Sizes.IconM.roundToPx() }
     val dot = with(density) { Sizes.IconXS.roundToPx() }
     return remember(color, halo, ring, dot) {
-        fun circle(argb: Int) = GradientDrawable().apply {
+        // osmdroid dibuja el marcador con el tamaño propio del ícono: sin `setSize` mide -1 y no se ve.
+        fun circle(argb: Int, size: Int) = GradientDrawable().apply {
             shape = GradientDrawable.OVAL
             setColor(argb)
+            setSize(size, size)
         }
         LayerDrawable(
             arrayOf(
-                circle(color.copy(alpha = ME_HALO_ALPHA).toArgb()),
-                circle(Color.White.toArgb()),
-                circle(color.toArgb())
+                circle(color.copy(alpha = ME_HALO_ALPHA).toArgb(), halo),
+                circle(Color.White.toArgb(), ring),
+                circle(color.toArgb(), dot)
             )
         ).apply {
             setLayerInset(1, (halo - ring) / 2, (halo - ring) / 2, (halo - ring) / 2, (halo - ring) / 2)
