@@ -57,4 +57,4 @@ Un PR: "fix(nv-63): Panel de negocio con varios negocios". Ver `plan.md`, `task.
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador (Borre, 2026-11-30), pendiente de Osmar.
+**Estado:** Borrador con evidencia (Borre, 2026-11-30): en el Samsung, el selector se ve completo y el Panel cambia bien entre «Cafe Prueba QA» y «Restaurante Cafe Madero». Pendiente de Osmar.
