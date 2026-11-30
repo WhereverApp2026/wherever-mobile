@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -143,9 +144,16 @@ internal fun BusinessPanelContent(
     }
 }
 
+/**
+ * Un chip por negocio. Se desplaza a lo ancho: en una fila fija, un nombre largo dejaba al otro chip en una
+ * columna angosta, con el texto letra por letra, y empujaba el Panel fuera de la pantalla (specs/nv-63).
+ */
 @Composable
 private fun BusinessSelector(header: BusinessHeader) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.S), modifier = Modifier.testTag("business_selector")) {
+    Row(
+        horizontalArrangement = Arrangement.spacedBy(Spacing.S),
+        modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).testTag("business_selector")
+    ) {
         header.choices.forEach { choice ->
             SelectChip(
                 text = choice.name,
@@ -482,4 +490,18 @@ internal fun BusinessPanelEmptyWeekPreview() {
         }
     )
     WhereverTheme { BusinessPanelContent(state, sampleHeader, {}, {}, {}) }
+}
+
+/** 48_NegPanel con dos negocios de nombre largo: el selector se desplaza y no aplasta al segundo (specs/nv-63). */
+@Preview
+@Composable
+internal fun BusinessPanelTwoBusinessesPreview() {
+    val header = BusinessHeader(
+        listOf(
+            BusinessChoice("n1", "Café Raíz Cocina de Temporada y Panadería", null),
+            BusinessChoice("n2", "Restaurante Cafe Madero", null)
+        ),
+        "n1"
+    ) {}
+    WhereverTheme { BusinessPanelContent(samplePanelState(), header, {}, {}, {}) }
 }
