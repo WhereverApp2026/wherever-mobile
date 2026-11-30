@@ -33,7 +33,7 @@ kover = "0.9.11"
 googleServices = "4.6.0"
 firebaseBom = "35.2.0"
 # QR del código de amigo (excepción de stack en specs/nv-20 §2.5).
-zxing = "3.5.3"
+zxing = "3.5.4"
 zxingAndroidEmbedded = "4.3.0"
 # Seguridad (excepciones E-05 y E-06 de la constitución, 2026-11-23).
 biometric = "1.1.0"
