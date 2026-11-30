@@ -431,6 +431,16 @@
 - A evitar: fijar números esperados en una prueba con una estimación mental (las teselas de Cafe Madero estaban mal); calcularlos antes con una herramienta.
 - A evitar: agregar una cadena sin buscar si ya existe (`map_attribution` ya estaba en Explorar); `check_strings.sh` marca duplicados y el segundo `sed` borra el que no es.
 
+- Estado (2026-11-29): Social probado contra staging en el Samsung SM-A346M (Diego): 25_MiCodigo (escanear), 42_Compartir, `ChatAmigo · *`, las dos variantes de GrupoChat y 47_PuntoMedio → 110/162 (67,9 %). En Social solo faltan 07_EncuentraAmigos y su variante (agenda real, #17).
+- Estado (2026-11-29, noche): Planes probado contra staging: 13_Mapa, 14_MapaFull, `Plan · *` y `Vaca · todos pagaron` → 114/162 (70,4 %). Generando 4/4 sigue abierto: staging solo tiene negocios en Tula y la generación usa la ubicación del teléfono.
+- Estado (2026-11-29, noche): Detalle de lugar probado contra staging: `Detalle · *` con reserva y 27_Cancelar → 116/162 (71,6 %). 38_CambiarHora funciona pero no sigue el frame (no se cuenta).
+- A evitar: cambiar o cancelar reservas de una cuenta QA que no creaste en la prueba: pueden ser de otra persona del equipo. Crear una propia y cancelarla al terminar.
+- Hallazgo (2026-11-29, Inicio/Feed): staging no le manda `plan_id` de un momento a quien no es su autor (ni con plan público ni confirmado en el grupo): bloquea 29_PlanAmigo y 14_MeApunto. 13_Reacciones ignora `relacion` (siempre «Ver perfil»). Publicar un momento de prueba por API: subida → S3 → confirmar → `POST /postales` (202) → `GET /postales` → `POST /momentos`; los planes nacen `privado` y `visibilidad` solo acepta `privado` o `publico` con `If-Match`.
+- A recordar: para probar Generando con la ubicación del teléfono, pedir permiso a quien lo presta, usar «Solo esta vez» y cerrar la app al terminar (el permiso se revoca).
+- A recordar: la URL de staging que vale es la de CloudFront (`wherever.stagingApiBaseUrl` en `gradle.properties`); un `API_BASE_URL` viejo en `local.properties` (sslip.io) ya no responde y la app dice «No se pudo establecer una conexión segura».
+- A recordar: la app de prueba se instala como `com.wherever.mobile.qa` con un init script fuera del repo (`applicationIdSuffix ".qa"` y, si hace falta, `API_BASE_URL` de staging en `afterEvaluate`). El login tiene `FLAG_SECURE`: la captura sale negra; se maneja con `uiautomator dump`.
+- A evitar: escribir con `adb shell input text` sin revisar el árbol: si el teclado mueve el campo, el texto cae en el campo anterior. Escribir un campo, revisar con `uiautomator dump` y seguir.
+
 ## Pendientes de decidir
 - Numeración única de pantallas: los frames repiten números con pantallas sin relación (D23).
 - Proveedor de mapa y de catálogo de lugares: licencias (D25).
@@ -455,6 +465,19 @@
 - Corrección: este equipo sí tiene el SDK 37 (`platforms/android-37.0`, instalado el 2026-11-04); la nota de arriba («este equipo no tiene Android SDK 37») quedó vieja. El proyecto sigue en 36 por decisión del equipo hasta que todos los equipos y la CI lo tengan; subir a 37 con AGP y coil (#63, #65, #8–#12) es de Jorge.
 - Corrección: el 503 «expediente no disponible» del alta se arregló en el backend (`0481d82`, 2026-11-25).
 - A evitar: fusionar #65 (AGP 9.5.2) o #63 (coil 3.6.3) sueltos aunque estén aprobados: sus checks verdes son del 2026-11-23 y la decisión vigente es subirlos junto con el SDK 37.
+
+## Refresco de ChatAmigo y GrupoChat (2026-11-29, Diego)
+- Hallazgo (prueba en teléfono): la tarjeta de invitación de ChatAmigo solo pasaba a «se unió» al reabrir el chat, y el encabezado de GrupoChat no mostraba el nombre nuevo al volver de 46_Grupo.
+- Decisión: el sondeo de ChatAmigo vuelve a pedir la primera página mientras haya invitaciones enviadas a la vista; GrupoChat vuelve a leer el grupo al reanudar el sondeo. Probado en el Samsung SM-A346M contra staging.
+- A evitar: una prueba con un bucle de sondeo (`while (isActive) { delay }`) que falla antes de `stopPolling()` deja `runTest` girando para siempre y Gradle no termina. Parar el sondeo en `finally` y correr Gradle con `timeout`.
+
+## 13_Reacciones con Agregar y Pendiente (2026-11-30, Diego)
+- Hallazgo: la hoja de reacciones ignoraba `relacion` de `GET /momentos/{id}/reacciones` y siempre decía «Ver perfil».
+- Decisión: sin relación → «Agregar» (`FriendsRepository.request`, un solo envío por persona) y la fila pasa a «Pendiente»; `solicitud_enviada` → «Pendiente»; amigos y solicitudes recibidas siguen con «Ver perfil». Probado en el Samsung SM-A346M contra staging → 117/162 (72,2 %).
+
+## Cupones de monto y regalo (2026-11-30, Diego)
+- Estado: `DetCupon · $50 en tu consumo` y `DetCupon · Postre de cortesía` probados contra staging → Otros 6/6, 119/162 (73,5 %).
+- A recordar: QA A es dueña de Restaurante Cafe Madero (aprobado): puede crear cupones de cualquier tipo con `POST /negocios/{id}/cupones` y QA B guardarlos con `POST /cupones/{id}/guardar`. «Mostrar código» genera un canje de 5 min: no tocarlo si no se va a probar el canje.
 
 ## nv-58 códigos de 6 dígitos del correo (2026-11-27, Borre)
 - Estado: spec en borrador en `feat/nv-58-codigos-correo`, sin código. El backend cambió los dos enlaces del correo por códigos de 6 dígitos (nv-91 verificar, 2026-11-25; nv-94 restablecer, 2026-11-27) y los dos ya están en staging: hoy la app no puede verificar el correo ni restablecer la contraseña.

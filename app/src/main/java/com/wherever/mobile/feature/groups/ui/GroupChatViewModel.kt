@@ -139,12 +139,20 @@ class GroupChatViewModel @Inject constructor(
     fun startPolling() {
         if (polling?.isActive == true) return
         polling = viewModelScope.launch {
+            // Al volver (p. ej. de 46_Grupo tras renombrarlo) se vuelve a leer el grupo para el encabezado.
+            if (state.value.group != null) refreshGroup()
             while (isActive) {
                 delay(POLL_MILLIS)
                 if (state.value.group != null && groups.pollNew(groupId) is Result.Success) {
                     mutableState.update { it.copy(offline = false) }
                 }
             }
+        }
+    }
+
+    private suspend fun refreshGroup() {
+        (groups.group(groupId) as? Result.Success)?.let { result ->
+            mutableState.update { it.copy(group = result.data) }
         }
     }
 
