@@ -6,7 +6,7 @@
 
 ## % real
 
-**116 de 162 = 71,6 %** con la API real (2026-11-29, Social, Planes y Detalle probados contra staging). Tabla por área en `docs/avance.md`.
+**119 de 162 = 73,5 %** con la API real (2026-11-30, Social, Planes, Detalle, Reacciones y Cupones probados contra staging). Tabla por área en `docs/avance.md`.
 
 ## Lo que falta, por área (2026-11-25, para repartir)
 
@@ -48,15 +48,15 @@ Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código 
 - ✅ nv-21: `Detalle · *` con reserva probada contra staging (#33).
 - ✅ nv-21 D-21a (`feat/portada-mapa`, 2026-11-26): sin foto, la tarjeta y la ficha muestran el mapa de OSM de la ubicación real. Staging no tiene fotos de negocios (`foto_portada` vacía, `fotos: []`); las sube el dueño desde 87_NegGaleria (cuenta Prueba QA para Cafe Madero).
 
-### 5. Inicio/Feed (9/15)
+### 5. Inicio/Feed (10/15)
 - P1 · Backend: `GET /momentos/feed` y `GET /momentos/{id}` mandan `plan_id: null` a quien no es autor, aunque el plan sea público y la persona esté confirmada en su grupo (2026-11-29, `docs/pruebas-telefono.md` #34). Bloquea 29_PlanAmigo, `PlanAmigo · *` y 14_MeApunto.
-- P2 · 13_Reacciones: usar `relacion` de `GET /momentos/{id}/reacciones` para mostrar «Agregar» (sin relación) y «Pendiente» (`solicitud_enviada`); hoy siempre dice «Ver perfil». Destraba `Reacciones · solicitud enviada`.
+- ✅ 13_Reacciones: «Agregar» y «Pendiente» según `relacion` (#98); `Reacciones · solicitud enviada` probada contra staging (2026-11-30).
 - P3 · 16_Historia: lugar verificado, título, Hacer mi versión, responder y corazón del frame (destraba `Historia · *`).
 - P2 · 15_Crear: las 3 opciones que dicen «Próximamente».
 - P3 · 10_Inicio: corazón de favoritos y paradas en las tarjetas (falta que la API del feed los mande).
 
-### 6. Otros (1/6)
-- ✅ nv-29 Cupones: 29_Cupones, 47_DetCupon y `DetCupon · *` probados en teléfono contra staging con la cuenta QA B (2026-11-26, `docs/pruebas-telefono.md` #26). PR #75. Las variantes de monto y regalo no tienen cupón en staging: se ven en las capturas de Roborazzi.
+### 6. Otros (6/6)
+- ✅ nv-29 Cupones: 29_Cupones, 47_DetCupon y `DetCupon · *` probados en teléfono contra staging con la cuenta QA B (2026-11-26, `docs/pruebas-telefono.md` #26). PR #75. Las variantes de monto y regalo, con cupones creados en Cafe Madero, también (2026-11-30, #35).
 
 ### 7. Técnico (no suma frames)
 - Subir a SDK 37 + AGP 9.1 para poder integrar AGP 9.5.2 (#65), coil 3.6.3 (#63) y los PR #8–#12.

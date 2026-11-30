@@ -1709,6 +1709,7 @@
     <string name="reactions_empty">Nadie ha reaccionado todavía.</string>
     <string name="reactions_you">Tú</string>
     <string name="reactions_see_profile">Ver perfil</string>
+    <string name="reactions_pending">Pendiente</string>
     <string name="feed_counts">%1$s · %2$s</string>
     <!-- Historias (backend nv-84) -->
     <string name="stories_open">Ver las historias de %1$s</string>

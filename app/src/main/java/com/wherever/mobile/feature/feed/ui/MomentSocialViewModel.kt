@@ -11,8 +11,10 @@ import com.wherever.mobile.core.ui.toUiText
 import com.wherever.mobile.feature.feed.domain.Comment
 import com.wherever.mobile.feature.feed.domain.CommentState
 import com.wherever.mobile.feature.feed.domain.MomentSocialRepository
+import com.wherever.mobile.feature.feed.domain.ReactionPerson
 import com.wherever.mobile.feature.feed.domain.ReactionTab
 import com.wherever.mobile.feature.feed.domain.Reactions
+import com.wherever.mobile.feature.friends.domain.FriendsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -30,7 +32,9 @@ data class ReactionsSheet(
     val tab: ReactionTab,
     val loading: Boolean = true,
     val data: Reactions? = null,
-    val error: UiText? = null
+    val error: UiText? = null,
+    /** Personas a las que se les está mandando solicitud (el segundo toque se ignora). */
+    val requesting: Set<String> = emptySet()
 )
 
 data class MomentSocialUiState(
@@ -59,7 +63,8 @@ data class MomentSocialUiState(
 @HiltViewModel
 class MomentSocialViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    private val social: MomentSocialRepository
+    private val social: MomentSocialRepository,
+    private val friends: FriendsRepository
 ) : ViewModel() {
     private val momentId: String = checkNotNull(savedStateHandle["id"])
     private val mutableState = MutableStateFlow(MomentSocialUiState())
@@ -204,8 +209,36 @@ class MomentSocialViewModel @Inject constructor(
 
     fun closeReactions() = mutableState.update { it.copy(sheet = null) }
 
+    /** «Agregar» en 13_Reacciones: manda la solicitud y la fila pasa a «Pendiente». */
+    fun requestFriend(personId: String) {
+        val sheet = state.value.sheet ?: return
+        val person = sheet.data?.people?.firstOrNull { it.id == personId } ?: return
+        if (!person.canAdd || personId in sheet.requesting) return
+        mutableState.update { it.copy(sheet = it.sheet?.copy(requesting = it.sheet.requesting + personId)) }
+        viewModelScope.launch {
+            val result = friends.request(personId)
+            mutableState.update { state ->
+                when (result) {
+                    is Result.Success -> state.copy(
+                        sheet = state.sheet?.withRelation(personId, ReactionPerson.RELATION_SENT)?.done(personId)
+                    )
+                    is Result.Failure -> state.copy(
+                        sheet = state.sheet?.done(personId),
+                        error = result.error.toUiText()
+                    )
+                }
+            }
+        }
+    }
+
     fun messageShown() = mutableState.update { it.copy(message = null) }
 }
+
+private fun ReactionsSheet.done(personId: String): ReactionsSheet = copy(requesting = requesting - personId)
+
+private fun ReactionsSheet.withRelation(personId: String, relation: String): ReactionsSheet = copy(
+    data = data?.copy(people = data.people.map { if (it.id == personId) it.copy(relation = relation) else it })
+)
 
 /** Un comentario nuevo va al final; una respuesta, dentro de su comentario. */
 internal fun List<Comment>.withComment(comment: Comment): List<Comment> {
@@ -227,5 +260,6 @@ data class MomentSocialActions(
     val onDelete: (Comment) -> Unit = {},
     val onMoreComments: () -> Unit = {},
     val onRetryComments: () -> Unit = {},
-    val onPerson: (String) -> Unit = {}
+    val onPerson: (String) -> Unit = {},
+    val onAddFriend: (String) -> Unit = {}
 )

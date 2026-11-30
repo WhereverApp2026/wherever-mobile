@@ -471,6 +471,14 @@
 - Decisión: el sondeo de ChatAmigo vuelve a pedir la primera página mientras haya invitaciones enviadas a la vista; GrupoChat vuelve a leer el grupo al reanudar el sondeo. Probado en el Samsung SM-A346M contra staging.
 - A evitar: una prueba con un bucle de sondeo (`while (isActive) { delay }`) que falla antes de `stopPolling()` deja `runTest` girando para siempre y Gradle no termina. Parar el sondeo en `finally` y correr Gradle con `timeout`.
 
+## 13_Reacciones con Agregar y Pendiente (2026-11-30, Diego)
+- Hallazgo: la hoja de reacciones ignoraba `relacion` de `GET /momentos/{id}/reacciones` y siempre decía «Ver perfil».
+- Decisión: sin relación → «Agregar» (`FriendsRepository.request`, un solo envío por persona) y la fila pasa a «Pendiente»; `solicitud_enviada` → «Pendiente»; amigos y solicitudes recibidas siguen con «Ver perfil». Probado en el Samsung SM-A346M contra staging → 117/162 (72,2 %).
+
+## Cupones de monto y regalo (2026-11-30, Diego)
+- Estado: `DetCupon · $50 en tu consumo` y `DetCupon · Postre de cortesía` probados contra staging → Otros 6/6, 119/162 (73,5 %).
+- A recordar: QA A es dueña de Restaurante Cafe Madero (aprobado): puede crear cupones de cualquier tipo con `POST /negocios/{id}/cupones` y QA B guardarlos con `POST /cupones/{id}/guardar`. «Mostrar código» genera un canje de 5 min: no tocarlo si no se va a probar el canje.
+
 ## nv-61 primera configuración de reservas (2026-11-30, Borre)
 - Hallazgo: un negocio recién aprobado no tiene `reservas_config`; «Horas y cupo» solo decía que no estaba configurado y «Recibir reservaciones» no tenía interruptor: desde la app nadie podía activar las reservas, y la disponibilidad pública salía `[]`.
 - Decisión: sin configuración, 55_NegHoras propone cupo 10 y turno de 60 min y el primer `PUT` las activa (D-61a, decisión del usuario) con anticipo 0, política flexible, confirmación automática y cambios permitidos (D-61b): el `PUT` exige la configuración completa. «Recibir reservaciones» muestra «Configurar».
