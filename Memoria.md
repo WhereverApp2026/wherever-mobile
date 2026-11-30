@@ -451,6 +451,11 @@
 - A evitar: encadenar `git push` detrás de un comando de pruebas sin mirar su salida: el 2026-11-28 se subió #77 con la suite local en rojo (5 capturas bloqueadas por el Control de aplicaciones de Windows y un check-in inestable). Leer el resultado antes de subir.
 - A recordar: en este equipo, Windows (Control de aplicaciones / Smart App Control) puede bloquear `libandroid_runtime.dll` de Robolectric: las capturas fallan en local con `UnsatisfiedLinkError` aunque en la CI pasen.
 
+## Correcciones de documentos (2026-11-28, Borre)
+- Corrección: este equipo sí tiene el SDK 37 (`platforms/android-37.0`, instalado el 2026-11-04); la nota de arriba («este equipo no tiene Android SDK 37») quedó vieja. El proyecto sigue en 36 por decisión del equipo hasta que todos los equipos y la CI lo tengan; subir a 37 con AGP y coil (#63, #65, #8–#12) es de Jorge.
+- Corrección: el 503 «expediente no disponible» del alta se arregló en el backend (`0481d82`, 2026-11-25).
+- A evitar: fusionar #65 (AGP 9.5.2) o #63 (coil 3.6.3) sueltos aunque estén aprobados: sus checks verdes son del 2026-11-23 y la decisión vigente es subirlos junto con el SDK 37.
+
 ## nv-58 códigos de 6 dígitos del correo (2026-11-27, Borre)
 - Estado: spec en borrador en `feat/nv-58-codigos-correo`, sin código. El backend cambió los dos enlaces del correo por códigos de 6 dígitos (nv-91 verificar, 2026-11-25; nv-94 restablecer, 2026-11-27) y los dos ya están en staging: hoy la app no puede verificar el correo ni restablecer la contraseña.
 - Decisión: una sola spec para los dos flujos, con un `CodeField` compartido; recuperar va directo a NuevaContrasena con el correo en la ruta; se quitan `EmailLink`, `PendingEmailLink`, VerificarCorreo y los hosts `restablecer`/`verificar` del manifiesto (el esquema `wherever://` se queda por `canje`).
