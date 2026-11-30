@@ -438,7 +438,12 @@
     <!-- Planes con IA (nv-48) -->
     <string name="tab_plans">Planes</string>
     <string name="home_popular">Planes populares de la semana</string>
-    <string name="home_popular_detail">%1$d paradas · $%2$d por persona · copiado %3$d veces</string>
+    <string name="home_popular_detail">%1$s · $%2$d por persona · %3$s</string>
+    <plurals name="home_popular_copies">
+        <item quantity="one">copiado %1$d vez</item>
+        <item quantity="many">copiado %1$d veces</item>
+        <item quantity="other">copiado %1$d veces</item>
+    </plurals>
     <string name="home_popular_copy">Copiar</string>
     <string name="plan_create_title">Armar un plan</string>
     <string name="plan_generate">Armar mi plan</string>
@@ -537,7 +542,16 @@
     <string name="plan_hours">%1$d h</string>
     <string name="plan_hours_minutes">%1$d h %2$d</string>
     <string name="plan_free">Gratis</string>
-    <string name="plan_summary_stops">paradas</string>
+    <plurals name="plan_summary_stops">
+        <item quantity="one">parada</item>
+        <item quantity="many">paradas</item>
+        <item quantity="other">paradas</item>
+    </plurals>
+    <plurals name="plan_stops_count">
+        <item quantity="one">%1$d parada</item>
+        <item quantity="many">%1$d paradas</item>
+        <item quantity="other">%1$d paradas</item>
+    </plurals>
     <string name="plan_summary_total">en total</string>
     <string name="plan_summary_transfers">traslados</string>
     <string name="plan_summary_per_person">por persona</string>
@@ -576,7 +590,7 @@
     <string name="plans_saved">Guardados</string>
     <string name="plans_past">Pasados</string>
     <string name="plans_empty">Aquí aparecerán tus planes.</string>
-    <string name="plans_row_detail">%1$s · %2$d paradas · $%3$d por persona</string>
+    <string name="plans_row_detail">%1$s · %2$s · $%3$d por persona</string>
 
     <!-- Cuenta: contraseña, correo y mis datos (nv-51) -->
     <string name="account_password_title">Cambiar contraseña</string>
@@ -1693,6 +1707,7 @@
     <string name="reactions_empty">Nadie ha reaccionado todavía.</string>
     <string name="reactions_you">Tú</string>
     <string name="reactions_see_profile">Ver perfil</string>
+    <string name="reactions_pending">Pendiente</string>
     <string name="feed_counts">%1$s · %2$s</string>
     <!-- Historias (backend nv-84) -->
     <string name="stories_open">Ver las historias de %1$s</string>

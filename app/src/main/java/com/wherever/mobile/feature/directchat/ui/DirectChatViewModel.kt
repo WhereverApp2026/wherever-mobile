@@ -11,6 +11,7 @@ import com.wherever.mobile.core.ui.toUiText
 import com.wherever.mobile.feature.directchat.domain.Conversation
 import com.wherever.mobile.feature.directchat.domain.DirectChatRepository
 import com.wherever.mobile.feature.directchat.domain.DirectMessage
+import com.wherever.mobile.feature.directchat.domain.PlanInvite
 import com.wherever.mobile.feature.groups.domain.MessageStatus
 import com.wherever.mobile.feature.groups.ui.MAX_MESSAGE_LENGTH
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -156,6 +157,21 @@ class DirectChatViewModel @Inject constructor(
             mutableState.update { it.copy(messages = merge(it.messages, result)) }
             chats.markRead(conversation.id)
         }
+        refreshPendingInvites(conversation.id)
+    }
+
+    /**
+     * Una tarjeta de plan ya dibujada no vuelve en `newer`: mientras alguna invitación siga enviada se
+     * vuelve a pedir la primera página para que pase a «se unió» sin salir del chat.
+     */
+    private suspend fun refreshPendingInvites(conversationId: String) {
+        val waiting = state.value.messages.any {
+            it.status == MessageStatus.SENT &&
+                it.attachment?.invite == PlanInvite.SENT
+        }
+        if (!waiting) return
+        val page = (chats.messages(conversationId) as? Result.Success)?.data?.items ?: return
+        mutableState.update { it.copy(messages = merge(it.messages, page)) }
     }
 
     fun stopPolling() {
