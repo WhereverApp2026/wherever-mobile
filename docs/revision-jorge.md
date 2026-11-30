@@ -1,3 +1,23 @@
+# Revisión — 2026-11-30: Negocios probado en teléfono y arreglos nv-58 a nv-64 (Borre)
+
+> PR #84 (nv-58), #88 (nv-59), #99 (nv-60), #101 (nv-61), #102 (nv-62), #103 (nv-63) y #104 (nv-64). Probado en el Samsung SM-A315G contra staging con Prueba QA y Borre (`docs/pruebas-telefono.md` #38 a #42; las de nv-58, #36 y #37, están en #84).
+
+## Pendiente de ti
+- **D-58a** (#84): `CodeField` (código de 6 dígitos) sin maqueta en Figma, en `feature/auth/ui/EmailCode.kt` con `LabeledTextField`. ¿Se queda ahí o va a `core/designsystem`?
+- **D-58c** (#84): se quitan los enlaces del correo (`EmailLink`, `PendingEmailLink`, VerificarCorreo y el filtro `wherever://restablecer|verificar` del manifiesto). Toca `navigation/MainViewModel.kt`, `Routes.kt`, `WhereverNavHost.kt`, `MainActivity.kt` y `AndroidManifest.xml`, solo para quitar esos casos.
+- **D-64a** (#104): pantalla «QR del mostrador» sin maqueta, con los componentes de 25_MiCodigo, dentro de la navegación del modo negocio.
+- **«Ya llegué» sin plan:** hoy solo existe en las paradas de un plan (D-30b). Quien reserva directo no puede hacer check-in, y sin check-in no hay reseña ni postal del negocio. Propuesta: «Ya llegué» en la reserva del día y en 33_Detalle, que abra la misma pantalla de llegada sin plan (`POST /checkins` no exige `plan_id`). Falta maqueta y tu visto bueno.
+
+## Decisiones tomadas sin preguntarte
+- **D-61a** (#101, decisión del usuario): el primer guardado de «Horas y cupo» activa las reservas. **D-61b:** como el `PUT reservas-config` exige la configuración completa, la primera vez van anticipo fijo 0, política flexible, confirmación automática y cambios permitidos.
+- **nv-60** (#99): `TimeField` compartido para `HH:MM` (el teclado numérico de Samsung no trae «:»); se escriben dígitos y la app dibuja los dos puntos.
+- **nv-63** (#103): el selector de negocios del Panel se desplaza a lo ancho.
+
+## Bloqueos
+- Backend: `GET /negocios/mios` no devuelve `reservas_config` (wherever-backend#164). Hasta entonces «Recibir reservaciones» sigue en «Configurar» y guardar el cupo pisa la configuración con los valores de D-61b.
+
+---
+
 # Revisión — 2026-11-22: nv-30 El día del plan, parcial (Diego)
 
 > Rama `feat/nv-30-checkin` (sale de `feat/nv-24-plan-detail`, PR #57). Frames: `26_CheckinOk` (`190:1041`); `13_Mapa` (`120:3328`), `14_MapaFull` (`120:3502`), `15_Llegar` (`120:3808`) y `18_Navegando` (`188:216`) esperan D25. Revisor: Osmar.

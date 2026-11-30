@@ -1,6 +1,7 @@
 package com.wherever.mobile.security
 
 import com.wherever.mobile.navigation.CheckEmailRoute
+import com.wherever.mobile.navigation.NewPasswordRoute
 import com.wherever.mobile.navigation.TastesRoute
 import java.io.File
 import org.junit.Assert.assertEquals
@@ -71,9 +72,9 @@ class SourceSecurityTest {
 
     @Test
     fun `las rutas de navegacion no llevan tokens ni contrasenas`() {
-        val routeFields = listOf(CheckEmailRoute::class.java, TastesRoute::class.java)
+        val routeFields = listOf(CheckEmailRoute::class.java, NewPasswordRoute::class.java, TastesRoute::class.java)
             .flatMap { route -> route.declaredFields.filterNot { it.isSynthetic }.map { it.name.lowercase() } }
-        val sensitive = Regex("token|password|contrasena|refresh|secret")
+        val sensitive = Regex("token|password|contrasena|refresh|secret|code|codigo")
         assertTrue(routeFields.isNotEmpty())
         assertEquals(emptyList<String>(), routeFields.filter { sensitive.containsMatchIn(it) && it != "companion" })
         val routes = File("src/main/java/com/wherever/mobile/navigation/Routes.kt").readText()

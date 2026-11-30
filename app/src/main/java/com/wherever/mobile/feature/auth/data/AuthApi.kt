@@ -42,13 +42,14 @@ data class RecoverRequestDto(@SerialName("correo") val email: String)
 
 @Serializable
 data class ResetPasswordRequestDto(
-    @SerialName("token") val token: String,
+    @SerialName("correo") val email: String,
+    @SerialName("codigo") val code: String,
     @SerialName("password_nuevo") val newPassword: String,
     @SerialName("dispositivo") val device: DeviceDto
 )
 
 @Serializable
-data class EmailTokenRequestDto(@SerialName("token") val token: String)
+data class EmailCodeRequestDto(@SerialName("codigo") val code: String)
 
 @Serializable
 data class EmailAvailabilityDto(@SerialName("disponible") val available: Boolean)
@@ -83,7 +84,7 @@ interface AuthApi {
     suspend fun resetPassword(@Body body: ResetPasswordRequestDto): AuthTokensDto
 
     @POST("auth/verificar-correo")
-    suspend fun verifyEmail(@Body body: EmailTokenRequestDto)
+    suspend fun verifyEmail(@Body body: EmailCodeRequestDto)
 
     @POST("auth/reenviar-verificacion")
     suspend fun resendVerification()

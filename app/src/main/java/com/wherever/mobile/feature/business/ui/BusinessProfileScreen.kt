@@ -64,6 +64,7 @@ import com.wherever.mobile.core.designsystem.Spacing
 import com.wherever.mobile.core.designsystem.StatusPill
 import com.wherever.mobile.core.designsystem.SunsetTint
 import com.wherever.mobile.core.designsystem.SurfaceCard
+import com.wherever.mobile.core.designsystem.WhereverIcons
 import com.wherever.mobile.core.designsystem.WhereverShapes
 import com.wherever.mobile.core.designsystem.WhereverSnackbarHost
 import com.wherever.mobile.core.designsystem.WhereverTextLink
@@ -251,7 +252,15 @@ private fun ProfileRows(
         )
         Divider()
         ProfileRow(Icons.Outlined.DateRange, R.string.biz_profile_reservations, "biz_profile_reservations") {
-            profile.acceptsReservations?.let { accepts ->
+            val accepts = profile.acceptsReservations
+            if (accepts == null) {
+                // Sin `reservas_config` la API pide guardar primero cupo y turno (nv-61).
+                WhereverTextLink(
+                    text = stringResource(R.string.biz_profile_reservations_setup),
+                    onClick = navigation.onCapacity,
+                    modifier = Modifier.testTag("biz_profile_reservations_setup")
+                )
+            } else {
                 Switch(
                     checked = accepts,
                     onCheckedChange = actions.onAccepts,
@@ -266,6 +275,13 @@ private fun ProfileRows(
             R.string.biz_profile_capacity,
             "biz_profile_capacity",
             onClick = navigation.onCapacity
+        )
+        Divider()
+        ProfileRow(
+            WhereverIcons.QrScan,
+            R.string.biz_profile_counter_qr,
+            "biz_profile_counter_qr",
+            onClick = navigation.onCounterQr
         )
         if (profile.canPause) {
             Divider()

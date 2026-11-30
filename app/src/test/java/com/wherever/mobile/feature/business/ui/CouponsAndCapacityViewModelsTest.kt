@@ -207,4 +207,25 @@ class CouponsAndCapacityViewModelsTest {
         advanceUntilIdle()
         assertEquals(UiText.Res(R.string.capacity_changed), vm.state.value.message)
     }
+
+    /** nv-61: sin `reservas_config` propone cupo y turno; al guardar avisa que las reservas quedaron activas. */
+    @Test
+    fun `primera configuracion propone valores y al guardar las activa`() = runTest(mainDispatcher.dispatcher) {
+        repository.capacityResult = Result.Success(CapacityConfig(0, 0, 3, configured = false))
+        val vm = CapacityViewModel(repository, businessClock)
+        vm.start("n1")
+        advanceUntilIdle()
+
+        assertTrue(vm.state.value.firstSetup)
+        assertEquals(SUGGESTED_CAPACITY, vm.state.value.capacity)
+        assertEquals(SUGGESTED_TURN_MINUTES, vm.state.value.turnMinutes)
+        assertTrue(vm.state.value.canSave)
+
+        vm.save()
+        advanceUntilIdle()
+
+        assertEquals(CapacityConfig(10, 60, 3, configured = false), repository.savedConfig)
+        assertEquals(UiText.Res(R.string.capacity_first_saved), vm.state.value.message)
+        assertFalse(vm.state.value.firstSetup)
+    }
 }

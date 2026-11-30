@@ -19,6 +19,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
@@ -32,6 +35,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -143,10 +147,22 @@ internal fun BusinessPanelContent(
     }
 }
 
+/**
+ * Un chip por negocio. Se desplaza a lo ancho: en una fila fija, un nombre largo dejaba al otro chip en una
+ * columna angosta, con el texto letra por letra, y empujaba el Panel fuera de la pantalla. Al elegir un negocio
+ * la fila se mueve hasta su chip, para que no quede fuera de la pantalla (specs/nv-63).
+ */
 @Composable
 private fun BusinessSelector(header: BusinessHeader) {
-    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.S), modifier = Modifier.testTag("business_selector")) {
-        header.choices.forEach { choice ->
+    val list = rememberLazyListState()
+    val selected = header.choices.indexOfFirst { it.id == header.selectedId }
+    LaunchedEffect(selected) { if (selected >= 0) list.animateScrollToItem(selected) }
+    LazyRow(
+        state = list,
+        horizontalArrangement = Arrangement.spacedBy(Spacing.S),
+        modifier = Modifier.fillMaxWidth().testTag("business_selector")
+    ) {
+        items(header.choices, key = { it.id }) { choice ->
             SelectChip(
                 text = choice.name,
                 selected = choice.id == header.selectedId,
@@ -482,4 +498,18 @@ internal fun BusinessPanelEmptyWeekPreview() {
         }
     )
     WhereverTheme { BusinessPanelContent(state, sampleHeader, {}, {}, {}) }
+}
+
+/** 48_NegPanel con dos negocios de nombre largo y el segundo elegido: la fila llega hasta su chip (specs/nv-63). */
+@Preview
+@Composable
+internal fun BusinessPanelTwoBusinessesPreview() {
+    val header = BusinessHeader(
+        listOf(
+            BusinessChoice("n1", "Café Raíz Cocina de Temporada y Panadería", null),
+            BusinessChoice("n2", "Restaurante Cafe Madero", null)
+        ),
+        "n2"
+    ) {}
+    WhereverTheme { BusinessPanelContent(samplePanelState(), header, {}, {}, {}) }
 }

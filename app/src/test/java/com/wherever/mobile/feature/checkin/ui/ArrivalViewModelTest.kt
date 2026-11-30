@@ -111,6 +111,18 @@ class ArrivalViewModelTest {
         assertEquals(ArrivalPhase.DONE, vm.state.value.phase)
     }
 
+    /** nv-64: el QR real del mostrador es `wherever://checkin/{código}`; antes se rechazaba por «:» y «/». */
+    @Test
+    fun `el QR del mostrador manda solo su codigo`() = runTest(mainDispatcher.dispatcher) {
+        val vm = vm()
+
+        vm.onScanned("wherever://checkin/QR7K2M")
+        advanceUntilIdle()
+
+        assertEquals(Call("n3", "p1", null, "QR7K2M"), repository.calls.single())
+        assertEquals(ArrivalPhase.DONE, vm.state.value.phase)
+    }
+
     @Test
     fun `sin senal de ubicacion propone el codigo`() = runTest(mainDispatcher.dispatcher) {
         location.point = null

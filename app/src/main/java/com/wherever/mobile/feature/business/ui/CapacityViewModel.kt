@@ -29,6 +29,10 @@ import kotlinx.coroutines.launch
 /** Días que se pueden ver en 55_NegHoras: de hoy a una semana. */
 internal const val CAPACITY_DAYS = 7
 
+/** Sugerencia para la primera configuración (nv-61): el dueño la ve y la cambia antes de guardar. */
+internal const val SUGGESTED_CAPACITY = 10
+internal const val SUGGESTED_TURN_MINUTES = 60
+
 data class CapacityUiState(
     val loading: Boolean = true,
     val error: UiText? = null,
@@ -45,6 +49,9 @@ data class CapacityUiState(
     val dirty: Boolean get() = saved != null && (saved.capacity != capacity || saved.turnMinutes != turnMinutes)
 
     val canSave: Boolean get() = dirty && !saving && isValidCapacity(capacity, turnMinutes)
+
+    /** Negocio sin `reservas_config`: al guardar se configuran y se activan las reservas (D-61a). */
+    val firstSetup: Boolean get() = saved?.configured == false
 
     /** Ocupación de un turno: personas reservadas entre el cupo (0 a 1). */
     fun occupancy(slot: HourSlot): Float {
@@ -84,12 +91,13 @@ class CapacityViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = repository.capacity(id)) {
                 is Result.Success -> {
+                    val config = result.data
                     mutableState.update {
                         it.copy(
                             loading = false,
-                            saved = result.data,
-                            capacity = result.data.capacity,
-                            turnMinutes = result.data.turnMinutes
+                            saved = config,
+                            capacity = if (config.configured) config.capacity else SUGGESTED_CAPACITY,
+                            turnMinutes = if (config.configured) config.turnMinutes else SUGGESTED_TURN_MINUTES
                         )
                     }
                     loadSlots()
@@ -145,8 +153,13 @@ class CapacityViewModel @Inject constructor(
                 )
             ) {
                 is Result.Success -> {
+                    val first = !saved.configured
                     mutableState.update {
-                        it.copy(saving = false, saved = result.data, message = UiText.Res(R.string.capacity_saved))
+                        it.copy(
+                            saving = false,
+                            saved = result.data,
+                            message = UiText.Res(if (first) R.string.capacity_first_saved else R.string.capacity_saved)
+                        )
                     }
                     loadSlots()
                 }

@@ -11,9 +11,10 @@ import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.github.takahirom.roborazzi.RobolectricDeviceQualifiers
 import com.github.takahirom.roborazzi.RoborazziOptions
 import com.github.takahirom.roborazzi.captureRoboImage
+import com.wherever.mobile.feature.auth.ui.CheckEmailCodeErrorPreview
 import com.wherever.mobile.feature.auth.ui.CheckEmailPreview
 import com.wherever.mobile.feature.auth.ui.LoginPreview
-import com.wherever.mobile.feature.auth.ui.NewPasswordExpiredPreview
+import com.wherever.mobile.feature.auth.ui.NewPasswordCodeErrorPreview
 import com.wherever.mobile.feature.auth.ui.NewPasswordPreview
 import com.wherever.mobile.feature.auth.ui.PermissionsPreview
 import com.wherever.mobile.feature.auth.ui.RecoverPreview
@@ -30,6 +31,7 @@ import com.wherever.mobile.feature.business.ui.BusinessMomentsPreview
 import com.wherever.mobile.feature.business.ui.BusinessOperationPreview
 import com.wherever.mobile.feature.business.ui.BusinessPanelEmptyWeekPreview
 import com.wherever.mobile.feature.business.ui.BusinessPanelPreview
+import com.wherever.mobile.feature.business.ui.BusinessPanelTwoBusinessesPreview
 import com.wherever.mobile.feature.business.ui.BusinessProfilePreview
 import com.wherever.mobile.feature.business.ui.BusinessRegisterPreview
 import com.wherever.mobile.feature.business.ui.BusinessReservationsEmptyPreview
@@ -40,6 +42,7 @@ import com.wherever.mobile.feature.business.ui.BusinessVerifyPreview
 import com.wherever.mobile.feature.business.ui.CapacityPreview
 import com.wherever.mobile.feature.business.ui.CheckinEmptyPreview
 import com.wherever.mobile.feature.business.ui.CheckinPreview
+import com.wherever.mobile.feature.business.ui.CounterQrPreview
 import com.wherever.mobile.feature.business.ui.CouponFormPreview
 import com.wherever.mobile.feature.business.ui.CouponsEmptyPreview
 import com.wherever.mobile.feature.business.ui.CouponsPreview
@@ -162,7 +165,8 @@ class ScreenshotTest {
         "03_recuperar" to { RecoverPreview() },
         "04_revisa_correo" to { CheckEmailPreview() },
         "nueva_contrasena" to { NewPasswordPreview() },
-        "nueva_contrasena_vencida" to { NewPasswordExpiredPreview() },
+        "nueva_contrasena_codigo_bloqueado" to { NewPasswordCodeErrorPreview() },
+        "04_revisa_correo_codigo_malo" to { CheckEmailCodeErrorPreview() },
         "05_registro" to { RegisterPreview() },
         "06_gustos" to { TastesPreview() },
         "08_permisos" to { PermissionsPreview() },
@@ -259,6 +263,8 @@ class ScreenshotTest {
         "45_agregar_gasto" to { AddExpensePreview() },
         "45_agregar_gasto_personalizado" to { AddExpenseCustomPreview() },
         "48_neg_panel" to { BusinessPanelPreview() },
+        "48_neg_panel_dos_negocios" to { BusinessPanelTwoBusinessesPreview() },
+        "neg_qr_mostrador" to { CounterQrPreview() },
         "48_neg_panel_semana_vacia" to { BusinessPanelEmptyWeekPreview() },
         "49_neg_reservas" to { BusinessReservationsPreview() },
         "49_neg_reservas_vacio" to { BusinessReservationsEmptyPreview() },
