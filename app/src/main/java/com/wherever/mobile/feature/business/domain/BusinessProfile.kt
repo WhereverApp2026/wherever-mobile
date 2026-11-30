@@ -78,6 +78,9 @@ data class TaxData(
 interface BusinessProfileRepository {
     suspend fun profile(businessId: String): Result<BusinessProfile>
 
+    /** Contenido del QR del mostrador (`wherever://checkin/{código}`) para imprimirlo (specs/nv-64). */
+    suspend fun counterQr(businessId: String): Result<String>
+
     /** `PATCH` con `If-Match`; versión vieja = `Conflict`. */
     suspend fun updateData(profile: BusinessProfile, change: BusinessDataChange): Result<BusinessProfile>
 

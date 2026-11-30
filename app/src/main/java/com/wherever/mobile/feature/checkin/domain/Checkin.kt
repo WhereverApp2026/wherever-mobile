@@ -30,3 +30,15 @@ const val CHECKIN_CODE_MAX = 64
 /** Código del mostrador válido: corto y solo letras, números, guiones o guion bajo. */
 fun isValidCheckinCode(code: String): Boolean =
     code.length in 1..CHECKIN_CODE_MAX && code.all { it.isLetterOrDigit() || it == '-' || it == '_' }
+
+/** Lo que trae el QR del mostrador (`GET /negocios/{id}/qr`, backend nv-56). */
+private const val COUNTER_QR_PREFIX = "wherever://checkin/"
+
+/**
+ * El código que espera `POST /checkins` sale del QR: `wherever://checkin/{código}` → `{código}` (specs/nv-64).
+ * Un texto escrito a mano o un código suelto se deja igual; la validación decide después.
+ */
+fun checkinCodeFromQr(contents: String): String {
+    val text = contents.trim()
+    return if (text.startsWith(COUNTER_QR_PREFIX, ignoreCase = true)) text.substring(COUNTER_QR_PREFIX.length) else text
+}

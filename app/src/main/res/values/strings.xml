@@ -1784,6 +1784,11 @@
     <string name="biz_profile_payments">Cobros y pasarela de pago</string>
     <string name="biz_profile_reservations">Recibir reservaciones</string>
     <string name="biz_profile_capacity">Horas y cupo</string>
+    <string name="biz_profile_counter_qr">QR del mostrador</string>
+    <string name="counter_qr_title">QR del mostrador</string>
+    <string name="counter_qr_body">Al llegar, tus clientes lo escanean desde su plan con «Ya llegué». Así queda registrada su visita y pueden dejarte una reseña verificada.</string>
+    <string name="counter_qr_description">Código QR del mostrador de tu negocio</string>
+    <string name="counter_qr_print">Imprímelo y ponlo a la vista, cerca de la caja o en las mesas. Es el mismo código siempre.</string>
     <string name="biz_profile_pause">Pausar mi negocio</string>
     <string name="biz_profile_resume">Reanudar mi negocio</string>
     <string name="biz_profile_explore">Volver a Wherever</string>
