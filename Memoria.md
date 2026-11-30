@@ -433,6 +433,8 @@
 
 - Estado (2026-11-29): Social probado contra staging en el Samsung SM-A346M (Diego): 25_MiCodigo (escanear), 42_Compartir, `ChatAmigo · *`, las dos variantes de GrupoChat y 47_PuntoMedio → 110/162 (67,9 %). En Social solo faltan 07_EncuentraAmigos y su variante (agenda real, #17).
 - Estado (2026-11-29, noche): Planes probado contra staging: 13_Mapa, 14_MapaFull, `Plan · *` y `Vaca · todos pagaron` → 114/162 (70,4 %). Generando 4/4 sigue abierto: staging solo tiene negocios en Tula y la generación usa la ubicación del teléfono.
+- Estado (2026-11-29, noche): Detalle de lugar probado contra staging: `Detalle · *` con reserva y 27_Cancelar → 116/162 (71,6 %). 38_CambiarHora funciona pero no sigue el frame (no se cuenta).
+- A evitar: cambiar o cancelar reservas de una cuenta QA que no creaste en la prueba: pueden ser de otra persona del equipo. Crear una propia y cancelarla al terminar.
 - A recordar: para probar Generando con la ubicación del teléfono, pedir permiso a quien lo presta, usar «Solo esta vez» y cerrar la app al terminar (el permiso se revoca).
 - A recordar: la URL de staging que vale es la de CloudFront (`wherever.stagingApiBaseUrl` en `gradle.properties`); un `API_BASE_URL` viejo en `local.properties` (sslip.io) ya no responde y la app dice «No se pudo establecer una conexión segura».
 - A recordar: la app de prueba se instala como `com.wherever.mobile.qa` con un init script fuera del repo (`applicationIdSuffix ".qa"` y, si hace falta, `API_BASE_URL` de staging en `afterEvaluate`). El login tiene `FLAG_SECURE`: la captura sale negra; se maneja con `uiautomator dump`.
