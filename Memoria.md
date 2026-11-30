@@ -474,3 +474,7 @@
 ## 13_Reacciones con Agregar y Pendiente (2026-11-30, Diego)
 - Hallazgo: la hoja de reacciones ignoraba `relacion` de `GET /momentos/{id}/reacciones` y siempre decía «Ver perfil».
 - Decisión: sin relación → «Agregar» (`FriendsRepository.request`, un solo envío por persona) y la fila pasa a «Pendiente»; `solicitud_enviada` → «Pendiente»; amigos y solicitudes recibidas siguen con «Ver perfil». Probado en el Samsung SM-A346M contra staging → 117/162 (72,2 %).
+
+## Cupones de monto y regalo (2026-11-30, Diego)
+- Estado: `DetCupon · $50 en tu consumo` y `DetCupon · Postre de cortesía` probados contra staging → Otros 6/6, 119/162 (73,5 %).
+- A recordar: QA A es dueña de Restaurante Cafe Madero (aprobado): puede crear cupones de cualquier tipo con `POST /negocios/{id}/cupones` y QA B guardarlos con `POST /cupones/{id}/guardar`. «Mostrar código» genera un canje de 5 min: no tocarlo si no se va a probar el canje.
