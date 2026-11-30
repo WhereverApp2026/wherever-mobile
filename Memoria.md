@@ -469,3 +469,7 @@
 - Hallazgo (prueba en teléfono): la tarjeta de invitación de ChatAmigo solo pasaba a «se unió» al reabrir el chat, y el encabezado de GrupoChat no mostraba el nombre nuevo al volver de 46_Grupo.
 - Decisión: el sondeo de ChatAmigo vuelve a pedir la primera página mientras haya invitaciones enviadas a la vista; GrupoChat vuelve a leer el grupo al reanudar el sondeo. Probado en el Samsung SM-A346M contra staging.
 - A evitar: una prueba con un bucle de sondeo (`while (isActive) { delay }`) que falla antes de `stopPolling()` deja `runTest` girando para siempre y Gradle no termina. Parar el sondeo en `finally` y correr Gradle con `timeout`.
+
+## 13_Reacciones con Agregar y Pendiente (2026-11-30, Diego)
+- Hallazgo: la hoja de reacciones ignoraba `relacion` de `GET /momentos/{id}/reacciones` y siempre decía «Ver perfil».
+- Decisión: sin relación → «Agregar» (`FriendsRepository.request`, un solo envío por persona) y la fila pasa a «Pendiente»; `solicitud_enviada` → «Pendiente»; amigos y solicitudes recibidas siguen con «Ver perfil». Probado en el Samsung SM-A346M contra staging → 117/162 (72,2 %).
