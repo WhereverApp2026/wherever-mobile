@@ -6,7 +6,7 @@
 
 ## % real
 
-**117 de 162 = 72,2 %** con la API real (2026-11-30, Social, Planes, Detalle y Reacciones probados contra staging). Tabla por área en `docs/avance.md`.
+**119 de 162 = 73,5 %** con la API real (2026-11-30, Social, Planes, Detalle, Reacciones y Cupones probados contra staging). Tabla por área en `docs/avance.md`.
 
 ## Lo que falta, por área (2026-11-25, para repartir)
 
@@ -55,8 +55,8 @@ Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código 
 - P2 · 15_Crear: las 3 opciones que dicen «Próximamente».
 - P3 · 10_Inicio: corazón de favoritos y paradas en las tarjetas (falta que la API del feed los mande).
 
-### 6. Otros (1/6)
-- ✅ nv-29 Cupones: 29_Cupones, 47_DetCupon y `DetCupon · *` probados en teléfono contra staging con la cuenta QA B (2026-11-26, `docs/pruebas-telefono.md` #26). PR #75. Las variantes de monto y regalo no tienen cupón en staging: se ven en las capturas de Roborazzi.
+### 6. Otros (6/6)
+- ✅ nv-29 Cupones: 29_Cupones, 47_DetCupon y `DetCupon · *` probados en teléfono contra staging con la cuenta QA B (2026-11-26, `docs/pruebas-telefono.md` #26). PR #75. Las variantes de monto y regalo, con cupones creados en Cafe Madero, también (2026-11-30, #35).
 
 ### 7. Técnico (no suma frames)
 - Subir a SDK 37 + AGP 9.1 para poder integrar AGP 9.5.2 (#65), coil 3.6.3 (#63) y los PR #8–#12.
