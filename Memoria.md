@@ -478,3 +478,9 @@
 ## Cupones de monto y regalo (2026-11-30, Diego)
 - Estado: `DetCupon · $50 en tu consumo` y `DetCupon · Postre de cortesía` probados contra staging → Otros 6/6, 119/162 (73,5 %).
 - A recordar: QA A es dueña de Restaurante Cafe Madero (aprobado): puede crear cupones de cualquier tipo con `POST /negocios/{id}/cupones` y QA B guardarlos con `POST /cupones/{id}/guardar`. «Mostrar código» genera un canje de 5 min: no tocarlo si no se va a probar el canje.
+
+## Negocios probado en teléfono (2026-11-30, Borre)
+- Estado: 22 de 27 pantallas de Negocios probadas contra staging con Prueba QA y Borre (`docs/pruebas-telefono.md` #38 a #42): alta, Panel, reservas, llegada, estadísticas, reseñas, momentos, cupones, horas, perfil, fotos, cobros, banco y fiscal. Faltan las variantes `NegCheckin · *` con anticipo y 34_Sello. Cuentan en `docs/avance.md` al fusionar #88, #99, #101, #102, #103 y #104 (87,0 % al integrar).
+- Decisión: probar con una rama local que junta los PR (`tmp/qa-nv58-nv59`, no se sube) e instalar como `.qa`; cada arreglo en su propia rama y PR.
+- A evitar: dar por buena una pantalla porque su prueba de datos pasa. Hoy salieron seis contratos mal leídos (`aprobado`, segundos, `reservas_config`, `anticipo`, QR de check-in, carga sin cancelar): las pruebas copiaban lo que esperaba la app. La prueba en el teléfono con datos reales es la que manda.
+- A recordar: «Por reseñar» sale del check-in del viajero, no de la reserva; quien reserva sin plan no tiene «Ya llegué» (pendiente de Jorge).

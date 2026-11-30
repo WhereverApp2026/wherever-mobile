@@ -6,7 +6,7 @@
 
 ## Corte actual (main, 2026-11-30, Social, Planes, Detalle, Reacciones y Cupones probados contra staging)
 
-«Hechas» = funcionan con la API real y se probaron en el teléfono contra staging. «En ramas sin integrar» = 0: después de este corte todas las ramas con avance están en `main` (salvo AGP 9.5.2 y coil 3.6.3, que no compilan con SDK 36). El código de Modo negocio y 34_Sello ya está en `main`, pero solo cuenta cuando se pruebe contra staging.
+«Hechas» = funcionan con la API real y se probaron en el teléfono contra staging. «En ramas sin integrar» = 22 de Negocios, probadas el 2026-11-30 con los arreglos de #88, #99, #101, #102, #103 y #104 (sin ellos, `main` no abre el Panel de un negocio aprobado); las demás ramas con avance están en `main` (salvo AGP 9.5.2 y coil 3.6.3, que no compilan con SDK 36).
 
 | Área | Specs (frames) | Hechas | En ramas sin integrar | Faltantes | Total | % |
 |---|---|---|---|---|---|---|
@@ -18,15 +18,17 @@
 | Planes/IA | nv-23, nv-24, nv-26, nv-28, nv-30 | 18 | 0 | 4 | 22 | 82 % |
 | Perfil/Ajustes | nv-13, nv-14, nv-15, nv-33 | 8 | 0 | 0 | 8 | 100 % |
 | Notificaciones | nv-18 | 4 | 0 | 0 | 4 | 100 % |
-| Negocios/Sello | nv-34 a nv-38, 34_Sello | 0 | 0 | 27 | 27 | 0 % |
+| Negocios/Sello | nv-34 a nv-38, 34_Sello | 0 | 22 | 5 | 27 | 0 % (81 % al integrar) |
 | Otros | nv-16, nv-29 | 6 | 0 | 0 | 6 | 100 % |
-| **Total** | | **119** | **0** | **43** | **162** | **73,5 %** |
+| **Total** | | **119** | **22** | **21** | **162** | **73,5 %** (87,0 % al integrar) |
 
 Cambio respecto al corte anterior (104): 25_MiCodigo (escanear), 42_Compartir, `ChatAmigo · *`, `GrupoChat · Familia Reséndiz`, `GrupoChat · Nosotros` y 47_PuntoMedio, probados contra staging el 2026-11-29 en el Samsung SM-A346M con QA A, QA B y QA C (`docs/pruebas-telefono.md` #1 y #31). En Social solo faltan `07_EncuentraAmigos` y su variante: buscar en contactos manda a staging los números reales de la agenda (#17).
 
 Planes/IA (110 → 114): 13_Mapa, 14_MapaFull, `Plan · *` (Paseo familiar) y `Vaca · todos pagaron` probados el 2026-11-29 (#32). Faltan Generando 4/4 (staging solo tiene negocios en Tula: con la ubicación real del teléfono lejos de ahí la API no encuentra plan; por la API con una ubicación de Tula sí genera), 15_Llegar y 18_Navegando (sin proveedor de rutas) y 26_CheckinOk (hay que estar en el lugar).
 
 Detalle de lugar (114 → 116): `Detalle · *` con reserva (ficha con Sello → Reservar → 22_Reserva) y 27_Cancelar, probados el 2026-11-29 (#33). No cuentan aún: 38_CambiarHora (cambia la hora contra staging, pero es un diálogo solo con horas: faltan día, política y «Confirmar cambio» del frame), `DetReserva · *` (staging no tiene reservas confirmadas por el negocio ni con anticipo pendiente) y 35_Pasarela/36_PagoError (sin Stripe).
+
+Negocios/Sello (0 → 22 en ramas sin integrar, 2026-11-30): probadas en el Samsung SM-A315G contra staging con Prueba QA y Borre (`docs/pruebas-telefono.md` #38 a #42): el alta 42 a 47; 48, 49, 50 y 56 (nv-35); 51, 52 y NegMomentos (nv-36); 53, 54 y 55 (nv-37); 57, 58, 87, 88, 89 y 90 (nv-38). Se probaron con una build que junta los arreglos que salieron en la misma prueba, y **la app de `main` no las puede abrir** (un negocio aprobado no entra al Panel): cuentan al fusionar #88 (nv-59), #99 (nv-60), #101 (nv-61), #102 (nv-62), #103 (nv-63) y #104 (nv-64). Faltan 5: las 4 variantes `NegCheckin · *` con anticipo (staging sin cobros activos) y 34_Sello (#43).
 
 ## Registro de cortes
 
@@ -53,6 +55,7 @@ Detalle de lugar (114 → 116): `Detalle · *` con reserva (ficha con Sello → 
 | 2026-11-29 | Detalle en teléfono | `Detalle · *` con reserva y 27_Cancelar contra staging (QA A) | 116 | 71,6 % |
 | 2026-11-30 | 13_Reacciones con Agregar/Pendiente | `Reacciones · solicitud enviada` contra staging (QA A ve «Pendiente» en QA C) | 117 | 72,2 % |
 | 2026-11-30 | Cupones de monto y regalo | `DetCupon · $50 en tu consumo` y `DetCupon · Postre de cortesía` contra staging (QA B) | 119 | 73,5 % |
+| 2026-11-30 | Negocios en teléfono (ramas sin integrar) | Alta 42–47, 48–58 y 87–90 y NegMomentos contra staging (Prueba QA y Borre); cuentan al fusionar #88, #99, #101, #102, #103 y #104 | 119 (+22 en ramas) | 73,5 % (87,0 % al integrar) |
 
 ---
 
