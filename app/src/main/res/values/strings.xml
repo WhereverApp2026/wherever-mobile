@@ -1715,6 +1715,7 @@
     <!-- 32_ExpMapa (D25: OpenStreetMap) -->
     <string name="explore_map">Ver mapa</string>
     <string name="map_search_here">Buscar en esta zona</string>
+    <string name="map_recenter">Volver a mi ubicación</string>
     <string name="map_empty">No hay lugares en esta zona. Mueve el mapa o quita el filtro.</string>
     <string name="map_attribution">© colaboradores de OpenStreetMap</string>
     <!-- Forma corta para portadas pequeñas (specs/nv-21, D-21a). -->

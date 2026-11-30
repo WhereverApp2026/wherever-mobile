@@ -55,6 +55,35 @@ class ExploreMapViewModelTest {
         assertFalse(vm.state.value.moved)
     }
 
+    /** nv-65: sin permiso no hay punto azul ni «Volver a centrar». */
+    @Test
+    fun `sin permiso no hay mi ubicacion y centrar no hace nada`() = runTest {
+        val map = FakeMap(Result.Success(PlaceMap(false, emptyList(), emptyList())))
+        val vm = ExploreMapViewModel(map, FakeLocationProvider(granted = false), fallback)
+        advanceUntilIdle()
+
+        vm.recenter()
+
+        assertEquals(null, vm.state.value.here)
+        assertEquals(0, vm.state.value.recenter)
+    }
+
+    /** nv-65: con permiso, mi ubicación es el punto azul y «Volver a centrar» la pide otra vez al mapa. */
+    @Test
+    fun `con permiso guarda mi ubicacion y centrar la vuelve a pedir`() = runTest {
+        val here = GeoPoint(20.05, -99.34)
+        val map = FakeMap(Result.Success(PlaceMap(false, emptyList(), emptyList())))
+        val vm = ExploreMapViewModel(map, FakeLocationProvider(granted = true, point = here), fallback)
+        advanceUntilIdle()
+        assertEquals(here, vm.state.value.here)
+        assertEquals(here, vm.state.value.center)
+
+        vm.recenter()
+        vm.recenter()
+
+        assertEquals(2, vm.state.value.recenter)
+    }
+
     @Test
     fun `el reacomodo inicial del mapa no muestra Buscar en esta zona`() = runTest {
         val map = FakeMap(Result.Success(PlaceMap(false, listOf(pin), emptyList())))

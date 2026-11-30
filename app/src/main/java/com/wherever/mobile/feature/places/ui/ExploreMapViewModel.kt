@@ -27,6 +27,10 @@ val MAP_CATEGORIES = listOf("restaurante", "cafeteria", "bar", "entretenimiento"
 data class ExploreMapUiState(
     /** Centro inicial: mi ubicación aproximada o el centro de respaldo (CDMX). */
     val center: GeoPoint? = null,
+    /** Mi ubicación aproximada para el punto azul y «Volver a centrar»; `null` sin permiso o sin señal (nv-65). */
+    val here: GeoPoint? = null,
+    /** Sube cada vez que se pide volver a centrar en [here]. */
+    val recenter: Int = 0,
     val pins: List<MapPin> = emptyList(),
     val cells: List<MapCell> = emptyList(),
     val loading: Boolean = false,
@@ -59,7 +63,7 @@ class ExploreMapViewModel @Inject constructor(
         viewModelScope.launch {
             // La ubicación solo se usa para centrar el mapa; no se guarda ni se manda sola a la API.
             val here = if (location.hasPermission()) location.current() else null
-            mutableState.update { it.copy(center = here ?: fallback) }
+            mutableState.update { it.copy(center = here ?: fallback, here = here) }
         }
     }
 
@@ -68,6 +72,12 @@ class ExploreMapViewModel @Inject constructor(
         val searched = searchedArea
         mutableState.update { it.copy(lastArea = area, moved = searched != null && area.differsFrom(searched)) }
         if (searched == null) load(area)
+    }
+
+    /** «Volver a centrar» (32_ExpMapa): el mapa vuelve a mi ubicación. */
+    fun recenter() {
+        if (state.value.here == null) return
+        mutableState.update { it.copy(recenter = it.recenter + 1) }
     }
 
     fun searchHere() {

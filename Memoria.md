@@ -518,3 +518,7 @@
 - Decisión: 400 genérico (`solicitud_invalida` → `AppError.Unknown`), 410 o 422 con `codigo` = código no válido; 423 = bloqueado hasta reenviar (`codeProblem()` en `EmailCode.kt`). El código se limpia y la contraseña se conserva.
 - A evitar: escribir una contraseña de ejemplo en una vista previa: `SourceSecurityTest` la marca como credencial (con razón).
 - A recordar: `wherever://canje/{codigo}` no es un enlace de la app, es el texto del QR de canje; el filtro `wherever://` del manifiesto solo servía para los dos correos.
+## Mi ubicación en 32_ExpMapa (2026-11-30, Borre)
+- Hallazgo (prueba en teléfono): el mapa centraba en el usuario pero no lo marcaba, y no había forma de volver a su posición.
+- Decisión (nv-65): con permiso, punto azul con halo y botón «Volver a mi ubicación» (`ic_wh_navigation`); sin permiso no aparece ninguno. La ubicación solo vive en el estado de la pantalla: no se guarda ni se registra. Probado en el teléfono contra staging.
+- A evitar: un `GradientDrawable` sin `setSize` mide -1 y osmdroid no dibuja el `Marker`; cada capa del ícono necesita tamaño propio.
