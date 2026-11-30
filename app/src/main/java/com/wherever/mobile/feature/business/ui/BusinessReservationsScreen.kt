@@ -40,6 +40,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wherever.mobile.R
 import com.wherever.mobile.core.designsystem.ChipGroup
 import com.wherever.mobile.core.designsystem.CircleIconButton
+import com.wherever.mobile.core.designsystem.ErrorBanner
 import com.wherever.mobile.core.designsystem.ErrorState
 import com.wherever.mobile.core.designsystem.LabeledTextField
 import com.wherever.mobile.core.designsystem.ListSkeleton
@@ -396,6 +397,7 @@ private fun BlockSheet(form: BlockForm, state: BusinessReservationsUiState, acti
                 )
             }
         }
+        form.error?.let { ErrorBanner(it.asString()) }
         WhereverPrimaryButton(
             text = stringResource(R.string.business_block_save),
             onClick = actions.onSaveBlock,
