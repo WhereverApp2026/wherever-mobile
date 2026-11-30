@@ -478,3 +478,8 @@
 ## Cupones de monto y regalo (2026-11-30, Diego)
 - Estado: `DetCupon · $50 en tu consumo` y `DetCupon · Postre de cortesía` probados contra staging → Otros 6/6, 119/162 (73,5 %).
 - A recordar: QA A es dueña de Restaurante Cafe Madero (aprobado): puede crear cupones de cualquier tipo con `POST /negocios/{id}/cupones` y QA B guardarlos con `POST /cupones/{id}/guardar`. «Mostrar código» genera un canje de 5 min: no tocarlo si no se va a probar el canje.
+
+## Mi ubicación en 32_ExpMapa (2026-11-30, Borre)
+- Hallazgo (prueba en teléfono): el mapa centraba en el usuario pero no lo marcaba, y no había forma de volver a su posición.
+- Decisión (nv-65): con permiso, punto azul con halo y botón «Volver a mi ubicación» (`ic_wh_navigation`); sin permiso no aparece ninguno. La ubicación solo vive en el estado de la pantalla: no se guarda ni se registra. Probado en el teléfono contra staging.
+- A evitar: un `GradientDrawable` sin `setSize` mide -1 y osmdroid no dibuja el `Marker`; cada capa del ícono necesita tamaño propio.

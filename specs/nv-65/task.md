@@ -6,13 +6,13 @@
 - [x] 1. Spec en `specs/nv-65/spec.md` (borrador)
 - [x] 2. `here` y `recenter` en el ViewModel
 - [x] 3. Punto azul y botón «Volver a mi ubicación»
-- [ ] 4. Compuertas y prueba en teléfono
-- [ ] 5. `Memoria.md`
+- [x] 4. Compuertas y prueba en teléfono
+- [x] 5. `Memoria.md`
 
 ## T2 — Pruebas
 - [x] Unit: `ExploreMapViewModelTest`.
 - [x] Integración: Data: sin cambios.
-- [ ] Seguridad: Security: `SourceSecurityTest` y `ArchitectureTest` verdes.
+- [x] Seguridad: Security: `SourceSecurityTest` y `ArchitectureTest` verdes.
 
 ## T3 — Aprobación
 - [ ] Revisor: Osmar — fecha:
