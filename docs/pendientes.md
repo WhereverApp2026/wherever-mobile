@@ -1,12 +1,12 @@
 # Pendientes — Wherever Móvil
 
-> Actualizado: 2026-11-25. Una rama y un PR por spec. Pruebas que esperan el teléfono: `docs/pruebas-telefono.md`.
+> Actualizado: 2026-11-29. Una rama y un PR por spec. Pruebas que esperan el teléfono: `docs/pruebas-telefono.md`.
 > Métrica: pantallas que funcionan de verdad / 162 frames de la maqueta (detalle y registro de cortes en `docs/avance.md`).
 > Una pantalla cuenta si tiene código, llama a la API real, maneja carga, error y vacío, tiene pruebas y se probó en el teléfono.
 
 ## % real
 
-**101 de 162 = 62,3 %** con la API real (2026-11-25, `main` con todas las ramas con avance integradas). Tabla por área en `docs/avance.md`.
+**114 de 162 = 70,4 %** con la API real (2026-11-29, Social y Planes probados contra staging). Tabla por área en `docs/avance.md`.
 
 ## Lo que falta, por área (2026-11-25, para repartir)
 
@@ -33,11 +33,11 @@ Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código 
 - P2 · Probar 07_EncuentraAmigos y su variante «solicitud enviada» con una agenda de prueba (no la de Jorge).
 - P3 · Variantes `ChatAmigo · *`, `GrupoChat · *` y `PerfilAmigo · *`: revisar contra Figma y probar.
 
-### 3. Planes/IA (14/22)
+### 3. Planes/IA (18/22)
 - P1 · nv-30: 13_Mapa y 14_MapaFull hechos con osmdroid (`feat/nv-30-mapas`, 2026-11-26), probados en teléfono con un plan de QA B. 15_Llegar y 18_Navegando esperan un proveedor de rutas (instrucciones calle por calle y tiempos por modo; OSRM o GraphHopper con excepción de stack): decisión de Jorge (D-30f).
 - P1 · Probar 26_CheckinOk en el teléfono con un check-in real dentro de un plan.
-- P2 · nv-26: variantes `Vaca · *` (saldada, sin gastos) y probarlas.
-- P2 · nv-23: 4.º paso de `Generando` y probarlo contra staging.
+- ✅ nv-26: `Vaca · todos pagaron` probada contra staging (2026-11-29, `docs/pruebas-telefono.md` #32). 13_Mapa, 14_MapaFull y `Plan · *` también.
+- P2 · nv-23: probar `Generando` 4/4 en el teléfono **cerca de Tula** (o con negocios de staging cerca del teléfono): la API ya genera (200, fuente `ia`), pero lejos de Tula responde «No encontramos un plan».
 - P3 · nv-28 sin red: etiqueta de estado y planes en Room (`nv-56`).
 
 ### 4. Detalle de lugar (15/22)
