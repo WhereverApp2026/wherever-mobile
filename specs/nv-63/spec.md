@@ -17,6 +17,7 @@ Que 48_NegPanel funcione con más de un negocio: el selector se ve completo y el
 ### Historias y criterios de aceptación
 
 - [x] El selector se desplaza a lo ancho; cada chip conserva su ancho y su texto en una línea.
+- [x] Al elegir un negocio, la fila se mueve hasta su chip (`LazyRow` con `animateScrollToItem`): en el teléfono, con «Restaurante Cafe Madero» elegido, su chip quedaba fuera de la pantalla.
 - [x] Al elegir otro negocio, el Panel se limpia (cargando) y la carga anterior se cancela: una respuesta vieja no pisa la nueva.
 - [x] Con un solo negocio no hay selector, como antes.
 
