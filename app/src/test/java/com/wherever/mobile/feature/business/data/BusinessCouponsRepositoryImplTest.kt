@@ -126,13 +126,59 @@ class BusinessCouponsRepositoryImplTest {
         assertTrue(body.contains("\"capacidad_por_horario\":20"))
         assertTrue(body.contains("\"duracion_turno_min\":45"))
         assertTrue(body.contains("\"politica_cancelacion\":\"flexible\""))
+        assertTrue(body.contains("\"acepta_reservas\":true"))
         assertEquals(4L, saved.version)
         assertTrue((refused as Result.Failure).error is AppError.Validation)
     }
 
+    /** nv-61: recién aprobado, sin `reservas_config`; el primer guardado manda los tres campos y las activa. */
     @Test
-    fun `sin reservas configuradas es NotFound`() = runTest {
+    fun `sin reservas configuradas el primer guardado las activa con cupo y turno`() = runTest {
         enqueue(200, """{"items":[{"id":"n1","version":3}]}""")
+        enqueue(
+            200,
+            """{"reservas_config":{"acepta_reservas":true,"capacidad_por_horario":10,""" +
+                """"duracion_turno_min":60},"version":4}"""
+        )
+
+        val config = (repository.capacity("n1") as Result.Success).data
+        assertEquals(CapacityConfig(0, 0, 3, configured = false), config)
+        val saved = (repository.saveCapacity("n1", config.copy(capacity = 10, turnMinutes = 60)) as Result.Success).data
+
+        server.takeRequest(5, TimeUnit.SECONDS)
+        val body = server.takeRequest(5, TimeUnit.SECONDS)!!.body!!.utf8()
+        assertTrue(body, body.contains("\"acepta_reservas\":true"))
+        assertTrue(body.contains("\"capacidad_por_horario\":10"))
+        assertTrue(body.contains("\"duracion_turno_min\":60"))
+        // D-61b: el PUT exige la configuración completa; la primera vez van valores neutros.
+        assertTrue(body, body.contains("\"anticipo\":{\"tipo\":\"fijo\",\"valor\":0}"))
+        assertTrue(body.contains("\"politica_cancelacion\":\"flexible\""))
+        assertTrue(body.contains("\"confirmacion\":\"automatica\""))
+        assertTrue(body.contains("\"permite_cambios\":true"))
+        assertTrue(saved.configured)
+        assertEquals(4L, saved.version)
+    }
+
+    @Test
+    fun `con las reservas apagadas guardar el cupo no las enciende`() = runTest {
+        enqueue(
+            200,
+            """{"items":[{"id":"n1","version":3,"reservas_config":{"acepta_reservas":false,"capacidad_por_horario":12,
+            "duracion_turno_min":60}}]}"""
+        )
+        enqueue(200, """{"reservas_config":{"acepta_reservas":false,"capacidad_por_horario":15},"version":4}""")
+
+        val config = (repository.capacity("n1") as Result.Success).data
+        repository.saveCapacity("n1", config.copy(capacity = 15))
+
+        server.takeRequest(5, TimeUnit.SECONDS)
+        val body = server.takeRequest(5, TimeUnit.SECONDS)!!.body!!.utf8()
+        assertTrue(body, body.contains("\"acepta_reservas\":false"))
+    }
+
+    @Test
+    fun `si el negocio ya no esta en mios es NotFound`() = runTest {
+        enqueue(200, """{"items":[]}""")
 
         assertTrue((repository.capacity("n1") as Result.Failure).error is AppError.NotFound)
     }

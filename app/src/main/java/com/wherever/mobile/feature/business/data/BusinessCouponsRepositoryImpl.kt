@@ -14,6 +14,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
+import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.intOrNull
@@ -85,12 +86,19 @@ class BusinessCouponsRepositoryImpl @Inject constructor(private val api: Busines
 
     override suspend fun capacity(businessId: String): Result<CapacityConfig> {
         val result = safeApiCall { api.mine().items.firstOrNull { it.id == businessId } }
-        return when (result) {
-            is Result.Failure -> result
-            is Result.Success -> {
-                val config = result.data?.reservationsConfig ?: return Result.Failure(AppError.NotFound())
+        val business = (result as? Result.Success)?.data
+        val config = business?.reservationsConfig
+        return when {
+            result is Result.Failure -> result
+            business == null -> Result.Failure(AppError.NotFound())
+            config == null -> {
+                // Recién aprobado: sin `reservas_config`. 55_NegHoras hace la primera configuración (nv-61).
+                configs.remove(businessId)
+                Result.Success(CapacityConfig(0, 0, business.version, configured = false))
+            }
+            else -> {
                 configs[businessId] = config
-                Result.Success(config.toCapacity(result.data.version))
+                Result.Success(config.toCapacity(business.version))
             }
         }
     }
@@ -98,8 +106,10 @@ class BusinessCouponsRepositoryImpl @Inject constructor(private val api: Busines
     override suspend fun saveCapacity(businessId: String, config: CapacityConfig): Result<CapacityConfig> =
         safeApiCall {
             val base = configs[businessId] ?: JsonObject(emptyMap())
+            // El PUT pide la configuración completa. Lo que aún no existe (primera vez) va con FIRST_CONFIG:
+            // reservas activas (D-61a) y anticipo, política y confirmación neutros (D-61b). Lo guardado se conserva.
             val body = JsonObject(
-                base + mapOf(
+                FIRST_CONFIG + base + mapOf(
                     "capacidad_por_horario" to JsonPrimitive(config.capacity),
                     "duracion_turno_min" to JsonPrimitive(config.turnMinutes)
                 )
@@ -114,6 +124,18 @@ class BusinessCouponsRepositoryImpl @Inject constructor(private val api: Busines
         api.availability(businessId, date.toString(), ONE_PERSON).slots.map { HourSlot(it.hour, it.available, it.free) }
     }
 }
+
+/**
+ * Campos obligatorios de `PUT reservas-config` que un negocio recién aprobado aún no tiene
+ * (`ReservasConfigRequest` del backend). Solo llenan lo que falta: lo ya guardado manda (specs/nv-61).
+ */
+private val FIRST_CONFIG: Map<String, JsonElement> = mapOf(
+    "acepta_reservas" to JsonPrimitive(true),
+    "anticipo" to JsonObject(mapOf("tipo" to JsonPrimitive("fijo"), "valor" to JsonPrimitive(0))),
+    "politica_cancelacion" to JsonPrimitive("flexible"),
+    "confirmacion" to JsonPrimitive("automatica"),
+    "permite_cambios" to JsonPrimitive(true)
+)
 
 private fun JsonObject.toCapacity(version: Long) = CapacityConfig(
     capacity = this["capacidad_por_horario"]?.jsonPrimitive?.intOrNull ?: 0,

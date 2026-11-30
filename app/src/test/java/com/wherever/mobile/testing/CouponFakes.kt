@@ -54,7 +54,7 @@ class FakeBusinessCouponsRepository : BusinessCouponsRepository {
 
     override suspend fun saveCapacity(businessId: String, config: CapacityConfig): Result<CapacityConfig> {
         savedConfig = config
-        return saveResult ?: Result.Success(config.copy(version = config.version + 1))
+        return saveResult ?: Result.Success(config.copy(version = config.version + 1, configured = true))
     }
 
     override suspend fun availability(businessId: String, date: LocalDate): Result<List<HourSlot>> {

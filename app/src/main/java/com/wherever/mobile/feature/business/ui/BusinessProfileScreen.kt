@@ -251,7 +251,15 @@ private fun ProfileRows(
         )
         Divider()
         ProfileRow(Icons.Outlined.DateRange, R.string.biz_profile_reservations, "biz_profile_reservations") {
-            profile.acceptsReservations?.let { accepts ->
+            val accepts = profile.acceptsReservations
+            if (accepts == null) {
+                // Sin `reservas_config` la API pide guardar primero cupo y turno (nv-61).
+                WhereverTextLink(
+                    text = stringResource(R.string.biz_profile_reservations_setup),
+                    onClick = navigation.onCapacity,
+                    modifier = Modifier.testTag("biz_profile_reservations_setup")
+                )
+            } else {
                 Switch(
                     checked = accepts,
                     onCheckedChange = actions.onAccepts,

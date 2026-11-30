@@ -484,3 +484,7 @@
 - Decisión: `BusinessState` con los cinco estados de `internal/negocios/model.go`, `UNKNOWN` para lo nuevo y `editable` (solo borrador y rechazado, como `editables` del backend). El Panel recibe `!editable`; el alta retoma solo `editable` o en revisión. Porqué: un estado nuevo debe caer del lado seguro (Panel), nunca en un alta que la API ya cerró.
 - A evitar: muestras de prueba con valores que la API no manda (`publicado`): las pruebas pasaban y el error solo salió en el teléfono. Antes de fijar un enum de la API, leer las constantes del backend.
 - A recordar: en el teléfono de prueba la app es `com.wherever.mobile.qa` (init script fuera del repo); instalar `com.wherever.mobile` deja una segunda app que no es la que se prueba.
+## nv-61 primera configuración de reservas (2026-11-30, Borre)
+- Hallazgo: un negocio recién aprobado no tiene `reservas_config`; «Horas y cupo» solo decía que no estaba configurado y «Recibir reservaciones» no tenía interruptor: desde la app nadie podía activar las reservas, y la disponibilidad pública salía `[]`.
+- Decisión: sin configuración, 55_NegHoras propone cupo 10 y turno de 60 min y el primer `PUT` las activa (D-61a, decisión del usuario) con anticipo 0, política flexible, confirmación automática y cambios permitidos (D-61b): el `PUT` exige la configuración completa. «Recibir reservaciones» muestra «Configurar».
+- A evitar: suponer que un `PUT` parcial basta: leer el `validate` del DTO del backend antes de armar el cuerpo. El primer intento dio 422 por cuatro campos obligatorios.
