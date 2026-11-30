@@ -18,11 +18,6 @@ Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código 
   - **409 `alta_cerrada`:** solo se suben documentos a un negocio en `borrador` o `rechazado`. Con uno ya aprobado (p. ej. «Restaurante Cafe Madero» de la cuenta QA) siempre da 409: hay que crear un alta nueva.
   - **422 `consentimiento_requerido`:** la cuenta debe haber aceptado el consentimiento `datos_negocio`.
   - **401 o 403 después de crear el negocio:** la app debe refrescar el token (`requiere_refresh: true`), porque ahí se agrega el rol `comerciante`. **Bug (2026-11-25):** nv-34 lee `requiere_refresh` (`BusinessOnboardingDraft.requiresRefresh`) pero nada lo usa, y `TokenRefreshAuthenticator` solo renueva ante 401: con el 403 del rol faltante el alta se atora. Arreglo: forzar el refresh tras crear el negocio; toca `core/network` (Issue a Jorge).
-- P1 · Probar nv-34 contra staging: 42_NegCuenta → 47_NegListo con una cuenta QA (sin la ubicación real del teléfono de Jorge).
-- P1 · Probar nv-35 contra staging (✅ 48_NegPanel con Prueba QA el 2026-11-26, estados vacíos y Sello, `docs/pruebas-telefono.md` #30): 49_NegReservas, 50_NegCheckin (y variantes) y 56_NegStats con un negocio aprobado y una reserva de QA. **2026-11-29:** «Cafe Prueba QA» ya está aprobado; la app de `main` no abría su Panel (leía `aprobado` como borrador y mandaba al alta con 409): lo arregla nv-59. Falta una reserva de QA para 49 y 50.
-- P2 · Probar nv-36 contra staging: 51_NegResenas, 52_NegResp (con y sin IA) y NegMomentos.
-- P2 · Probar nv-37 contra staging: 53_NegCupones, 54_NegCrear y 55_NegHoras.
-- P2 · Probar nv-38 contra staging: 58_NegPerfil, 88 agregar foto, 57_NegCobros (Stripe), 89_NegBanco y 90_NegFiscal. ✅ 87_NegGaleria: subir una foto con Prueba QA funciona (2026-11-26, `docs/pruebas-telefono.md` #29); para verla en Explorar falta que un administrador apruebe «Cafe Prueba QA» y la foto.
 - ✅ nv-34: alta 42 a 47 con «Cafe Prueba QA», que llegó a revisión y quedó aprobado (`docs/pruebas-telefono.md` #38).
 - ✅ nv-35: 48, 49, 50 y 56 probadas el 2026-11-30 con reservas reales de Borre (#39). Falta: variantes `NegCheckin · *` con anticipo (staging sin cobros activos).
 - ✅ nv-36: 51, 52 (con IA) y NegMomentos probadas el 2026-11-30 (#40), con el QR del mostrador de nv-64.
@@ -68,9 +63,9 @@ Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código 
 ### 6. Otros (6/6)
 - ✅ nv-29 Cupones: 29_Cupones, 47_DetCupon y `DetCupon · *` probados en teléfono contra staging con la cuenta QA B (2026-11-26, `docs/pruebas-telefono.md` #26). PR #75. Las variantes de monto y regalo, con cupones creados en Cafe Madero, también (2026-11-30, #35).
 
-### 6b. Cuenta y acceso: correcciones por el backend (2026-11-27)
-- P0 · nv-58: códigos de 6 dígitos del correo. Desde nv-91 y nv-94 del backend (ya en staging) **no se puede verificar el correo ni restablecer la contraseña** en la app: manda el `token` del enlace y el backend pide el código. **Código hecho el 2026-11-29** (`specs/nv-58`, PR #84), pendiente de Osmar y de la prueba en teléfono; Jorge revisa el campo de código (sin maqueta) y quitar los enlaces de `MainViewModel`, `MainActivity` y el manifiesto. Sin esto, una cuenta nueva no puede reservar (`POST /reservas` da 403 `correo_no_verificado`).
-- Prueba en teléfono: `docs/pruebas-telefono.md` #36 (restablecer) y #37 (verificar). Antes, confirmar con Osmar que staging manda correos (la fila «SMTP en staging» dice que no).
+### 6b. Cuenta y acceso: códigos de 6 dígitos (nv-58)
+- ✅ Código integrado (PR #84, 2026-11-30): Verificar correo y Nueva contraseña mandan el código de 6 dígitos que piden nv-91 y nv-94 del backend.
+- P0 · Probar en el teléfono contra staging: `docs/pruebas-telefono.md` #36 (restablecer) y #37 (verificar).
 
 ### 7. Técnico (no suma frames)
 - Subir a SDK 37 + AGP 9.1 para poder integrar AGP 9.5.2 (#65), coil 3.6.3 (#63) y los PR #8–#12.
@@ -210,7 +205,6 @@ Bugs conocidos del área: Bienvenida en horizontal (✅ nv-55); enlaces corridos
 |---|---|---|---|
 | Negocios en staging | `/categorias` y `/lugares` vacíos; falta `POST /admin/negocios/importar` con `docs/semilla-negocios.csv` (cuenta de administrador) | Inicio, Explorar, ficha, reservas | Estado vacío |
 | SMTP en staging | No salen los correos de verificación ni de recuperación | nv-08 | Pegar el enlace en "Revisa tu correo" |
-| `POST /auth/verificar-correo` y `POST /auth/restablecer` (backend nv-91 del 2026-11-25 y nv-94 del 2026-11-27, los dos ya en staging) | Piden el código de 6 dígitos del correo (`{codigo}` con sesión; `{correo, codigo, password_nuevo}`); la app manda el código desde nv-58 | nv-08, Perfil | `specs/nv-58`, PR #84 (sin fusionar) |
 | `APP_LINK_BASE` | Necesita dominio `https` con `/.well-known/assetlinks.json` | Enlaces del correo | `wherever://restablecer` |
 | `GET /usuarios/yo/insignias` | No existe | Insignias (nv-14) | `LocalBadgesRepository` |
 | Tipos de push | Faltan reserva, "pide tu reseña" y "Es hora de salir" | nv-18, nv-27, nv-30 | Destino genérico Avisos |
