@@ -59,4 +59,4 @@ Un PR: "fix(nv-62): la agenda del negocio lee el anticipo como objeto". Ver `pla
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador (Borre, 2026-11-30), pendiente de Osmar.
+**Estado:** Borrador con evidencia (Borre, 2026-11-30): con el arreglo, la reserva de Borre (martes 1, 13:00, 2 personas) aparece en 49_NegReservas → Próximas. Pendiente de Osmar.

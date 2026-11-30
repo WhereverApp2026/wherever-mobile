@@ -478,3 +478,8 @@
 ## Cupones de monto y regalo (2026-11-30, Diego)
 - Estado: `DetCupon · $50 en tu consumo` y `DetCupon · Postre de cortesía` probados contra staging → Otros 6/6, 119/162 (73,5 %).
 - A recordar: QA A es dueña de Restaurante Cafe Madero (aprobado): puede crear cupones de cualquier tipo con `POST /negocios/{id}/cupones` y QA B guardarlos con `POST /cupones/{id}/guardar`. «Mostrar código» genera un canje de 5 min: no tocarlo si no se va a probar el canje.
+
+## nv-62 anticipo de la agenda (2026-11-30, Borre)
+- Hallazgo: la reserva real de Borre no aparecía en 49_NegReservas: el backend manda `anticipo` como `{monto_centavos, tipo}` y `ReservationDto` lo esperaba como número. Con la agenda vacía no fallaba; la prueba usaba `"anticipo":7400`.
+- Decisión: `AgendaDepositDto`; el dominio sigue en centavos. `ChargeDto` (`…/cobro`) se queda: ahí sí es número.
+- A evitar (tercera vez hoy, con nv-60 y nv-61): escribir el JSON de prueba con lo que espera la app. Copiarlo de los `json:` del DTO del backend; una lista vacía en staging no prueba el contrato.
