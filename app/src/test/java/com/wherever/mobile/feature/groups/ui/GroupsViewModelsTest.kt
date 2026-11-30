@@ -196,4 +196,23 @@ class GroupsViewModelsTest {
         runCurrent()
         assertEquals(1, groups.polls)
     }
+
+    @Test
+    fun `al volver a la pantalla el encabezado lee el nombre nuevo del grupo`() = runTest {
+        val vm = chat()
+        advanceUntilIdle()
+        assertEquals("Tacos", vm.state.value.title)
+
+        // Se renombró en 46_Grupo y se vuelve al chat.
+        groups.groupResult = Result.Success(sampleGroup(name = "Nosotros"))
+        vm.stopPolling()
+        vm.startPolling()
+        try {
+            runCurrent()
+            assertEquals("Nosotros", vm.state.value.title)
+        } finally {
+            // El sondeo es un bucle: si la aserción falla, sin esto runTest nunca termina.
+            vm.stopPolling()
+        }
+    }
 }

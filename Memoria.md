@@ -462,3 +462,8 @@
 - Corrección: este equipo sí tiene el SDK 37 (`platforms/android-37.0`, instalado el 2026-11-04); la nota de arriba («este equipo no tiene Android SDK 37») quedó vieja. El proyecto sigue en 36 por decisión del equipo hasta que todos los equipos y la CI lo tengan; subir a 37 con AGP y coil (#63, #65, #8–#12) es de Jorge.
 - Corrección: el 503 «expediente no disponible» del alta se arregló en el backend (`0481d82`, 2026-11-25).
 - A evitar: fusionar #65 (AGP 9.5.2) o #63 (coil 3.6.3) sueltos aunque estén aprobados: sus checks verdes son del 2026-11-23 y la decisión vigente es subirlos junto con el SDK 37.
+
+## Refresco de ChatAmigo y GrupoChat (2026-11-29, Diego)
+- Hallazgo (prueba en teléfono): la tarjeta de invitación de ChatAmigo solo pasaba a «se unió» al reabrir el chat, y el encabezado de GrupoChat no mostraba el nombre nuevo al volver de 46_Grupo.
+- Decisión: el sondeo de ChatAmigo vuelve a pedir la primera página mientras haya invitaciones enviadas a la vista; GrupoChat vuelve a leer el grupo al reanudar el sondeo. Probado en el Samsung SM-A346M contra staging.
+- A evitar: una prueba con un bucle de sondeo (`while (isActive) { delay }`) que falla antes de `stopPolling()` deja `runTest` girando para siempre y Gradle no termina. Parar el sondeo en `finally` y correr Gradle con `timeout`.

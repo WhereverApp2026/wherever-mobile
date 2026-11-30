@@ -6,6 +6,8 @@ import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.PageResult
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.ui.UiText
+import com.wherever.mobile.feature.directchat.domain.DirectAttachment
+import com.wherever.mobile.feature.directchat.domain.PlanInvite
 import com.wherever.mobile.feature.groups.domain.MessageStatus
 import com.wherever.mobile.testing.FakeDirectChatRepository
 import com.wherever.mobile.testing.MainDispatcherRule
@@ -148,5 +150,26 @@ class DirectChatViewModelTest {
         advanceUntilIdle()
         assertTrue(vm.state.value.loadError != null)
         assertFalse(vm.state.value.canSend)
+    }
+
+    @Test
+    fun `una invitacion enviada pasa a se unio sin salir del chat`() = runTest {
+        val plan = { invite: PlanInvite -> DirectAttachment(DirectAttachment.KIND_PLAN, "p1", "Comida", invite) }
+        chats.pageResult = Result.Success(
+            PageResult(listOf(sampleDirect("m1", "yo", "2026-11-24T18:00:00Z", plan(PlanInvite.SENT))), null)
+        )
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        chats.pageResult = Result.Success(
+            PageResult(listOf(sampleDirect("m1", "yo", "2026-11-24T18:00:00Z", plan(PlanInvite.ACCEPTED))), null)
+        )
+        vm.pollOnce()
+        assertEquals(PlanInvite.ACCEPTED, vm.state.value.messages.single().attachment?.invite)
+
+        // Ya aceptada: el sondeo deja de pedir la primera página.
+        val pages = chats.calls.count { it.startsWith("messages:") }
+        vm.pollOnce()
+        assertEquals(pages, chats.calls.count { it.startsWith("messages:") })
     }
 }
