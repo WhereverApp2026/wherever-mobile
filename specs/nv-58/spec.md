@@ -98,4 +98,4 @@ Un PR: "feat(nv-58): códigos de 6 dígitos para verificar el correo y restablec
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador con evidencia (Borre, 2026-11-30): código hecho; 871 pruebas, ktlint, Android Lint y kover en verde (detekt: CI). En el teléfono contra staging, verificar con código funciona (#33); restablecer (#32) falta probarlo en el teléfono. Pendiente de Osmar; D-58a y D-58c para revisar con Jorge.
+**Estado:** Borrador con evidencia (Borre, 2026-11-30): código hecho; 871 pruebas, ktlint, Android Lint y kover en verde (detekt: CI). En el teléfono contra staging, verificar con código funciona (#37); restablecer (#36) falta probarlo en el teléfono. Pendiente de Osmar; D-58a y D-58c para revisar con Jorge.

@@ -15,7 +15,7 @@
 - [x] 5. Quitar `EmailLink`, `PendingEmailLink`, VerificarCorreo y el filtro de enlaces del manifiesto; `docs/routes.md`
 - [x] 6. Vistas previas y capturas de Roborazzi (`04_revisa_correo`, `04_revisa_correo_codigo_malo`, `nueva_contrasena`, `nueva_contrasena_codigo_bloqueado`, `03_recuperar`)
 - [ ] 7. Compuertas y prueba en teléfono contra staging
-- [x] 8. `Memoria.md`, `docs/pendientes.md` y `docs/pruebas-telefono.md` (#33 hecha)
+- [x] 8. `Memoria.md`, `docs/pendientes.md` y `docs/pruebas-telefono.md` (#37 hecha)
 - **No hacer**: tocar la descarga de «mis datos» (sigue con enlace).
 
 ## T2 — Pruebas
