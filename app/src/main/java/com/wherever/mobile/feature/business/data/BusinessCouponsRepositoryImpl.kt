@@ -88,9 +88,15 @@ class BusinessCouponsRepositoryImpl @Inject constructor(private val api: Busines
         return when (result) {
             is Result.Failure -> result
             is Result.Success -> {
-                val config = result.data?.reservationsConfig ?: return Result.Failure(AppError.NotFound())
+                val business = result.data ?: return Result.Failure(AppError.NotFound())
+                val config = business.reservationsConfig
+                if (config == null) {
+                    // Recién aprobado: sin `reservas_config`. 55_NegHoras hace la primera configuración (nv-61).
+                    configs.remove(businessId)
+                    return Result.Success(CapacityConfig(0, 0, business.version, configured = false))
+                }
                 configs[businessId] = config
-                Result.Success(config.toCapacity(result.data.version))
+                Result.Success(config.toCapacity(business.version))
             }
         }
     }
@@ -98,8 +104,11 @@ class BusinessCouponsRepositoryImpl @Inject constructor(private val api: Busines
     override suspend fun saveCapacity(businessId: String, config: CapacityConfig): Result<CapacityConfig> =
         safeApiCall {
             val base = configs[businessId] ?: JsonObject(emptyMap())
+            // La API pide los tres campos; la primera vez las reservas quedan activas (D-61a).
+            val accepts = base["acepta_reservas"] ?: JsonPrimitive(true)
             val body = JsonObject(
                 base + mapOf(
+                    "acepta_reservas" to accepts,
                     "capacidad_por_horario" to JsonPrimitive(config.capacity),
                     "duracion_turno_min" to JsonPrimitive(config.turnMinutes)
                 )

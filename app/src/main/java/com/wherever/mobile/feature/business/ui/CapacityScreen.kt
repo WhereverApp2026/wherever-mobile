@@ -126,6 +126,9 @@ internal fun CapacityContent(state: CapacityUiState, actions: CapacityActions) {
 
 @Composable
 private fun CapacityBody(state: CapacityUiState, actions: CapacityActions) {
+    if (state.firstSetup) {
+        InfoBanner(stringResource(R.string.capacity_first_setup), tag = "capacity_first_setup")
+    }
     Row(horizontalArrangement = Arrangement.SpaceBetween, modifier = Modifier.fillMaxWidth()) {
         state.days.forEach { day -> DayChip(day, selected = day == state.date) { actions.onDay(day) } }
     }

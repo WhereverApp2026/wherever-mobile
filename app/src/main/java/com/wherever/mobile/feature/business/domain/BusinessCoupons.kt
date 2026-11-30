@@ -75,8 +75,17 @@ data class NewCoupon(
     val usageLimit: Int
 )
 
-/** Lo que 55_NegHoras edita de `reservas_config`; lo demás se conserva tal cual en el `PUT`. */
-data class CapacityConfig(val capacity: Int, val turnMinutes: Int, val version: Long)
+/**
+ * Lo que 55_NegHoras edita de `reservas_config`; lo demás se conserva tal cual en el `PUT`.
+ * `configured = false`: el negocio aún no tiene `reservas_config` (recién aprobado); el primer `PUT` lleva
+ * también `acepta_reservas: true` (specs/nv-61, D-61a).
+ */
+data class CapacityConfig(
+    val capacity: Int,
+    val turnMinutes: Int,
+    val version: Long,
+    val configured: Boolean = true
+)
 
 /** Un turno del día (`GET /lugares/{id}/disponibilidad`). */
 data class HourSlot(val hour: String, val available: Boolean, val free: Int)
@@ -93,7 +102,10 @@ interface BusinessCouponsRepository {
     /** «Sugerir con IA»; sin IA = 503. */
     suspend fun suggestTitle(businessId: String, type: CouponType, value: Long?, description: String?): Result<String>
 
-    /** `reservas_config` del negocio (de `GET /negocios/mios`). Sin reservas configuradas = `NotFound`. */
+    /**
+     * `reservas_config` del negocio (de `GET /negocios/mios`). Sin reservas configuradas devuelve
+     * `configured = false` con cupo y turno en 0, para que 55_NegHoras haga la primera configuración (nv-61).
+     */
     suspend fun capacity(businessId: String): Result<CapacityConfig>
 
     /** `PUT reservas-config` con `If-Match`, conservando los demás campos de la configuración. */

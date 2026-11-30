@@ -1486,6 +1486,8 @@
     <string name="capacity_saved">Guardamos el cupo.</string>
     <string name="capacity_changed">La configuración cambió en otro lado. Ya la recargamos.</string>
     <string name="capacity_not_configured">Tu negocio aún no tiene reservaciones configuradas.</string>
+    <string name="capacity_first_setup">Aún no recibes reservaciones. Define cuántas personas caben por turno y cuánto dura cada uno; al guardar, tus reservaciones quedan activas.</string>
+    <string name="capacity_first_saved">Listo, ya recibes reservaciones. Puedes apagarlas en «Recibir reservaciones».</string>
     <!-- 46_Grupo, 48_Votar, 43_CrearGrupo e InvitarPlan (specs/nv-25) -->
     <string name="group_detail_title">El grupo</string>
     <string name="group_detail_open">Ver el grupo</string>
@@ -1792,6 +1794,7 @@
     <string name="biz_profile_delete">Eliminar mi cuenta de negocio</string>
     <string name="biz_profile_reservations_on">Ya recibes reservaciones.</string>
     <string name="biz_profile_reservations_off">Dejaste de recibir reservaciones.</string>
+    <string name="biz_profile_reservations_setup">Configurar</string>
     <string name="biz_profile_paused">Tu negocio quedó en pausa.</string>
     <string name="biz_profile_resumed">Tu negocio volvió a publicarse.</string>
     <string name="biz_profile_delete_future">Tienes reservaciones próximas. Cancélalas antes de eliminar el negocio.</string>
