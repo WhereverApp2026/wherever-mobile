@@ -450,3 +450,8 @@
 - Decisión: guardar `~/.m2/repository/org/robolectric` con `actions/cache` (v6.1.0 fijado por SHA), llave por `libs.versions.toml` y restauración parcial (`specs/nv-39` §2.2).
 - A evitar: encadenar `git push` detrás de un comando de pruebas sin mirar su salida: el 2026-11-28 se subió #77 con la suite local en rojo (5 capturas bloqueadas por el Control de aplicaciones de Windows y un check-in inestable). Leer el resultado antes de subir.
 - A recordar: en este equipo, Windows (Control de aplicaciones / Smart App Control) puede bloquear `libandroid_runtime.dll` de Robolectric: las capturas fallan en local con `UnsatisfiedLinkError` aunque en la CI pasen.
+
+## Refresco de ChatAmigo y GrupoChat (2026-11-29, Diego)
+- Hallazgo (prueba en teléfono): la tarjeta de invitación de ChatAmigo solo pasaba a «se unió» al reabrir el chat, y el encabezado de GrupoChat no mostraba el nombre nuevo al volver de 46_Grupo.
+- Decisión: el sondeo de ChatAmigo vuelve a pedir la primera página mientras haya invitaciones enviadas a la vista; GrupoChat vuelve a leer el grupo al reanudar el sondeo. Probado en el Samsung SM-A346M contra staging.
+- A evitar: una prueba con un bucle de sondeo (`while (isActive) { delay }`) que falla antes de `stopPolling()` deja `runTest` girando para siempre y Gradle no termina. Parar el sondeo en `finally` y correr Gradle con `timeout`.
