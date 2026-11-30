@@ -488,3 +488,7 @@
 - Hallazgo: un negocio recién aprobado no tiene `reservas_config`; «Horas y cupo» solo decía que no estaba configurado y «Recibir reservaciones» no tenía interruptor: desde la app nadie podía activar las reservas, y la disponibilidad pública salía `[]`.
 - Decisión: sin configuración, 55_NegHoras propone cupo 10 y turno de 60 min y el primer `PUT` las activa (D-61a, decisión del usuario) con anticipo 0, política flexible, confirmación automática y cambios permitidos (D-61b): el `PUT` exige la configuración completa. «Recibir reservaciones» muestra «Configurar».
 - A evitar: suponer que un `PUT` parcial basta: leer el `validate` del DTO del backend antes de armar el cuerpo. El primer intento dio 422 por cuatro campos obligatorios.
+## nv-62 anticipo de la agenda (2026-11-30, Borre)
+- Hallazgo: la reserva real de Borre no aparecía en 49_NegReservas: el backend manda `anticipo` como `{monto_centavos, tipo}` y `ReservationDto` lo esperaba como número. Con la agenda vacía no fallaba; la prueba usaba `"anticipo":7400`.
+- Decisión: `AgendaDepositDto`; el dominio sigue en centavos. `ChargeDto` (`…/cobro`) se queda: ahí sí es número.
+- A evitar (tercera vez hoy, con nv-60 y nv-61): escribir el JSON de prueba con lo que espera la app. Copiarlo de los `json:` del DTO del backend; una lista vacía en staging no prueba el contrato.

@@ -107,9 +107,16 @@ data class ReservationDto(
     @SerialName("cliente") val client: String = "",
     @SerialName("personas") val people: Int = 0,
     @SerialName("nota") val note: String? = null,
-    @SerialName("anticipo") val deposit: Long = 0,
+    @SerialName("anticipo") val deposit: AgendaDepositDto = AgendaDepositDto(),
     @SerialName("estado") val status: String = "",
     @SerialName("version") val version: Long = 0
+)
+
+/** `anticipo` de la reserva: un objeto con centavos y tipo, no un número (`Anticipo` del backend; specs/nv-62). */
+@Serializable
+data class AgendaDepositDto(
+    @SerialName("monto_centavos") val cents: Long = 0,
+    @SerialName("tipo") val type: String = ""
 )
 
 @Serializable

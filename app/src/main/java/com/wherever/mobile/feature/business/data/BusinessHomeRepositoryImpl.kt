@@ -138,7 +138,7 @@ internal fun ReservationDto.toDomain() = Reservation(
     client = client,
     people = people,
     note = note?.takeIf { it.isNotBlank() },
-    deposit = deposit,
+    deposit = deposit.cents,
     status = ReservationStatus.fromApi(status),
     version = version
 )
