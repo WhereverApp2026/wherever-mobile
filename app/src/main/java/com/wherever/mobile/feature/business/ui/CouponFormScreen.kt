@@ -163,21 +163,19 @@ internal fun CouponFormContent(state: CouponFormUiState, today: LocalDate, actio
             }
         }
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.M)) {
-            LabeledTextField(
+            TimeField(
                 label = stringResource(R.string.coupon_from),
                 value = state.hoursFrom,
                 onValueChange = actions.onHoursFrom,
                 placeholder = stringResource(R.string.coupon_from_hint),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.weight(1f),
                 tag = "coupon_from"
             )
-            LabeledTextField(
+            TimeField(
                 label = stringResource(R.string.coupon_to),
                 value = state.hoursTo,
                 onValueChange = actions.onHoursTo,
                 placeholder = stringResource(R.string.coupon_to_hint),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.weight(1f),
                 tag = "coupon_to"
             )

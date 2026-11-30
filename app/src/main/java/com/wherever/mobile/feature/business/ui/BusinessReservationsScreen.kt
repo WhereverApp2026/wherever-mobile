@@ -14,7 +14,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowLeft
@@ -34,7 +33,6 @@ import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -371,21 +369,19 @@ private fun BlockSheet(form: BlockForm, state: BusinessReservationsUiState, acti
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
         Row(horizontalArrangement = Arrangement.spacedBy(Spacing.M)) {
-            LabeledTextField(
+            TimeField(
                 label = stringResource(R.string.business_block_from),
                 value = form.from,
-                onValueChange = { actions.onBlockForm(form.copy(from = it.take(TIME_LENGTH))) },
+                onValueChange = { actions.onBlockForm(form.copy(from = it)) },
                 placeholder = stringResource(R.string.business_time_placeholder),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.weight(1f),
                 tag = "business_block_from"
             )
-            LabeledTextField(
+            TimeField(
                 label = stringResource(R.string.business_block_to),
                 value = form.to,
-                onValueChange = { actions.onBlockForm(form.copy(to = it.take(TIME_LENGTH))) },
+                onValueChange = { actions.onBlockForm(form.copy(to = it)) },
                 placeholder = stringResource(R.string.business_time_placeholder),
-                keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
                 modifier = Modifier.weight(1f),
                 tag = "business_block_to"
             )
@@ -410,9 +406,6 @@ private fun BlockSheet(form: BlockForm, state: BusinessReservationsUiState, acti
         )
     }
 }
-
-/** HH:MM. */
-private const val TIME_LENGTH = 5
 
 private fun BlockReason.label(): Int = when (this) {
     BlockReason.PRIVATE_EVENT -> R.string.business_block_private
