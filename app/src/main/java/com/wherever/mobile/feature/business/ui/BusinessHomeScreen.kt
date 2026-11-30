@@ -297,6 +297,7 @@ private fun NavDestination.isReviewsTab(): Boolean = hasRoute<BusinessReviewsDes
 
 private fun NavDestination.isProfileTab(): Boolean = hasRoute<BusinessProfileDestination>() ||
     hasRoute<BusinessDataDestination>() ||
+    hasRoute<BusinessCounterQrDestination>() ||
     hasRoute<BusinessGalleryDestination>() ||
     hasRoute<BusinessPaymentsDestination>() ||
     hasRoute<BusinessBankDestination>() ||

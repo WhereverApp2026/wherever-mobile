@@ -20,6 +20,7 @@ Que el negocio vea e imprima su QR del mostrador, y que el viajero, al escanearl
 - [x] 58_NegPerfil tiene la fila «QR del mostrador», que abre una pantalla con el QR (`GET /negocios/{id}/qr`), una explicación de para qué sirve y el aviso de imprimirlo; con error, reintentar.
 - [x] El QR se dibuja con `QrCode` de 25_MiCodigo (oscuro sobre blanco también en tema oscuro).
 - [x] La llegada del viajero toma el código de `wherever://checkin/{código}` antes de validarlo y lo manda como `codigo` a `POST /checkins`; un código suelto se manda igual que antes.
+- [x] La pantalla del QR marca la pestaña «Negocio» en la barra inferior.
 
 ### Decisiones
 
@@ -65,4 +66,4 @@ Un PR: "feat(nv-64): QR del mostrador del negocio y check-in con ese QR". Ver `p
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador (Borre, 2026-11-30), pendiente de Osmar; D-64a para revisar con Jorge.
+**Estado:** Borrador con evidencia (Borre, 2026-11-30): en el Samsung, «QR del mostrador» → `GET /negocios/{id}/qr` 200; Borre lo escaneó con «Ya llegué», el café apareció en «Por reseñar», publicó la reseña y Prueba QA la respondió con IA (51 y 52). Pendiente de Osmar; D-64a para revisar con Jorge.

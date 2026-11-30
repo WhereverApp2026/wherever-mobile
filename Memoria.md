@@ -478,3 +478,9 @@
 ## Cupones de monto y regalo (2026-11-30, Diego)
 - Estado: `DetCupon · $50 en tu consumo` y `DetCupon · Postre de cortesía` probados contra staging → Otros 6/6, 119/162 (73,5 %).
 - A recordar: QA A es dueña de Restaurante Cafe Madero (aprobado): puede crear cupones de cualquier tipo con `POST /negocios/{id}/cupones` y QA B guardarlos con `POST /cupones/{id}/guardar`. «Mostrar código» genera un canje de 5 min: no tocarlo si no se va a probar el canje.
+
+## nv-64 QR del mostrador (2026-11-30, Borre)
+- Hallazgo: «Por reseñar» sale de los check-ins del viajero (`POST /checkins`), no de las reservas; lejos del negocio solo hay check-in con el QR del mostrador, y la app del negocio no lo mostraba. Además, la llegada rechazaba el QR real (`wherever://checkin/…`) porque validaba el texto completo.
+- Decisión: fila «QR del mostrador» en Negocio (`GET /negocios/{id}/qr`, `QrCode` de 25_MiCodigo; sin maqueta, D-64a para Jorge) y `checkinCodeFromQr` en la llegada.
+- A recordar: con un solo teléfono, se captura el QR con `adb exec-out screencap` y se abre en la computadora para escanearlo desde la otra cuenta.
+- A evitar: dar por hecho que «llegó» del negocio (código de reserva) y el check-in del viajero son lo mismo: son dos flujos y solo el segundo habilita la reseña.

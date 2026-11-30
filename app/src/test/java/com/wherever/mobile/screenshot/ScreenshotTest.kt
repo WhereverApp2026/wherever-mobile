@@ -30,7 +30,6 @@ import com.wherever.mobile.feature.business.ui.BusinessMomentsPreview
 import com.wherever.mobile.feature.business.ui.BusinessOperationPreview
 import com.wherever.mobile.feature.business.ui.BusinessPanelEmptyWeekPreview
 import com.wherever.mobile.feature.business.ui.BusinessPanelPreview
-import com.wherever.mobile.feature.business.ui.CounterQrPreview
 import com.wherever.mobile.feature.business.ui.BusinessProfilePreview
 import com.wherever.mobile.feature.business.ui.BusinessRegisterPreview
 import com.wherever.mobile.feature.business.ui.BusinessReservationsEmptyPreview
@@ -41,6 +40,7 @@ import com.wherever.mobile.feature.business.ui.BusinessVerifyPreview
 import com.wherever.mobile.feature.business.ui.CapacityPreview
 import com.wherever.mobile.feature.business.ui.CheckinEmptyPreview
 import com.wherever.mobile.feature.business.ui.CheckinPreview
+import com.wherever.mobile.feature.business.ui.CounterQrPreview
 import com.wherever.mobile.feature.business.ui.CouponFormPreview
 import com.wherever.mobile.feature.business.ui.CouponsEmptyPreview
 import com.wherever.mobile.feature.business.ui.CouponsPreview
