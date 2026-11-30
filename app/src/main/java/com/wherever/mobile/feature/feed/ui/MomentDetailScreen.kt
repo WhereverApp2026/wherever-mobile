@@ -59,7 +59,8 @@ fun MomentDetailRoute(
         onDelete = socialViewModel::delete,
         onMoreComments = socialViewModel::loadMoreComments,
         onRetryComments = socialViewModel::loadComments,
-        onPerson = navigation.onPerson
+        onPerson = navigation.onPerson,
+        onAddFriend = socialViewModel::requestFriend
     )
     MomentDetailContent(
         state,
