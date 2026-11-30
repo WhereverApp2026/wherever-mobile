@@ -149,6 +149,11 @@ class BusinessCouponsRepositoryImplTest {
         assertTrue(body, body.contains("\"acepta_reservas\":true"))
         assertTrue(body.contains("\"capacidad_por_horario\":10"))
         assertTrue(body.contains("\"duracion_turno_min\":60"))
+        // D-61b: el PUT exige la configuración completa; la primera vez van valores neutros.
+        assertTrue(body, body.contains("\"anticipo\":{\"tipo\":\"fijo\",\"valor\":0}"))
+        assertTrue(body.contains("\"politica_cancelacion\":\"flexible\""))
+        assertTrue(body.contains("\"confirmacion\":\"automatica\""))
+        assertTrue(body.contains("\"permite_cambios\":true"))
         assertTrue(saved.configured)
         assertEquals(4L, saved.version)
     }
