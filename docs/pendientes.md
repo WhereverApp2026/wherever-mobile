@@ -57,7 +57,7 @@ Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código 
 
 ### 6b. Cuenta y acceso: correcciones por el backend (2026-11-27)
 - P0 · nv-58: códigos de 6 dígitos del correo. Desde nv-91 y nv-94 del backend (ya en staging) **no se puede verificar el correo ni restablecer la contraseña** en la app: manda el `token` del enlace y el backend pide el código. Spec en borrador (`specs/nv-58`), pendiente de Osmar; Jorge revisa el campo de código (sin maqueta) y quitar los enlaces de `MainViewModel` y el manifiesto.
-- Prueba en teléfono: `docs/pruebas-telefono.md` #31 (restablecer) y #32 (verificar). Antes, confirmar con Osmar que staging manda correos (la fila «SMTP en staging» dice que no).
+- Prueba en teléfono: `docs/pruebas-telefono.md` #32 (restablecer) y #33 (verificar). Antes, confirmar con Osmar que staging manda correos (la fila «SMTP en staging» dice que no).
 
 ### 7. Técnico (no suma frames)
 - Subir a SDK 37 + AGP 9.1 para poder integrar AGP 9.5.2 (#65), coil 3.6.3 (#63) y los PR #8–#12.
