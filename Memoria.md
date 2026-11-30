@@ -522,3 +522,8 @@
 - Hallazgo (prueba en teléfono): el mapa centraba en el usuario pero no lo marcaba, y no había forma de volver a su posición.
 - Decisión (nv-65): con permiso, punto azul con halo y botón «Volver a mi ubicación» (`ic_wh_navigation`); sin permiso no aparece ninguno. La ubicación solo vive en el estado de la pantalla: no se guarda ni se registra. Probado en el teléfono contra staging.
 - A evitar: un `GradientDrawable` sin `setSize` mide -1 y osmdroid no dibuja el `Marker`; cada capa del ícono necesita tamaño propio.
+## Negocios probado en teléfono (2026-11-30, Borre)
+- Estado: 22 de 27 pantallas de Negocios probadas contra staging con Prueba QA y Borre (`docs/pruebas-telefono.md` #38 a #42): alta, Panel, reservas, llegada, estadísticas, reseñas, momentos, cupones, horas, perfil, fotos, cobros, banco y fiscal. Faltan las variantes `NegCheckin · *` con anticipo. Cuentan en `docs/avance.md` al fusionar #88, #99, #101, #102, #103 y #104 (87,7 % al integrar). 34_Sello ya cuenta en `main` (120/162, 74,1 %).
+- Decisión: probar con una rama local que junta los PR (`tmp/qa-nv58-nv59`, no se sube) e instalar como `.qa`; cada arreglo en su propia rama y PR.
+- A evitar: dar por buena una pantalla porque su prueba de datos pasa. Hoy salieron seis contratos mal leídos (`aprobado`, segundos, `reservas_config`, `anticipo`, QR de check-in, carga sin cancelar): las pruebas copiaban lo que esperaba la app. La prueba en el teléfono con datos reales es la que manda.
+- A recordar: «Por reseñar» sale del check-in del viajero, no de la reserva; quien reserva sin plan no tiene «Ya llegué» (pendiente de Jorge).
