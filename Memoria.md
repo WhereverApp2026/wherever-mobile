@@ -497,3 +497,8 @@
 - Decisión: `TimeField` compartido (se escriben dígitos; los dos puntos los dibuja una `VisualTransformation` y el valor sigue en `HH:MM`); fecha y hora a la API con `DateTimeFormatter` `yyyy-MM-dd'T'HH:mm:ssXXX`; el error del bloqueo va en `BlockForm.error`.
 - A evitar: `OffsetDateTime`/`ZonedDateTime.toString()` para mandar fechas a la API; `Instant.toString()` sí lleva segundos. Queda uno en `groups/ui/MeetingPointViewModel.kt` (área de Diego), por revisar.
 - A evitar: una prueba de datos que copia el formato que produce el código en lugar del que exige la API: fijó el error en vez de detectarlo.
+## nv-63 Panel con varios negocios (2026-11-30, Borre)
+- Hallazgo: con nv-59 la cuenta de prueba ve sus dos negocios aprobados y salieron dos errores que con uno no existían: el selector (fila fija de chips) aplastaba al segundo chip y empujaba el Panel; y `BusinessPanelViewModel.load()` no cancelaba la carga anterior, así que el encabezado de un negocio salía con el chip de otro.
+- Decisión: selector con `horizontalScroll`; `start` limpia el estado si cambia el negocio y `load` cancela el `Job` anterior. Prueba que falla sin el arreglo (respuesta vieja más lenta).
+- A evitar: un ViewModel que cambia de llave (negocio, día, plan) y lanza cargas sin cancelar la anterior.
+- A recordar: detekt (largo de línea 120, `ReturnCount` 2) solo corre en la CI; antes de subir, revisar los `.kt` cambiados con un conteo de caracteres (no de bytes).

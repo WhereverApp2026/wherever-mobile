@@ -18,6 +18,7 @@ import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalDateTime
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -60,8 +61,14 @@ class BusinessPanelViewModel @Inject constructor(
     val state: StateFlow<BusinessPanelUiState> = _state.asStateFlow()
 
     private var businessId: String? = null
+    private var loadJob: Job? = null
 
+    /**
+     * Otro negocio: se cancela la carga anterior y se limpia el Panel. Si no, se veía el encabezado de un
+     * negocio con el chip de otro, y una respuesta vieja podía llegar después de la nueva (specs/nv-63).
+     */
     fun start(id: String) {
+        if (id != businessId) _state.value = BusinessPanelUiState()
         businessId = id
         load()
     }
@@ -69,7 +76,8 @@ class BusinessPanelViewModel @Inject constructor(
     fun load() {
         val id = businessId ?: return
         _state.update { it.copy(loading = it.panel == null, error = null) }
-        viewModelScope.launch {
+        loadJob?.cancel()
+        loadJob = viewModelScope.launch {
             val today = LocalDate.now(clock.withZone(BUSINESS_ZONE))
             val tip = async { repository.tip(id) }
             val week = async {

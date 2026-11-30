@@ -29,6 +29,21 @@ class BusinessPanelViewModelTest {
     private val repository = FakeBusinessHomeRepository()
     private val viewModel = BusinessPanelViewModel(repository, businessClock)
 
+    /** nv-63: al cambiar de negocio, la respuesta lenta del anterior no pisa al nuevo. */
+    @Test
+    fun `al cambiar de negocio no se mezcla el Panel del anterior`() = runTest {
+        repository.panelsById["madero"] = samplePanel().copy(businessId = "madero", name = "Restaurante Cafe Madero")
+        repository.panelsById["qa"] = samplePanel().copy(businessId = "qa", name = "Cafe Prueba QA")
+        repository.panelDelays["madero"] = 5_000
+
+        viewModel.start("madero")
+        viewModel.start("qa")
+        assertNull(viewModel.state.value.panel)
+        advanceUntilIdle()
+
+        assertEquals("Cafe Prueba QA", viewModel.state.value.panel?.name)
+    }
+
     @Test
     fun `los datos nulos del panel no generan cifras`() = runTest {
         repository.panelResult = Result.Success(samplePanel().copy(reservationsToday = 12, couponsRedeemedToday = null))

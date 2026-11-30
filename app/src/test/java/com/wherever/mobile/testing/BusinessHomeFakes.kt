@@ -19,6 +19,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.YearMonth
 import java.time.ZoneOffset
+import kotlinx.coroutines.delay
 
 /** 17 de octubre de 2026, 12:00 en la Ciudad de México (18:00 UTC). */
 val businessClock: Clock = Clock.fixed(Instant.parse("2026-10-17T18:00:00Z"), ZoneOffset.UTC)
@@ -65,7 +66,15 @@ class FakeBusinessHomeRepository : BusinessHomeRepository {
 
     override suspend fun enterBusinessMode() = modeResult.also { calls += "modo" }
 
-    override suspend fun panel(businessId: String) = panelResult.also { calls += "panel" }
+    /** Por negocio (nv-63): demora y Panel propios para probar que una respuesta vieja no pisa la nueva. */
+    val panelDelays = mutableMapOf<String, Long>()
+    val panelsById = mutableMapOf<String, BusinessPanel>()
+
+    override suspend fun panel(businessId: String): Result<BusinessPanel> {
+        calls += "panel"
+        panelDelays[businessId]?.let { delay(it) }
+        return panelsById[businessId]?.let { Result.Success(it) } ?: panelResult
+    }
 
     override suspend fun tip(businessId: String) = tipResult
 
