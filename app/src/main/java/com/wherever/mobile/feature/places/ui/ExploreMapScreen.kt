@@ -3,6 +3,8 @@ package com.wherever.mobile.feature.places.ui
 import android.content.Context
 import android.content.res.Configuration as UiConfiguration
 import android.graphics.drawable.Drawable
+import android.graphics.drawable.GradientDrawable
+import android.graphics.drawable.LayerDrawable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -18,15 +20,20 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
+import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.res.vectorResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.viewinterop.AndroidView
 import androidx.core.content.ContextCompat
@@ -36,10 +43,12 @@ import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wherever.mobile.R
 import com.wherever.mobile.core.designsystem.BackCircleButton
+import com.wherever.mobile.core.designsystem.CircleIconButton
 import com.wherever.mobile.core.designsystem.ErrorBanner
 import com.wherever.mobile.core.designsystem.InfoBanner
 import com.wherever.mobile.core.designsystem.ScreenPadding
 import com.wherever.mobile.core.designsystem.SelectChip
+import com.wherever.mobile.core.designsystem.Sizes
 import com.wherever.mobile.core.designsystem.Spacing
 import com.wherever.mobile.core.designsystem.SurfaceCard
 import com.wherever.mobile.core.designsystem.WhereverOutlinedButton
@@ -80,7 +89,9 @@ fun ExploreMapRoute(navigation: ExploreMapNavigation, viewModel: ExploreMapViewM
                 pins = state.pins,
                 cells = state.cells,
                 onArea = viewModel::onArea,
-                onPin = viewModel::select
+                onPin = viewModel::select,
+                me = state.here?.let { OsmPoint(it.lat, it.lng) },
+                recenter = state.recenter
             )
         }
         MapOverlay(state, navigation, viewModel)
@@ -96,7 +107,7 @@ private fun MapOverlay(state: ExploreMapUiState, navigation: ExploreMapNavigatio
             modifier = Modifier.padding(ScreenPadding)
         ) {
             BackCircleButton(onClick = navigation.onBack)
-            LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.S)) {
+            LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.S), modifier = Modifier.weight(1f)) {
                 items(MAP_CATEGORIES) { key ->
                     SelectChip(
                         text = stringResource(categoryLabel(key)),
@@ -106,6 +117,15 @@ private fun MapOverlay(state: ExploreMapUiState, navigation: ExploreMapNavigatio
                     )
                 }
             }
+        }
+        // «Volver a centrar» (Figma 292:5280): solo con mi ubicación (nv-65).
+        if (state.here != null) {
+            CircleIconButton(
+                icon = ImageVector.vectorResource(R.drawable.ic_wh_navigation),
+                description = stringResource(R.string.map_recenter),
+                onClick = viewModel::recenter,
+                modifier = Modifier.align(Alignment.End).padding(horizontal = ScreenPadding).testTag("map_recenter")
+            )
         }
         Column(
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -177,13 +197,20 @@ private fun OsmMap(
     pins: List<MapPin>,
     cells: List<MapCell>,
     onArea: (MapArea) -> Unit,
-    onPin: (MapPin?) -> Unit
+    onPin: (MapPin?) -> Unit,
+    me: OsmPoint? = null,
+    recenter: Int = 0
 ) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val map = remember { newMapView(context, center) }
     val pinColor = MaterialTheme.colorScheme.primary.toArgb()
     val cellColor = MaterialTheme.colorScheme.secondary.toArgb()
+    val meIcon = rememberMeIcon(MaterialTheme.colorScheme.primary)
+    // «Volver a centrar»: cada toque sube el contador y el mapa vuelve a mi ubicación (nv-65).
+    LaunchedEffect(recenter) {
+        if (recenter > 0 && me != null) map.controller.animateTo(me, START_ZOOM, null)
+    }
     DisposableEffect(lifecycle, map) {
         val observer = LifecycleEventObserver { _, event ->
             when (event) {
@@ -243,6 +270,19 @@ private fun OsmMap(
                     }
                 )
             }
+            // Mi ubicación encima de los pines; no se toca (nv-65).
+            me?.let { point ->
+                view.overlays.add(
+                    Marker(view).apply {
+                        position = point
+                        icon = meIcon
+                        setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
+                        setInfoWindow(null)
+                        setOnMarkerClickListener { _, _ -> true }
+                        id = ME_MARKER
+                    }
+                )
+            }
             view.invalidate()
         },
         modifier = Modifier.fillMaxSize().testTag("map_view")
@@ -285,6 +325,41 @@ internal fun PlaceMapCardPreview() {
     WhereverTheme {
         Box(Modifier.background(MaterialTheme.colorScheme.background)) {
             PlaceMapCard(MapPin("n1", "Café Tacuba", "cafeteria", PREVIEW_RATING, 0.0, 0.0), ExploreMapNavigation())
+        }
+    }
+}
+
+/** Identificador del marcador de mi ubicación (no es un lugar). */
+private const val ME_MARKER = "me"
+
+/** Transparencia del halo alrededor de mi ubicación (Figma 292:5280). */
+private const val ME_HALO_ALPHA = 0.25f
+
+/**
+ * Punto de mi ubicación como en la maqueta: halo, anillo claro y centro del color principal. Se dibuja en código
+ * con los colores y medidas del sistema de diseño, sin colores fijos (nv-65).
+ */
+@Composable
+private fun rememberMeIcon(color: Color): Drawable {
+    val density = LocalDensity.current
+    val halo = with(density) { Sizes.IconXXL.roundToPx() }
+    val ring = with(density) { Sizes.IconM.roundToPx() }
+    val dot = with(density) { Sizes.IconXS.roundToPx() }
+    return remember(color, halo, ring, dot) {
+        fun circle(argb: Int) = GradientDrawable().apply {
+            shape = GradientDrawable.OVAL
+            setColor(argb)
+        }
+        LayerDrawable(
+            arrayOf(
+                circle(color.copy(alpha = ME_HALO_ALPHA).toArgb()),
+                circle(Color.White.toArgb()),
+                circle(color.toArgb())
+            )
+        ).apply {
+            setLayerInset(1, (halo - ring) / 2, (halo - ring) / 2, (halo - ring) / 2, (halo - ring) / 2)
+            setLayerInset(2, (halo - dot) / 2, (halo - dot) / 2, (halo - dot) / 2, (halo - dot) / 2)
+            setBounds(0, 0, halo, halo)
         }
     }
 }
