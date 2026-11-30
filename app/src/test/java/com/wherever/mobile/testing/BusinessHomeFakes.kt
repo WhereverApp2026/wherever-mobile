@@ -33,7 +33,7 @@ fun sampleBusinessReservation(
     code: String = "WH-4821"
 ) = Reservation(id, code, at, "Mariana G.", 2, null, deposit, status, 1)
 
-fun samplePanel() = BusinessPanel(businessId = "n1", name = "Café Raíz", state = "publicado")
+fun samplePanel() = BusinessPanel(businessId = "n1", name = "Café Raíz", state = "aprobado")
 
 fun sampleBusinessStats() = BusinessStats(
     from = businessToday.minusDays(7),

@@ -455,3 +455,9 @@
 - Corrección: este equipo sí tiene el SDK 37 (`platforms/android-37.0`, instalado el 2026-11-04); la nota de arriba («este equipo no tiene Android SDK 37») quedó vieja. El proyecto sigue en 36 por decisión del equipo hasta que todos los equipos y la CI lo tengan; subir a 37 con AGP y coil (#63, #65, #8–#12) es de Jorge.
 - Corrección: el 503 «expediente no disponible» del alta se arregló en el backend (`0481d82`, 2026-11-25).
 - A evitar: fusionar #65 (AGP 9.5.2) o #63 (coil 3.6.3) sueltos aunque estén aprobados: sus checks verdes son del 2026-11-23 y la decisión vigente es subirlos junto con el SDK 37.
+
+## nv-59 estados reales del negocio (2026-11-29, Borre)
+- Hallazgo: con «Cafe Prueba QA» ya aprobado, Modo negocio mandaba al paso 5 del alta y «Enviar solicitud» daba 409 `alta_cerrada` en bucle. La app conocía `publicado` (que el backend no usa) y no `aprobado` ni `pausado`; todo estado desconocido lo leía como `borrador`.
+- Decisión: `BusinessState` con los cinco estados de `internal/negocios/model.go`, `UNKNOWN` para lo nuevo y `editable` (solo borrador y rechazado, como `editables` del backend). El Panel recibe `!editable`; el alta retoma solo `editable` o en revisión. Porqué: un estado nuevo debe caer del lado seguro (Panel), nunca en un alta que la API ya cerró.
+- A evitar: muestras de prueba con valores que la API no manda (`publicado`): las pruebas pasaban y el error solo salió en el teléfono. Antes de fijar un enum de la API, leer las constantes del backend.
+- A recordar: en el teléfono de prueba la app es `com.wherever.mobile.qa` (init script fuera del repo); instalar `com.wherever.mobile` deja una segunda app que no es la que se prueba.

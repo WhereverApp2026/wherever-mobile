@@ -97,6 +97,32 @@ class BusinessOnboardingViewModelTest {
         assertEquals(OnboardingStep.DONE, create().also { advanceUntilIdle() }.state.value.step)
     }
 
+    /** nv-59: un negocio aprobado o pausado no es un alta abierta; retomarlo daba 409 `alta_cerrada`. */
+    @Test
+    fun `un negocio aprobado o pausado no se retoma como borrador`() = runTest {
+        for (state in listOf(BusinessState.APPROVED, BusinessState.PAUSED, BusinessState.UNKNOWN)) {
+            repository.mineResult = Result.Success(listOf(sampleBusinessDraft(step = 6, state = state)))
+            val viewModel = create().also { advanceUntilIdle() }
+
+            assertEquals(OnboardingStep.REGISTER, viewModel.state.value.step)
+            assertEquals(null, viewModel.state.value.draft)
+        }
+    }
+
+    @Test
+    fun `con uno aprobado y un borrador retoma el borrador`() = runTest {
+        repository.mineResult = Result.Success(
+            listOf(
+                sampleBusinessDraft(step = 6, state = BusinessState.APPROVED).copy(id = "a"),
+                sampleBusinessDraft(step = 2, state = BusinessState.DRAFT).copy(id = "d")
+            )
+        )
+        val viewModel = create().also { advanceUntilIdle() }
+
+        assertEquals("d", viewModel.state.value.draft?.id)
+        assertEquals(OnboardingStep.OPERATION, viewModel.state.value.step)
+    }
+
     @Test
     fun `Guardar y salir avisa para cerrar sin perder lo guardado`() = runTest {
         repository.mineResult = Result.Success(listOf(sampleBusinessDraft(step = 2)))

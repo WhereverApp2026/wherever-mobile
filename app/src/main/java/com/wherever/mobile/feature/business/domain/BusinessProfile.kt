@@ -5,9 +5,9 @@ import com.wherever.mobile.core.common.Result
 import java.time.LocalDate
 
 /** Estados en los que la galería no baja de 3 fotos. */
-private val LIVE_STATES = setOf("en_revision", "aprobado", "publicado", "pausado")
+private val LIVE_STATES = setOf("en_revision", "aprobado", "pausado")
 
-private val PAUSABLE_STATES = setOf("aprobado", "publicado")
+private val PAUSABLE_STATES = setOf("aprobado")
 
 /** Pausa: hasta 90 días y motivo de hasta 120 caracteres. */
 const val PAUSE_MAX_DAYS = 90L
