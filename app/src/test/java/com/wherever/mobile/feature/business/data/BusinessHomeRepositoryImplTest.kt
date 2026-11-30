@@ -111,8 +111,9 @@ class BusinessHomeRepositoryImplTest {
         assertEquals("""{"estado":"asistio"}""", request.body!!.utf8())
     }
 
+    /** nv-60: con segundos; sin «:00» la API (Go, RFC 3339) respondía 422. */
     @Test
-    fun `bloqueo manda hora local con desfase y su motivo`() = runTest {
+    fun `bloqueo manda hora local en RFC 3339 con segundos y su motivo`() = runTest {
         enqueue(
             201,
             """{"id":"b1","desde":"2026-10-17T18:00:00-06:00","hasta":"2026-10-17T20:00:00-06:00","motivo":"lleno"}"""
@@ -126,7 +127,8 @@ class BusinessHomeRepositoryImplTest {
         )
 
         val body = server.takeRequest(5, TimeUnit.SECONDS)!!.body!!.utf8()
-        assertTrue(body.contains(""""desde":"2026-10-17T18:00-06:00""""))
+        assertTrue(body, body.contains(""""desde":"2026-10-17T18:00:00-06:00""""))
+        assertTrue(body, body.contains(""""hasta":"2026-10-17T20:00:00-06:00""""))
         assertTrue(body.contains(""""motivo":"lleno""""))
         assertEquals(BlockReason.FULL, (result as Result.Success).data.reason)
     }

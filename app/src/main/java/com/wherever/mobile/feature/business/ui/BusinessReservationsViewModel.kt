@@ -31,8 +31,16 @@ import kotlinx.coroutines.launch
 /** Pestañas de 49_NegReservas. Próximas y Pasadas recorren los días desde mañana o desde ayer. */
 enum class ReservationsTab { TODAY, UPCOMING, PAST }
 
-/** Hoja para cerrar horarios del día que se ve (`POST bloqueos`). */
-data class BlockForm(val from: String = "", val to: String = "", val reason: BlockReason? = null) {
+/**
+ * Hoja para cerrar horarios del día que se ve (`POST bloqueos`). `error` es lo que respondió la API: va dentro de
+ * la hoja porque el aviso de la pantalla queda tapado por ella (nv-60).
+ */
+data class BlockForm(
+    val from: String = "",
+    val to: String = "",
+    val reason: BlockReason? = null,
+    val error: UiText? = null
+) {
     val valid: Boolean get() = isValidTime(from) && isValidTime(to) && from < to
 }
 
@@ -211,7 +219,7 @@ class BusinessReservationsViewModel @Inject constructor(
     }
 
     fun onBlockForm(form: BlockForm) {
-        _state.update { it.copy(blockForm = form) }
+        _state.update { it.copy(blockForm = form.copy(error = null)) }
     }
 
     fun saveBlock() {
@@ -232,7 +240,9 @@ class BusinessReservationsViewModel @Inject constructor(
                         message = UiText.Res(R.string.business_block_saved)
                     )
                 }
-                is Result.Failure -> _state.update { it.copy(saving = false, message = result.error.toUiText()) }
+                is Result.Failure -> _state.update {
+                    it.copy(saving = false, blockForm = it.blockForm?.copy(error = result.error.toUiText()))
+                }
             }
         }
     }

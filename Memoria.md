@@ -492,3 +492,8 @@
 - Hallazgo: la reserva real de Borre no aparecía en 49_NegReservas: el backend manda `anticipo` como `{monto_centavos, tipo}` y `ReservationDto` lo esperaba como número. Con la agenda vacía no fallaba; la prueba usaba `"anticipo":7400`.
 - Decisión: `AgendaDepositDto`; el dominio sigue en centavos. `ChargeDto` (`…/cobro`) se queda: ahí sí es número.
 - A evitar (tercera vez hoy, con nv-60 y nv-61): escribir el JSON de prueba con lo que espera la app. Copiarlo de los `json:` del DTO del backend; una lista vacía en staging no prueba el contrato.
+## nv-60 campo de hora y bloqueos (2026-11-30, Borre)
+- Hallazgo: los campos `HH:MM` abrían el teclado numérico y el de Samsung no trae «:» (bloqueos, cupón, horario del alta). Ya escrita la hora, `POST /negocios/{id}/bloqueos` daba 422: `OffsetDateTime.toString()` omite «:00» de los segundos y la API (Go, RFC 3339) los exige. La hoja no avisaba porque el error iba a un Snackbar tapado por ella.
+- Decisión: `TimeField` compartido (se escriben dígitos; los dos puntos los dibuja una `VisualTransformation` y el valor sigue en `HH:MM`); fecha y hora a la API con `DateTimeFormatter` `yyyy-MM-dd'T'HH:mm:ssXXX`; el error del bloqueo va en `BlockForm.error`.
+- A evitar: `OffsetDateTime`/`ZonedDateTime.toString()` para mandar fechas a la API; `Instant.toString()` sí lleva segundos. Queda uno en `groups/ui/MeetingPointViewModel.kt` (área de Diego), por revisar.
+- A evitar: una prueba de datos que copia el formato que produce el código en lugar del que exige la API: fijó el error en vez de detectarlo.

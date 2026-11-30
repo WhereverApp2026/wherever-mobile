@@ -159,6 +159,27 @@ class BusinessReservationsViewModelTest {
         assertTrue("reabrir b1" in repository.calls)
     }
 
+    /** nv-60: el aviso de la pantalla queda tapado por la hoja; el error va dentro de ella. */
+    @Test
+    fun `si la API rechaza el bloqueo el error queda en la hoja y se borra al editar`() = runTest {
+        startWith()
+        advanceUntilIdle()
+        repository.blockResult = Result.Failure(AppError.Validation(emptyList(), apiMessage = "fechas inválidas"))
+
+        viewModel.openBlock()
+        viewModel.onBlockForm(BlockForm("18:00", "20:00"))
+        viewModel.saveBlock()
+        advanceUntilIdle()
+
+        val form = viewModel.state.value.blockForm!!
+        assertEquals(UiText.Plain("Fechas inválidas"), form.error)
+        assertTrue(viewModel.state.value.blocks.isEmpty())
+        assertNull(viewModel.state.value.message)
+
+        viewModel.onBlockForm(form.copy(to = "21:00"))
+        assertNull(viewModel.state.value.blockForm!!.error)
+    }
+
     @Test
     fun `error de red muestra el error`() = runTest {
         repository.reservationsResult = Result.Failure(AppError.Network)
