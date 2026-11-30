@@ -470,3 +470,8 @@
 - Hallazgo (prueba en teléfono): la tarjeta de invitación de ChatAmigo solo pasaba a «se unió» al reabrir el chat, y el encabezado de GrupoChat no mostraba el nombre nuevo al volver de 46_Grupo.
 - Decisión: el sondeo de ChatAmigo vuelve a pedir la primera página mientras haya invitaciones enviadas a la vista; GrupoChat vuelve a leer el grupo al reanudar el sondeo. Probado en el Samsung SM-A346M contra staging.
 - A evitar: una prueba con un bucle de sondeo (`while (isActive) { delay }`) que falla antes de `stopPolling()` deja `runTest` girando para siempre y Gradle no termina. Parar el sondeo en `finally` y correr Gradle con `timeout`.
+
+## nv-61 primera configuración de reservas (2026-11-30, Borre)
+- Hallazgo: un negocio recién aprobado no tiene `reservas_config`; «Horas y cupo» solo decía que no estaba configurado y «Recibir reservaciones» no tenía interruptor: desde la app nadie podía activar las reservas, y la disponibilidad pública salía `[]`.
+- Decisión: sin configuración, 55_NegHoras propone cupo 10 y turno de 60 min y el primer `PUT` las activa (D-61a, decisión del usuario) con anticipo 0, política flexible, confirmación automática y cambios permitidos (D-61b): el `PUT` exige la configuración completa. «Recibir reservaciones» muestra «Configurar».
+- A evitar: suponer que un `PUT` parcial basta: leer el `validate` del DTO del backend antes de armar el cuerpo. El primer intento dio 422 por cuatro campos obligatorios.

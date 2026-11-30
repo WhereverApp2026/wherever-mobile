@@ -80,12 +80,7 @@ data class NewCoupon(
  * `configured = false`: el negocio aún no tiene `reservas_config` (recién aprobado); el primer `PUT` lleva
  * también `acepta_reservas: true` (specs/nv-61, D-61a).
  */
-data class CapacityConfig(
-    val capacity: Int,
-    val turnMinutes: Int,
-    val version: Long,
-    val configured: Boolean = true
-)
+data class CapacityConfig(val capacity: Int, val turnMinutes: Int, val version: Long, val configured: Boolean = true)
 
 /** Un turno del día (`GET /lugares/{id}/disponibilidad`). */
 data class HourSlot(val hour: String, val available: Boolean, val free: Int)
