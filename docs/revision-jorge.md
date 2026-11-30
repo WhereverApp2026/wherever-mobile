@@ -1,3 +1,14 @@
+# Revisión — 2026-11-30: nv-66 Anticipo por persona en Horas y cupo (Borre)
+
+> Rama `feat/nv-66-anticipo-horas` (sale de `fix/nv-61-primera-config-reservas`, PR #101). Frames: `55_NegHoras` (`120:1852`), con la tarjeta de anticipo de `45_NegOper` (`120:7195`). Revisor: Osmar.
+
+## Decisión para Jorge
+- **D-66a** El anticipo se edita en 55_NegHoras, que en Figma no lo tiene. En Figma solo está en 45_NegOper (paso 4 del alta), pero la API solo lo guarda con `PUT reservas-config`, y ese `PUT` solo acepta negocios aprobados o pausados: en el alta no se puede. Se copió la tarjeta de 45 («Pedir anticipo al reservar» y «Anticipo por persona»). Si prefieres otra pantalla (por ejemplo una fila en 58_NegPerfil), se mueve sin cambiar la lógica.
+- **D-66b** Solo por persona, como en 45; pasos de $10, empieza en $30. La API también acepta fijo y porcentaje.
+- Sin cobros activos la API rechaza un anticipo mayor a $0 (`cobros_no_activos`): la app avisa que primero se activen en «Cobros y pasarela de pago».
+
+---
+
 # Revisión — 2026-11-22: nv-30 El día del plan, parcial (Diego)
 
 > Rama `feat/nv-30-checkin` (sale de `feat/nv-24-plan-detail`, PR #57). Frames: `26_CheckinOk` (`190:1041`); `13_Mapa` (`120:3328`), `14_MapaFull` (`120:3502`), `15_Llegar` (`120:3808`) y `18_Navegando` (`188:216`) esperan D25. Revisor: Osmar.

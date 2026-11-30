@@ -27,7 +27,7 @@ Que el dueño de un negocio aprobado pueda pedir un anticipo por persona al rese
 ### Decisiones
 
 - **D-66a — el anticipo se edita en 55_NegHoras.** Decisión del usuario (2026-11-30). Porqué: es parte de la misma configuración de reservas que ya guarda 55 (`reservas-config`), y la única pantalla de Figma que lo tiene (45) es del alta, donde la API no lo acepta. Se sale de la maqueta: anotado para Jorge en `docs/revision-jorge.md`.
-- **D-66b — solo por persona.** Como en 45_NegOper. La API también acepta `fijo` y `porcentaje`, pero ninguna pantalla los pide. Pasos de $10 desde $10 hasta el máximo de la API ($100,000).
+- **D-66b — solo por persona.** Como en 45_NegOper. La API también acepta `fijo` y `porcentaje`, pero ninguna pantalla los pide. Pasos de $10 desde $10 hasta el máximo de la API ($100,000). Un anticipo fijo o en porcentaje guardado por otro medio se ve apagado y se reemplaza al guardar.
 
 ### No-alcance
 

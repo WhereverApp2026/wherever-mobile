@@ -18,6 +18,11 @@ const val CAPACITY_MAX = 500
 const val TURN_STEP = 15
 const val TURN_MAX = 240
 
+/** Anticipo por persona en centavos (specs/nv-66): pasos de $10, empieza en $30 (45_NegOper), tope de la API. */
+const val DEPOSIT_STEP = 1_000L
+const val DEPOSIT_DEFAULT = 3_000L
+const val DEPOSIT_MAX = 10_000_000L
+
 /** Tipo de cupón (`tipo`). 2x1 y regalo no llevan valor. */
 enum class CouponType(val apiValue: String, val hasValue: Boolean) {
     TWO_FOR_ONE("dos_por_uno", false),
@@ -79,8 +84,15 @@ data class NewCoupon(
  * Lo que 55_NegHoras edita de `reservas_config`; lo demás se conserva tal cual en el `PUT`.
  * `configured = false`: el negocio aún no tiene `reservas_config` (recién aprobado); el primer `PUT` lleva
  * también `acepta_reservas: true` (specs/nv-61, D-61a).
+ * [depositPerPerson]: anticipo por persona en centavos; 0 = sin anticipo (specs/nv-66).
  */
-data class CapacityConfig(val capacity: Int, val turnMinutes: Int, val version: Long, val configured: Boolean = true)
+data class CapacityConfig(
+    val capacity: Int,
+    val turnMinutes: Int,
+    val version: Long,
+    val configured: Boolean = true,
+    val depositPerPerson: Long = 0
+)
 
 /** Un turno del día (`GET /lugares/{id}/disponibilidad`). */
 data class HourSlot(val hour: String, val available: Boolean, val free: Int)
@@ -123,3 +135,6 @@ fun isValidCoupon(title: String, type: CouponType, value: Long?, start: LocalDat
 /** Cupo 1–500 y turno de 15 a 240 minutos en múltiplos de 15. */
 fun isValidCapacity(capacity: Int, turnMinutes: Int): Boolean =
     capacity in 1..CAPACITY_MAX && turnMinutes in TURN_STEP..TURN_MAX && turnMinutes % TURN_STEP == 0
+
+/** Sin anticipo (0) o de $10 al tope de la API. */
+fun isValidDeposit(cents: Long): Boolean = cents == 0L || cents in DEPOSIT_STEP..DEPOSIT_MAX
