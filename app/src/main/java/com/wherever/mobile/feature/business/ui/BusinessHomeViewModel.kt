@@ -8,7 +8,6 @@ import com.wherever.mobile.core.ui.UiText
 import com.wherever.mobile.core.ui.toUiText
 import com.wherever.mobile.feature.business.domain.BusinessHomeRepository
 import com.wherever.mobile.feature.business.domain.BusinessOnboardingRepository
-import com.wherever.mobile.feature.business.domain.BusinessState
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
@@ -72,8 +71,9 @@ class BusinessHomeViewModel @Inject constructor(
             is Result.Failure -> _state.update { it.copy(loading = false, error = mine.error.toUiText()) }
             is Result.Success -> {
                 // Solo negocios enviados: un borrador o uno rechazado sigue en el alta (nv-34).
+                // Aprobado, pausado o un estado nuevo entran al Panel (nv-59).
                 val choices = mine.data
-                    .filter { it.state == BusinessState.IN_REVIEW || it.state == BusinessState.PUBLISHED }
+                    .filter { !it.state.editable }
                     .map { BusinessChoice(it.id, it.name, it.photos.firstOrNull()?.url) }
                 if (choices.isEmpty()) {
                     _needsOnboarding.send(Unit)

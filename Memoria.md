@@ -478,3 +478,9 @@
 ## Cupones de monto y regalo (2026-11-30, Diego)
 - Estado: `DetCupon · $50 en tu consumo` y `DetCupon · Postre de cortesía` probados contra staging → Otros 6/6, 119/162 (73,5 %).
 - A recordar: QA A es dueña de Restaurante Cafe Madero (aprobado): puede crear cupones de cualquier tipo con `POST /negocios/{id}/cupones` y QA B guardarlos con `POST /cupones/{id}/guardar`. «Mostrar código» genera un canje de 5 min: no tocarlo si no se va a probar el canje.
+
+## nv-59 estados reales del negocio (2026-11-29, Borre)
+- Hallazgo: con «Cafe Prueba QA» ya aprobado, Modo negocio mandaba al paso 5 del alta y «Enviar solicitud» daba 409 `alta_cerrada` en bucle. La app conocía `publicado` (que el backend no usa) y no `aprobado` ni `pausado`; todo estado desconocido lo leía como `borrador`.
+- Decisión: `BusinessState` con los cinco estados de `internal/negocios/model.go`, `UNKNOWN` para lo nuevo y `editable` (solo borrador y rechazado, como `editables` del backend). El Panel recibe `!editable`; el alta retoma solo `editable` o en revisión. Porqué: un estado nuevo debe caer del lado seguro (Panel), nunca en un alta que la API ya cerró.
+- A evitar: muestras de prueba con valores que la API no manda (`publicado`): las pruebas pasaban y el error solo salió en el teléfono. Antes de fijar un enum de la API, leer las constantes del backend.
+- A recordar: en el teléfono de prueba la app es `com.wherever.mobile.qa` (init script fuera del repo); instalar `com.wherever.mobile` deja una segunda app que no es la que se prueba.

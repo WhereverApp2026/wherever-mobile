@@ -222,7 +222,7 @@ private fun ProfileHeader(profile: BusinessProfile) {
 private fun BusinessProfile.stateLabel(): Int = when {
     paused -> R.string.biz_profile_state_paused
     state == "en_revision" -> R.string.biz_profile_state_review
-    state == "aprobado" || state == "publicado" -> R.string.biz_profile_state_live
+    state == "aprobado" -> R.string.biz_profile_state_live
     else -> R.string.biz_profile_state_draft
 }
 

@@ -34,14 +34,22 @@ data class Address(
 /** Horario de un día: abierto de `opens` a `closes` (HH:MM) o cerrado. */
 data class DaySchedule(val day: Int, val opens: String = "", val closes: String = "", val closed: Boolean = true)
 
+/** Estados de `GET /negocios/mios` (`internal/negocios/model.go` del backend; specs/nv-59). */
 enum class BusinessState(val apiKey: String) {
     DRAFT("borrador"),
     IN_REVIEW("en_revision"),
     REJECTED("rechazado"),
-    PUBLISHED("publicado");
+    APPROVED("aprobado"),
+    PAUSED("pausado"),
+
+    /** Estado que la app aún no conoce: nunca se toma como borrador, o el alta daría 409 `alta_cerrada`. */
+    UNKNOWN("");
+
+    /** La API solo deja guardar pasos del alta en borrador o rechazado (`editables` del backend). */
+    val editable: Boolean get() = this == DRAFT || this == REJECTED
 
     companion object {
-        fun fromApi(key: String): BusinessState = entries.firstOrNull { it.apiKey == key } ?: DRAFT
+        fun fromApi(key: String): BusinessState = entries.firstOrNull { it != UNKNOWN && it.apiKey == key } ?: UNKNOWN
     }
 }
 

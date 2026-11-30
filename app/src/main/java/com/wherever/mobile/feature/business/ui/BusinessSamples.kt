@@ -25,7 +25,7 @@ internal fun samplePanelState(): BusinessPanelUiState {
         panel = BusinessPanel(
             businessId = "n1",
             name = "Café Raíz",
-            state = "publicado",
+            state = "aprobado",
             reservationsToday = 12,
             arrivalsToday = 5,
             couponsRedeemedToday = 3,

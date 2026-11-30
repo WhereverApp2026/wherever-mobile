@@ -161,7 +161,7 @@ class BusinessHomeRepositoryImplTest {
     fun `panel con datos nulos y modo negocio`() = runTest {
         enqueue(
             200,
-            """{"negocio_id":"n1","nombre":"Café Raíz","estado":"publicado",
+            """{"negocio_id":"n1","nombre":"Café Raíz","estado":"aprobado",
             "reservas_hoy":null,"sello_excelencia":true}"""
         )
         enqueue(403, """{"codigo":"sin_rol","mensaje":"sin rol","campos":[],"traza_id":"t"}""")
