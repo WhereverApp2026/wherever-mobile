@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -86,7 +87,7 @@ internal fun totalMinutes(stops: List<PlanStop>): Int {
 internal fun PlanSummaryRow(stops: List<PlanStop>, transfers: List<Transfer>, costPerPerson: Int) {
     val total = totalMinutes(stops)
     val items = listOf(
-        stops.size.toString() to stringResource(R.string.plan_summary_stops),
+        stops.size.toString() to pluralStringResource(R.plurals.plan_summary_stops, stops.size),
         durationText(total) to stringResource(R.string.plan_summary_total),
         stringResource(R.string.plan_minutes, transfers.sumOf { it.minutes }) to
             stringResource(R.string.plan_summary_transfers),

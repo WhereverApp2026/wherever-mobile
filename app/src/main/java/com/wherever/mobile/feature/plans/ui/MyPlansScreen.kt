@@ -24,6 +24,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -127,7 +128,7 @@ private fun PlanRow(plan: PlanSummary, onClick: () -> Unit) {
                 stringResource(
                     R.string.plans_row_detail,
                     formatDate("${plan.date}T12:00:00Z", ZoneOffset.UTC),
-                    plan.stops,
+                    pluralStringResource(R.plurals.plan_stops_count, plan.stops, plan.stops),
                     plan.costPerPerson
                 ),
                 style = MaterialTheme.typography.bodySmall,
