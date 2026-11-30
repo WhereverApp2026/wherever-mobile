@@ -4,7 +4,7 @@
 > Una pantalla cuenta si tiene código, llama a la API real, maneja carga, error y vacío, tiene pruebas y se probó en el teléfono.
 > "Con datos locales" = UI completa con repositorio falso detrás de una interfaz porque falta el endpoint (`docs/revision-jorge.md`); se cuentan aparte y **no** suman al % real.
 
-## Corte actual (main, 2026-11-29, Social y Planes probados contra staging)
+## Corte actual (main, 2026-11-29, Social, Planes y Detalle probados contra staging)
 
 «Hechas» = funcionan con la API real y se probaron en el teléfono contra staging. «En ramas sin integrar» = 0: después de este corte todas las ramas con avance están en `main` (salvo AGP 9.5.2 y coil 3.6.3, que no compilan con SDK 36). El código de Modo negocio y 34_Sello ya está en `main`, pero solo cuenta cuando se pruebe contra staging.
 
@@ -13,18 +13,20 @@
 | Auth/Onboarding | nv-06 a nv-11 | 9 | 0 | 0 | 9 | 100 % |
 | Inicio/Feed | nv-17 | 9 | 0 | 6 | 15 | 60 % |
 | Explorar/Mapa | nv-19, nv-21 (30, 31, 32), nv-22 | 9 | 0 | 0 | 9 | 100 % |
-| Detalle de lugar | nv-21 (33_Detalle y variantes), nv-27, nv-32 | 15 | 0 | 7 | 22 | 68 % |
+| Detalle de lugar | nv-21 (33_Detalle y variantes), nv-27, nv-32 | 17 | 0 | 5 | 22 | 77 % |
 | Social | nv-20, nv-25, nv-31 | 38 | 0 | 2 | 40 | 95 % |
 | Planes/IA | nv-23, nv-24, nv-26, nv-28, nv-30 | 18 | 0 | 4 | 22 | 82 % |
 | Perfil/Ajustes | nv-13, nv-14, nv-15, nv-33 | 8 | 0 | 0 | 8 | 100 % |
 | Notificaciones | nv-18 | 4 | 0 | 0 | 4 | 100 % |
 | Negocios/Sello | nv-34 a nv-38, 34_Sello | 0 | 0 | 27 | 27 | 0 % |
 | Otros | nv-16, nv-29 | 4 | 0 | 2 | 6 | 67 % |
-| **Total** | | **114** | **0** | **48** | **162** | **70,4 %** |
+| **Total** | | **116** | **0** | **46** | **162** | **71,6 %** |
 
 Cambio respecto al corte anterior (104): 25_MiCodigo (escanear), 42_Compartir, `ChatAmigo · *`, `GrupoChat · Familia Reséndiz`, `GrupoChat · Nosotros` y 47_PuntoMedio, probados contra staging el 2026-11-29 en el Samsung SM-A346M con QA A, QA B y QA C (`docs/pruebas-telefono.md` #1 y #31). En Social solo faltan `07_EncuentraAmigos` y su variante: buscar en contactos manda a staging los números reales de la agenda (#17).
 
 Planes/IA (110 → 114): 13_Mapa, 14_MapaFull, `Plan · *` (Paseo familiar) y `Vaca · todos pagaron` probados el 2026-11-29 (#32). Faltan Generando 4/4 (staging solo tiene negocios en Tula: con la ubicación real del teléfono lejos de ahí la API no encuentra plan; por la API con una ubicación de Tula sí genera), 15_Llegar y 18_Navegando (sin proveedor de rutas) y 26_CheckinOk (hay que estar en el lugar).
+
+Detalle de lugar (114 → 116): `Detalle · *` con reserva (ficha con Sello → Reservar → 22_Reserva) y 27_Cancelar, probados el 2026-11-29 (#33). No cuentan aún: 38_CambiarHora (cambia la hora contra staging, pero es un diálogo solo con horas: faltan día, política y «Confirmar cambio» del frame), `DetReserva · *` (staging no tiene reservas confirmadas por el negocio ni con anticipo pendiente) y 35_Pasarela/36_PagoError (sin Stripe).
 
 ## Registro de cortes
 
@@ -48,6 +50,7 @@ Planes/IA (110 → 114): 13_Mapa, 14_MapaFull, `Plan · *` (Paseo familiar) y `V
 | 2026-11-27 | #75 cupones | 29_Cupones, 47_DetCupon y DetCupon · 15 % contra staging (QA B); #79 arreglos del negocio sin pantallas nuevas | 104 | 64,2 % |
 | 2026-11-29 | Social en teléfono | 25_MiCodigo, 42_Compartir, `ChatAmigo · *`, las dos variantes de GrupoChat y 47_PuntoMedio contra staging (QA A/B/C) | 110 | 67,9 % |
 | 2026-11-29 | Planes en teléfono | 13_Mapa, 14_MapaFull, `Plan · *` y `Vaca · todos pagaron` contra staging (QA A/B) | 114 | 70,4 % |
+| 2026-11-29 | Detalle en teléfono | `Detalle · *` con reserva y 27_Cancelar contra staging (QA A) | 116 | 71,6 % |
 
 ---
 

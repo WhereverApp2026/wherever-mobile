@@ -6,7 +6,7 @@
 
 ## % real
 
-**114 de 162 = 70,4 %** con la API real (2026-11-29, Social y Planes probados contra staging). Tabla por área en `docs/avance.md`.
+**116 de 162 = 71,6 %** con la API real (2026-11-29, Social, Planes y Detalle probados contra staging). Tabla por área en `docs/avance.md`.
 
 ## Lo que falta, por área (2026-11-25, para repartir)
 
@@ -40,11 +40,12 @@ Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código 
 - P2 · nv-23: probar `Generando` 4/4 en el teléfono **cerca de Tula** (o con negocios de staging cerca del teléfono): la API ya genera (200, fuente `ia`), pero lejos de Tula responde «No encontramos un plan».
 - P3 · nv-28 sin red: etiqueta de estado y planes en Room (`nv-56`).
 
-### 4. Detalle de lugar (15/22)
+### 4. Detalle de lugar (17/22)
 - P1 · nv-27 pago: 35_Pasarela y 36_PagoError con Stripe (falta acordar la librería y una excepción de stack).
-- P2 · nv-27: 38_CambiarHora y 27_Cancelar contra staging con una reserva QA.
+- ✅ nv-27: 27_Cancelar probada contra staging (2026-11-29, `docs/pruebas-telefono.md` #33).
+- P2 · nv-27: 38_CambiarHora funciona contra staging pero no sigue el frame: pasarla a hoja con día, hora disponible, política y «Confirmar cambio».
 - P2 · nv-27: variantes `DetReserva · *`.
-- P3 · nv-21: la variante que falta de `Detalle · *` con un negocio real.
+- ✅ nv-21: `Detalle · *` con reserva probada contra staging (#33).
 - ✅ nv-21 D-21a (`feat/portada-mapa`, 2026-11-26): sin foto, la tarjeta y la ficha muestran el mapa de OSM de la ubicación real. Staging no tiene fotos de negocios (`foto_portada` vacía, `fotos: []`); las sube el dueño desde 87_NegGaleria (cuenta Prueba QA para Cafe Madero).
 
 ### 5. Inicio/Feed (9/15)
