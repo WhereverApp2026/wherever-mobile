@@ -86,16 +86,17 @@ class BusinessCouponsRepositoryImpl @Inject constructor(private val api: Busines
 
     override suspend fun capacity(businessId: String): Result<CapacityConfig> {
         val result = safeApiCall { api.mine().items.firstOrNull { it.id == businessId } }
-        return when (result) {
-            is Result.Failure -> result
-            is Result.Success -> {
-                val business = result.data ?: return Result.Failure(AppError.NotFound())
-                val config = business.reservationsConfig
-                if (config == null) {
-                    // Recién aprobado: sin `reservas_config`. 55_NegHoras hace la primera configuración (nv-61).
-                    configs.remove(businessId)
-                    return Result.Success(CapacityConfig(0, 0, business.version, configured = false))
-                }
+        val business = (result as? Result.Success)?.data
+        val config = business?.reservationsConfig
+        return when {
+            result is Result.Failure -> result
+            business == null -> Result.Failure(AppError.NotFound())
+            config == null -> {
+                // Recién aprobado: sin `reservas_config`. 55_NegHoras hace la primera configuración (nv-61).
+                configs.remove(businessId)
+                Result.Success(CapacityConfig(0, 0, business.version, configured = false))
+            }
+            else -> {
                 configs[businessId] = config
                 Result.Success(config.toCapacity(business.version))
             }

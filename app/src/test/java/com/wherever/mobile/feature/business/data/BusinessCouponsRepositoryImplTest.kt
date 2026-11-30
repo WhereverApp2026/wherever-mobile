@@ -137,7 +137,8 @@ class BusinessCouponsRepositoryImplTest {
         enqueue(200, """{"items":[{"id":"n1","version":3}]}""")
         enqueue(
             200,
-            """{"reservas_config":{"acepta_reservas":true,"capacidad_por_horario":10,"duracion_turno_min":60},"version":4}"""
+            """{"reservas_config":{"acepta_reservas":true,"capacidad_por_horario":10,""" +
+                """"duracion_turno_min":60},"version":4}"""
         )
 
         val config = (repository.capacity("n1") as Result.Success).data
