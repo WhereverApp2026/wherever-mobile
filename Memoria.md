@@ -532,3 +532,9 @@
 - Estado: #88 entró directo y #99, #101 a #106 y #84 entraron juntos por la integración #107, con una sola corrida de CI. `main` queda en 142/162 (87,7 %).
 - Decisión: si hay varios PR en orden fijo, se juntan en una rama de integración con merge commit (no squash). Porqué: la regla de `main` exige rama al día, y de uno en uno serían 8 corridas de CI de ~18 min. Con merge commit, GitHub marca cada PR como fusionado.
 - A evitar: resolver conflictos de `docs/pendientes.md` juntando las dos versiones, porque vuelven tareas que el último PR ya había cerrado. Toma la versión del PR de documentación más nuevo y agrega lo que falte.
+
+## 07_EncuentraAmigos con agenda de prueba (2026-12-01, Diego)
+- Estado: 07_EncuentraAmigos y `EncuentraAmigos · solicitud enviada` probadas en el emulador → Social 40/40, 144/162 (88,9 %).
+- Decisión: probar «Buscar en mis contactos» solo en el emulador con contactos ficticios (`content insert` en `com.android.contacts`), nunca en un teléfono con agenda real: la app manda todos los números a staging.
+- A recordar: QA C tiene el número ficticio +52 55 0000 0101 y `buscable_por_telefono` activo para esta prueba. QA Perm está en eliminación: no sirve para pruebas nuevas.
+- A evitar: escribir con `adb shell input text` de un jalón en el emulador recién arrancado: pierde letras. Escribir en partes y revisar con `uiautomator dump`.
