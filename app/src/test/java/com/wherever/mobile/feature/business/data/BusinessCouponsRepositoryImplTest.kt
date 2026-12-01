@@ -176,13 +176,16 @@ class BusinessCouponsRepositoryImplTest {
         assertTrue(body, body.contains("\"acepta_reservas\":false"))
     }
 
-    /** nv-66: el anticipo de 55 va por persona en centavos; apagado, fijo en 0. Se lee de `reservas_config`. */
+    /**
+     * nv-66: el anticipo de 55 va por persona; la app lo maneja en centavos y la API en pesos (D-66c:
+     * `CalcularAnticipo` multiplica `valor` por 100). Apagado, fijo en 0. Se lee de `reservas_config`.
+     */
     @Test
-    fun `el anticipo va por persona en centavos y apagado va fijo en 0`() = runTest {
+    fun `el anticipo va por persona en pesos y apagado va fijo en 0`() = runTest {
         enqueue(
             200,
             """{"items":[{"id":"n1","version":3,"reservas_config":{"acepta_reservas":true,"capacidad_por_horario":12,
-            "duracion_turno_min":60,"anticipo":{"tipo":"por_persona","valor":3000}}}]}"""
+            "duracion_turno_min":60,"anticipo":{"tipo":"por_persona","valor":30}}}]}"""
         )
         enqueue(200, """{"version":4}""")
         enqueue(200, """{"version":5}""")
@@ -196,7 +199,7 @@ class BusinessCouponsRepositoryImplTest {
         server.takeRequest(5, TimeUnit.SECONDS)
         val on = server.takeRequest(5, TimeUnit.SECONDS)!!.body!!.utf8()
         val off = server.takeRequest(5, TimeUnit.SECONDS)!!.body!!.utf8()
-        assertTrue(on, on.contains("\"anticipo\":{\"tipo\":\"por_persona\",\"valor\":4000}"))
+        assertTrue(on, on.contains("\"anticipo\":{\"tipo\":\"por_persona\",\"valor\":40}"))
         assertTrue(off, off.contains("\"anticipo\":{\"tipo\":\"fijo\",\"valor\":0}"))
     }
 

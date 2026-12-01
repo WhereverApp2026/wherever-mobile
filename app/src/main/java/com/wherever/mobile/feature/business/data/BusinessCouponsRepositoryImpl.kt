@@ -142,9 +142,15 @@ private val FIRST_CONFIG: Map<String, JsonElement> = mapOf(
 
 private const val DEPOSIT_PER_PERSON = "por_persona"
 
-/** 55_NegHoras solo pide anticipo por persona (specs/nv-66, D-66b); sin anticipo va fijo en 0. */
+/** La API guarda el anticipo fijo y por persona en pesos (`CalcularAnticipo` multiplica por 100). */
+private const val CENTS_PER_PESO = 100L
+
+/**
+ * 55_NegHoras solo pide anticipo por persona (specs/nv-66, D-66b); sin anticipo va fijo en 0.
+ * La app lo maneja en centavos y `valor` va en pesos (D-66c).
+ */
 private fun depositJson(cents: Long): JsonObject = if (cents > 0) {
-    JsonObject(mapOf("tipo" to JsonPrimitive(DEPOSIT_PER_PERSON), "valor" to JsonPrimitive(cents)))
+    JsonObject(mapOf("tipo" to JsonPrimitive(DEPOSIT_PER_PERSON), "valor" to JsonPrimitive(cents / CENTS_PER_PESO)))
 } else {
     JsonObject(mapOf("tipo" to JsonPrimitive("fijo"), "valor" to JsonPrimitive(0)))
 }
@@ -152,11 +158,12 @@ private fun depositJson(cents: Long): JsonObject = if (cents > 0) {
 private fun JsonObject.toCapacity(version: Long): CapacityConfig {
     val deposit = this["anticipo"] as? JsonObject
     val perPerson = deposit?.get("tipo")?.jsonPrimitive?.contentOrNull == DEPOSIT_PER_PERSON
+    val pesos = if (perPerson) deposit?.get("valor")?.jsonPrimitive?.longOrNull ?: 0 else 0
     return CapacityConfig(
         capacity = this["capacidad_por_horario"]?.jsonPrimitive?.intOrNull ?: 0,
         turnMinutes = this["duracion_turno_min"]?.jsonPrimitive?.intOrNull ?: 0,
         version = version,
-        depositPerPerson = if (perPerson) deposit?.get("valor")?.jsonPrimitive?.longOrNull ?: 0 else 0
+        depositPerPerson = pesos * CENTS_PER_PESO
     )
 }
 

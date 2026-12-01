@@ -19,7 +19,7 @@ Que el dueño de un negocio aprobado pueda pedir un anticipo por persona al rese
 
 - [ ] 55_NegHoras muestra una tarjeta «Pedir anticipo al reservar» con su interruptor, como la de 45_NegOper.
 - [ ] Al encenderlo aparece «Anticipo por persona» con − y +, en pasos de $10; empieza en $30 (el valor de la maqueta) y no baja de $10.
-- [ ] Guardar manda `anticipo: {tipo: por_persona, valor}` en centavos; apagado manda `{tipo: fijo, valor: 0}`. Cupo, turno y lo demás no cambian.
+- [ ] Guardar manda `anticipo: {tipo: por_persona, valor}` en pesos (D-66c); apagado manda `{tipo: fijo, valor: 0}`. Cupo, turno y lo demás no cambian.
 - [ ] Cambiar solo el anticipo habilita «Guardar cambios».
 - [ ] Al cargar, si `reservas_config.anticipo` es `por_persona` con valor, la tarjeta sale encendida con ese monto.
 - [ ] Si los cobros del negocio no están activos, la API responde 422 `cobros_no_activos`: se avisa «Para pedir anticipo, primero activa tus cobros en «Cobros y pasarela de pago».» y no se pierde lo escrito.
@@ -27,7 +27,8 @@ Que el dueño de un negocio aprobado pueda pedir un anticipo por persona al rese
 ### Decisiones
 
 - **D-66a — el anticipo se edita en 55_NegHoras.** Decisión del usuario (2026-11-30). Porqué: es parte de la misma configuración de reservas que ya guarda 55 (`reservas-config`), y la única pantalla de Figma que lo tiene (45) es del alta, donde la API no lo acepta. Se sale de la maqueta: anotado para Jorge en `docs/revision-jorge.md`.
-- **D-66b — solo por persona.** Como en 45_NegOper. La API también acepta `fijo` y `porcentaje`, pero ninguna pantalla los pide. Pasos de $10 desde $10 hasta el máximo de la API ($100,000). Un anticipo fijo o en porcentaje guardado por otro medio se ve apagado y se reemplaza al guardar.
+- **D-66b — solo por persona.** Como en 45_NegOper. La API también acepta `fijo` y `porcentaje`, pero ninguna pantalla los pide. Pasos de $10 desde $10 hasta $100,000 (tope propio; la API acepta más). Un anticipo fijo o en porcentaje guardado por otro medio se ve apagado y se reemplaza al guardar.
+- **D-66c — `valor` en pesos.** La app maneja el anticipo en centavos, como todo el dinero, pero la API guarda el anticipo fijo y por persona en pesos: `CalcularAnticipo` (`internal/reservas`) multiplica `valor × 100`. La primera prueba en teléfono (2026-12-01) mandó 3000 pensando en centavos y la reserva de Borre para 2 pidió $6,000; ahora se manda `centavos / 100` y se lee `valor × 100`.
 
 ### No-alcance
 
@@ -44,7 +45,7 @@ Nuevo: tarjeta de anticipo apagada / encendida con monto; aviso de cobros no act
 
 ## 3. Contratos (API y navegación)
 
-Sin rutas nuevas. `PUT /negocios/{id}/reservas-config` con `If-Match` y `anticipo{tipo: fijo|porcentaje|por_persona, valor}` (fijo y por persona en centavos, `0..10000000`). Valor > 0 sin cobros activos → 422 con campo `anticipo` y mensaje `cobros_no_activos`.
+Sin rutas nuevas. `PUT /negocios/{id}/reservas-config` con `If-Match` y `anticipo{tipo: fijo|porcentaje|por_persona, valor}` (fijo y por persona en **pesos**, `0..10000000`: `CalcularAnticipo` multiplica `valor × 100`, y `× personas` en por persona). Valor > 0 sin cobros activos → 422 con campo `anticipo` y mensaje `cobros_no_activos`.
 
 ## 4. Modelo de datos
 
@@ -57,7 +58,7 @@ Sin datos nuevos del usuario. El monto no se registra en logs.
 ## 6. Tests / Gates
 
 - Unit: `CouponsAndCapacityViewModelsTest`: encender el anticipo propone $30, los pasos son de $10 y no baja de $10; cambiar solo el anticipo habilita guardar; `cobros_no_activos` muestra su aviso.
-- Data: `BusinessCouponsRepositoryImplTest`: con anticipo manda `por_persona` en centavos; sin anticipo manda `fijo` 0; lee `por_persona` de `reservas_config`.
+- Data: `BusinessCouponsRepositoryImplTest`: con anticipo manda `por_persona` en pesos; sin anticipo manda `fijo` 0; lee `por_persona` de `reservas_config`.
 - Capturas: `55_neg_horas_anticipo` (encendido).
 - Security y Arquitectura: sin cambios; `SourceSecurityTest` y `ArchitectureTest` verdes.
 - Prueba en teléfono: con «Cafe Prueba QA», encender $30 y guardar; Borre reserva y paga el anticipo; el dueño ve «Anticipo cobrado» en 50_NegCheckin.

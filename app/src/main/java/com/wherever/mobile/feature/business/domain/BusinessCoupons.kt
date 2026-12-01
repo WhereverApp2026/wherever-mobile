@@ -18,7 +18,10 @@ const val CAPACITY_MAX = 500
 const val TURN_STEP = 15
 const val TURN_MAX = 240
 
-/** Anticipo por persona en centavos (specs/nv-66): pasos de $10, empieza en $30 (45_NegOper), tope de la API. */
+/**
+ * Anticipo por persona en centavos (specs/nv-66): pasos de $10, empieza en $30 (45_NegOper). Tope propio de
+ * $100,000, dentro del de la API (`valor` hasta 10,000,000 pesos; D-66c).
+ */
 const val DEPOSIT_STEP = 1_000L
 const val DEPOSIT_DEFAULT = 3_000L
 const val DEPOSIT_MAX = 10_000_000L
@@ -136,5 +139,5 @@ fun isValidCoupon(title: String, type: CouponType, value: Long?, start: LocalDat
 fun isValidCapacity(capacity: Int, turnMinutes: Int): Boolean =
     capacity in 1..CAPACITY_MAX && turnMinutes in TURN_STEP..TURN_MAX && turnMinutes % TURN_STEP == 0
 
-/** Sin anticipo (0) o de $10 al tope de la API. */
+/** Sin anticipo (0) o de $10 a $100,000. */
 fun isValidDeposit(cents: Long): Boolean = cents == 0L || cents in DEPOSIT_STEP..DEPOSIT_MAX
