@@ -6,7 +6,7 @@
 
 ## % real
 
-**142 de 162 = 87,7 %** con la API real (2026-12-01, Negocios integrado en #107). Tabla por área en `docs/avance.md`.
+**144 de 162 = 88,9 %** con la API real (2026-12-01, Negocios integrado en #107). Tabla por área en `docs/avance.md`.
 
 ## Lo que falta, por área (2026-11-25, para repartir)
 
@@ -32,10 +32,10 @@ Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código 
 - ✅ 34_Sello probado el 2026-11-30 desde la ficha de Restaurante Cafe Madero (#43).
 - P3 · Marcar en las specs nv-34, nv-35 y nv-37 los frames ya construidos (las casillas siguen sin marcar).
 
-### 2. Social (32/40)
+### 2. Social (40/40)
 - P1 · Probar 47_PuntoMedio en el teléfono con dos cuentas QA en el mismo grupo.
 - P2 · 42_Compartir: hoja para compartir plan o lugar.
-- P2 · Probar 07_EncuentraAmigos y su variante «solicitud enviada» con una agenda de prueba (no la de Jorge).
+- ✅ 07_EncuentraAmigos y su variante «solicitud enviada» probadas en el emulador con una agenda de prueba (2026-12-01, `docs/pruebas-telefono.md` #17).
 - P3 · Variantes `ChatAmigo · *`, `GrupoChat · *` y `PerfilAmigo · *`: revisar contra Figma y probar.
 
 ### 3. Planes/IA (18/22)
