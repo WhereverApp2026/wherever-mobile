@@ -479,7 +479,62 @@
 - Estado: `DetCupon · $50 en tu consumo` y `DetCupon · Postre de cortesía` probados contra staging → Otros 6/6, 119/162 (73,5 %).
 - A recordar: QA A es dueña de Restaurante Cafe Madero (aprobado): puede crear cupones de cualquier tipo con `POST /negocios/{id}/cupones` y QA B guardarlos con `POST /cupones/{id}/guardar`. «Mostrar código» genera un canje de 5 min: no tocarlo si no se va a probar el canje.
 
+## nv-59 estados reales del negocio (2026-11-29, Borre)
+- Hallazgo: con «Cafe Prueba QA» ya aprobado, Modo negocio mandaba al paso 5 del alta y «Enviar solicitud» daba 409 `alta_cerrada` en bucle. La app conocía `publicado` (que el backend no usa) y no `aprobado` ni `pausado`; todo estado desconocido lo leía como `borrador`.
+- Decisión: `BusinessState` con los cinco estados de `internal/negocios/model.go`, `UNKNOWN` para lo nuevo y `editable` (solo borrador y rechazado, como `editables` del backend). El Panel recibe `!editable`; el alta retoma solo `editable` o en revisión. Porqué: un estado nuevo debe caer del lado seguro (Panel), nunca en un alta que la API ya cerró.
+- A evitar: muestras de prueba con valores que la API no manda (`publicado`): las pruebas pasaban y el error solo salió en el teléfono. Antes de fijar un enum de la API, leer las constantes del backend.
+- A recordar: en el teléfono de prueba la app es `com.wherever.mobile.qa` (init script fuera del repo); instalar `com.wherever.mobile` deja una segunda app que no es la que se prueba.
 ## nv-61 primera configuración de reservas (2026-11-30, Borre)
 - Hallazgo: un negocio recién aprobado no tiene `reservas_config`; «Horas y cupo» solo decía que no estaba configurado y «Recibir reservaciones» no tenía interruptor: desde la app nadie podía activar las reservas, y la disponibilidad pública salía `[]`.
 - Decisión: sin configuración, 55_NegHoras propone cupo 10 y turno de 60 min y el primer `PUT` las activa (D-61a, decisión del usuario) con anticipo 0, política flexible, confirmación automática y cambios permitidos (D-61b): el `PUT` exige la configuración completa. «Recibir reservaciones» muestra «Configurar».
 - A evitar: suponer que un `PUT` parcial basta: leer el `validate` del DTO del backend antes de armar el cuerpo. El primer intento dio 422 por cuatro campos obligatorios.
+## nv-62 anticipo de la agenda (2026-11-30, Borre)
+- Hallazgo: la reserva real de Borre no aparecía en 49_NegReservas: el backend manda `anticipo` como `{monto_centavos, tipo}` y `ReservationDto` lo esperaba como número. Con la agenda vacía no fallaba; la prueba usaba `"anticipo":7400`.
+- Decisión: `AgendaDepositDto`; el dominio sigue en centavos. `ChargeDto` (`…/cobro`) se queda: ahí sí es número.
+- A evitar (tercera vez hoy, con nv-60 y nv-61): escribir el JSON de prueba con lo que espera la app. Copiarlo de los `json:` del DTO del backend; una lista vacía en staging no prueba el contrato.
+## nv-60 campo de hora y bloqueos (2026-11-30, Borre)
+- Hallazgo: los campos `HH:MM` abrían el teclado numérico y el de Samsung no trae «:» (bloqueos, cupón, horario del alta). Ya escrita la hora, `POST /negocios/{id}/bloqueos` daba 422: `OffsetDateTime.toString()` omite «:00» de los segundos y la API (Go, RFC 3339) los exige. La hoja no avisaba porque el error iba a un Snackbar tapado por ella.
+- Decisión: `TimeField` compartido (se escriben dígitos; los dos puntos los dibuja una `VisualTransformation` y el valor sigue en `HH:MM`); fecha y hora a la API con `DateTimeFormatter` `yyyy-MM-dd'T'HH:mm:ssXXX`; el error del bloqueo va en `BlockForm.error`.
+- A evitar: `OffsetDateTime`/`ZonedDateTime.toString()` para mandar fechas a la API; `Instant.toString()` sí lleva segundos. Queda uno en `groups/ui/MeetingPointViewModel.kt` (área de Diego), por revisar.
+- A evitar: una prueba de datos que copia el formato que produce el código en lugar del que exige la API: fijó el error en vez de detectarlo.
+## nv-63 Panel con varios negocios (2026-11-30, Borre)
+- Hallazgo: con nv-59 la cuenta de prueba ve sus dos negocios aprobados y salieron dos errores que con uno no existían: el selector (fila fija de chips) aplastaba al segundo chip y empujaba el Panel; y `BusinessPanelViewModel.load()` no cancelaba la carga anterior, así que el encabezado de un negocio salía con el chip de otro.
+- Decisión: selector con `horizontalScroll`; `start` limpia el estado si cambia el negocio y `load` cancela el `Job` anterior. Prueba que falla sin el arreglo (respuesta vieja más lenta).
+- A evitar: un ViewModel que cambia de llave (negocio, día, plan) y lanza cargas sin cancelar la anterior.
+- A recordar: detekt (largo de línea 120, `ReturnCount` 2) solo corre en la CI; antes de subir, revisar los `.kt` cambiados con un conteo de caracteres (no de bytes).
+## nv-64 QR del mostrador (2026-11-30, Borre)
+- Hallazgo: «Por reseñar» sale de los check-ins del viajero (`POST /checkins`), no de las reservas; lejos del negocio solo hay check-in con el QR del mostrador, y la app del negocio no lo mostraba. Además, la llegada rechazaba el QR real (`wherever://checkin/…`) porque validaba el texto completo.
+- Decisión: fila «QR del mostrador» en Negocio (`GET /negocios/{id}/qr`, `QrCode` de 25_MiCodigo; sin maqueta, D-64a para Jorge) y `checkinCodeFromQr` en la llegada.
+- A recordar: con un solo teléfono, se captura el QR con `adb exec-out screencap` y se abre en la computadora para escanearlo desde la otra cuenta.
+- A evitar: dar por hecho que «llegó» del negocio (código de reserva) y el check-in del viajero son lo mismo: son dos flujos y solo el segundo habilita la reseña.
+## nv-58 códigos de 6 dígitos del correo (2026-11-27, Borre)
+- Estado: spec en borrador en `feat/nv-58-codigos-correo`, sin código. El backend cambió los dos enlaces del correo por códigos de 6 dígitos (nv-91 verificar, 2026-11-25; nv-94 restablecer, 2026-11-27) y los dos ya están en staging: hoy la app no puede verificar el correo ni restablecer la contraseña.
+- Decisión: una sola spec para los dos flujos, con un `CodeField` compartido; recuperar va directo a NuevaContrasena con el correo en la ruta; se quitan `EmailLink`, `PendingEmailLink`, VerificarCorreo y los hosts `restablecer`/`verificar` del manifiesto (el esquema `wherever://` se queda por `canje`).
+- A evitar: dar por fijo un contrato del backend por su spec. nv-91 decía que restablecer «sigue con enlace» (D-1) y dos días después nv-94 lo cambió. Antes de escribir o codificar contra auth, revisar los commits recientes de `wherever-backend` y comprobar staging con una petición sin efectos (cuerpo vacío o sin sesión).
+
+## nv-58 implementado (2026-11-29, Borre)
+- Estado: código en `feat/nv-58-codigos-correo` (PR #84). 03_Recuperar manda el código y abre NuevaContrasena (`NewPasswordRoute(email)`) con código, contraseña, confirmación y «Reenviar código»; 04_RevisaCorreo (`CheckEmailRoute(email)`) verifica con el código. Sin `EmailLink`, `PendingEmailLink`, VerificarCorreo ni filtro de enlaces en el manifiesto. Falta la prueba en teléfono (depende de que staging mande correos) y la revisión de Osmar y Jorge.
+- Decisión: implementar antes de que Osmar aprobara la spec, a pedido del usuario. Porqué: la cuenta de prueba «Borre» no puede reservar sin verificar el correo (403 `correo_no_verificado`) y eso bloquea 49_NegReservas y 50_NegCheckin.
+- Decisión: 400 genérico (`solicitud_invalida` → `AppError.Unknown`), 410 o 422 con `codigo` = código no válido; 423 = bloqueado hasta reenviar (`codeProblem()` en `EmailCode.kt`). El código se limpia y la contraseña se conserva.
+- A evitar: escribir una contraseña de ejemplo en una vista previa: `SourceSecurityTest` la marca como credencial (con razón).
+- A recordar: `wherever://canje/{codigo}` no es un enlace de la app, es el texto del QR de canje; el filtro `wherever://` del manifiesto solo servía para los dos correos.
+## Mi ubicación en 32_ExpMapa (2026-11-30, Borre)
+- Hallazgo (prueba en teléfono): el mapa centraba en el usuario pero no lo marcaba, y no había forma de volver a su posición.
+- Decisión (nv-65): con permiso, punto azul con halo y botón «Volver a mi ubicación» (`ic_wh_navigation`); sin permiso no aparece ninguno. La ubicación solo vive en el estado de la pantalla: no se guarda ni se registra. Probado en el teléfono contra staging.
+- A evitar: un `GradientDrawable` sin `setSize` mide -1 y osmdroid no dibuja el `Marker`; cada capa del ícono necesita tamaño propio.
+## Negocios probado en teléfono (2026-11-30, Borre)
+- Estado: 22 de 27 pantallas de Negocios probadas contra staging con Prueba QA y Borre (`docs/pruebas-telefono.md` #38 a #42): alta, Panel, reservas, llegada, estadísticas, reseñas, momentos, cupones, horas, perfil, fotos, cobros, banco y fiscal. Faltan las variantes `NegCheckin · *` con anticipo. Cuentan en `docs/avance.md` al fusionar #88, #99, #101, #102, #103 y #104 (87,7 % al integrar). 34_Sello ya cuenta en `main` (120/162, 74,1 %).
+- Decisión: probar con una rama local que junta los PR (`tmp/qa-nv58-nv59`, no se sube) e instalar como `.qa`; cada arreglo en su propia rama y PR.
+- A evitar: dar por buena una pantalla porque su prueba de datos pasa. Hoy salieron seis contratos mal leídos (`aprobado`, segundos, `reservas_config`, `anticipo`, QR de check-in, carga sin cancelar): las pruebas copiaban lo que esperaba la app. La prueba en el teléfono con datos reales es la que manda.
+- A recordar: «Por reseñar» sale del check-in del viajero, no de la reserva; quien reserva sin plan no tiene «Ya llegué» (pendiente de Jorge).
+
+## Corte 142/162 tras integrar Negocios (2026-12-01, Osmar)
+- Estado: #88 entró directo y #99, #101 a #106 y #84 entraron juntos por la integración #107, con una sola corrida de CI. `main` queda en 142/162 (87,7 %).
+- Decisión: si hay varios PR en orden fijo, se juntan en una rama de integración con merge commit (no squash). Porqué: la regla de `main` exige rama al día, y de uno en uno serían 8 corridas de CI de ~18 min. Con merge commit, GitHub marca cada PR como fusionado.
+- A evitar: resolver conflictos de `docs/pendientes.md` juntando las dos versiones, porque vuelven tareas que el último PR ya había cerrado. Toma la versión del PR de documentación más nuevo y agrega lo que falte.
+
+## 07_EncuentraAmigos con agenda de prueba (2026-12-01, Diego)
+- Estado: 07_EncuentraAmigos y `EncuentraAmigos · solicitud enviada` probadas en el emulador → Social 40/40, 144/162 (88,9 %).
+- Decisión: probar «Buscar en mis contactos» solo en el emulador con contactos ficticios (`content insert` en `com.android.contacts`), nunca en un teléfono con agenda real: la app manda todos los números a staging.
+- A recordar: QA C tiene el número ficticio +52 55 0000 0101 y `buscable_por_telefono` activo para esta prueba. QA Perm está en eliminación: no sirve para pruebas nuevas.
+- A evitar: escribir con `adb shell input text` de un jalón en el emulador recién arrancado: pierde letras. Escribir en partes y revisar con `uiautomator dump`.

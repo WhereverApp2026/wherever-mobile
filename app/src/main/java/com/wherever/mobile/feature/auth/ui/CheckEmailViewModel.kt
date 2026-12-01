@@ -3,7 +3,6 @@ package com.wherever.mobile.feature.auth.ui
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.wherever.mobile.R
 import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.common.maskEmail
@@ -12,8 +11,6 @@ import com.wherever.mobile.core.ui.UiText
 import com.wherever.mobile.core.ui.launchCountdown
 import com.wherever.mobile.core.ui.toUiText
 import com.wherever.mobile.feature.auth.domain.AuthRepository
-import com.wherever.mobile.feature.auth.domain.EmailLink
-import com.wherever.mobile.feature.auth.domain.PendingEmailLink
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -25,83 +22,103 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
-private const val RESEND_SECONDS = 60L
-
-/** Qué correo se está esperando. Decide el endpoint de reenvío. */
-enum class CheckEmailMode { RECOVERY, VERIFICATION }
-
 data class CheckEmailUiState(
-    val mode: CheckEmailMode,
     val maskedEmail: String,
+    val code: String = "",
+    val codeError: UiText? = null,
+    /** 423: se agotaron los intentos de este código; solo sirve pedir otro. */
+    val locked: Boolean = false,
+    val verifying: Boolean = false,
+    val verified: Boolean = false,
     val secondsLeft: Long = 0,
     val sending: Boolean = false,
     val resent: Boolean = false,
-    val error: UiText? = null,
-    val pastedLink: String = "",
-    val linkError: UiText? = null
+    val error: UiText? = null
 ) {
+    val canVerify: Boolean
+        get() = isCompleteCode(code) && !verifying && !locked && !verified
+
     val canResend: Boolean
-        get() = secondsLeft == 0L && !sending
+        get() = secondsLeft == 0L && !sending && !verified
 }
 
+/**
+ * 04_RevisaCorreo (specs/nv-58): verificar el correo con el código de 6 dígitos (`POST /auth/verificar-correo`).
+ * Se abre desde el aviso de Perfil; el registro y el cambio de correo ya mandaron el código, así que al abrir
+ * no se manda otro.
+ */
 @HiltViewModel
 class CheckEmailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    private val repository: AuthRepository,
-    private val pendingLink: PendingEmailLink
+    private val repository: AuthRepository
 ) : ViewModel() {
     private val email: String = savedStateHandle["email"] ?: ""
-    private val mode = CheckEmailMode.valueOf(savedStateHandle["mode"] ?: CheckEmailMode.RECOVERY.name)
 
-    private val mutableState = MutableStateFlow(CheckEmailUiState(mode, maskEmail(email)))
+    private val mutableState = MutableStateFlow(CheckEmailUiState(maskEmail(email)))
     val state: StateFlow<CheckEmailUiState> = mutableState.asStateFlow()
+
+    private val verifiedChannel = Channel<Unit>(Channel.BUFFERED)
+
+    /** Correo verificado: la pantalla vuelve a Perfil, que ya refrescó el perfil sin el aviso. */
+    val verified = verifiedChannel.receiveAsFlow()
 
     private var timer: Job? = null
 
-    init {
-        // Recuperar ya mandó el correo en la pantalla anterior. Verificar llega desde un aviso, sin envío previo.
-        if (mode == CheckEmailMode.RECOVERY) startTimer(RESEND_SECONDS)
+    fun onCodeChange(value: String) = mutableState.update {
+        it.copy(code = sanitizeCode(value), codeError = null, error = null)
     }
 
-    private val linkChannel = Channel<EmailLink>(Channel.BUFFERED)
-
-    /** Enlace pegado y válido (nv-08): la pantalla navega a NuevaContrasena o a verificar. */
-    val links = linkChannel.receiveAsFlow()
-
-    fun onLinkChange(value: String) = mutableState.update { it.copy(pastedLink = value, linkError = null) }
-
-    fun openPastedLink() {
-        val link = EmailLink.parse(state.value.pastedLink)
-        if (link == null) {
-            mutableState.update { it.copy(linkError = UiText.Res(R.string.check_email_link_invalid)) }
-            return
+    fun verify() {
+        val current = state.value
+        if (!current.canVerify) return
+        mutableState.update { it.copy(verifying = true, error = null, resent = false) }
+        viewModelScope.launch {
+            when (val result = repository.verifyEmail(current.code)) {
+                is Result.Success -> {
+                    mutableState.update { it.copy(verifying = false, verified = true) }
+                    verifiedChannel.send(Unit)
+                }
+                is Result.Failure -> onVerifyFailure(result.error)
+            }
         }
-        pendingLink.put(link)
-        mutableState.update { it.copy(pastedLink = "") }
-        viewModelScope.launch { linkChannel.send(link) }
     }
 
+    /** «Reenviar código» (`POST /auth/reenviar-verificacion`): el código anterior deja de servir. */
     fun resend() {
         if (!state.value.canResend) return
         mutableState.update { it.copy(sending = true, resent = false, error = null) }
         viewModelScope.launch {
-            val result = when (mode) {
-                CheckEmailMode.RECOVERY -> repository.recoverPassword(email)
-                CheckEmailMode.VERIFICATION -> repository.resendVerification()
-            }
-            when (result) {
+            when (val result = repository.resendVerification()) {
                 is Result.Success -> {
-                    mutableState.update { it.copy(sending = false, resent = true) }
-                    startTimer(RESEND_SECONDS)
+                    mutableState.update {
+                        it.copy(sending = false, resent = true, locked = false, code = "", codeError = null)
+                    }
+                    startTimer(CODE_RESEND_SECONDS)
                 }
-                is Result.Failure -> onFailure(result.error)
+                is Result.Failure -> {
+                    mutableState.update { it.copy(sending = false, error = result.error.toUiText()) }
+                    if (result.error is AppError.RateLimited) {
+                        startTimer(result.error.retryAfterSeconds ?: DEFAULT_RETRY_SECONDS)
+                    }
+                }
             }
         }
     }
 
-    private fun onFailure(error: AppError) {
-        mutableState.update { it.copy(sending = false, error = error.toUiText()) }
-        if (error is AppError.RateLimited) startTimer(error.retryAfterSeconds ?: DEFAULT_RETRY_SECONDS)
+    private fun onVerifyFailure(error: AppError) {
+        val problem = error.codeProblem()
+        mutableState.update {
+            if (problem != null) {
+                it.copy(
+                    verifying = false,
+                    code = "",
+                    codeError = problem.message(),
+                    locked = problem == CodeProblem.LOCKED
+                )
+            } else {
+                it.copy(verifying = false, error = error.toUiText())
+            }
+        }
     }
 
     private fun startTimer(seconds: Long) {

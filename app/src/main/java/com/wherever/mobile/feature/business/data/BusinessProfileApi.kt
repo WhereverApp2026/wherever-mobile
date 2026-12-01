@@ -111,6 +111,10 @@ data class TaxDataDto(
     @SerialName("cp_fiscal") val postalCode: String
 )
 
+/** Contenido del QR del mostrador; la app lo dibuja (`GET /negocios/{id}/qr`). */
+@Serializable
+data class CounterQrDto(@SerialName("contenido") val content: String)
+
 /** Perfil, fotos y cobros del negocio (specs/nv-38). */
 @Suppress("TooManyFunctions") // Un método por endpoint de la spec.
 interface BusinessProfileApi {
@@ -119,6 +123,10 @@ interface BusinessProfileApi {
 
     @GET("negocios/{id}/panel")
     suspend fun panelAccounts(@Path("id") id: String): PanelAccountsDto
+
+    /** QR del mostrador: `wherever://checkin/{qr_checkin}` (backend nv-56; specs/nv-64). */
+    @GET("negocios/{id}/qr")
+    suspend fun counterQr(@Path("id") id: String): CounterQrDto
 
     @PATCH("negocios/{id}")
     suspend fun update(

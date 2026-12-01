@@ -5,9 +5,9 @@ import com.wherever.mobile.core.common.Result
 import java.time.LocalDate
 
 /** Estados en los que la galería no baja de 3 fotos. */
-private val LIVE_STATES = setOf("en_revision", "aprobado", "publicado", "pausado")
+private val LIVE_STATES = setOf("en_revision", "aprobado", "pausado")
 
-private val PAUSABLE_STATES = setOf("aprobado", "publicado")
+private val PAUSABLE_STATES = setOf("aprobado")
 
 /** Pausa: hasta 90 días y motivo de hasta 120 caracteres. */
 const val PAUSE_MAX_DAYS = 90L
@@ -77,6 +77,9 @@ data class TaxData(
 @Suppress("TooManyFunctions") // Un método por endpoint de la tabla de la spec.
 interface BusinessProfileRepository {
     suspend fun profile(businessId: String): Result<BusinessProfile>
+
+    /** Contenido del QR del mostrador (`wherever://checkin/{código}`) para imprimirlo (specs/nv-64). */
+    suspend fun counterQr(businessId: String): Result<String>
 
     /** `PATCH` con `If-Match`; versión vieja = `Conflict`. */
     suspend fun updateData(profile: BusinessProfile, change: BusinessDataChange): Result<BusinessProfile>

@@ -6,31 +6,36 @@
 
 ## % real
 
-**119 de 162 = 73,5 %** con la API real (2026-11-30, Social, Planes, Detalle, Reacciones y Cupones probados contra staging). Tabla por área en `docs/avance.md`.
+**144 de 162 = 88,9 %** con la API real (2026-12-01, Negocios integrado en #107). Tabla por área en `docs/avance.md`.
 
 ## Lo que falta, por área (2026-11-25, para repartir)
 
 Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código en `main` y solo falta probar contra staging (suma rápido al %), luego lo que falta construir. Una línea = una tarea = una rama y un PR.
 
-### 1. Negocios/Sello (0/27): el código está en `main`, falta probarlo
+### 1. Negocios/Sello (1/27 en `main`; 23/27 probadas el 2026-11-30, las otras 22 cuentan al fusionar los PR)
 - ✅ Resuelto (backend `0481d82`, 2026-11-25: el expediente usa el bucket privado; «Cafe Prueba QA» llegó a revisión el 2026-11-26). Antes: P1 · Backend (Osmar): arreglar el 503 «expediente no disponible» de `POST /negocios/{id}/documentos` en staging; bloquea enviar el alta a revisión y todo el Modo negocio. Según el contrato, ese 503 sale «sin `DATA_KEYS` o sin bucket»: es configuración de staging, no código.
 - Cómo probar el alta en staging (Osmar, 2026-11-25):
   - **409 `alta_cerrada`:** solo se suben documentos a un negocio en `borrador` o `rechazado`. Con uno ya aprobado (p. ej. «Restaurante Cafe Madero» de la cuenta QA) siempre da 409: hay que crear un alta nueva.
   - **422 `consentimiento_requerido`:** la cuenta debe haber aceptado el consentimiento `datos_negocio`.
   - **401 o 403 después de crear el negocio:** la app debe refrescar el token (`requiere_refresh: true`), porque ahí se agrega el rol `comerciante`. **Bug (2026-11-25):** nv-34 lee `requiere_refresh` (`BusinessOnboardingDraft.requiresRefresh`) pero nada lo usa, y `TokenRefreshAuthenticator` solo renueva ante 401: con el 403 del rol faltante el alta se atora. Arreglo: forzar el refresh tras crear el negocio; toca `core/network` (Issue a Jorge).
-- P1 · Probar nv-34 contra staging: 42_NegCuenta → 47_NegListo con una cuenta QA (sin la ubicación real del teléfono de Jorge).
-- P1 · Probar nv-35 contra staging (✅ 48_NegPanel con Prueba QA el 2026-11-26, estados vacíos y Sello, `docs/pruebas-telefono.md` #30): 49_NegReservas, 50_NegCheckin (y variantes) y 56_NegStats con un negocio aprobado y una reserva de QA.
-- P2 · Probar nv-36 contra staging: 51_NegResenas, 52_NegResp (con y sin IA) y NegMomentos.
-- P2 · Probar nv-37 contra staging: 53_NegCupones, 54_NegCrear y 55_NegHoras.
-- P2 · Probar nv-38 contra staging: 58_NegPerfil, 88 agregar foto, 57_NegCobros (Stripe), 89_NegBanco y 90_NegFiscal. ✅ 87_NegGaleria: subir una foto con Prueba QA funciona (2026-11-26, `docs/pruebas-telefono.md` #29); para verla en Explorar falta que un administrador apruebe «Cafe Prueba QA» y la foto.
+- ✅ nv-34: alta 42 a 47 con «Cafe Prueba QA», que llegó a revisión y quedó aprobado (`docs/pruebas-telefono.md` #38).
+- ✅ nv-35: 48, 49, 50 y 56 probadas el 2026-11-30 con reservas reales de Borre (#39). Falta: variantes `NegCheckin · *` con anticipo (staging sin cobros activos).
+- ✅ nv-36: 51, 52 (con IA) y NegMomentos probadas el 2026-11-30 (#40), con el QR del mostrador de nv-64.
+- ✅ nv-37: 53, 54 y 55 probadas el 2026-11-30 (#41).
+- ✅ nv-38: 57, 58, 87, 88, 89 y 90 probadas el 2026-11-30 (#42). Los datos fiscales no se vuelven a mostrar: la API los cifra y no tiene `GET` (por diseño).
+- P0 · Fusionar en orden #88 (nv-59) → #101 (nv-61) → #102 (nv-62), y #99 (nv-60), #103 (nv-63), #104 (nv-64) y #84 (nv-58) cuando haya revisión: sin #88, la app de `main` no abre el Panel de un negocio aprobado.
+- P1 · Backend (Osmar): `GET /negocios/mios` no devuelve `reservas_config` (wherever-backend#164). Mientras tanto «Recibir reservaciones» sigue en «Configurar» y guardar el cupo vuelve a mandar los valores de nv-61 (D-61b), pisando lo que hubiera.
+- P2 · Jorge (diseño): «Ya llegué» solo existe en las paradas de un plan (nv-30, D-30b). Quien reserva sin plan no puede hacer check-in, ni reseñar o dejar un momento de esa visita. Propuesta: «Ya llegué» en la reserva del día y en 33_Detalle, que abra la misma pantalla de llegada sin plan (`POST /checkins` no exige `plan_id`). Anotado en `docs/revision-jorge.md`.
+- P3 · Confirmación manual de reservas: la API la soporta (`confirmacion: manual`), pero ninguna pantalla deja elegirla; nv-61 guarda `automatica` (D-61b).
+- P3 · `groups/ui/MeetingPointViewModel.kt` manda la hora con `OffsetDateTime.toString()`, que omite los segundos en cero (el mismo 422 de nv-60). Área de Diego.
 - P1 · Backend/Jorge: tras crear el negocio la API manda `requiere_refresh: true` (agrega el rol `comerciante`), pero la app no renueva el token y `TokenRefreshAuthenticator` solo actúa ante 401; las rutas del dueño dan 403. Arreglo en `core/network`: Issue #78 (asignado a Jorge; ver `specs/nv-57` No-alcance).
-- P3 · Probar 34_Sello con un negocio que tenga Sello en staging (hoy solo sale el vacío).
+- ✅ 34_Sello probado el 2026-11-30 desde la ficha de Restaurante Cafe Madero (#43).
 - P3 · Marcar en las specs nv-34, nv-35 y nv-37 los frames ya construidos (las casillas siguen sin marcar).
 
-### 2. Social (32/40)
+### 2. Social (40/40)
 - P1 · Probar 47_PuntoMedio en el teléfono con dos cuentas QA en el mismo grupo.
 - P2 · 42_Compartir: hoja para compartir plan o lugar.
-- P2 · Probar 07_EncuentraAmigos y su variante «solicitud enviada» con una agenda de prueba (no la de Jorge).
+- ✅ 07_EncuentraAmigos y su variante «solicitud enviada» probadas en el emulador con una agenda de prueba (2026-12-01, `docs/pruebas-telefono.md` #17).
 - P3 · Variantes `ChatAmigo · *`, `GrupoChat · *` y `PerfilAmigo · *`: revisar contra Figma y probar.
 
 ### 3. Planes/IA (18/22)
@@ -57,6 +62,10 @@ Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código 
 
 ### 6. Otros (6/6)
 - ✅ nv-29 Cupones: 29_Cupones, 47_DetCupon y `DetCupon · *` probados en teléfono contra staging con la cuenta QA B (2026-11-26, `docs/pruebas-telefono.md` #26). PR #75. Las variantes de monto y regalo, con cupones creados en Cafe Madero, también (2026-11-30, #35).
+
+### 6b. Cuenta y acceso: códigos de 6 dígitos (nv-58)
+- ✅ Código integrado (PR #84, 2026-11-30): Verificar correo y Nueva contraseña mandan el código de 6 dígitos que piden nv-91 y nv-94 del backend.
+- P0 · Probar en el teléfono contra staging: `docs/pruebas-telefono.md` #36 (restablecer) y #37 (verificar).
 
 ### 7. Técnico (no suma frames)
 - Subir a SDK 37 + AGP 9.1 para poder integrar AGP 9.5.2 (#65), coil 3.6.3 (#63) y los PR #8–#12.

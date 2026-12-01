@@ -6,6 +6,7 @@ internal data class ProfileNavigation(
     val onGallery: () -> Unit = {},
     val onPayments: () -> Unit = {},
     val onCapacity: () -> Unit = {},
+    val onCounterQr: () -> Unit = {},
     val onTax: (Boolean?) -> Unit = {},
     val onExit: (ProfileExit) -> Unit = {}
 )

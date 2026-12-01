@@ -71,14 +71,16 @@ class AuthRepositoryImpl @Inject constructor(
 
     override suspend fun resendVerification(): Result<Unit> = safeApiCall { api.resendVerification() }
 
-    override suspend fun resetPassword(token: String, newPassword: String): Result<PostAuthDestination> =
-        safeApiCall { api.resetPassword(ResetPasswordRequestDto(token, newPassword, device())) }.map { tokens ->
+    override suspend fun resetPassword(email: String, code: String, newPassword: String): Result<PostAuthDestination> =
+        safeApiCall {
+            api.resetPassword(ResetPasswordRequestDto(email.trim(), code, newPassword, device()))
+        }.map { tokens ->
             save(tokens)
             destinationFor(tokens)
         }
 
-    override suspend fun verifyEmail(token: String): Result<Unit> = safeApiCall {
-        api.verifyEmail(EmailTokenRequestDto(token))
+    override suspend fun verifyEmail(code: String): Result<Unit> = safeApiCall {
+        api.verifyEmail(EmailCodeRequestDto(code))
     }.map {
         if (hasSession()) profileRepository.refresh()
         Unit

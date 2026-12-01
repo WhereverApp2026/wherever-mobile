@@ -406,8 +406,8 @@ internal fun ScheduleRow(schedule: DaySchedule, onChange: (DaySchedule) -> Unit)
             modifier = Modifier.weight(1f)
         )
         if (!schedule.closed) {
-            TimeField(R.string.business_opens, schedule.opens) { onChange(schedule.copy(opens = it)) }
-            TimeField(R.string.business_closes, schedule.closes) { onChange(schedule.copy(closes = it)) }
+            ScheduleTime(R.string.business_opens, schedule.opens) { onChange(schedule.copy(opens = it)) }
+            ScheduleTime(R.string.business_closes, schedule.closes) { onChange(schedule.copy(closes = it)) }
         }
         Switch(
             checked = !schedule.closed,
@@ -430,12 +430,11 @@ internal fun ScheduleRow(schedule: DaySchedule, onChange: (DaySchedule) -> Unit)
 }
 
 @Composable
-private fun TimeField(@StringRes label: Int, value: String, onChange: (String) -> Unit) {
-    LabeledTextField(
+private fun ScheduleTime(@StringRes label: Int, value: String, onChange: (String) -> Unit) {
+    TimeField(
         label = stringResource(label),
         value = value,
-        onValueChange = { onChange(it.filter { c -> c.isDigit() || c == ':' }.take(TIME_LENGTH)) },
-        keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+        onValueChange = onChange,
         modifier = Modifier.size(width = Sizes.Thumbnail + Spacing.XXL, height = Sizes.Thumbnail + Spacing.XXXL)
     )
 }
@@ -680,7 +679,6 @@ private val DOCUMENTS = listOf(
 )
 
 private const val ZIP_DIGITS = 5
-private const val TIME_LENGTH = 5
 private const val MAX_THUMBS = 3
 private const val CLABE_LENGTH = 18
 

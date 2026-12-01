@@ -36,9 +36,10 @@ class BusinessHomeRepositoryImplTest {
     }
     private lateinit var repository: BusinessHomeRepositoryImpl
 
+    /** Como la manda la API: `anticipo` es `{monto_centavos, tipo}` (`AgendaItem` del backend; nv-62). */
     private val reservationJson = """
         {"id":"r1","codigo":"WH-4821","fecha_hora":"2026-10-17T23:00:00Z","cliente":"Mariana G.",
-        "personas":2,"anticipo":7400,"estado":"confirmada","version":3}
+        "personas":2,"anticipo":{"monto_centavos":7400,"tipo":"fijo"},"estado":"confirmada","version":3}
     """.trimIndent()
 
     @Before
@@ -110,8 +111,9 @@ class BusinessHomeRepositoryImplTest {
         assertEquals("""{"estado":"asistio"}""", request.body!!.utf8())
     }
 
+    /** nv-60: con segundos; sin «:00» la API (Go, RFC 3339) respondía 422. */
     @Test
-    fun `bloqueo manda hora local con desfase y su motivo`() = runTest {
+    fun `bloqueo manda hora local en RFC 3339 con segundos y su motivo`() = runTest {
         enqueue(
             201,
             """{"id":"b1","desde":"2026-10-17T18:00:00-06:00","hasta":"2026-10-17T20:00:00-06:00","motivo":"lleno"}"""
@@ -125,7 +127,8 @@ class BusinessHomeRepositoryImplTest {
         )
 
         val body = server.takeRequest(5, TimeUnit.SECONDS)!!.body!!.utf8()
-        assertTrue(body.contains(""""desde":"2026-10-17T18:00-06:00""""))
+        assertTrue(body, body.contains(""""desde":"2026-10-17T18:00:00-06:00""""))
+        assertTrue(body, body.contains(""""hasta":"2026-10-17T20:00:00-06:00""""))
         assertTrue(body.contains(""""motivo":"lleno""""))
         assertEquals(BlockReason.FULL, (result as Result.Success).data.reason)
     }
@@ -161,7 +164,7 @@ class BusinessHomeRepositoryImplTest {
     fun `panel con datos nulos y modo negocio`() = runTest {
         enqueue(
             200,
-            """{"negocio_id":"n1","nombre":"Café Raíz","estado":"publicado",
+            """{"negocio_id":"n1","nombre":"Café Raíz","estado":"aprobado",
             "reservas_hoy":null,"sello_excelencia":true}"""
         )
         enqueue(403, """{"codigo":"sin_rol","mensaje":"sin rol","campos":[],"traza_id":"t"}""")

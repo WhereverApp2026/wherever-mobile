@@ -1,13 +1,32 @@
 # Revisión — 2026-11-30: nv-66 Anticipo por persona en Horas y cupo (Borre)
 
-> Rama `feat/nv-66-anticipo-horas` (sale de `fix/nv-61-primera-config-reservas`, PR #101). Frames: `55_NegHoras` (`120:1852`), con la tarjeta de anticipo de `45_NegOper` (`120:7195`). Revisor: Osmar.
+> Rama `feat/nv-66-anticipo-horas` (sale de `main`). Frames: `55_NegHoras` (`120:1852`), con la tarjeta de anticipo de `45_NegOper` (`120:7195`). Revisor: Osmar.
 
 ## Decisión para Jorge
 - **D-66a** El anticipo se edita en 55_NegHoras, que en Figma no lo tiene. En Figma solo está en 45_NegOper (paso 4 del alta), pero la API solo lo guarda con `PUT reservas-config`, y ese `PUT` solo acepta negocios aprobados o pausados: en el alta no se puede. Se copió la tarjeta de 45 («Pedir anticipo al reservar» y «Anticipo por persona»). Si prefieres otra pantalla (por ejemplo una fila en 58_NegPerfil), se mueve sin cambiar la lógica.
 - **D-66b** Solo por persona, como en 45; pasos de $10, empieza en $30. La API también acepta fijo y porcentaje.
 - Sin cobros activos la API rechaza un anticipo mayor a $0 (`cobros_no_activos`): la app avisa que primero se activen en «Cobros y pasarela de pago».
+- **D-66c** La API guarda el anticipo por persona en pesos (`CalcularAnticipo` multiplica `valor × 100`); la app sigue en centavos y convierte. Probado en teléfono (2026-12-01): $30 por persona → reserva de 2 con anticipo de $60 → check-in «Pago pendiente · Anticipo por cobrar $60» (`NegCheckin · Familia Ortega`).
 
 ---
+
+# Revisión — 2026-11-30: Negocios probado en teléfono y arreglos nv-58 a nv-64 (Borre)
+
+> PR #84 (nv-58), #88 (nv-59), #99 (nv-60), #101 (nv-61), #102 (nv-62), #103 (nv-63) y #104 (nv-64). Probado en el Samsung SM-A315G contra staging con Prueba QA y Borre (`docs/pruebas-telefono.md` #38 a #42; las de nv-58, #36 y #37, están en #84).
+
+## Pendiente de ti
+- **D-58a** (#84): `CodeField` (código de 6 dígitos) sin maqueta en Figma, en `feature/auth/ui/EmailCode.kt` con `LabeledTextField`. ¿Se queda ahí o va a `core/designsystem`?
+- **D-58c** (#84): se quitan los enlaces del correo (`EmailLink`, `PendingEmailLink`, VerificarCorreo y el filtro `wherever://restablecer|verificar` del manifiesto). Toca `navigation/MainViewModel.kt`, `Routes.kt`, `WhereverNavHost.kt`, `MainActivity.kt` y `AndroidManifest.xml`, solo para quitar esos casos.
+- **D-64a** (#104): pantalla «QR del mostrador» sin maqueta, con los componentes de 25_MiCodigo, dentro de la navegación del modo negocio.
+- **«Ya llegué» sin plan:** hoy solo existe en las paradas de un plan (D-30b). Quien reserva directo no puede hacer check-in, y sin check-in no hay reseña ni postal del negocio. Propuesta: «Ya llegué» en la reserva del día y en 33_Detalle, que abra la misma pantalla de llegada sin plan (`POST /checkins` no exige `plan_id`). Falta maqueta y tu visto bueno.
+
+## Decisiones tomadas sin preguntarte
+- **D-61a** (#101, decisión del usuario): el primer guardado de «Horas y cupo» activa las reservas. **D-61b:** como el `PUT reservas-config` exige la configuración completa, la primera vez van anticipo fijo 0, política flexible, confirmación automática y cambios permitidos.
+- **nv-60** (#99): `TimeField` compartido para `HH:MM` (el teclado numérico de Samsung no trae «:»); se escriben dígitos y la app dibuja los dos puntos.
+- **nv-63** (#103): el selector de negocios del Panel se desplaza a lo ancho.
+
+## Bloqueos
+- Backend: `GET /negocios/mios` no devuelve `reservas_config` (wherever-backend#164). Hasta entonces «Recibir reservaciones» sigue en «Configurar» y guardar el cupo pisa la configuración con los valores de D-61b.
 
 # Revisión — 2026-11-22: nv-30 El día del plan, parcial (Diego)
 

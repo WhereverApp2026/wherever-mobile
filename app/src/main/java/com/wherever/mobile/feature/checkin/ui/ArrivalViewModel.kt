@@ -11,6 +11,7 @@ import com.wherever.mobile.core.ui.UiText
 import com.wherever.mobile.core.ui.toUiText
 import com.wherever.mobile.feature.checkin.domain.Checkin
 import com.wherever.mobile.feature.checkin.domain.CheckinRepository
+import com.wherever.mobile.feature.checkin.domain.checkinCodeFromQr
 import com.wherever.mobile.feature.checkin.domain.isValidCheckinCode
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -76,7 +77,7 @@ class ArrivalViewModel @Inject constructor(
 
     /** Código del mostrador leído con la cámara; lo que no parece un código no llega a la API. */
     fun onScanned(contents: String?) {
-        val code = contents?.trim().orEmpty()
+        val code = checkinCodeFromQr(contents.orEmpty())
         if (code.isEmpty()) return
         if (!isValidCheckinCode(code)) {
             mutableState.update {

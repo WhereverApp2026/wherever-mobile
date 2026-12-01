@@ -155,7 +155,9 @@ class BusinessOnboardingViewModel @Inject constructor(
                     it.copy(loading = false, loadError = mine.error.toUiText())
                 }
                 else -> {
-                    val open = (mine as Result.Success).data.firstOrNull { it.state != BusinessState.PUBLISHED }
+                    // Aprobado o pausado ya no es un alta: retomarlo daría 409 `alta_cerrada` (nv-59).
+                    val open = (mine as Result.Success).data
+                        .firstOrNull { it.state.editable || it.state == BusinessState.IN_REVIEW }
                     mutableState.update {
                         val base = it.copy(loading = false, catalog = (categories as Result.Success).data)
                         if (open == null) base else base.resume(open)

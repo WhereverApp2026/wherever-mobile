@@ -89,6 +89,9 @@ internal data object BusinessMomentsDestination
 internal data object BusinessProfileDestination
 
 @Serializable
+internal data object BusinessCounterQrDestination
+
+@Serializable
 internal data object BusinessDataDestination
 
 @Serializable
@@ -219,10 +222,16 @@ private fun BusinessShell(header: BusinessHeader, onExplore: () -> Unit, onLogge
                         onGallery = { navController.navigate(BusinessGalleryDestination) { launchSingleTop = true } },
                         onPayments = { navController.navigate(BusinessPaymentsDestination) { launchSingleTop = true } },
                         onCapacity = { navController.navigate(BusinessCapacityDestination) { launchSingleTop = true } },
+                        onCounterQr = {
+                            navController.navigate(BusinessCounterQrDestination) { launchSingleTop = true }
+                        },
                         onTax = { navController.navigate(BusinessTaxDestination(it)) { launchSingleTop = true } },
                         onExit = { exit -> if (exit == ProfileExit.LOGGED_OUT) onLoggedOut() else onExplore() }
                     )
                 )
+            }
+            composable<BusinessCounterQrDestination> {
+                CounterQrRoute(header.selectedId, onBack = { navController.popBackStack() })
             }
             composable<BusinessDataDestination> {
                 BusinessDataRoute(header.selectedId, onBack = { navController.popBackStack() })
@@ -288,6 +297,7 @@ private fun NavDestination.isReviewsTab(): Boolean = hasRoute<BusinessReviewsDes
 
 private fun NavDestination.isProfileTab(): Boolean = hasRoute<BusinessProfileDestination>() ||
     hasRoute<BusinessDataDestination>() ||
+    hasRoute<BusinessCounterQrDestination>() ||
     hasRoute<BusinessGalleryDestination>() ||
     hasRoute<BusinessPaymentsDestination>() ||
     hasRoute<BusinessBankDestination>() ||

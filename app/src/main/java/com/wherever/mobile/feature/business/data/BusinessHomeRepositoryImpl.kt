@@ -25,6 +25,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.OffsetDateTime
 import java.time.YearMonth
+import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import javax.inject.Inject
 import kotlinx.coroutines.withContext
@@ -121,8 +122,13 @@ class BusinessHomeRepositoryImpl @Inject constructor(
         safeApiCall { api.unblock(businessId, blockId) }
 }
 
-/** Hora local de la Ciudad de México con su desfase, como la espera la API. */
-private fun LocalDateTime.toApi(): String = atZone(BUSINESS_ZONE).toOffsetDateTime().toString()
+/**
+ * Hora local de la Ciudad de México en RFC 3339 con segundos y desfase («2026-12-01T12:00:00-06:00»).
+ * `OffsetDateTime.toString()` omite «:00» de los segundos y la API responde 422 (specs/nv-60).
+ */
+private val API_DATE_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssXXX")
+
+private fun LocalDateTime.toApi(): String = atZone(BUSINESS_ZONE).format(API_DATE_TIME)
 
 /** La API manda ISO 8601 con desfase; se muestra en la hora de la Ciudad de México. */
 internal fun parseDateTime(value: String): LocalDateTime = try {
@@ -138,7 +144,7 @@ internal fun ReservationDto.toDomain() = Reservation(
     client = client,
     people = people,
     note = note?.takeIf { it.isNotBlank() },
-    deposit = deposit,
+    deposit = deposit.cents,
     status = ReservationStatus.fromApi(status),
     version = version
 )

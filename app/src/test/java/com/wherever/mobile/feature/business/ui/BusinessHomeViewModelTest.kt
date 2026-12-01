@@ -47,10 +47,36 @@ class BusinessHomeViewModelTest {
     }
 
     @Test
+    fun `un rechazado sigue en el alta`() = runTest {
+        onboarding.mineResult = Result.Success(listOf(sampleBusinessDraft(state = BusinessState.REJECTED)))
+        val viewModel = BusinessHomeViewModel(home, onboarding)
+
+        viewModel.needsOnboarding.test { awaitItem() }
+    }
+
+    /** nv-59: la API manda `aprobado` y `pausado`; antes se leían como borrador y mandaban al alta. */
+    @Test
+    fun `aprobado pausado y un estado nuevo entran al Panel`() = runTest {
+        onboarding.mineResult = Result.Success(
+            listOf(
+                sampleBusinessDraft(state = BusinessState.APPROVED).copy(id = "a"),
+                sampleBusinessDraft(state = BusinessState.PAUSED).copy(id = "p"),
+                sampleBusinessDraft(state = BusinessState.fromApi("suspendido")).copy(id = "u"),
+                sampleBusinessDraft(state = BusinessState.DRAFT).copy(id = "d")
+            )
+        )
+        val viewModel = BusinessHomeViewModel(home, onboarding)
+        advanceUntilIdle()
+
+        assertEquals(listOf("a", "p", "u"), viewModel.state.value.businesses.map { it.id })
+        assertEquals("a", viewModel.state.value.selectedId)
+    }
+
+    @Test
     fun `el negocio activo es el primero enviado`() = runTest {
         onboarding.mineResult = Result.Success(
             listOf(
-                sampleBusinessDraft(state = BusinessState.PUBLISHED).copy(id = "n2", name = "Taller"),
+                sampleBusinessDraft(state = BusinessState.APPROVED).copy(id = "n2", name = "Taller"),
                 sampleBusinessDraft(state = BusinessState.IN_REVIEW)
             )
         )

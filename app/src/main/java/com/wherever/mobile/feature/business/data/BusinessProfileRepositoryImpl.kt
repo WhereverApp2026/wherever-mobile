@@ -35,6 +35,9 @@ class BusinessProfileRepositoryImpl @Inject constructor(private val api: Busines
     /** `reservas_config` tal cual llegó: el `PUT` devuelve los demás campos sin cambios (D-37e). */
     private val configs = ConcurrentHashMap<String, JsonObject>()
 
+    override suspend fun counterQr(businessId: String): Result<String> =
+        safeApiCall { api.counterQr(businessId).content }
+
     override suspend fun profile(businessId: String): Result<BusinessProfile> {
         val result = safeApiCall {
             coroutineScope {
