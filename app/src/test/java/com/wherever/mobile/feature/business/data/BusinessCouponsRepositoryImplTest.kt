@@ -8,6 +8,7 @@ import com.wherever.mobile.feature.business.domain.CouponType
 import com.wherever.mobile.feature.business.domain.NewCoupon
 import com.wherever.mobile.testing.sampleCoupon
 import com.wherever.mobile.testing.testRetrofit
+import java.time.LocalDate
 import java.time.LocalTime
 import java.time.OffsetDateTime
 import java.util.concurrent.TimeUnit
@@ -174,6 +175,21 @@ class BusinessCouponsRepositoryImplTest {
         server.takeRequest(5, TimeUnit.SECONDS)
         val body = server.takeRequest(5, TimeUnit.SECONDS)!!.body!!.utf8()
         assertTrue(body, body.contains("\"acepta_reservas\":false"))
+    }
+
+    /** nv-67 (D-67b): la API manda el turno en UTC; 55 lo muestra en la hora de la Ciudad de México. */
+    @Test
+    fun `los turnos de disponibilidad salen en HH mm de la Ciudad de Mexico`() = runTest {
+        enqueue(
+            200,
+            """{"horarios":[{"hora":"2026-12-02T00:00:00Z","disponible":true,"lugares_libres":10},
+            {"hora":"13:00","disponible":false,"lugares_libres":0}]}"""
+        )
+
+        val slots = (repository.availability("n1", LocalDate.of(2026, 12, 1)) as Result.Success).data
+
+        assertEquals(listOf("18:00", "13:00"), slots.map { it.hour })
+        assertEquals(10, slots.first().free)
     }
 
     @Test

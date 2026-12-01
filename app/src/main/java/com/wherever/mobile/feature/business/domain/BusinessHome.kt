@@ -86,12 +86,15 @@ data class BusinessStats(
 
 private const val PERCENT = 100
 
+/** `estado` de la reserva. `bloqueada`: apartada mientras el cliente paga el anticipo (specs/nv-67). */
 enum class ReservationStatus(val apiKey: String) {
+    BLOCKED("bloqueada"),
     PENDING("pendiente"),
     CONFIRMED("confirmada"),
     ARRIVED("asistio"),
     NO_SHOW("no_asistio"),
     CANCELLED("cancelada"),
+    EXPIRED("expirada"),
     OTHER("");
 
     companion object {

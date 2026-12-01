@@ -3,6 +3,7 @@ package com.wherever.mobile.feature.business.data
 import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.network.safeApiCall
+import com.wherever.mobile.feature.business.domain.BUSINESS_ZONE
 import com.wherever.mobile.feature.business.domain.BusinessCouponsRepository
 import com.wherever.mobile.feature.business.domain.CapacityConfig
 import com.wherever.mobile.feature.business.domain.Coupon
@@ -11,7 +12,9 @@ import com.wherever.mobile.feature.business.domain.CouponType
 import com.wherever.mobile.feature.business.domain.HourSlot
 import com.wherever.mobile.feature.business.domain.NewCoupon
 import java.time.LocalDate
+import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
+import java.time.format.DateTimeParseException
 import java.util.concurrent.ConcurrentHashMap
 import javax.inject.Inject
 import kotlinx.serialization.json.JsonElement
@@ -121,7 +124,9 @@ class BusinessCouponsRepositoryImpl @Inject constructor(private val api: Busines
         }
 
     override suspend fun availability(businessId: String, date: LocalDate): Result<List<HourSlot>> = safeApiCall {
-        api.availability(businessId, date.toString(), ONE_PERSON).slots.map { HourSlot(it.hour, it.available, it.free) }
+        api.availability(businessId, date.toString(), ONE_PERSON).slots.map {
+            HourSlot(slotHour(it.hour), it.available, it.free)
+        }
     }
 }
 
@@ -129,6 +134,17 @@ class BusinessCouponsRepositoryImpl @Inject constructor(private val api: Busines
  * Campos obligatorios de `PUT reservas-config` que un negocio recién aprobado aún no tiene
  * (`ReservasConfigRequest` del backend). Solo llenan lo que falta: lo ya guardado manda (specs/nv-61).
  */
+/**
+ * `disponibilidad` manda cada turno como instante UTC (`2026-12-02T00:00:00Z`); 55_NegHoras lo muestra como
+ * `HH:mm` en la hora de la Ciudad de México, como el resto del modo negocio (specs/nv-67, D-67b).
+ * Lo que no sea un instante se deja como llega.
+ */
+internal fun slotHour(value: String): String = try {
+    OffsetDateTime.parse(value).atZoneSameInstant(BUSINESS_ZONE).format(HOUR)
+} catch (_: DateTimeParseException) {
+    value
+}
+
 private val FIRST_CONFIG: Map<String, JsonElement> = mapOf(
     "acepta_reservas" to JsonPrimitive(true),
     "anticipo" to JsonObject(mapOf("tipo" to JsonPrimitive("fijo"), "valor" to JsonPrimitive(0))),

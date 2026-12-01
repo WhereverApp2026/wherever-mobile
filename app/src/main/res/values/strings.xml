@@ -1354,6 +1354,8 @@
     <string name="business_status_no_show">No llegó</string>
     <string name="business_status_cancelled">Cancelada</string>
     <string name="business_status_other">Reserva</string>
+    <string name="business_status_blocked">Por pagar</string>
+    <string name="business_status_expired">Expirada</string>
     <string name="business_people_with">%1$s, %2$s</string>
     <string name="business_sheet_detail">%1$s · %2$s</string>
     <string name="business_action_confirm">Confirmar reserva</string>
@@ -1389,6 +1391,9 @@
     <string name="business_checkin_confirm">Confirmar llegada</string>
     <string name="business_checkin_done">Llegada registrada.</string>
     <string name="business_checkin_used">Este código ya se usó.</string>
+    <string name="business_checkin_unpaid">El anticipo aún no está pagado. La reserva se confirma cuando tu cliente pague.</string>
+    <string name="business_checkin_unconfirmed">Esta reserva está por confirmar. Confírmala primero en Reservas.</string>
+    <string name="business_checkin_not_valid">Esta reserva ya no está vigente.</string>
     <string name="business_checkin_not_found">No hay una reserva de hoy con ese código.</string>
     <string name="business_checkin_notice">Al confirmar, tu cliente podrá dejar una reseña verificada de tu negocio.</string>
     <string name="business_paid">Pagado</string>

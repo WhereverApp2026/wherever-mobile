@@ -90,6 +90,57 @@ class CheckinViewModelTest {
         assertFalse(viewModel.state.value.arrived)
     }
 
+    /** nv-67 (D-67a): la API solo deja confirmar reservas `confirmada`; con el anticipo sin pagar se avisa. */
+    @Test
+    fun `con el anticipo sin pagar no se confirma y se dice por que`() = runTest {
+        repository.reservationsResult = Result.Success(
+            listOf(sampleBusinessReservation(status = ReservationStatus.BLOCKED, deposit = 6_000))
+        )
+
+        viewModel.start("n1", "WH-4821")
+        advanceUntilIdle()
+        viewModel.confirm()
+        advanceUntilIdle()
+
+        val state = viewModel.state.value
+        assertEquals(R.string.business_checkin_unpaid, state.blockedReason)
+        assertFalse(state.canConfirm)
+        assertFalse("escanear WH-4821" in repository.calls)
+    }
+
+    @Test
+    fun `cada estado que la API no confirma tiene su aviso`() {
+        assertEquals(R.string.business_checkin_unconfirmed, blockedReasonFor(ReservationStatus.PENDING))
+        assertEquals(R.string.business_checkin_used, blockedReasonFor(ReservationStatus.ARRIVED))
+        assertEquals(R.string.business_checkin_not_valid, blockedReasonFor(ReservationStatus.EXPIRED))
+        assertEquals(R.string.business_checkin_not_valid, blockedReasonFor(ReservationStatus.CANCELLED))
+        assertNull(blockedReasonFor(ReservationStatus.CONFIRMED))
+        assertNull(blockedReasonFor(ReservationStatus.OTHER))
+        assertEquals(ReservationStatus.BLOCKED, ReservationStatus.fromApi("bloqueada"))
+        assertEquals(ReservationStatus.EXPIRED, ReservationStatus.fromApi("expirada"))
+    }
+
+    @Test
+    fun `si escanear da 409 se vuelve a leer la reserva y el aviso sale de su estado`() = runTest {
+        repository.reservationsResult = Result.Success(listOf(sampleBusinessReservation()))
+        viewModel.start("n1", "WH-4821")
+        advanceUntilIdle()
+        // Mientras tanto la reserva venció: el 409 de `escanear` no dice por qué.
+        repository.reservationsResult = Result.Success(
+            listOf(sampleBusinessReservation(status = ReservationStatus.EXPIRED))
+        )
+        repository.checkInResult = Result.Failure(AppError.Conflict("codigo_ya_usado"))
+
+        viewModel.confirm()
+        advanceUntilIdle()
+
+        val state = viewModel.state.value
+        assertEquals(ReservationStatus.EXPIRED, state.reservation?.status)
+        assertEquals(R.string.business_checkin_not_valid, state.blockedReason)
+        assertNull(state.error)
+        assertFalse(state.confirming)
+    }
+
     @Test
     fun `sin reserva encontrada no se puede contactar`() = runTest {
         viewModel.start("n1", "WH-9999")

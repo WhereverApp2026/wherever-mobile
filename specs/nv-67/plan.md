@@ -7,16 +7,15 @@
 - `feature/business/ui/BusinessCommon.kt`: etiqueta y color de los estados nuevos.
 - `feature/business/ui/CheckinViewModel.kt`: `canConfirm` solo con `CONFIRMED`; aviso según el estado; mensaje del 409 según el estado.
 - `feature/business/ui/CheckinScreen.kt`: aviso sobre el botón; captura «por pagar».
-- `feature/business/domain/BusinessCoupons.kt`: `localHour(raw, zone)` pura: instante UTC → `HH:mm`; si no se puede leer, devuelve `raw`.
-- `feature/business/ui/CapacityViewModel.kt`: convierte cada turno con la zona del `Clock` que ya recibe.
+- `feature/business/data/BusinessCouponsRepositoryImpl.kt`: `slotHour`: instante UTC → `HH:mm` en `BUSINESS_ZONE`; si no se puede leer, lo deja igual.
 - `strings.xml`: `business_status_blocked`, `business_status_expired`, `business_checkin_*`.
 
 ## 2. Guardarraíles
 - La regla de qué se puede confirmar vive en el ViewModel; el Composable solo muestra el aviso.
-- Sin `ZoneId.systemDefault()` en la lógica: se inyecta.
+- Sin `ZoneId.systemDefault()`: la zona es `BUSINESS_ZONE`, como en el resto del modo negocio.
 
 ## 3. Pruebas
-- Test del check-in, `localHour`, `CouponsAndCapacityViewModelsTest`, `BusinessHomeRepositoryImplTest` y capturas de 50 y 55.
+- `CheckinViewModelTest`, `BusinessCouponsRepositoryImplTest` y capturas de 50 y 55.
 - Teléfono contra staging.
 
 ## 4. Secuencia

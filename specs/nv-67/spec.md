@@ -5,7 +5,7 @@
 
 ## 1. Objetivo
 
-Que el dueño entienda por qué no puede confirmar la llegada de una reserva con anticipo sin pagar, y que vea los turnos de Horas y cupo a su hora local.
+Que el dueño entienda por qué no puede confirmar la llegada de una reserva con anticipo sin pagar, y que vea los turnos de Horas y cupo en la hora del negocio.
 
 ## 2. Alcance / No-alcance
 
@@ -22,13 +22,13 @@ Que el dueño entienda por qué no puede confirmar la llegada de una reserva con
 - [ ] En 50_NegCheckin, «Confirmar llegada» solo se activa con una reserva `confirmada` (D-67a).
 - [ ] Con una reserva `bloqueada`, se ve el aviso «El anticipo aún no está pagado. La reserva se confirma cuando tu cliente pague.» y el botón queda desactivado.
 - [ ] Con una reserva `pendiente`, el aviso dice que primero hay que confirmarla en Reservas; con `expirada` o `cancelada`, que ya no está vigente.
-- [ ] Si la API responde 409 de todos modos, el mensaje sale del estado de la reserva; «Este código ya se usó» solo con `asistio` (o sin reserva cargada).
-- [ ] 55_NegHoras muestra cada turno como `HH:mm` en la zona del teléfono (D-67b); si `hora` no es un instante válido, se muestra como llega.
+- [ ] Si la API responde 409 de todos modos, se vuelve a leer la reserva y el aviso sale de su estado; «Este código ya se usó» solo con `asistio` o si no se encuentra la reserva.
+- [ ] 55_NegHoras muestra cada turno como `HH:mm` en la hora de la Ciudad de México (D-67b); si `hora` no es un instante válido, se muestra como llega.
 
 ### Decisiones
 
 - **D-67a — se confirma solo lo `confirmada`.** Es la regla del backend (`Escanear`). La app la aplica antes de llamar para no mostrar un 409 engañoso. Figma no dibuja el botón desactivado: se anota para Jorge en `docs/revision-jorge.md`.
-- **D-67b — hora local del teléfono.** El dueño está en el negocio, así que la zona del teléfono es la del negocio. La zona sale del `Clock` que `CapacityViewModel` ya recibe inyectado (`AGENTS.md` §7).
+- **D-67b — hora de la Ciudad de México.** Como el resto del modo negocio (`BUSINESS_ZONE`, nv-35): la agenda y las estadísticas ya muestran así las horas de la API, y la API cuenta los días en esa zona. La conversión va en el repositorio, junto a `parseDateTime`.
 
 ### No-alcance
 
@@ -46,7 +46,7 @@ Sin rutas ni llamadas nuevas. Se leen mejor dos respuestas: `estado` de la reser
 
 ## 4. Modelo de datos
 
-`ReservationStatus.BLOCKED` y `EXPIRED`. `HourSlot.hour` sigue como texto ya convertido a `HH:mm` local. Sin Room.
+`ReservationStatus.BLOCKED` y `EXPIRED`. `HourSlot.hour` sigue como texto, ya convertido a `HH:mm`. Sin Room.
 
 ## 5. Seguridad y privacidad
 
@@ -54,12 +54,12 @@ Sin datos nuevos. Nada nuevo en los logs.
 
 ## 6. Tests / Gates
 
-- Unit: `CheckinViewModelTest` (o el test que hoy cubre el check-in): `bloqueada` no confirma y expone el aviso; 409 con `asistio` dice «ya se usó»; con `bloqueada`, el aviso del anticipo.
-- Unit: `localHour`: `2026-12-02T00:00:00Z` → `18:00` con `America/Mexico_City`; una hora que no es instante se deja igual. `CouponsAndCapacityViewModelsTest`: los turnos salen en hora local con el reloj de prueba.
-- Data: `BusinessHomeRepositoryImplTest`: `bloqueada` y `expirada` se leen.
-- Capturas: `50_neg_checkin_por_pagar`; las de 55 con horas locales.
+- Unit: `CheckinViewModelTest`: con `bloqueada` no se confirma y sale el aviso del anticipo; si `escanear` da 409, se vuelve a leer la reserva y el aviso sale de su estado (o «ya se usó» sin reserva).
+- Data: `BusinessCouponsRepositoryImplTest`: `disponibilidad` con `2026-12-02T00:00:00Z` da el turno `18:00`; una hora que no es instante (`13:00`) se deja igual.
+- Unit: `ReservationStatus.fromApi` lee `bloqueada` y `expirada` (en `CheckinViewModelTest`).
+- Capturas: `50_neg_checkin_por_pagar` (las de 55 ya usan `HH:mm`).
 - Security y Arquitectura: `SourceSecurityTest` y `ArchitectureTest` verdes.
-- Prueba en teléfono: anticipo de $30 en Café Prueba QA; Borre reserva; el check-in muestra el aviso con el botón desactivado; 55 muestra los turnos en hora local.
+- Prueba en teléfono: anticipo de $30 en Café Prueba QA; Borre reserva; el check-in muestra el aviso con el botón desactivado; 55 muestra los turnos como «18:00».
 
 ## 7. Plan de entrega
 
