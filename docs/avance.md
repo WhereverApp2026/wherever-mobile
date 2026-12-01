@@ -4,9 +4,9 @@
 > Una pantalla cuenta si tiene código, llama a la API real, maneja carga, error y vacío, tiene pruebas y se probó en el teléfono.
 > "Con datos locales" = UI completa con repositorio falso detrás de una interfaz porque falta el endpoint (`docs/revision-jorge.md`); se cuentan aparte y **no** suman al % real.
 
-## Corte actual (main, 2026-11-30, Social, Planes, Detalle, Reacciones y Cupones probados contra staging)
+## Corte actual (main, 2026-12-01, tras integrar Negocios en #107)
 
-«Hechas» = funcionan con la API real y se probaron en el teléfono contra staging. «En ramas sin integrar» = 22 de Negocios, probadas el 2026-11-30 con los arreglos de #88, #99, #101, #102, #103 y #104 (sin ellos, `main` no abre el Panel de un negocio aprobado); las demás ramas con avance están en `main` (salvo AGP 9.5.2 y coil 3.6.3, que no compilan con SDK 36).
+«Hechas» = funcionan con la API real y se probaron en el teléfono contra staging. «En ramas sin integrar» = 0: las 22 de Negocios probadas el 2026-11-30 entraron a `main` con #88 y la integración #107 (#99, #101, #102, #103, #104, #84, #106 y #105); las demás ramas con avance están en `main` (salvo AGP 9.5.2 y coil 3.6.3, que no compilan con SDK 36).
 
 | Área | Specs (frames) | Hechas | En ramas sin integrar | Faltantes | Total | % |
 |---|---|---|---|---|---|---|
@@ -18,9 +18,9 @@
 | Planes/IA | nv-23, nv-24, nv-26, nv-28, nv-30 | 18 | 0 | 4 | 22 | 82 % |
 | Perfil/Ajustes | nv-13, nv-14, nv-15, nv-33 | 8 | 0 | 0 | 8 | 100 % |
 | Notificaciones | nv-18 | 4 | 0 | 0 | 4 | 100 % |
-| Negocios/Sello | nv-34 a nv-38, 34_Sello | 1 | 22 | 4 | 27 | 4 % (85 % al integrar) |
+| Negocios/Sello | nv-34 a nv-38, 34_Sello | 23 | 0 | 4 | 27 | 85 % |
 | Otros | nv-16, nv-29 | 6 | 0 | 0 | 6 | 100 % |
-| **Total** | | **120** | **22** | **20** | **162** | **74,1 %** (87,7 % al integrar) |
+| **Total** | | **142** | **0** | **20** | **162** | **87,7 %** |
 
 Cambio respecto al corte anterior (104): 25_MiCodigo (escanear), 42_Compartir, `ChatAmigo · *`, `GrupoChat · Familia Reséndiz`, `GrupoChat · Nosotros` y 47_PuntoMedio, probados contra staging el 2026-11-29 en el Samsung SM-A346M con QA A, QA B y QA C (`docs/pruebas-telefono.md` #1 y #31). En Social solo faltan `07_EncuentraAmigos` y su variante: buscar en contactos manda a staging los números reales de la agenda (#17).
 
@@ -57,6 +57,7 @@ Negocios/Sello (0 → 22 en ramas sin integrar, 2026-11-30): probadas en el Sams
 | 2026-11-30 | Cupones de monto y regalo | `DetCupon · $50 en tu consumo` y `DetCupon · Postre de cortesía` contra staging (QA B) | 119 | 73,5 % |
 | 2026-11-30 | Negocios en teléfono (ramas sin integrar) | Alta 42–47, 48–58 y 87–90 y NegMomentos contra staging (Prueba QA y Borre); cuentan al fusionar #88, #99, #101, #102, #103 y #104 | 119 (+22 en ramas) | 73,5 % (87,0 % al integrar) |
 | 2026-11-30 | 34_Sello | Desde la ficha de Restaurante Cafe Madero (Borre): qué es, los cuatro requisitos y «Negocios con Sello cerca» vacío fuera de Tula | 120 (+22 en ramas) | 74,1 % (87,7 % al integrar) |
+| 2026-11-30 | #88 y #107 integrados | Las 22 de Negocios pasan a `main` (nv-59 a nv-64); entran también nv-58 (códigos de 6 dígitos, sin probar en teléfono) y nv-65 (mi ubicación en Explorar) | 142 | 87,7 % |
 
 ---
 
