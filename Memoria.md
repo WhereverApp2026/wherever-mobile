@@ -538,3 +538,9 @@
 - Decisión: probar «Buscar en mis contactos» solo en el emulador con contactos ficticios (`content insert` en `com.android.contacts`), nunca en un teléfono con agenda real: la app manda todos los números a staging.
 - A recordar: QA C tiene el número ficticio +52 55 0000 0101 y `buscable_por_telefono` activo para esta prueba. QA Perm está en eliminación: no sirve para pruebas nuevas.
 - A evitar: escribir con `adb shell input text` de un jalón en el emulador recién arrancado: pierde letras. Escribir en partes y revisar con `uiautomator dump`.
+
+## Anticipo por persona en 55_NegHoras (2026-12-01, Borre)
+- Estado: nv-66 probado en el teléfono contra staging. $30 por persona en Horas y cupo → reserva de Borre para 2 con anticipo de $60 → check-in «Pago pendiente · Anticipo por cobrar $60» (`NegCheckin · Familia Ortega`) → 145/162 al fusionar. Las 3 variantes «Pagado» esperan el pago en la app (35_Pasarela).
+- Decisión: D-66a (el anticipo se edita en 55, fuera de Figma), D-66b (solo por persona, pasos de $10) y D-66c (la app en centavos; la API en pesos).
+- A evitar: suponer centavos en todo el dinero de la API. `anticipo.valor` de `reservas-config` va en **pesos** (`CalcularAnticipo` multiplica × 100), aunque `monto_centavos` de la reserva sí va en centavos. Antes de mandar un monto, lee cómo lo usa el backend; la primera prueba cobró $3,000 por persona.
+- A recordar: `escanear` responde 409 `codigo_ya_usado` a toda reserva no `confirmada` (también la `bloqueada` sin pagar); la app lo dice como «Este código ya se usó». Se arregla en nv-67, junto con las horas en UTC de 55.

@@ -18,9 +18,9 @@
 | Planes/IA | nv-23, nv-24, nv-26, nv-28, nv-30 | 18 | 0 | 4 | 22 | 82 % |
 | Perfil/Ajustes | nv-13, nv-14, nv-15, nv-33 | 8 | 0 | 0 | 8 | 100 % |
 | Notificaciones | nv-18 | 4 | 0 | 0 | 4 | 100 % |
-| Negocios/Sello | nv-34 a nv-38, 34_Sello | 23 | 0 | 4 | 27 | 85 % |
+| Negocios/Sello | nv-34 a nv-38, 34_Sello | 24 | 0 | 3 | 27 | 89 % |
 | Otros | nv-16, nv-29 | 6 | 0 | 0 | 6 | 100 % |
-| **Total** | | **144** | **0** | **18** | **162** | **88,9 %** |
+| **Total** | | **145** | **0** | **17** | **162** | **89,5 %** |
 
 Cambio respecto al corte anterior (104): 25_MiCodigo (escanear), 42_Compartir, `ChatAmigo · *`, `GrupoChat · Familia Reséndiz`, `GrupoChat · Nosotros` y 47_PuntoMedio, probados contra staging el 2026-11-29 en el Samsung SM-A346M con QA A, QA B y QA C (`docs/pruebas-telefono.md` #1 y #31). En Social solo faltan `07_EncuentraAmigos` y su variante: buscar en contactos manda a staging los números reales de la agenda (#17).
 
@@ -59,6 +59,7 @@ Negocios/Sello (0 → 22 en ramas sin integrar, 2026-11-30): probadas en el Sams
 | 2026-11-30 | 34_Sello | Desde la ficha de Restaurante Cafe Madero (Borre): qué es, los cuatro requisitos y «Negocios con Sello cerca» vacío fuera de Tula | 120 (+22 en ramas) | 74,1 % (87,7 % al integrar) |
 | 2026-11-30 | #88 y #107 integrados | Las 22 de Negocios pasan a `main` (nv-59 a nv-64); entran también nv-58 (códigos de 6 dígitos, sin probar en teléfono) y nv-65 (mi ubicación en Explorar) | 142 | 87,7 % |
 | 2026-12-01 | Social completo | 07_EncuentraAmigos y `EncuentraAmigos · solicitud enviada` en el emulador con una agenda de prueba (QA A encuentra a QA C) | 144 | 88,9 % |
+| 2026-12-01 | `NegCheckin · Familia Ortega` (nv-66) | Anticipo de $30 por persona en 55_NegHoras; reserva de Borre para 2 con anticipo de $60; check-in «Pago pendiente · Anticipo por cobrar $60». Las otras 3 variantes («Pagado») esperan el pago en la app (35_Pasarela) | 145 | 89,5 % |
 
 ---
 

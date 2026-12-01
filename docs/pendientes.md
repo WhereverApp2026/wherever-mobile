@@ -12,14 +12,15 @@
 
 Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código en `main` y solo falta probar contra staging (suma rápido al %), luego lo que falta construir. Una línea = una tarea = una rama y un PR.
 
-### 1. Negocios/Sello (1/27 en `main`; 23/27 probadas el 2026-11-30, las otras 22 cuentan al fusionar los PR)
+### 1. Negocios/Sello (24/27; faltan 3 variantes `NegCheckin · *` «Pagado» que esperan el pago en la app)
 - ✅ Resuelto (backend `0481d82`, 2026-11-25: el expediente usa el bucket privado; «Cafe Prueba QA» llegó a revisión el 2026-11-26). Antes: P1 · Backend (Osmar): arreglar el 503 «expediente no disponible» de `POST /negocios/{id}/documentos` en staging; bloquea enviar el alta a revisión y todo el Modo negocio. Según el contrato, ese 503 sale «sin `DATA_KEYS` o sin bucket»: es configuración de staging, no código.
 - Cómo probar el alta en staging (Osmar, 2026-11-25):
   - **409 `alta_cerrada`:** solo se suben documentos a un negocio en `borrador` o `rechazado`. Con uno ya aprobado (p. ej. «Restaurante Cafe Madero» de la cuenta QA) siempre da 409: hay que crear un alta nueva.
   - **422 `consentimiento_requerido`:** la cuenta debe haber aceptado el consentimiento `datos_negocio`.
   - **401 o 403 después de crear el negocio:** la app debe refrescar el token (`requiere_refresh: true`), porque ahí se agrega el rol `comerciante`. **Bug (2026-11-25):** nv-34 lee `requiere_refresh` (`BusinessOnboardingDraft.requiresRefresh`) pero nada lo usa, y `TokenRefreshAuthenticator` solo renueva ante 401: con el 403 del rol faltante el alta se atora. Arreglo: forzar el refresh tras crear el negocio; toca `core/network` (Issue a Jorge).
 - ✅ nv-34: alta 42 a 47 con «Cafe Prueba QA», que llegó a revisión y quedó aprobado (`docs/pruebas-telefono.md` #38).
-- ✅ nv-35: 48, 49, 50 y 56 probadas el 2026-11-30 con reservas reales de Borre (#39). Falta: variantes `NegCheckin · *` con anticipo (staging sin cobros activos).
+- ✅ nv-35: 48, 49, 50 y 56 probadas el 2026-11-30 con reservas reales de Borre (#39). `NegCheckin · Familia Ortega` (pago pendiente) probada el 2026-12-01 con el anticipo de nv-66 (#44). Faltan Luis Hernández, Ana y amigos y Jorge M. («Pagado · Anticipo cobrado»): necesitan una reserva pagada, y el pago en la app (35_Pasarela) no existe aún. Arreglos de la prueba en nv-67: check-in con pago pendiente da 409 «Este código ya se usó» y 55 muestra las horas en UTC.
+- P2 · Backend (Osmar): `POST /negocios/{id}/reservas/escanear` responde 409 `codigo_ya_usado` a cualquier reserva que no esté `confirmada` (también `bloqueada` por anticipo sin pagar). Un código propio (p. ej. `anticipo_pendiente`) evitaría confundirlo con un código usado. La app lo evita del lado del cliente en nv-67.
 - ✅ nv-36: 51, 52 (con IA) y NegMomentos probadas el 2026-11-30 (#40), con el QR del mostrador de nv-64.
 - ✅ nv-37: 53, 54 y 55 probadas el 2026-11-30 (#41).
 - ✅ nv-38: 57, 58, 87, 88, 89 y 90 probadas el 2026-11-30 (#42). Los datos fiscales no se vuelven a mostrar: la API los cifra y no tiene `GET` (por diseño).
