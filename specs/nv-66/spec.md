@@ -1,7 +1,7 @@
 # NV-66 — Anticipo por persona en Horas y cupo
 
 > Rector: `.specify/memory/constitution.md`. Plantilla: `.specify/templates/spec-template.md`. Arquitectura: `specs/nv-04/spec.md`.
-> Sale de la prueba en el Samsung SM-A315G contra staging del 2026-11-30: no se pueden probar las cuatro variantes `NegCheckin · *` con anticipo porque ninguna pantalla deja pedirlo. Rama `feat/nv-66-anticipo-horas`, sobre `fix/nv-61-primera-config-reservas` (#101). Toca `nv-37` (55_NegHoras).
+> Sale de la prueba en el Samsung SM-A315G contra staging del 2026-11-30: no se pueden probar las cuatro variantes `NegCheckin · *` con anticipo porque ninguna pantalla deja pedirlo. Rama `feat/nv-66-anticipo-horas`, desde `main` (#101 ya integrado por #107). Toca `nv-37` (55_NegHoras).
 
 ## 1. Objetivo
 
@@ -17,12 +17,12 @@ Que el dueño de un negocio aprobado pueda pedir un anticipo por persona al rese
 
 ### Historias y criterios de aceptación
 
-- [ ] 55_NegHoras muestra una tarjeta «Pedir anticipo al reservar» con su interruptor, como la de 45_NegOper.
-- [ ] Al encenderlo aparece «Anticipo por persona» con − y +, en pasos de $10; empieza en $30 (el valor de la maqueta) y no baja de $10.
-- [ ] Guardar manda `anticipo: {tipo: por_persona, valor}` en pesos (D-66c); apagado manda `{tipo: fijo, valor: 0}`. Cupo, turno y lo demás no cambian.
-- [ ] Cambiar solo el anticipo habilita «Guardar cambios».
-- [ ] Al cargar, si `reservas_config.anticipo` es `por_persona` con valor, la tarjeta sale encendida con ese monto.
-- [ ] Si los cobros del negocio no están activos, la API responde 422 `cobros_no_activos`: se avisa «Para pedir anticipo, primero activa tus cobros en «Cobros y pasarela de pago».» y no se pierde lo escrito.
+- [x] 55_NegHoras muestra una tarjeta «Pedir anticipo al reservar» con su interruptor, como la de 45_NegOper.
+- [x] Al encenderlo aparece «Anticipo por persona» con − y +, en pasos de $10; empieza en $30 (el valor de la maqueta) y no baja de $10.
+- [x] Guardar manda `anticipo: {tipo: por_persona, valor}` en pesos (D-66c); apagado manda `{tipo: fijo, valor: 0}`. Cupo, turno y lo demás no cambian.
+- [x] Cambiar solo el anticipo habilita «Guardar cambios».
+- [x] Al cargar, si `reservas_config.anticipo` es `por_persona` con valor, la tarjeta sale encendida con ese monto.
+- [x] Si los cobros del negocio no están activos, la API responde 422 `cobros_no_activos`: se avisa «Para pedir anticipo, primero activa tus cobros en «Cobros y pasarela de pago».» y no se pierde lo escrito.
 
 ### Decisiones
 
@@ -61,15 +61,15 @@ Sin datos nuevos del usuario. El monto no se registra en logs.
 - Data: `BusinessCouponsRepositoryImplTest`: con anticipo manda `por_persona` en pesos; sin anticipo manda `fijo` 0; lee `por_persona` de `reservas_config`.
 - Capturas: `55_neg_horas_anticipo` (encendido).
 - Security y Arquitectura: sin cambios; `SourceSecurityTest` y `ArchitectureTest` verdes.
-- Prueba en teléfono: con «Cafe Prueba QA», encender $30 y guardar; Borre reserva y paga el anticipo; el dueño ve «Anticipo cobrado» en 50_NegCheckin.
+- Prueba en teléfono (hecha 2026-12-01, `docs/pruebas-telefono.md` #44): con «Cafe Prueba QA», $30 guardado; reserva de Borre para 2 con anticipo de $60; el dueño ve «Pago pendiente · Anticipo por cobrar $60» (`NegCheckin · Familia Ortega`). «Anticipo cobrado» necesita el pago en la app (35_Pasarela), fuera de este slice.
 
 ## 7. Plan de entrega
 
-Un PR sobre #101: "feat(nv-66): anticipo por persona en Horas y cupo". Ver `plan.md`, `task.md` y `checklists/gates.md`.
+Un PR contra `main`: "feat(nv-66): anticipo por persona en Horas y cupo". Ver `plan.md`, `task.md` y `checklists/gates.md`.
 
 ## Aprobación
 - [ ] Revisor: Osmar — fecha:
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador (Borre, 2026-11-30).
+**Estado:** Borrador con evidencia (Borre, 2026-12-01): compuertas locales y prueba en teléfono; falta la firma de Osmar.
