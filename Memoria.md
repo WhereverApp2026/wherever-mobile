@@ -527,3 +527,8 @@
 - Decisión: probar con una rama local que junta los PR (`tmp/qa-nv58-nv59`, no se sube) e instalar como `.qa`; cada arreglo en su propia rama y PR.
 - A evitar: dar por buena una pantalla porque su prueba de datos pasa. Hoy salieron seis contratos mal leídos (`aprobado`, segundos, `reservas_config`, `anticipo`, QR de check-in, carga sin cancelar): las pruebas copiaban lo que esperaba la app. La prueba en el teléfono con datos reales es la que manda.
 - A recordar: «Por reseñar» sale del check-in del viajero, no de la reserva; quien reserva sin plan no tiene «Ya llegué» (pendiente de Jorge).
+
+## Corte 142/162 tras integrar Negocios (2026-12-01, Osmar)
+- Estado: #88 entró directo y #99, #101 a #106 y #84 entraron juntos por la integración #107, con una sola corrida de CI. `main` queda en 142/162 (87,7 %).
+- Decisión: si hay varios PR en orden fijo, se juntan en una rama de integración con merge commit (no squash). Porqué: la regla de `main` exige rama al día, y de uno en uno serían 8 corridas de CI de ~18 min. Con merge commit, GitHub marca cada PR como fusionado.
+- A evitar: resolver conflictos de `docs/pendientes.md` juntando las dos versiones, porque vuelven tareas que el último PR ya había cerrado. Toma la versión del PR de documentación más nuevo y agrega lo que falte.

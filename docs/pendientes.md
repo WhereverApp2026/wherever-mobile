@@ -6,7 +6,7 @@
 
 ## % real
 
-**119 de 162 = 73,5 %** con la API real (2026-11-30, Social, Planes, Detalle, Reacciones y Cupones probados contra staging). Tabla por área en `docs/avance.md`.
+**142 de 162 = 87,7 %** con la API real (2026-12-01, Negocios integrado en #107). Tabla por área en `docs/avance.md`.
 
 ## Lo que falta, por área (2026-11-25, para repartir)
 
