@@ -4,7 +4,7 @@
 > Una pantalla cuenta si tiene código, llama a la API real, maneja carga, error y vacío, tiene pruebas y se probó en el teléfono.
 > "Con datos locales" = UI completa con repositorio falso detrás de una interfaz porque falta el endpoint (`docs/revision-jorge.md`); se cuentan aparte y **no** suman al % real.
 
-## Corte actual (main, 2026-11-25, tras integrar las ramas con avance)
+## Corte actual (main, 2026-11-25, tras las pruebas en el Xiaomi contra staging)
 
 «Hechas» = funcionan con la API real y se probaron en el teléfono contra staging. «En ramas sin integrar» = 0: después de este corte todas las ramas con avance están en `main` (salvo AGP 9.5.2 y coil 3.6.3, que no compilan con SDK 36). El código de Modo negocio, 34_Sello y 47_PuntoMedio ya está en `main`, pero solo cuenta cuando se pruebe contra staging.
 
@@ -14,15 +14,15 @@
 | Inicio/Feed | nv-17 | 9 | 0 | 6 | 15 | 60 % |
 | Explorar/Mapa | nv-19, nv-21 (30, 31, 32), nv-22 | 9 | 0 | 0 | 9 | 100 % |
 | Detalle de lugar | nv-21 (33_Detalle y variantes), nv-27, nv-32 | 15 | 0 | 7 | 22 | 68 % |
-| Social | nv-20, nv-25, nv-31 | 32 | 0 | 8 | 40 | 80 % |
+| Social | nv-20, nv-25, nv-31 | 36 | 0 | 4 | 40 | 90 % |
 | Planes/IA | nv-23, nv-24, nv-26, nv-28, nv-30 | 14 | 0 | 8 | 22 | 64 % |
 | Perfil/Ajustes | nv-13, nv-14, nv-15, nv-33 | 8 | 0 | 0 | 8 | 100 % |
 | Notificaciones | nv-18 | 4 | 0 | 0 | 4 | 100 % |
 | Negocios/Sello | nv-34 a nv-38, 34_Sello | 0 | 0 | 27 | 27 | 0 % |
 | Otros | nv-16, nv-29 | 1 | 0 | 5 | 6 | 17 % |
-| **Total** | | **101** | **0** | **61** | **162** | **62,3 %** |
+| **Total** | | **105** | **0** | **57** | **162** | **64,8 %** |
 
-Cambio respecto al corte anterior (100): ChatAmigo, probado contra staging en el Xiaomi el 2026-11-24 (#72).
+Cambio respecto al corte anterior (101): 47_PuntoMedio, `ChatAmigo · *` (invitación enviada y «se unió al plan»), `GrupoChat · *` (grupo con votación ganada y mensaje de B) y `PerfilAmigo · *` (QA B), probados en el Xiaomi contra staging con QA A y B el 2026-11-25. Al probar ChatAmigo salió un error y se arregló: la tarjeta se quedaba en «Invitación enviada» cuando el otro aceptaba.
 
 ## Registro de cortes
 
@@ -43,6 +43,7 @@ Cambio respecto al corte anterior (100): ChatAmigo, probado contra staging en el
 | 2026-11-24 | #68 social y vaca | InvitarPlan y 45_AgregarGasto contra staging (QA A/B); 26_PerfilAmigo con `nivel` como objeto | 100 | 61,7 % |
 | 2026-11-24 | #74 punto medio | 47_PuntoMedio | 100 | 61,7 % |
 | 2026-11-25 | integración en `main` | ChatAmigo probado contra staging; ramas de Dependabot, devsecops, chat y docs integradas (sin pantallas nuevas) | 101 | 62,3 % |
+| 2026-11-25 | pruebas en el Xiaomi | 47_PuntoMedio, ChatAmigo · *, GrupoChat · *, PerfilAmigo · * | 105 | 64,8 % |
 
 ---
 

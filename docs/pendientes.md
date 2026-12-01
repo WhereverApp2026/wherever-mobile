@@ -6,7 +6,7 @@
 
 ## % real
 
-**101 de 162 = 62,3 %** con la API real (2026-11-25, `main` con todas las ramas con avance integradas). Tabla por área en `docs/avance.md`.
+**105 de 162 = 64,8 %** con la API real (2026-11-25, tras probar en el Xiaomi contra staging). Tabla por área en `docs/avance.md`.
 
 ## Lo que falta, por área (2026-11-25, para repartir)
 
@@ -22,27 +22,26 @@ Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código 
 - P3 · Probar 34_Sello con un negocio que tenga Sello en staging (hoy solo sale el vacío).
 - P3 · Marcar en las specs nv-34, nv-35 y nv-37 los frames ya construidos (las casillas siguen sin marcar).
 
-### 2. Social (32/40)
-- P1 · Probar 47_PuntoMedio en el teléfono con dos cuentas QA en el mismo grupo.
-- P2 · 42_Compartir: hoja para compartir plan o lugar.
-- P2 · Probar 07_EncuentraAmigos y su variante «solicitud enviada» con una agenda de prueba (no la de Jorge).
-- P3 · Variantes `ChatAmigo · *`, `GrupoChat · *` y `PerfilAmigo · *`: revisar contra Figma y probar.
+### 2. Social (36/40)
+- [x] 47_PuntoMedio, `ChatAmigo · *`, `GrupoChat · *` y `PerfilAmigo · *` probados contra staging (2026-11-25).
+- P2 · 42_Compartir: hoja para compartir plan o lugar (sin código).
+- P2 · Probar 07_EncuentraAmigos y su variante «solicitud enviada»: lee la agenda del teléfono; hace falta el visto bueno de Jorge para usar la suya, o una agenda de prueba en otro equipo.
 
 ### 3. Planes/IA (14/22)
 - P1 · nv-30 El día del plan: 13_Mapa, 14_MapaFull, 15_Llegar y 18_Navegando con osmdroid (D25).
-- P1 · Probar 26_CheckinOk en el teléfono con un check-in real dentro de un plan.
+- P1 · Probar 26_CheckinOk: el check-in pide la ubicación real del teléfono (visto bueno de Jorge) o el QR del mostrador (cuenta QA de negocio, Osmar).
 - P2 · nv-26: variantes `Vaca · *` (saldada, sin gastos) y probarlas.
 - P2 · nv-23: 4.º paso de `Generando` y probarlo contra staging.
 - P3 · nv-28 sin red: etiqueta de estado y planes en Room (`nv-56`).
 
 ### 4. Detalle de lugar (15/22)
 - P1 · nv-27 pago: 35_Pasarela y 36_PagoError con Stripe (falta acordar la librería y una excepción de stack).
-- P2 · nv-27: 38_CambiarHora y 27_Cancelar contra staging con una reserva QA.
+- P2 · nv-27: 38_CambiarHora y 27_Cancelar. Ninguno de los 57 lugares de staging tiene horarios (`/disponibilidad` vacío, revisado el 2026-11-25): espera un negocio QA con cupo (Osmar).
 - P2 · nv-27: variantes `DetReserva · *`.
 - P3 · nv-21: la variante que falta de `Detalle · *` con un negocio real.
 
 ### 5. Inicio/Feed (9/15)
-- P1 · Probar 29_PlanAmigo, `PlanAmigo · *` y 14_MeApunto con un momento de staging que tenga `plan_id`.
+- P1 · Backend (Osmar): `GET /momentos/feed` y `GET /momentos/{id}` solo mandan `plan_id` al autor (`respuestaMomento`, `if propio`); los amigos nunca ven el enlace, así que 29_PlanAmigo, `PlanAmigo · *` y 14_MeApunto no se pueden abrir. Probado el 2026-11-25: B publicó un momento con su plan y A recibe `plan_id: null`.
 - P2 · 15_Crear: las 3 opciones que dicen «Próximamente».
 - P3 · 10_Inicio: corazón de favoritos y paradas en las tarjetas (falta que la API del feed los mande).
 

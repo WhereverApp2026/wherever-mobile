@@ -396,6 +396,11 @@
 - Decisión: coil 3.6.3 y AGP 9.5.2 fuera. Porqué: coil 3.6.3 arrastra Compose UI 1.12, que exige SDK 37 y AGP ≥ 9.1 (`checkDebugAarMetadata`). Entran juntos al subir a SDK 37.
 - Decisión: en el conflicto de Semgrep del registro gana la versión de `main` (paquetes explícitos), no `--config=auto` de `chore/ci-devsecops`, que exige mandar métricas.
 - Hallazgo (negocio): nv-34 a nv-38 están completos en código y en `main` (Diego hizo f0134e1, 64f56de, aa81281, cdc01fa y a6b37c5; Jorge, el consentimiento de nv-34). Ninguna pantalla se ha probado contra staging, por el 503 de `POST /negocios/{id}/documentos`; por eso cuentan 0/27.
+- Estado (2026-11-25, tarde): 105/162 = 64,8 %. Probados en el Xiaomi contra staging con QA A/B: 47_PuntoMedio, `ChatAmigo · *`, `GrupoChat · *` y `PerfilAmigo · *`. Arreglado: la tarjeta de ChatAmigo se quedaba en «Invitación enviada» porque el sondeo solo pide `despues_de` y aceptar no crea un mensaje (ahora relee la página mientras haya una invitación sin aceptar). 16 fallos de MockK resueltos: el agente de ByteBuddy entra con `-javaagent` (el attach dinámico de Windows tumba la JVM en `VirtualMachineImpl.enqueue`); 842/842 en verde local.
+- Causa del 503 de documentos (para Osmar, rama local `jorge/backend-wip` en `wherever-backend`, sin subir): `cmd/api/alta.go` pasa `nil` como almacén del expediente; el rol de la instancia tampoco puede escribir en `privado/negocios/*` (`infra/aws-dev/imagenes.tf`, hace falta `terraform apply`).
+- Para Osmar (backend): `respuestaMomento` solo manda `plan_id` al autor, así que 29_PlanAmigo y 14_MeApunto no se pueden abrir desde el feed de un amigo.
+- A evitar: escribir credenciales con `adb input` después de cerrar el teclado con «atrás»: el formulario se mueve y el texto cae en otro campo, y el volcado de uiautomator lo muestra. Tocar cada campo según el volcado actual y no volcar mientras haya un secreto en pantalla. Si pasa, rotar la contraseña de QA (`PUT /auth/password`).
+- A recordar: con `FLAG_SECURE` las capturas por adb salen vacías; la evidencia se toma de `uiautomator dump`. La red de este equipo a veces tarda 24 s o falla el DNS de staging: reintentar antes de culpar a la app.
 
 ## Pendientes de decidir
 - Numeración única de pantallas: los frames repiten números con pantallas sin relación (D23).

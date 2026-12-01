@@ -6,6 +6,8 @@ import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.PageResult
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.ui.UiText
+import com.wherever.mobile.feature.directchat.domain.DirectAttachment
+import com.wherever.mobile.feature.directchat.domain.PlanInvite
 import com.wherever.mobile.feature.groups.domain.MessageStatus
 import com.wherever.mobile.testing.FakeDirectChatRepository
 import com.wherever.mobile.testing.MainDispatcherRule
@@ -125,6 +127,26 @@ class DirectChatViewModelTest {
 
         assertTrue(chats.calls.contains("newer:c1:m1"))
         assertEquals(listOf("m3", "m2", "m1"), vm.state.value.messages.map { it.id })
+    }
+
+    @Test
+    fun `con una invitacion sin aceptar el sondeo relee la pagina y la tarjeta pasa a aceptada`() = runTest {
+        val plan = DirectAttachment(DirectAttachment.KIND_PLAN, "p1", "Comida del domingo", PlanInvite.SENT)
+        chats.pageResult =
+            Result.Success(PageResult(listOf(sampleDirect("m1", null, "2026-11-24T18:00:00Z", plan)), null))
+        val vm = viewModel()
+        advanceUntilIdle()
+        chats.pageResult = Result.Success(
+            PageResult(
+                listOf(sampleDirect("m1", null, "2026-11-24T18:00:00Z", plan.copy(invite = PlanInvite.ACCEPTED))),
+                null
+            )
+        )
+        chats.calls.clear()
+        vm.pollOnce()
+
+        assertTrue(chats.calls.none { it.startsWith("newer") })
+        assertEquals(PlanInvite.ACCEPTED, vm.state.value.messages.single().attachment?.invite)
     }
 
     @Test

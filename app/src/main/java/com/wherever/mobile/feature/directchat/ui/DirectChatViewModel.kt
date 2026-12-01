@@ -11,6 +11,7 @@ import com.wherever.mobile.core.ui.toUiText
 import com.wherever.mobile.feature.directchat.domain.Conversation
 import com.wherever.mobile.feature.directchat.domain.DirectChatRepository
 import com.wherever.mobile.feature.directchat.domain.DirectMessage
+import com.wherever.mobile.feature.directchat.domain.PlanInvite
 import com.wherever.mobile.feature.groups.domain.MessageStatus
 import com.wherever.mobile.feature.groups.ui.MAX_MESSAGE_LENGTH
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -143,11 +144,16 @@ class DirectChatViewModel @Inject constructor(
         }
     }
 
-    /** Sin mensajes del servidor aún se vuelve a pedir la página; si no, lo posterior al último. */
+    /**
+     * Sin mensajes del servidor aún, o con una invitación sin aceptar a la vista, se vuelve a pedir la
+     * primera página: aceptar no crea un mensaje nuevo, solo cambia `invitacion` del que ya está.
+     * Si no, solo lo posterior al último.
+     */
     internal suspend fun pollOnce() {
         val conversation = state.value.conversation ?: return
         val last = state.value.messages.firstOrNull { it.status == MessageStatus.SENT }
-        val result = if (last == null) {
+        val invitePending = state.value.messages.any { it.attachment?.invite == PlanInvite.SENT }
+        val result = if (last == null || invitePending) {
             (chats.messages(conversation.id) as? Result.Success)?.data?.items
         } else {
             (chats.newer(conversation.id, last.id) as? Result.Success)?.data?.asReversed()
