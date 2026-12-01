@@ -2,8 +2,11 @@ package com.wherever.mobile.core.location
 
 import javax.inject.Qualifier
 
-/** Coordenadas sin dependencias de Android, para que `domain` las use. */
-data class GeoPoint(val lat: Double, val lng: Double)
+/**
+ * Coordenadas sin dependencias de Android, para que `domain` las use. [accuracyM] es el radio de precisión en
+ * metros (entero, mínimo 1) cuando el sistema lo da; el check-in lo manda como `precision_m` (D-30c).
+ */
+data class GeoPoint(val lat: Double, val lng: Double, val accuracyM: Int? = null)
 
 /** Ubicación aproximada del teléfono (US-004). Sin permiso o sin señal devuelve `null`. */
 interface LocationProvider {
