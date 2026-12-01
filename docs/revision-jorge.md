@@ -25,7 +25,8 @@
 ## Decisiones tomadas
 - Diego eligió hacer ya lo que no necesita mapa; 13, 14, 15 y 18 esperan el proveedor de mapa y rutas (D25, acordar con Jorge).
 - **D-30a** «Cómo llegar» en cada parada abre la app de mapas del teléfono. **D-30b** «Ya llegué» hace el check-in real (`POST /checkins`) por ubicación aproximada o con el código del mostrador (ZXing, nv-20), y abre 26_CheckinOk con «Tomar una postal» e «Ir a la siguiente parada».
-- **D-30c** `core/location` no da precisión y la API pide `precision_m`: pedir a Jorge que `GeoPoint` la incluya; mientras, el código del mostrador cubre el rechazo.
+- **D-30c** ✅ (2026-12-01, Diego): `GeoPoint` lleva `accuracyM` y el check-in la manda como `precision_m`; sin ella la API respondía 422 «datos inválidos».
+- **D-30g** con `ACCESS_COARSE_LOCATION` Android entrega un punto movido con radio de ~2 km y la API acepta `precision_m` ≤ 100: el check-in por ubicación no pasa nunca. Decidir: pedir ubicación precisa solo al tocar «Ya llegué» (cambia `docs/permissions-matrix.md`) o que la API acepte más radio. Mientras, el código del mostrador cubre el rechazo.
 - **D-30d** sin Room; la ubicación no se guarda ni se registra. **D-30e** sin «cupón aplicado» (la respuesta no lo trae).
 
 ---
