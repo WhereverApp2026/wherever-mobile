@@ -544,3 +544,11 @@
 - Decisión: el check-in manda `precision_m` (D-30c); sin ella la API responde 422 «datos inválidos» a cualquier check-in por ubicación.
 - A recordar: con `ACCESS_COARSE_LOCATION` el punto llega movido con radio de ~2 km y la API pide ≤ 100 m (D-30g): por ubicación no pasa; probar 26_CheckinOk con el código del mostrador.
 - A evitar: diagnosticar un 422 solo con el mensaje de la pantalla; repetir el cuerpo contra staging muestra el `campo` que falla.
+
+## Specs nv-68 a nv-91 de las rutas sin usar (2026-12-02, Osmar)
+- Estado: 24 specs en borrador, sin ejecutar: 17 con frame en Figma (nv-68 a nv-84), 5 con diseño validado por Osmar (nv-85, nv-86, nv-88, nv-89 y nv-90), 1 mixta (nv-87) y nv-91 sin diseño. Índice en `docs/pendientes.md`.
+- Decisión: Osmar (jefe del proyecto) valida el diseño del alcance nuevo en el canvas «Wherever — Maqueta móvil» (pantallas 112 a 122); ya no espera a Jorge. Porqué: lo indicó Osmar el 2026-12-02.
+- Decisión: una spec por área (PR = 1 slice), numeradas desde nv-68 porque nv-66 es el PR #110 y nv-67 la tiene apartada Borre (check-in 409 y horas en UTC).
+- Decisión: lo que el diseño validado pide y la API no tiene queda fuera (tamaños y extras del menú, platillo del día, «Agregar a mi plan», cupo de eventos, «Responder», resumen semanal); no se pide al backend. Porqué: lo decidió Osmar el 2026-12-02. Lo que tiene equivalente en la API se adapta (quitar teléfono = `buscable_por_telefono`, fin del evento = inicio + 2 h). Cada spec lo lista en «Diferencias con el diseño».
+- A recordar: el 405 de `GET /usuarios/yo/privacidad` que salió en la comparación no está en la app (solo usa `PATCH`, que existe); nv-71 lo confirma en el teléfono antes de tocar código.
+- A evitar: contar una ruta sin usar como pantalla faltante; las de alcance nuevo no suben el avance de 162.

@@ -1,12 +1,49 @@
 # Pendientes — Wherever Móvil
 
-> Actualizado: 2026-11-29. Una rama y un PR por spec. Pruebas que esperan el teléfono: `docs/pruebas-telefono.md`.
+> Actualizado: 2026-12-02. Una rama y un PR por spec. Pruebas que esperan el teléfono: `docs/pruebas-telefono.md`.
 > Métrica: pantallas que funcionan de verdad / 162 frames de la maqueta (detalle y registro de cortes en `docs/avance.md`).
 > Una pantalla cuenta si tiene código, llama a la API real, maneja carga, error y vacío, tiene pruebas y se probó en el teléfono.
 
 ## % real
 
 **145 de 162 = 89,5 %** con la API real (2026-12-01, Generando 4/4). Tabla por área en `docs/avance.md`.
+
+## Specs de lo que la API tiene y la app no usa (2026-12-02, sin ejecutar)
+
+Salen de comparar las 287 rutas del backend con las que llama la app: 71 le tocan a la app. Todas en borrador, revisor Osmar.
+
+- **Figma:** la pantalla está en la maqueta y cuenta para las 162.
+- **Diseño validado:** sin frame en Figma; Osmar validó su diseño en el canvas [«Wherever — Maqueta móvil»](https://claude.ai/artifact/So86VbAX195mM3roaK9WGA), pantallas 112 a 122. No suben el avance de 162. Decisión de Osmar (2026-12-02): lo que el diseño muestra y la API no tiene **queda fuera**; cada spec lo lista en «Diferencias con el diseño», junto con lo que se adapta a la API.
+- **Nuevo:** sin diseño. nv-91 (administración) espera la decisión D-91a: en la app o en un panel web.
+
+Orden sugerido: nv-68 (pago) → nv-70 y nv-71 → nv-69 → el resto de Figma → diseño validado.
+
+| Spec | Qué | Origen |
+|---|---|---|
+| [nv-68](../specs/nv-68/spec.md) | Pagar el anticipo de una reserva | Figma |
+| [nv-69](../specs/nv-69/spec.md) | Reservar todo un plan | Figma |
+| [nv-70](../specs/nv-70/spec.md) | Entrar con Google | Figma |
+| [nv-71](../specs/nv-71/spec.md) | Correcciones: rutas de comerciante y check-in desde la reserva | Figma |
+| [nv-72](../specs/nv-72/spec.md) | Negocio: canjear cupones en el mostrador, estadísticas y borrar | Figma |
+| [nv-73](../specs/nv-73/spec.md) | Negocio: cupo por hora, cobros, documentos e insignia del Sello | Figma |
+| [nv-74](../specs/nv-74/spec.md) | Planes de amigos: lista, me gusta, comentarios y salir de «me apunto» | Figma |
+| [nv-75](../specs/nv-75/spec.md) | Invitar a un plan, abrir un plan compartido y unirse por enlace | Figma |
+| [nv-76](../specs/nv-76/spec.md) | Votaciones: crear y «Falta tu voto» | Figma |
+| [nv-77](../specs/nv-77/spec.md) | Perfil de otra persona: momentos, planes, reseñas e insignias | Figma |
+| [nv-78](../specs/nv-78/spec.md) | Lugar: amigos que fueron y galería de postales | Figma |
+| [nv-79](../specs/nv-79/spec.md) | Cupones del cliente: guardar, quitar y cupones cerca | Figma |
+| [nv-80](../specs/nv-80/spec.md) | Datos personales: cambiar el teléfono | Figma |
+| [nv-81](../specs/nv-81/spec.md) | Sin conexión: paquete del plan y sincronización | Figma |
+| [nv-82](../specs/nv-82/spec.md) | Vaca: mis deudas y editar o borrar gastos | Figma |
+| [nv-83](../specs/nv-83/spec.md) | Recuerdo del plan y editar o borrar momentos y postales | Figma |
+| [nv-84](../specs/nv-84/spec.md) | Búsqueda: autocompletar, conteo de filtros, recientes y buscar en favoritos | Figma |
+| [nv-85](../specs/nv-85/spec.md) | Menú del negocio | Diseño validado |
+| [nv-86](../specs/nv-86/spec.md) | Eventos del negocio: lista, crear y detalle | Diseño validado |
+| [nv-87](../specs/nv-87/spec.md) | Mensajes: lista de conversaciones y opciones de un mensaje | Mixto |
+| [nv-88](../specs/nv-88/spec.md) | Administrar grupo | Diseño validado |
+| [nv-89](../specs/nv-89/spec.md) | Buscar por significado | Diseño validado |
+| [nv-90](../specs/nv-90/spec.md) | Avisos por canal y teléfono | Diseño validado |
+| [nv-91](../specs/nv-91/spec.md) | Administración de la plataforma (decidir dónde vive) | Nuevo |
 
 ## Lo que falta, por área (2026-11-25, para repartir)
 
