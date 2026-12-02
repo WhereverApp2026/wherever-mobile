@@ -197,14 +197,6 @@ jobs:
           ./gradlew assembleRelease
           rm -f "$WHEREVER_KEYSTORE_PATH"
 
-      # MAST estático con MobSF (constitución §6). Informativo mientras se revisa la línea base
-      # del reporte; el JSON queda en el artefacto `reports`.
-      - name: "mast (MobSF, advisory)"
-        continue-on-error: true
-        run: |
-          mkdir -p build/reports/mobsf
-          bash scripts/mobsf_scan.sh app/build/outputs/apk/debug/app-debug.apk build/reports/mobsf/report.json             | tee -a "$GITHUB_STEP_SUMMARY"
-
       # SBOM CycloneDX del APK y del código (excepción E-07): inventario de dependencias para auditar.
       - name: sbom (CycloneDX)
         uses: anchore/sbom-action@66cbf4bc1f1c0d2edc94016e65bc221b6bb0ad6c # v0.24.3
@@ -238,5 +230,37 @@ jobs:
             app/build/outputs/androidTest-results/
             build/reports/
             build/deps.txt
+          if-no-files-found: ignore
+          retention-days: 14
+
+  # MAST con MobSF en su propio runner: dentro de gates, tras el emulador y Gradle, el runner
+  # cancelaba el análisis (APK más grande con Stripe) y tumbaba la compuerta. Advisory: no bloquea.
+  mast:
+    name: "mast (MobSF, advisory)"
+    needs: gates
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    continue-on-error: true
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: APK de debug
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: wherever-debug-apk
+          path: app/build/outputs/apk/debug
+
+      - name: MobSF
+        run: |
+          mkdir -p build/reports/mobsf
+          bash scripts/mobsf_scan.sh app/build/outputs/apk/debug/app-debug.apk build/reports/mobsf/report.json             | tee -a "$GITHUB_STEP_SUMMARY"
+
+      - name: Reporte de MobSF
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: mobsf-report
+          path: build/reports/mobsf/
           if-no-files-found: ignore
           retention-days: 14

@@ -881,6 +881,9 @@
     <string name="reservation_share_text">Reservé en %1$s para el %2$s. Código: %3$s</string>
     <string name="reservation_change">Cambiar hora</string>
     <string name="reservation_changed">Listo, cambiamos la hora de tu reserva.</string>
+    <string name="reservation_change_now">Ahora: %1$s · %2$s · %3$s</string>
+    <string name="reservation_change_confirm">Confirmar cambio</string>
+    <string name="reservation_change_policy">Cambiar la hora no tiene costo y tu anticipo se queda en la reserva. Si luego cancelas con %2$d horas o más de anticipación te devolvemos el %1$d %%; después, el %3$d %%.</string>
     <string name="reservation_cancel">Cancelar reserva</string>
     <string name="reservation_keep">Conservarla</string>
     <string name="reservation_cancel_title">¿Cancelar tu reserva?</string>

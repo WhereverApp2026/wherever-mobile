@@ -13,20 +13,22 @@
 | Auth/Onboarding | nv-06 a nv-11 | 9 | 0 | 0 | 9 | 100 % |
 | Inicio/Feed | nv-17 | 15 | 0 | 0 | 15 | 100 % |
 | Explorar/Mapa | nv-19, nv-21 (30, 31, 32), nv-22 | 9 | 0 | 0 | 9 | 100 % |
-| Detalle de lugar | nv-21 (33_Detalle y variantes), nv-27, nv-32 | 17 | 0 | 5 | 22 | 77 % |
+| Detalle de lugar | nv-21 (33_Detalle y variantes), nv-27, nv-32 | 18 | 0 | 4 | 22 | 82 % |
 | Social | nv-20, nv-25, nv-31 | 40 | 0 | 0 | 40 | 100 % |
 | Planes/IA | nv-23, nv-24, nv-26, nv-28, nv-30 | 20 | 0 | 2 | 22 | 91 % |
 | Perfil/Ajustes | nv-13, nv-14, nv-15, nv-33 | 8 | 0 | 0 | 8 | 100 % |
 | Notificaciones | nv-18 | 4 | 0 | 0 | 4 | 100 % |
 | Negocios/Sello | nv-34 a nv-38, 34_Sello | 23 | 0 | 4 | 27 | 85 % |
 | Otros | nv-16, nv-29 | 6 | 0 | 0 | 6 | 100 % |
-| **Total** | | **151** | **0** | **11** | **162** | **93,2 %** |
+| **Total** | | **152** | **0** | **10** | **162** | **93,8 %** |
 
 Inicio/Feed (PR #115, 2026-12-02): 29_PlanAmigo, `PlanAmigo · *`, 14_MeApunto, 15_Crear y `Historia · *` probados en el Xiaomi contra staging con QA D y QA B (`docs/pruebas-telefono.md` #44). Inicio/Feed 15/15.
 
 Cambio respecto al corte anterior (104): 25_MiCodigo (escanear), 42_Compartir, `ChatAmigo · *`, `GrupoChat · Familia Reséndiz`, `GrupoChat · Nosotros` y 47_PuntoMedio, probados contra staging el 2026-11-29 en el Samsung SM-A346M con QA A, QA B y QA C (`docs/pruebas-telefono.md` #1 y #31). En Social solo faltan `07_EncuentraAmigos` y su variante: buscar en contactos manda a staging los números reales de la agenda (#17).
 
 Planes/IA (110 → 114): 13_Mapa, 14_MapaFull, `Plan · *` (Paseo familiar) y `Vaca · todos pagaron` probados el 2026-11-29 (#32). Generando 4/4 probado el 2026-12-01 en el emulador con el GPS en Tula (#40). 26_CheckinOk probado el 2026-12-01 en el teléfono con el código del mostrador (#40); por ubicación no puede pasar con el permiso aproximado (Android da ~2 km y la API pide ≤ 100 m, D-30g). Faltan 15_Llegar y 18_Navegando (sin proveedor de rutas).
+
+Detalle de lugar (151 → 152, 2026-12-02): 38_CambiarHora pasa a hoja con día, hora disponible, política y «Confirmar cambio» (`docs/pruebas-telefono.md` #45). Faltan 35_Pasarela y 36_PagoError (PR #114 de Osmar, con Stripe) y `DetReserva · *` (necesitan pagar el anticipo).
 
 Detalle de lugar (114 → 116): `Detalle · *` con reserva (ficha con Sello → Reservar → 22_Reserva) y 27_Cancelar, probados el 2026-11-29 (#33). No cuentan aún: 38_CambiarHora (cambia la hora contra staging, pero es un diálogo solo con horas: faltan día, política y «Confirmar cambio» del frame), `DetReserva · *` (staging no tiene reservas confirmadas por el negocio ni con anticipo pendiente) y 35_Pasarela/36_PagoError (sin Stripe).
 

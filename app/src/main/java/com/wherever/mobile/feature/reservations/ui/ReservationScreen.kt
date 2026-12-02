@@ -75,20 +75,22 @@ fun ReservationRoute(onBack: () -> Unit, onPay: (String) -> Unit, viewModel: Res
         reservation != null -> ReservationContent(reservation, state, viewModel, onBack, onPay)
     }
     state.cancelQuote?.let { CancelDialog(it, viewModel) }
-    state.changeSlots?.let { slots ->
+    val change = state.change
+    if (reservation != null && change != null) {
         val zone = remember { ZoneId.systemDefault() }
-        WhereverDialog(
-            onDismissRequest = viewModel::dismissChange,
-            title = { Text(stringResource(R.string.reservation_change)) },
-            text = {
-                if (slots.none { it.available }) {
-                    Text(stringResource(R.string.reserve_no_slots))
-                } else {
-                    SlotGrid(slots, null, zone, viewModel::changeTo)
-                }
-            },
-            confirmButton = {
-                WhereverTextButton(onClick = viewModel::dismissChange) { Text(stringResource(R.string.common_cancel)) }
+        ChangeTimeSheet(
+            reservation = reservation,
+            change = change,
+            working = state.working,
+            zone = zone,
+            actions = remember(viewModel) {
+                ChangeTimeActions(
+                    onDay = viewModel::onChangeDay,
+                    onSlot = viewModel::onChangeSlot,
+                    onRetry = viewModel::loadChangeSlots,
+                    onConfirm = viewModel::confirmChange,
+                    onDismiss = viewModel::dismissChange
+                )
             }
         )
     }
