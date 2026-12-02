@@ -562,3 +562,9 @@
 - A evitar: escribir credenciales con `adb input text` sin revisar qué campo tiene el foco: el teclado mueve el layout y la contraseña cae en el correo (y sale en el volcado). Pasar de campo con `KEYCODE_ENTER` (ImeAction.Next) y confirmar `focused`/`password` en `uiautomator dump`.
 - A recordar: en el Xiaomi, `INSTALL_FAILED_USER_RESTRICTED` = «Instalar vía USB» apagado en Opciones de desarrollador. La `.qa` de otro equipo tiene otra firma: desinstalarla antes. El init script `.qa` debe desactivar `processDebugGoogleServices` (sin cliente `.qa` en `google-services.json`).
 - A recordar: la historia se cierra sola a los pocos segundos; para tocar el corazón o el campo de respuesta, abrir y tocar por coordenadas enseguida (el foco del campo la pausa).
+
+## 38_CambiarHora (2026-12-02, Jorge)
+- Estado: `feat/nv-27-cambiar-hora`: hoja con día, turnos reales sin la hora actual, política y «Confirmar cambio». Probada en el Xiaomi contra staging (#45) sin confirmar. 152/162 = 93,8 % al fusionar.
+- A recordar: en staging, Cafe Madero y Cafe Prueba QA piden anticipo: toda reserva nueva queda «Apartada» (`puede_cambiar: false`) hasta pagar. Sin la llave `pk_test_` de Stripe (la tiene Osmar, #114) no se puede probar cambio, `DetReserva · *` ni `NegCheckin · *` con anticipo.
+- A recordar: QA D (correo `@example.com` sin verificar) no puede reservar (403 → «Verifica tu correo»); para reservar usar QA B.
+- A evitar: confirmar cambios en W6N8PG de QA B: es la prueba de anticipo de otra persona.

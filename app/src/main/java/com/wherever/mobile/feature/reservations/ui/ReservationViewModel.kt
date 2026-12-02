@@ -18,6 +18,7 @@ import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -32,10 +33,29 @@ data class ReservationUiState(
     val working: Boolean = false,
     /** Cuánto se devuelve si cancela ahora; no nulo = diálogo abierto. */
     val cancelQuote: RefundQuote? = null,
-    /** Turnos del mismo día para "Cambiar hora"; no nulo = hoja abierta. */
-    val changeSlots: List<TimeSlot>? = null,
+    /** Hoja 38_CambiarHora; no nula = abierta. */
+    val change: ChangeTimeState? = null,
     val message: UiText? = null,
     val error: UiText? = null
+)
+
+/** 38_CambiarHora: día, turnos libres de ese día (sin la hora actual) y el elegido. */
+data class ChangeTimeState(
+    val dates: List<LocalDate>,
+    val date: LocalDate,
+    val slots: List<TimeSlot> = emptyList(),
+    val loading: Boolean = true,
+    val error: UiText? = null,
+    val selected: TimeSlot? = null
+)
+
+/** Lo que la hoja 38_CambiarHora le pide al ViewModel. */
+internal class ChangeTimeActions(
+    val onDay: (LocalDate) -> Unit,
+    val onSlot: (TimeSlot) -> Unit,
+    val onRetry: () -> Unit,
+    val onConfirm: () -> Unit,
+    val onDismiss: () -> Unit
 )
 
 /** 56_ReservaConfirmada y detalle (US-076, US-077, US-088). */
@@ -95,26 +115,69 @@ class ReservationViewModel @Inject constructor(
         }
     }
 
+    private var slotsJob: Job? = null
+
     fun openChange() {
         val reservation = state.value.reservation ?: return
-        working {
-            val day = Instant.parse(reservation.dateTime).atZone(clock.zone).toLocalDate()
-            val today = LocalDate.now(clock)
-            when (val result = repository.availability(reservation.placeId, maxOf(day, today), reservation.people)) {
-                is Result.Success -> mutableState.update {
-                    it.copy(changeSlots = result.data.filter { slot -> slot.time != reservation.dateTime })
-                }
-                is Result.Failure -> mutableState.update { it.copy(error = result.error.toUiText()) }
+        val today = LocalDate.now(clock)
+        val day = Instant.parse(reservation.dateTime).atZone(clock.zone).toLocalDate()
+        val dates = (0 until RESERVE_DAYS).map { today.plusDays(it.toLong()) }
+        mutableState.update { it.copy(change = ChangeTimeState(dates, maxOf(day, today)), error = null) }
+        loadChangeSlots()
+    }
+
+    fun onChangeDay(date: LocalDate) {
+        val change = state.value.change ?: return
+        if (date == change.date) return
+        mutableState.update { it.copy(change = change.copy(date = date, selected = null)) }
+        loadChangeSlots()
+    }
+
+    fun onChangeSlot(slot: TimeSlot) {
+        if (!slot.available) return
+        mutableState.update { it.copy(change = it.change?.copy(selected = slot)) }
+    }
+
+    fun confirmChange() {
+        state.value.change?.selected?.let(::changeTo)
+    }
+
+    fun loadChangeSlots() {
+        val reservation = state.value.reservation ?: return
+        val date = state.value.change?.date ?: return
+        slotsJob?.cancel()
+        mutableState.update { it.copy(change = it.change?.copy(loading = true, error = null)) }
+        slotsJob = viewModelScope.launch {
+            val result = repository.availability(reservation.placeId, date, reservation.people)
+            mutableState.update { current ->
+                val change = current.change ?: return@update current
+                current.copy(
+                    change = when (result) {
+                        // La hora actual de la reserva no se ofrece.
+                        is Result.Success -> change.copy(
+                            loading = false,
+                            slots = result.data.filter { it.time != reservation.dateTime }
+                        )
+                        is Result.Failure -> change.copy(
+                            loading = false,
+                            slots = emptyList(),
+                            error = result.error.toUiText()
+                        )
+                    }
+                )
             }
         }
     }
 
-    fun dismissChange() = mutableState.update { it.copy(changeSlots = null) }
+    fun dismissChange() {
+        slotsJob?.cancel()
+        mutableState.update { it.copy(change = null) }
+    }
 
     fun changeTo(slot: TimeSlot) {
         val reservation = state.value.reservation ?: return
         if (!slot.available) return
-        mutableState.update { it.copy(changeSlots = null) }
+        mutableState.update { it.copy(change = null) }
         working {
             when (val result = repository.changeTime(reservation, slot.time)) {
                 is Result.Success -> mutableState.update {
