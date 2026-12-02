@@ -32,10 +32,8 @@ data class PlaceMenuUiState(
 
 /** 112 «Menú del lugar» y 113 «Detalle de producto» (specs/nv-85). La API no tiene pedido ni carrito. */
 @HiltViewModel
-class PlaceMenuViewModel @Inject constructor(
-    savedState: SavedStateHandle,
-    private val repository: PlacesRepository
-) : ViewModel() {
+class PlaceMenuViewModel @Inject constructor(savedState: SavedStateHandle, private val repository: PlacesRepository) :
+    ViewModel() {
     private val placeId: String = savedState.get<String>("placeId").orEmpty()
     private val mutableState = MutableStateFlow(
         PlaceMenuUiState(placeName = savedState.get<String>("placeName").orEmpty())

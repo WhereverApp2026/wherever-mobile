@@ -27,6 +27,7 @@ data class BusinessProfileDto(
     @SerialName("descripcion") val description: String? = null,
     @SerialName("telefono") val phone: String? = null,
     @SerialName("direccion") val address: BizAddressDto? = null,
+    @SerialName("ubicacion") val point: BizPointDto? = null,
     @SerialName("estado") val state: String = "",
     /** Objeto `{desde, hasta, motivo}` o booleano según la versión de la API: solo importa si viene. */
     @SerialName("pausado") val paused: JsonElement? = null,

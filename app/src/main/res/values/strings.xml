@@ -44,7 +44,7 @@
 
     <!-- Notificaciones push (specs/nv-46) -->
     <string name="notifications_channel_general">Avisos</string>
-    <string name="notifications_channel_general_description">Solicitudes de amistad, invitaciones a planes y votaciones.</string>
+    <string name="notifications_channel_general_description">Mensajes, amigos, planes, votaciones y reservas.</string>
     <string name="notifications_default_title">Wherever</string>
     <string name="notifications_default_body">Tienes un aviso nuevo.</string>
 
@@ -303,6 +303,28 @@
     <string name="home_empty_action">Buscar lugares</string>
     <string name="home_events">Esta semana</string>
     <string name="home_event_free">Entrada libre</string>
+    <string name="event_title">Evento</string>
+    <string name="event_gone">Este evento ya no está disponible.</string>
+    <string name="event_cancelled">Cancelado</string>
+    <string name="event_see_place">Ver el lugar</string>
+    <string name="biz_events_title">Eventos</string>
+    <string name="biz_events_empty">No tienes eventos publicados en los próximos 30 días.</string>
+    <string name="biz_events_in_review">Tu evento está en revisión. Aparecerá aquí cuando se apruebe.</string>
+    <string name="biz_event_published">Publicado</string>
+    <string name="biz_event_new">Nuevo evento</string>
+    <string name="biz_event_edit">Editar evento</string>
+    <string name="biz_event_publish">Publicar evento</string>
+    <string name="biz_event_save">Guardar cambios</string>
+    <string name="biz_event_name">Nombre del evento</string>
+    <string name="biz_event_date">Elegir fecha</string>
+    <string name="biz_event_time">Hora de inicio</string>
+    <string name="biz_event_price_hint">Déjalo vacío si la entrada es libre.</string>
+    <string name="biz_event_cancel">Cancelar evento</string>
+    <string name="biz_event_cancel_message">Deja de verse en Inicio y no se puede volver a publicar.</string>
+    <string name="biz_event_delete">Borrar evento</string>
+    <string name="biz_event_delete_message">Se borra para siempre.</string>
+    <string name="biz_event_forbidden">Solo un negocio aprobado y sin pausa puede publicar eventos.</string>
+    <string name="biz_event_conflict">El evento cambió en otro dispositivo. Vuelve a abrirlo.</string>
     <string name="company_solo">Solo</string>
     <string name="company_couple">En pareja</string>
     <string name="company_friends">Con amigos</string>

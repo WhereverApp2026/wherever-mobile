@@ -252,6 +252,13 @@ private fun ProfileRows(
         )
         Divider()
         ProfileRow(
+            Icons.Outlined.DateRange,
+            R.string.biz_events_title,
+            "biz_profile_events",
+            onClick = navigation.onEvents
+        )
+        Divider()
+        ProfileRow(
             Icons.Outlined.ShoppingCart,
             R.string.biz_profile_payments,
             "biz_profile_payments_row",

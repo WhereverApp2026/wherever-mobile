@@ -38,6 +38,7 @@ import com.wherever.mobile.feature.coupons.ui.CouponDetailRoute as CouponDetailS
 import com.wherever.mobile.feature.coupons.ui.CouponsRoute as CouponsScreen
 import com.wherever.mobile.feature.directchat.ui.ConversationsTab
 import com.wherever.mobile.feature.directchat.ui.DirectChatRoute as DirectChatScreen
+import com.wherever.mobile.feature.events.ui.EventDetailRoute as EventDetailScreen
 import com.wherever.mobile.feature.feed.ui.FriendPlanNavigation
 import com.wherever.mobile.feature.feed.ui.FriendPlanRoute as FriendPlanScreen
 import com.wherever.mobile.feature.feed.ui.MomentDetailRoute
@@ -246,8 +247,15 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                     onPerson = { navController.navigateFrom(e, PersonRoute(it)) },
                     onAddFriends = { navController.navigateFrom(e, AddFriendRoute) },
                     onStory = { navController.navigateFrom(e, StoryRoute(it)) },
+                    onEvent = { navController.navigateFrom(e, EventRoute(it)) },
                     onJoinFriendPlan = { navController.navigateFrom(e, FriendPlanRoute(it, join = true)) }
                 )
+            )
+        }
+        composable<EventRoute> { e ->
+            EventDetailScreen(
+                onBack = { navController.popFrom(e) },
+                onPlace = { navController.navigateFrom(e, PlaceRoute(it, origin = "inicio")) }
             )
         }
         composable<StoryRoute> { e ->

@@ -36,6 +36,22 @@ class PushDestinationTest {
     }
 
     @Test
+    fun `mensajes, reservas, momentos y avisos programados abren su destino`() {
+        fun of(type: String, vararg ids: Pair<String, String>) = PushDestination.from(mapOf("tipo" to type, *ids))
+        assertEquals(PushDestination.GroupChat("g1"), of("mensaje_grupo", "grupo_id" to "g1"))
+        assertEquals(PushDestination.Reservation("r1"), of("reserva_mensaje", "reserva_id" to "r1"))
+        assertEquals(PushDestination.Reservation("r1"), of("reserva_recordatorio", "reserva_id" to "r1"))
+        assertEquals(PushDestination.Moment("m1"), of("me_gusta", "momento_id" to "m1"))
+        assertEquals(PushDestination.Plan("p1"), of("comentario", "plan_id" to "p1"))
+        assertEquals(PushDestination.Moment("m1"), of("etiqueta_momento", "momento_id" to "m1"))
+        assertEquals(PushDestination.Plan("p1"), of("hora_de_salir", "plan_id" to "p1", "parada_id" to "s1"))
+        assertEquals(PushDestination.PendingReviews, of("resena_pendiente"))
+        assertEquals(PushDestination.MyReviews, of("resena_util"))
+        assertEquals(PushDestination.Coupons, of("cupon_por_vencer"))
+        assertEquals(PushDestination.Notifications, of("mensaje_grupo"))
+    }
+
+    @Test
     fun `tipo desconocido o sin el id que necesita abre Notificaciones`() {
         assertEquals(PushDestination.Notifications, PushDestination.from(mapOf("tipo" to "cupon_nuevo")))
         assertEquals(PushDestination.Notifications, PushDestination.from(mapOf("tipo" to "solicitud_amistad")))

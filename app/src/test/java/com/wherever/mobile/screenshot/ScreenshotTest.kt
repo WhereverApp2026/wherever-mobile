@@ -25,18 +25,16 @@ import com.wherever.mobile.feature.business.ui.BankAccountPreview
 import com.wherever.mobile.feature.business.ui.BusinessDataPreview
 import com.wherever.mobile.feature.business.ui.BusinessDeletePreview
 import com.wherever.mobile.feature.business.ui.BusinessDonePreview
+import com.wherever.mobile.feature.business.ui.BusinessEventsPreview
 import com.wherever.mobile.feature.business.ui.BusinessLocationPreview
+import com.wherever.mobile.feature.business.ui.BusinessMenuPreview
 import com.wherever.mobile.feature.business.ui.BusinessMissingPreview
 import com.wherever.mobile.feature.business.ui.BusinessMomentsPreview
 import com.wherever.mobile.feature.business.ui.BusinessOperationPreview
 import com.wherever.mobile.feature.business.ui.BusinessPanelEmptyWeekPreview
 import com.wherever.mobile.feature.business.ui.BusinessPanelPreview
 import com.wherever.mobile.feature.business.ui.BusinessPanelTwoBusinessesPreview
-import com.wherever.mobile.feature.business.ui.BusinessMenuPreview
 import com.wherever.mobile.feature.business.ui.BusinessProfilePreview
-import com.wherever.mobile.feature.business.ui.DishFormPreview
-import com.wherever.mobile.feature.places.ui.DishDetailPreview
-import com.wherever.mobile.feature.places.ui.PlaceMenuPreview
 import com.wherever.mobile.feature.business.ui.BusinessRegisterPreview
 import com.wherever.mobile.feature.business.ui.BusinessReservationsEmptyPreview
 import com.wherever.mobile.feature.business.ui.BusinessReservationsPreview
@@ -52,6 +50,8 @@ import com.wherever.mobile.feature.business.ui.CounterQrPreview
 import com.wherever.mobile.feature.business.ui.CouponFormPreview
 import com.wherever.mobile.feature.business.ui.CouponsEmptyPreview
 import com.wherever.mobile.feature.business.ui.CouponsPreview
+import com.wherever.mobile.feature.business.ui.DishFormPreview
+import com.wherever.mobile.feature.business.ui.EventFormPreview
 import com.wherever.mobile.feature.business.ui.GalleryPreview
 import com.wherever.mobile.feature.business.ui.PaymentsPreview
 import com.wherever.mobile.feature.business.ui.ReviewReplyPreview
@@ -69,6 +69,7 @@ import com.wherever.mobile.feature.coupons.ui.WalletCouponsUsedPreview
 import com.wherever.mobile.feature.directchat.ui.ConversationsPreview
 import com.wherever.mobile.feature.directchat.ui.DirectChatJoinedPreview
 import com.wherever.mobile.feature.directchat.ui.DirectChatPreview
+import com.wherever.mobile.feature.events.ui.EventDetailPreview
 import com.wherever.mobile.feature.feed.ui.FriendPlanPreview
 import com.wherever.mobile.feature.feed.ui.FriendsFeedEmptyPreview
 import com.wherever.mobile.feature.feed.ui.FriendsFeedPreview
@@ -103,8 +104,10 @@ import com.wherever.mobile.feature.memories.ui.PostcardDetailPolaroidPreview
 import com.wherever.mobile.feature.memories.ui.PostcardDetailPreview
 import com.wherever.mobile.feature.memories.ui.PostcardEditorPreview
 import com.wherever.mobile.feature.memories.ui.PostcardGonePreview
+import com.wherever.mobile.feature.places.ui.DishDetailPreview
 import com.wherever.mobile.feature.places.ui.PlaceActionsPreview
 import com.wherever.mobile.feature.places.ui.PlaceMapCardPreview
+import com.wherever.mobile.feature.places.ui.PlaceMenuPreview
 import com.wherever.mobile.feature.places.ui.SealEmptyPreview
 import com.wherever.mobile.feature.places.ui.SealPreview
 import com.wherever.mobile.feature.plans.ui.ManualPlanPreview
@@ -319,6 +322,9 @@ class ScreenshotTest {
         "52_neg_resp" to { ReviewReplyPreview() },
         "neg_momentos" to { BusinessMomentsPreview() },
         "58_neg_perfil" to { BusinessProfilePreview() },
+        "evento_detalle" to { EventDetailPreview() },
+        "116_neg_eventos" to { BusinessEventsPreview() },
+        "117_neg_evento" to { EventFormPreview() },
         "112_menu_lugar" to { PlaceMenuPreview() },
         "113_menu_producto" to { DishDetailPreview() },
         "114_neg_menu" to { BusinessMenuPreview() },

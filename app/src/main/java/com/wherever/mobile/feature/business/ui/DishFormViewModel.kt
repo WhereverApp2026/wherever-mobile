@@ -41,7 +41,10 @@ data class DishFormUiState(
     val error: UiText? = null
 ) {
     val canSave: Boolean
-        get() = !saving && !uploading && name.isNotBlank() && section.isNotBlank() &&
+        get() = !saving &&
+            !uploading &&
+            name.isNotBlank() &&
+            section.isNotBlank() &&
             price.toDoubleOrNull()?.let { it <= DISH_PRICE_MAX } == true
 }
 
