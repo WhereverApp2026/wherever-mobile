@@ -98,6 +98,8 @@ class CouponStatsAndDeleteTest {
 
         assertEquals(UiText.Res(R.string.coupons_changed), viewModel.state.value.message)
         assertTrue("cupones" in repository.calls)
+        // La hoja se cierra: el siguiente intento abre el cupón con su versión nueva.
+        assertNull(viewModel.state.value.selected)
     }
 
     @Test

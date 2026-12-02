@@ -145,9 +145,13 @@ class CouponsViewModel @Inject constructor(private val repository: BusinessCoupo
                     val error = result.error
                     val hasRedemptions = error is AppError.Conflict &&
                         error.apiMessage.orEmpty().contains(WITH_REDEMPTIONS)
+                    // Otra versión: la hoja se cierra para no reintentar con el `If-Match` viejo.
+                    val stale = error is AppError.Conflict && !hasRedemptions
                     mutableState.update {
                         it.copy(
                             deleting = false,
+                            selected = if (stale) null else it.selected,
+                            stats = if (stale) null else it.stats,
                             message = when {
                                 hasRedemptions -> UiText.Res(R.string.coupon_delete_has_redemptions)
                                 error is AppError.Conflict -> UiText.Res(R.string.coupons_changed)
@@ -155,7 +159,7 @@ class CouponsViewModel @Inject constructor(private val repository: BusinessCoupo
                             }
                         )
                     }
-                    if (error is AppError.Conflict && !hasRedemptions) load()
+                    if (stale) load()
                 }
             }
         }

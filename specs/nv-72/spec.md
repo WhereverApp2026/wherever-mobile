@@ -1,7 +1,7 @@
 # NV-72 — Negocio: canjear cupones en el mostrador, estadísticas y borrar
 
 > Rector: `.specify/memory/constitution.md`. Plantilla: `.specify/templates/spec-template.md`. Arquitectura: `specs/nv-04/spec.md`.
-> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Figma (Boceto 2).** Frames: 50_NegCheckin (`120:7307`, código) y 53_NegCupones (`120:1679`). Rama `feat/nv-72-negocio-cupones-mostrador`, desde `main`. En curso (Borre, 2026-12-02).
+> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Figma (Boceto 2).** Frames: 50_NegCheckin (`120:7307`, código) y 53_NegCupones (`120:1679`). Rama `feat/nv-72-negocio-cupones-mostrador`, desde `main`. **Implementada (2026-12-02); falta la prueba en teléfono.**
 
 ## 1. Objetivo
 
@@ -18,13 +18,13 @@ Que el negocio canjee el cupón que muestra el cliente, vea cómo le va a cada c
 
 ### Historias y criterios de aceptación
 
-- [ ] En 50_NegCheckin, si el código buscado no es de una reserva de hoy y tiene 6 caracteres, aparece «Canjear como cupón» (D-72a). Al tocarlo se llama `POST cupones/validar` con `{codigo}` en mayúsculas.
-- [ ] Verde: se muestra el cupón con «Canjeado» y «Aplica el descuento en la cuenta». `repetido: true` avisa que ya se canjeó hace un momento y no cuenta dos veces.
-- [ ] Rojo (409 `{valido: false, motivo}`): `no_existe`, `ya_usado`, `otro_negocio`, `vencido`, `fuera_de_horario` y `agotado` tienen texto propio; un motivo nuevo cae en un texto genérico.
-- [ ] Con un código que no es reserva, «Confirmar llegada» queda desactivado y no sale el aviso de reseña verificada. Cambiar el código limpia el resultado.
-- [ ] La etiqueta del campo pasa a «Código de reserva o cupón».
-- [ ] En 53_NegCupones, tocar un cupón abre una hoja (D-72b) con vistas, guardados y canjes de los últimos 30 días (`GET .../cupones/{cid}/estadisticas`) y los días con movimiento.
-- [ ] «Borrar cupón» pide confirmación y llama `DELETE .../cupones/{cid}` con `If-Match`. Con canjes (409 `con_canjes`) avisa que se puede pausar; con otra versión recarga la lista.
+- [x] En 50_NegCheckin, si el código buscado no es de una reserva de hoy y tiene 6 caracteres, aparece «Canjear como cupón» (D-72a). Al tocarlo se llama `POST cupones/validar` con `{codigo}` en mayúsculas.
+- [x] Verde: se muestra el cupón con «Canjeado» y «Aplica el descuento en la cuenta». `repetido: true` avisa que ya se canjeó hace un momento y no cuenta dos veces.
+- [x] Rojo (409 `{valido: false, motivo}`): `no_existe`, `ya_usado`, `otro_negocio`, `vencido`, `fuera_de_horario` y `agotado` tienen texto propio; un motivo nuevo cae en un texto genérico.
+- [x] Con un código que no es reserva, «Confirmar llegada» queda desactivado y no sale el aviso de reseña verificada. Cambiar el código limpia el resultado.
+- [x] La etiqueta del campo pasa a «Código de reserva o cupón».
+- [x] En 53_NegCupones, tocar un cupón abre una hoja (D-72b) con vistas, guardados y canjes de los últimos 30 días (`GET .../cupones/{cid}/estadisticas`) y los días con movimiento.
+- [x] «Borrar cupón» pide confirmación y llama `DELETE .../cupones/{cid}` con `If-Match`. Con canjes (409 `con_canjes`) avisa que se puede pausar; con otra versión cierra la hoja y recarga la lista (el siguiente intento lleva la versión nueva).
 
 ### Decisiones
 
@@ -80,4 +80,4 @@ Un PR: "feat(nv-72): canjear cupones en el mostrador, estadísticas y borrar". V
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador (Osmar, 2026-12-02); en curso (Borre, 2026-12-02).
+**Estado:** Borrador con evidencia: compuertas locales verdes (2026-12-02); falta la prueba en teléfono (§6) y la firma de Osmar.
