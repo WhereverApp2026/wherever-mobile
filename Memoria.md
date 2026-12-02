@@ -582,3 +582,12 @@
 - Hallazgo: la protección de `main` no está aplicada (`protected: false`, 0 rulesets): `.github/rulesets/main.json` solo es un archivo. Lo tiene que cargar la cuenta administradora `WhereverApp2026`. Por eso se pudo fusionar #115 con `gates` en rojo.
 - A evitar: dar un control por hecho porque su archivo existe en el repo; verificarlo con `gh api` contra GitHub.
 - A recordar: MobSF corre en su propio job `mast` (después de `gates`, advisory): dentro de `gates` el runner lo cancelaba y dejaba el job en rojo (#114, #117).
+
+## nv-69 reservar todo un plan (2026-12-02)
+- Estado: `feat/nv-69-reservar-plan`. 39_Plan (y `Plan · Paseo familiar`) con «Reservar el plan» solo para el dueño → `PlanBookingRoute(id, book = true)`: `POST /planes/{id}/reservas` con `Idempotency-Key` y `{}`, y resumen por parada (reservada, apartada con «Pagar anticipo» → pasarela de nv-68, ya reservada, sin cupo, fuera de horario, no acepta reservas o no se pudo). 45_GrupoChat tiene «Reservar» en el plan fijado, que abre el mismo resumen sin reservar. Compuertas locales verdes. **Sin prueba en teléfono** (`docs/pruebas-telefono.md` #47): no había teléfono conectado y staging estaba fuera de horario. No cuenta en `docs/avance.md`.
+- Decisión: el dueño es quien recibe el plan sin `mi_permiso` (`Plan.isOwner`). Porqué: la API no manda el id del dueño; `mi_permiso` solo sale a los integrantes. La API también deja reservar a un integrante con `editar`, pero la spec lo limita al dueño.
+- Decisión: el resultado se recuerda en memoria (repositorio singleton) y se pone al día con `GET /reservas?cuando=proximas`, cuyas reservas traen `plan_id` y `parada_id`. Porqué: la API no guarda el resultado de reservar el plan, y volver a mandar el `POST` para ver el resumen reservaría de verdad.
+- Decisión: una parada `ya_reservada` conserva la reserva conocida de un intento anterior. Porqué: la API la manda sin `reserva`, y sin ella se perdía «Pagar anticipo» tras un reintento con llave nueva.
+- Decisión: al abrir con `book = true` no se reserva si ya hay resumen; se muestra y se ofrece «Reservar lo que falta». Porqué: no repetir el `POST` al volver a la pantalla.
+- A evitar: grabar las capturas de Roborazzi con `-Proborazzi.record=true` y subirlas todas: en Windows cambian casi todas por el suavizado del texto. Regresar con `git checkout` las que no tocó el cambio y correr `ScreenshotTest` sin grabar.
+- A recordar: el JDK 17 de este equipo está en `D:\Android\jdk-17` (`JAVA_HOME` no está definido); el worktree necesita su propio `local.properties` con `sdk.dir`.

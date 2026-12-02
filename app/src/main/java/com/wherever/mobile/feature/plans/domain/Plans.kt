@@ -73,7 +73,9 @@ data class Plan(
     val totalCost: Int,
     val costPerPerson: Int,
     val isPublic: Boolean,
-    val version: Int
+    val version: Int,
+    /** Sin `mi_permiso` en la respuesta: quien lo lee es el dueño (nv-69 «Reservar el plan»). */
+    val isOwner: Boolean = true
 )
 
 enum class PlansTab(val apiValue: String) { UPCOMING("proximos"), SAVED("guardados"), PAST("pasados") }

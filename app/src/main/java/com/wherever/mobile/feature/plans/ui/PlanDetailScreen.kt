@@ -109,6 +109,7 @@ fun PlanDetailRoute(
     onArrived: (ArrivalTarget) -> Unit = {},
     onInviteFriends: (String) -> Unit = {},
     onMap: (String) -> Unit = {},
+    onBookPlan: (String) -> Unit = {},
     viewModel: PlanDetailViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -140,6 +141,7 @@ fun PlanDetailRoute(
         onShare = viewModel::share,
         onInviteFriends = { state.plan?.id?.let(onInviteFriends) },
         onMap = { state.plan?.id?.let(onMap) },
+        onBookPlan = { state.plan?.id?.let(onBookPlan) },
         onRepeat = viewModel::repeatTomorrow,
         onRename = viewModel::startRename,
         onDelete = viewModel::askDelete,
@@ -286,6 +288,14 @@ private fun PlanBody(
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 textAlign = TextAlign.Center,
                 modifier = Modifier.fillMaxWidth()
+            )
+        }
+        if (state.canBookPlan) {
+            WhereverPrimaryButton(
+                text = stringResource(R.string.plan_book),
+                onClick = actions.onBookPlan,
+                enabled = !state.busy,
+                tag = "plan_book"
             )
         }
         WhereverOutlinedButton(

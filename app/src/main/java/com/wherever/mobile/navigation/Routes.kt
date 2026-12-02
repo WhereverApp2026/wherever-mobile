@@ -120,6 +120,10 @@ data class PlanRoute(val id: String)
 @Serializable
 data class PlanMapRoute(val id: String, val full: Boolean = false)
 
+/** Reservar todo el plan y su resumen (specs/nv-69). PlanBookingViewModel lee `id` y `book` (reservar al abrir). */
+@Serializable
+data class PlanBookingRoute(val id: String, val book: Boolean = false)
+
 @Serializable
 data object MyPlansRoute
 

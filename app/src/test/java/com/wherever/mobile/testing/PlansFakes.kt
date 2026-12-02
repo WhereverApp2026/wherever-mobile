@@ -7,6 +7,8 @@ import com.wherever.mobile.feature.plans.domain.ManualPlan
 import com.wherever.mobile.feature.plans.domain.Mobility
 import com.wherever.mobile.feature.plans.domain.Plan
 import com.wherever.mobile.feature.plans.domain.PlanAssistantRepository
+import com.wherever.mobile.feature.plans.domain.PlanBooking
+import com.wherever.mobile.feature.plans.domain.PlanBookingRepository
 import com.wherever.mobile.feature.plans.domain.PlanDraft
 import com.wherever.mobile.feature.plans.domain.PlanRequest
 import com.wherever.mobile.feature.plans.domain.PlanStop
@@ -15,6 +17,9 @@ import com.wherever.mobile.feature.plans.domain.PlansRepository
 import com.wherever.mobile.feature.plans.domain.PlansTab
 import com.wherever.mobile.feature.plans.domain.PopularPlan
 import com.wherever.mobile.feature.plans.domain.ShareLink
+import com.wherever.mobile.feature.plans.domain.StopBooking
+import com.wherever.mobile.feature.plans.domain.StopBookingStatus
+import com.wherever.mobile.feature.plans.domain.StopReservation
 
 fun sampleStop(id: String, placeId: String, arrives: String) =
     PlanStop(id, placeId, "Lugar $placeId", "cafeteria", arrives, minutes = 60, price = 150)
@@ -162,3 +167,46 @@ class FakePlansRepository : PlansRepository {
     override suspend fun share(plan: Plan): Result<ShareLink> =
         Result.Success(ShareLink("enlace-de-prueba/plan#codigo=abc", "2026-11-25T00:00:00Z"))
 }
+
+/** «Reservar el plan» (nv-69): guarda cada llave y responde lo que se le pida, en orden. */
+class FakePlanBookingRepository : PlanBookingRepository {
+    val keys = mutableListOf<String>()
+    val bookResults = ArrayDeque<Result<PlanBooking>>()
+    var summaryResult: Result<PlanBooking?> = Result.Success(null)
+
+    override suspend fun book(
+        planId: String,
+        idempotencyKey: String,
+        people: Int?,
+        note: String?
+    ): Result<PlanBooking> {
+        keys += idempotencyKey
+        return bookResults.removeFirst().also { if (it is Result.Success) summaryResult = Result.Success(it.data) }
+    }
+
+    override suspend fun summary(planId: String): Result<PlanBooking?> = summaryResult
+}
+
+/** s1 reservada, s2 apartada con anticipo de $150 y s3 sin reservas, como `samplePlan`. */
+fun mixedBooking() = PlanBooking(
+    stops = listOf(
+        StopBooking("s1", "n1", StopBookingStatus.BOOKED, StopReservation("r1", "K7M2P9", "2026-11-18T22:00:00Z", 0)),
+        StopBooking(
+            "s2",
+            "n2",
+            StopBookingStatus.AWAITING_DEPOSIT,
+            StopReservation("r2", "W6N8PG", "2026-11-18T23:00:00Z", 15_000)
+        ),
+        StopBooking("s3", "n3", StopBookingStatus.NOT_ACCEPTED)
+    ),
+    depositTotalCents = 15_000,
+    toPay = 1
+)
+
+fun allBooked() = PlanBooking(
+    stops = listOf("s1", "s2", "s3").mapIndexed { i, id ->
+        StopBooking(id, "n${i + 1}", StopBookingStatus.BOOKED, StopReservation("r$i", "C0D1G$i", "", 0))
+    },
+    depositTotalCents = 0,
+    toPay = 0
+)

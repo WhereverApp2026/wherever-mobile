@@ -71,7 +71,10 @@ data class PlanDetailUiState(
     val addStop: AddStopSheet? = null,
     val confirmDelete: Boolean = false,
     val renaming: String? = null
-)
+) {
+    /** «Reservar el plan» (specs/nv-69): solo el dueño y con paradas; la API da 403 a los integrantes con `ver`. */
+    val canBookPlan: Boolean get() = plan?.let { it.isOwner && it.stops.isNotEmpty() } == true
+}
 
 sealed interface PlanEvent {
     data class Share(val link: String) : PlanEvent

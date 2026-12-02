@@ -21,7 +21,7 @@ Orden sugerido: nv-68 (pago) → nv-70 y nv-71 → nv-69 → el resto de Figma �
 | Spec | Qué | Origen |
 |---|---|---|
 | [nv-68](../specs/nv-68/spec.md) | Pagar el anticipo de una reserva | Figma |
-| [nv-69](../specs/nv-69/spec.md) | Reservar todo un plan | Figma |
+| [nv-69](../specs/nv-69/spec.md) | Reservar todo un plan (implementada en `feat/nv-69-reservar-plan`; falta el teléfono, `docs/pruebas-telefono.md` #47) | Figma |
 | [nv-70](../specs/nv-70/spec.md) | Entrar con Google | Figma |
 | [nv-71](../specs/nv-71/spec.md) | Correcciones: rutas de comerciante y check-in desde la reserva | Figma |
 | [nv-72](../specs/nv-72/spec.md) | Negocio: canjear cupones en el mostrador, estadísticas y borrar | Figma |
