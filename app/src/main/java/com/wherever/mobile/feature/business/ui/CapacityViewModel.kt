@@ -11,10 +11,14 @@ import com.wherever.mobile.feature.business.domain.BUSINESS_ZONE
 import com.wherever.mobile.feature.business.domain.BusinessCouponsRepository
 import com.wherever.mobile.feature.business.domain.CAPACITY_MAX
 import com.wherever.mobile.feature.business.domain.CapacityConfig
+import com.wherever.mobile.feature.business.domain.DEPOSIT_DEFAULT
+import com.wherever.mobile.feature.business.domain.DEPOSIT_MAX
+import com.wherever.mobile.feature.business.domain.DEPOSIT_STEP
 import com.wherever.mobile.feature.business.domain.HourSlot
 import com.wherever.mobile.feature.business.domain.TURN_MAX
 import com.wherever.mobile.feature.business.domain.TURN_STEP
 import com.wherever.mobile.feature.business.domain.isValidCapacity
+import com.wherever.mobile.feature.business.domain.isValidDeposit
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
@@ -39,6 +43,8 @@ data class CapacityUiState(
     val saved: CapacityConfig? = null,
     val capacity: Int = 0,
     val turnMinutes: Int = 0,
+    // Anticipo por persona en centavos; 0 = apagado (nv-66).
+    val depositPerPerson: Long = 0,
     val days: List<LocalDate> = emptyList(),
     val date: LocalDate? = null,
     val slots: List<HourSlot> = emptyList(),
@@ -46,9 +52,13 @@ data class CapacityUiState(
     val saving: Boolean = false,
     val message: UiText? = null
 ) {
-    val dirty: Boolean get() = saved != null && (saved.capacity != capacity || saved.turnMinutes != turnMinutes)
+    val dirty: Boolean get() = saved != null &&
+        (
+            saved.capacity != capacity || saved.turnMinutes != turnMinutes || saved.depositPerPerson != depositPerPerson
+            )
 
-    val canSave: Boolean get() = dirty && !saving && isValidCapacity(capacity, turnMinutes)
+    val canSave: Boolean get() =
+        dirty && !saving && isValidCapacity(capacity, turnMinutes) && isValidDeposit(depositPerPerson)
 
     /** Negocio sin `reservas_config`: al guardar se configuran y se activan las reservas (D-61a). */
     val firstSetup: Boolean get() = saved?.configured == false
@@ -97,7 +107,8 @@ class CapacityViewModel @Inject constructor(
                             loading = false,
                             saved = config,
                             capacity = if (config.configured) config.capacity else SUGGESTED_CAPACITY,
-                            turnMinutes = if (config.configured) config.turnMinutes else SUGGESTED_TURN_MINUTES
+                            turnMinutes = if (config.configured) config.turnMinutes else SUGGESTED_TURN_MINUTES,
+                            depositPerPerson = config.depositPerPerson
                         )
                     }
                     loadSlots()
@@ -149,7 +160,11 @@ class CapacityViewModel @Inject constructor(
             when (
                 val result = repository.saveCapacity(
                     id,
-                    saved.copy(capacity = current.capacity, turnMinutes = current.turnMinutes)
+                    saved.copy(
+                        capacity = current.capacity,
+                        turnMinutes = current.turnMinutes,
+                        depositPerPerson = current.depositPerPerson
+                    )
                 )
             ) {
                 is Result.Success -> {
@@ -165,17 +180,33 @@ class CapacityViewModel @Inject constructor(
                 }
                 is Result.Failure -> {
                     val conflict = result.error is AppError.Conflict
-                    mutableState.update {
-                        it.copy(
-                            saving = false,
-                            message = if (conflict) UiText.Res(R.string.capacity_changed) else result.error.toUiText()
-                        )
-                    }
+                    mutableState.update { it.copy(saving = false, message = saveError(result.error)) }
                     if (conflict) load()
                 }
             }
         }
     }
 
+    /** «Pedir anticipo al reservar»: al encenderlo propone $30 (45_NegOper); apagado manda $0. */
+    fun onDepositEnabled(enabled: Boolean) = mutableState.update {
+        val keep = it.depositPerPerson.takeIf { cents -> cents > 0 } ?: DEPOSIT_DEFAULT
+        it.copy(depositPerPerson = if (enabled) keep else 0)
+    }
+
+    /** «Anticipo por persona» en pasos de $10, de $10 al tope de la API. */
+    fun onDeposit(cents: Long) = mutableState.update {
+        it.copy(depositPerPerson = (cents / DEPOSIT_STEP * DEPOSIT_STEP).coerceIn(DEPOSIT_STEP, DEPOSIT_MAX))
+    }
+
     fun messageShown() = mutableState.update { it.copy(message = null) }
 }
+
+/** 409 = otra versión; 422 en `anticipo` = los cobros del negocio aún no están activos (nv-66). */
+private fun saveError(error: AppError): UiText = when {
+    error is AppError.Conflict -> UiText.Res(R.string.capacity_changed)
+    error is AppError.Validation && error.fields.any { it.field == DEPOSIT_FIELD } ->
+        UiText.Res(R.string.capacity_deposit_no_charges)
+    else -> error.toUiText()
+}
+
+private const val DEPOSIT_FIELD = "anticipo"

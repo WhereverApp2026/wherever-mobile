@@ -49,10 +49,12 @@ import com.wherever.mobile.core.designsystem.Sizes
 import com.wherever.mobile.core.designsystem.Spacing
 import com.wherever.mobile.core.designsystem.Sunset
 import com.wherever.mobile.core.designsystem.SurfaceCard
+import com.wherever.mobile.core.designsystem.ToggleRow
 import com.wherever.mobile.core.designsystem.WhereverPrimaryButton
 import com.wherever.mobile.core.designsystem.WhereverProgressBar
 import com.wherever.mobile.core.designsystem.WhereverSnackbarHost
 import com.wherever.mobile.core.designsystem.WhereverTheme
+import com.wherever.mobile.feature.business.domain.DEPOSIT_STEP
 import com.wherever.mobile.feature.business.domain.HourSlot
 import com.wherever.mobile.feature.business.domain.TURN_STEP
 import java.time.LocalDate
@@ -74,6 +76,8 @@ fun CapacityRoute(businessId: String, onBack: () -> Unit, viewModel: CapacityVie
             onDay = viewModel::onDay,
             onCapacity = viewModel::onCapacity,
             onTurn = viewModel::onTurn,
+            onDepositEnabled = viewModel::onDepositEnabled,
+            onDeposit = viewModel::onDeposit,
             onSave = viewModel::save,
             onMessageShown = viewModel::messageShown
         )
@@ -170,7 +174,36 @@ private fun CapacityBody(state: CapacityUiState, actions: CapacityActions) {
             )
         }
     }
+    DepositCard(state.depositPerPerson, actions)
     InfoBanner(stringResource(R.string.capacity_notice), icon = ImageVector.vectorResource(R.drawable.ic_wh_sparkle))
+}
+
+/** «Pedir anticipo al reservar», como en 45_NegOper (specs/nv-66, D-66a). */
+@Composable
+private fun DepositCard(cents: Long, actions: CapacityActions) {
+    SurfaceCard(modifier = Modifier.testTag("capacity_deposit")) {
+        Column(modifier = Modifier.padding(vertical = Spacing.XS)) {
+            ToggleRow(
+                title = stringResource(R.string.capacity_deposit),
+                subtitle = stringResource(R.string.capacity_deposit_hint),
+                checked = cents > 0,
+                onCheckedChange = actions.onDepositEnabled,
+                tag = "capacity_deposit_switch"
+            )
+            if (cents > 0) {
+                Column(modifier = Modifier.padding(horizontal = Spacing.L)) {
+                    BusinessStepper(
+                        title = stringResource(R.string.capacity_deposit_per_person),
+                        subtitle = null,
+                        value = cents.asMoney(),
+                        onLess = { actions.onDeposit(cents - DEPOSIT_STEP) },
+                        onMore = { actions.onDeposit(cents + DEPOSIT_STEP) },
+                        tag = "capacity_deposit_amount"
+                    )
+                }
+            }
+        }
+    }
 }
 
 @Composable
@@ -225,4 +258,10 @@ private fun Legend(color: Color, label: Int) {
 @Composable
 internal fun CapacityPreview() {
     WhereverTheme { CapacityContent(sampleCapacityState(), CapacityActions()) }
+}
+
+@Preview(name = "55_NegHoras con anticipo")
+@Composable
+internal fun CapacityDepositPreview() {
+    WhereverTheme { CapacityContent(sampleCapacityState().copy(depositPerPerson = 3_000), CapacityActions()) }
 }

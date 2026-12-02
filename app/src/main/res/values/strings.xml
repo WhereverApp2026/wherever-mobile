@@ -1520,6 +1520,10 @@
     <string name="capacity_not_configured">Tu negocio aún no tiene reservaciones configuradas.</string>
     <string name="capacity_first_setup">Aún no recibes reservaciones. Define cuántas personas caben por turno y cuánto dura cada uno; al guardar, tus reservaciones quedan activas.</string>
     <string name="capacity_first_saved">Listo, ya recibes reservaciones. Puedes apagarlas en «Recibir reservaciones».</string>
+    <string name="capacity_deposit">Pedir anticipo al reservar</string>
+    <string name="capacity_deposit_hint">Cubre lugares que no se presentan</string>
+    <string name="capacity_deposit_per_person">Anticipo por persona</string>
+    <string name="capacity_deposit_no_charges">Para pedir anticipo, primero activa tus cobros en «Cobros y pasarela de pago».</string>
     <!-- 46_Grupo, 48_Votar, 43_CrearGrupo e InvitarPlan (specs/nv-25) -->
     <string name="group_detail_title">El grupo</string>
     <string name="group_detail_open">Ver el grupo</string>

@@ -39,6 +39,7 @@ import com.wherever.mobile.feature.business.ui.BusinessReservationsPreview
 import com.wherever.mobile.feature.business.ui.BusinessReviewsPreview
 import com.wherever.mobile.feature.business.ui.BusinessStatsPreview
 import com.wherever.mobile.feature.business.ui.BusinessVerifyPreview
+import com.wherever.mobile.feature.business.ui.CapacityDepositPreview
 import com.wherever.mobile.feature.business.ui.CapacityPreview
 import com.wherever.mobile.feature.business.ui.CheckinEmptyPreview
 import com.wherever.mobile.feature.business.ui.CheckinPreview
@@ -290,6 +291,7 @@ class ScreenshotTest {
         "53_neg_cupones_vacio" to { CouponsEmptyPreview() },
         "54_neg_crear" to { CouponFormPreview() },
         "55_neg_horas" to { CapacityPreview() },
+        "55_neg_horas_anticipo" to { CapacityDepositPreview() },
         "51_neg_resenas" to { BusinessReviewsPreview() },
         "52_neg_resp" to { ReviewReplyPreview() },
         "neg_momentos" to { BusinessMomentsPreview() },

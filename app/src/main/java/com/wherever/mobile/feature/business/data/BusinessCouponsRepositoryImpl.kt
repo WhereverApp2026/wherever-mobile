@@ -20,8 +20,10 @@ import javax.inject.Inject
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 
 /** Cupones que se piden de una vez (la API pagina; un negocio no suele pasar de este número). */
 private const val COUPONS_LIMIT = 50
@@ -110,11 +112,13 @@ class BusinessCouponsRepositoryImpl @Inject constructor(private val api: Busines
         safeApiCall {
             val base = configs[businessId] ?: JsonObject(emptyMap())
             // El PUT pide la configuración completa. Lo que aún no existe (primera vez) va con FIRST_CONFIG:
-            // reservas activas (D-61a) y anticipo, política y confirmación neutros (D-61b). Lo guardado se conserva.
+            // reservas activas (D-61a) y política y confirmación neutras (D-61b). Lo guardado se conserva.
+            // Cupo, turno y anticipo (nv-66) son de 55_NegHoras: van siempre como están en pantalla.
             val body = JsonObject(
                 FIRST_CONFIG + base + mapOf(
                     "capacidad_por_horario" to JsonPrimitive(config.capacity),
-                    "duracion_turno_min" to JsonPrimitive(config.turnMinutes)
+                    "duracion_turno_min" to JsonPrimitive(config.turnMinutes),
+                    "anticipo" to depositJson(config.depositPerPerson)
                 )
             )
             val saved = api.saveConfig(businessId, "\"${config.version}\"", body)
@@ -147,17 +151,37 @@ internal fun slotHour(value: String): String = try {
 
 private val FIRST_CONFIG: Map<String, JsonElement> = mapOf(
     "acepta_reservas" to JsonPrimitive(true),
-    "anticipo" to JsonObject(mapOf("tipo" to JsonPrimitive("fijo"), "valor" to JsonPrimitive(0))),
     "politica_cancelacion" to JsonPrimitive("flexible"),
     "confirmacion" to JsonPrimitive("automatica"),
     "permite_cambios" to JsonPrimitive(true)
 )
 
-private fun JsonObject.toCapacity(version: Long) = CapacityConfig(
-    capacity = this["capacidad_por_horario"]?.jsonPrimitive?.intOrNull ?: 0,
-    turnMinutes = this["duracion_turno_min"]?.jsonPrimitive?.intOrNull ?: 0,
-    version = version
-)
+private const val DEPOSIT_PER_PERSON = "por_persona"
+
+/** La API guarda el anticipo fijo y por persona en pesos (`CalcularAnticipo` multiplica por 100). */
+private const val CENTS_PER_PESO = 100L
+
+/**
+ * 55_NegHoras solo pide anticipo por persona (specs/nv-66, D-66b); sin anticipo va fijo en 0.
+ * La app lo maneja en centavos y `valor` va en pesos (D-66c).
+ */
+private fun depositJson(cents: Long): JsonObject = if (cents > 0) {
+    JsonObject(mapOf("tipo" to JsonPrimitive(DEPOSIT_PER_PERSON), "valor" to JsonPrimitive(cents / CENTS_PER_PESO)))
+} else {
+    JsonObject(mapOf("tipo" to JsonPrimitive("fijo"), "valor" to JsonPrimitive(0)))
+}
+
+private fun JsonObject.toCapacity(version: Long): CapacityConfig {
+    val deposit = this["anticipo"] as? JsonObject
+    val perPerson = deposit?.get("tipo")?.jsonPrimitive?.contentOrNull == DEPOSIT_PER_PERSON
+    val pesos = if (perPerson) deposit?.get("valor")?.jsonPrimitive?.longOrNull ?: 0 else 0
+    return CapacityConfig(
+        capacity = this["capacidad_por_horario"]?.jsonPrimitive?.intOrNull ?: 0,
+        turnMinutes = this["duracion_turno_min"]?.jsonPrimitive?.intOrNull ?: 0,
+        version = version,
+        depositPerPerson = pesos * CENTS_PER_PESO
+    )
+}
 
 private fun CouponDto.toDomain() = Coupon(
     id = id,

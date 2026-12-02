@@ -177,6 +177,44 @@ class BusinessCouponsRepositoryImplTest {
         assertTrue(body, body.contains("\"acepta_reservas\":false"))
     }
 
+    /**
+     * nv-66: el anticipo de 55 va por persona; la app lo maneja en centavos y la API en pesos (D-66c:
+     * `CalcularAnticipo` multiplica `valor` por 100). Apagado, fijo en 0. Se lee de `reservas_config`.
+     */
+    @Test
+    fun `el anticipo va por persona en pesos y apagado va fijo en 0`() = runTest {
+        enqueue(
+            200,
+            """{"items":[{"id":"n1","version":3,"reservas_config":{"acepta_reservas":true,"capacidad_por_horario":12,
+            "duracion_turno_min":60,"anticipo":{"tipo":"por_persona","valor":30}}}]}"""
+        )
+        enqueue(200, """{"version":4}""")
+        enqueue(200, """{"version":5}""")
+
+        val config = (repository.capacity("n1") as Result.Success).data
+        assertEquals(3_000L, config.depositPerPerson)
+        val saved = (repository.saveCapacity("n1", config.copy(depositPerPerson = 4_000)) as Result.Success).data
+        assertEquals(4_000L, saved.depositPerPerson)
+        repository.saveCapacity("n1", saved.copy(depositPerPerson = 0))
+
+        server.takeRequest(5, TimeUnit.SECONDS)
+        val on = server.takeRequest(5, TimeUnit.SECONDS)!!.body!!.utf8()
+        val off = server.takeRequest(5, TimeUnit.SECONDS)!!.body!!.utf8()
+        assertTrue(on, on.contains("\"anticipo\":{\"tipo\":\"por_persona\",\"valor\":40}"))
+        assertTrue(off, off.contains("\"anticipo\":{\"tipo\":\"fijo\",\"valor\":0}"))
+    }
+
+    @Test
+    fun `un anticipo fijo o en porcentaje no se lee como por persona`() = runTest {
+        enqueue(
+            200,
+            """{"items":[{"id":"n1","version":3,"reservas_config":{"capacidad_por_horario":12,
+            "duracion_turno_min":60,"anticipo":{"tipo":"porcentaje","valor":20}}}]}"""
+        )
+
+        assertEquals(0L, (repository.capacity("n1") as Result.Success).data.depositPerPerson)
+    }
+
     /** nv-67 (D-67b): la API manda el turno en UTC; 55 lo muestra en la hora de la Ciudad de México. */
     @Test
     fun `los turnos de disponibilidad salen en HH mm de la Ciudad de Mexico`() = runTest {
