@@ -104,10 +104,10 @@ import com.wherever.mobile.feature.places.ui.SealPreview
 import com.wherever.mobile.feature.plans.ui.ManualPlanPreview
 import com.wherever.mobile.feature.plans.ui.PlanAddStopPreview
 import com.wherever.mobile.feature.plans.ui.PlanAdjustPreview
-import com.wherever.mobile.feature.plans.ui.PlanBookingMixedPreview
 import com.wherever.mobile.feature.plans.ui.PlanArriveEstimatedPreview
 import com.wherever.mobile.feature.plans.ui.PlanArrivePermissionPreview
 import com.wherever.mobile.feature.plans.ui.PlanArrivePreview
+import com.wherever.mobile.feature.plans.ui.PlanBookingMixedPreview
 import com.wherever.mobile.feature.plans.ui.PlanChangePreview
 import com.wherever.mobile.feature.plans.ui.PlanDetailPreview
 import com.wherever.mobile.feature.plans.ui.PlanFamilyPreview

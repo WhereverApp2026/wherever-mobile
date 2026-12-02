@@ -77,9 +77,9 @@ import com.wherever.mobile.feature.plans.ui.ArrivalTarget
 import com.wherever.mobile.feature.plans.ui.CreatePlanRoute as CreatePlanScreen
 import com.wherever.mobile.feature.plans.ui.ManualPlanRoute as ManualPlanScreen
 import com.wherever.mobile.feature.plans.ui.MyPlansRoute as MyPlansScreen
+import com.wherever.mobile.feature.plans.ui.PlanArriveRoute as PlanArriveScreen
 import com.wherever.mobile.feature.plans.ui.PlanBookingNavigation
 import com.wherever.mobile.feature.plans.ui.PlanBookingRoute as PlanBookingScreen
-import com.wherever.mobile.feature.plans.ui.PlanArriveRoute as PlanArriveScreen
 import com.wherever.mobile.feature.plans.ui.PlanDetailRoute as PlanDetailScreen
 import com.wherever.mobile.feature.plans.ui.PlanMapRoute as PlanMapScreen
 import com.wherever.mobile.feature.plans.ui.PlanNavigateRoute as PlanNavigateScreen
