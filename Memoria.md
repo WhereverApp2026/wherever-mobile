@@ -594,3 +594,7 @@
 - Decisión: D-67a (solo se confirma una reserva `confirmada`; el resto se explica en la pantalla) y D-67b (horas en `BUSINESS_ZONE`). nv-67 va apilado sobre nv-66 porque sus documentos de avance son acumulativos.
 - A evitar: reemplazar la tarjeta con la respuesta de `escanear`, que no trae `cliente` (se perdía el nombre). Y numerar filas de `docs/pruebas-telefono.md` sin revisar `main`: otros PR usan los mismos números.
 - A recordar: el cable USB se desconecta seguido; la depuración inalámbrica (`adb mdns services` + `adb connect IP:puerto`) es más estable. La llave `pk_test` de Stripe va solo en `local.properties` (`STRIPE_PUBLISHABLE_KEY`).
+
+## Detalle de lugar 22/22: pago con Stripe en el teléfono (2026-12-02, Borre)
+- Estado: prueba #46 hecha con Stripe en modo de prueba (éxito, rechazo, hoja cerrada y apartado vencido con 410) y #36 (restablecer con código) también. `main` queda en 160/162 al fusionar; faltan 15_Llegar y 18_Navegando (PR #119).
+- A recordar: la PaymentSheet de Stripe avisa el rechazo dentro de la hoja y no la cierra; 36_PagoError solo aparece al cerrarla. El backend vence los apartados con un barrido cada 5 min, así que por unos minutos la reserva sigue «Apartada» aunque `pago` ya responda 410.
