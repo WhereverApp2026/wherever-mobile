@@ -12,6 +12,7 @@
 | 2026-11-21 | #35 feed y opciones de amigo; #38 MCP de Figma; 25_MiCodigo con ZXing | 63/162 = 38,9 % | 16,5/25 = 66 % | 492 | Sin cambio en seguridad: el QR suma 4 pruebas de seguridad (contenido y entrada escaneada no confiable), pero ningún control de la tabla pasa de 0 a 1. `.mcp.json` es de flujo de trabajo, no de seguridad. |
 | 2026-11-21 | Mejora 2: Semgrep del registro y OSV bloqueantes, CodeQL, SBOM CycloneDX | 63/162 = 38,9 % | **17,5/25 = 70 %** | 492 | Controles 1 (SAST) y 3 (SCA) de 0,5 a 1. M2 (cadena de suministro) pasa a Cumple. El control 9 (CD) sigue en 0. |
 | 2026-11-23 | PR #67 (integración del equipo, pendiente de la aprobación de Osmar): nv-23/24/26/30 y nv-34/35/37 (Diego, Borre, Osmar), Insignias, EncuentraAmigos, 43/46/48 e InvitarPlan (Jorge) | 87/162 = 53,7 % en `main` (lo nuevo suma al probarlo con staging) | 17,5/25 = 70 % | 734 | Control 8 pasa de 0 a 1: `main` exige PR, CI `gates` en verde y aprobación del code owner (`.github/rulesets/main.json`, `CODEOWNERS`). Contactos: `READ_CONTACTS` en contexto, números por HTTPS y sin guardarse. |
+| 2026-12-02 | #68 (seguridad: pinning, `FLAG_SECURE`, biometría, SQLCipher, root/depurador, MobSF en CI), #88 a #116 (Negocios, Social, Inicio/Feed, Planes/IA) | 151/162 = 93,2 % (152 con #117) | **22,5/25 = 90 %** | 904 JVM + 80 en emulador | Controles 16, 18, 21 de 0 a 1; 20 de 0,5 a 1; 7, 9 y 24 de 0 a 0,5. **Control 8 baja de 1 a 0**: `gh api .../branches/main` da `protected: false` y no hay rulesets activos; `.github/rulesets/main.json` es un archivo, no una regla aplicada (se pudo fusionar #115 con gitleaks en rojo). Cobertura 82,43 %. MobSF del APK de depuración: 46/100 (advisory). Detalle en «Corte del 2026-12-02». |
 
 ## Corte del 2026-11-23: trabajo de todo el equipo (rama `integracion/todo`, PR #67)
 
@@ -31,6 +32,23 @@ Medido sobre la rama que une `main` con los PR abiertos de los cuatro integrante
 | Permisos | Declarados por la app: `INTERNET`, `ACCESS_NETWORK_STATE`, `POST_NOTIFICATIONS`, `ACCESS_COARSE_LOCATION` y `READ_CONTACTS` (solo al tocar «Buscar en mis contactos»); `CAMERA` lo agrega el lector QR de ZXing y se pide en contexto. Todos en tiempo de ejecución se piden en contexto y la app funciona sin ellos | `AndroidManifest.xml`; `docs/permissions-matrix.md` |
 | Texto e imágenes inapropiados | El backend modera reseñas, postales y reportes (422 «no cumple las normas»); la app muestra el mensaje de la API. Fotos de perfil, postales y momentos pasan por la moderación con Rekognition | `feature/reviews`, `feature/memories`; `Memoria.md` |
 | Errores encontrados y corregidos en este corte | Píldoras de estado invisibles en tema oscuro (`tertiaryContainer` = `surface`), ícono de `InfoBanner` sin contraste en oscuro, `Insignias` usaba una barra fuera del sistema de diseño (Konsist), prueba de cupones con texto repetido, aviso sin red tapado por el teclado, conflicto de `SettingsNavigation` (Ayuda y Modo negocio) al unir ramas | commits de `integracion/todo` |
+
+## Corte del 2026-12-02: seguridad tras #68 y el resto del equipo
+
+Revisado sobre `main` `d242199` (CI `ci-pr` y `codeql` en verde) con lectura del código y `gh api`.
+
+| Dato | Valor | Evidencia |
+|---|---|---|
+| Pantallas | 151/162 = 93,2 % (152 al fusionar #117) | `docs/avance.md` |
+| Seguridad | 22,5/25 = 90 % (pipeline 8/10, app 14,5/15) | tabla «Cómo se calculó» |
+| OWASP Mobile Top 10 | 9 Cumple, 1 Parcial (M7) | tabla OWASP |
+| Pruebas | 904 JVM y 80 instrumentadas, 0 fallos; 52 pruebas en `security/` (16 clases) | CI run `46816655766` |
+| Cobertura | 82,43 % (16 759/20 331 líneas), umbral 45 % | paso `coverage` |
+| MobSF | 46/100 sobre el APK de **depuración** (depurable, sin R8), advisory | paso `mast (MobSF, advisory)` |
+| Release firmado | se omite: «Sin secretos del keystore» | paso `release firmado (si hay secretos)` |
+| Protección de `main` | **no aplicada**: `protected: false`, 0 rulesets | `gh api repos/.../branches/main`; `gh api repos/.../rulesets` |
+
+Para subir: activar la protección de `main` (control 8, +1 → 94 %), escanear con MobSF el APK de release y cargar los secretos del keystore en la CI (controles 7 y 9), y Play Integrity (control 24).
 
 ## Resumen de números reales
 
@@ -88,26 +106,26 @@ Lista de 25 controles: 10 de prácticas DevSecOps del pipeline y 15 de la app, t
 | 4. Calidad y lint bloqueantes | 1: ktlint, detekt y Android Lint | `ci-pr.yml:75-76` |
 | 5. Pruebas de seguridad automatizadas en CI | 1: 25 dedicadas y 20 relacionadas | `security/*` |
 | 6. Cadena de suministro del CI | 1: acciones fijadas por SHA; checksum de gitleaks | `ci-pr.yml:29, 36, 55, 89` |
-| 7. DAST / MAST (MobSF, Frida) | 0: diferido, nunca corrido | `AGENTS.md` §6 |
-| 8. Protección de rama y revisión obligatoria | 0: documentada, no aplicada | `gh api .../branches/main` → `protected: false` |
-| 9. CD seguro (firma, publicación, SBOM) | 0: no hay CD. El SBOM ya se genera en CI, pero sin firma ni publicación el control no cuenta | `AGENTS.md` §9 |
-| 10. Cobertura mínima como compuerta | 1: Kover ≥ 45 % (real 79,7 %) | `ci-pr.yml:137-140` |
+| 7. DAST / MAST (MobSF, Frida) | 0,5 (antes 0): MobSF corre en cada CI sobre el APK de depuración (46/100) pero es advisory; Frida no | `ci-pr.yml` job `mast (MobSF, advisory)`; `scripts/mobsf_scan.sh` |
+| 8. Protección de rama y revisión obligatoria | 0 (el 2026-11-23 se contó 1): el ruleset está como archivo pero GitHub no lo aplica | `gh api .../branches/main` → `protected: false`; `gh api .../rulesets` → vacío; #115 se fusionó con `gates` en rojo |
+| 9. CD seguro (firma, publicación, SBOM) | 0,5 (antes 0): SBOM CycloneDX (dos generadores) y release firmado en CI si hay secretos; hoy no los hay y no hay publicación | `ci-pr.yml` pasos `release firmado` y `sbom` |
+| 10. Cobertura mínima como compuerta | 1: Kover ≥ 45 % (real 82,43 % el 2026-12-02) | `ci-pr.yml` paso `coverage` |
 | 11. STORAGE: credenciales cifradas | 1: AES-256-GCM con Android Keystore | `KeystoreTokenCipher.kt:13-38` |
 | 12. STORAGE: sin respaldo ni extracción | 1: `allowBackup=false`, reglas de extracción | `AndroidManifest.xml:14-18`; `PlatformSecurityTest` |
 | 13. CRYPTO: algoritmos e IV correctos | 1: GCM con IV aleatorio por cifrado | `KeystoreTokenCipher.kt:20-24` |
 | 14. AUTH: renovación de token y sesión limpia | 1: `Authenticator` renueva una vez; si falla, limpia | `core/network/TokenRefreshAuthenticator.kt`; `TokenRefreshAuthenticatorTest` (7) |
 | 15. AUTH: logout en servidor y cerrar sesiones | 1 | `AuthApi.kt:97-101` |
-| 16. AUTH: biometría o segundo factor local | 0 | sin `BiometricPrompt` |
+| 16. AUTH: biometría o segundo factor local | 1 (antes 0): desbloqueo biométrico opcional al volver a la app | `core/ui/BiometricAuth.kt`; `MainActivity.kt`; `AppLockPolicyTest` |
 | 17. NETWORK: solo HTTPS y CA del sistema | 1 | `res/xml/network_security_config.xml`; `ConnectionSecurityTest` |
-| 18. NETWORK: certificate pinning | 0 | sin `CertificatePinner` ni `pin-set` |
+| 18. NETWORK: certificate pinning | 1 (antes 0): `pin-set` de 4 pines para `cloudfront.net`, vence 2027-11-23 | `res/xml/network_security_config.xml:16-33`; `ConnectionSecurityTest` |
 | 19. PLATFORM: permisos mínimos y en contexto | 1 | `AndroidManifest.xml:5-10` |
-| 20. PLATFORM: componentes y enlaces seguros | 0,5: solo el launcher exportado, pero con esquema propio no verificado que lleva tokens | `AndroidManifest.xml:34-52` |
-| 21. PLATFORM: protección de pantallas sensibles | 0: sin `FLAG_SECURE` | `grep FLAG_SECURE` → sin resultados |
+| 20. PLATFORM: componentes y enlaces seguros | 1 (antes 0,5): solo el launcher exportado y sin esquema propio (nv-58 quitó los enlaces de correo; los códigos son de 6 dígitos) | `AndroidManifest.xml`; `PlatformSecurityTest` |
+| 21. PLATFORM: protección de pantallas sensibles | 1 (antes 0): `FLAG_SECURE` en 12 pantallas (login, contraseñas, códigos, pagos, datos) | `core/ui/SecureScreen.kt`; `ScreenSecurityTest` |
 | 22. CODE: sin secretos y logs redactados | 1 | `RedactedLoggingInterceptor.kt`; `SourceSecurityTest`, `InterceptorsTest` |
 | 23. CODE: ofuscación y minificación de release | 1: R8 con `isMinifyEnabled` e `isShrinkResources` | `app/build.gradle.kts:80-82`; `ReleaseConfigTest` |
-| 24. RESILIENCE: anti-root, anti-tamper, integridad | 0 | sin Play Integrity ni detección de root |
+| 24. RESILIENCE: anti-root, anti-tamper, integridad | 0,5 (antes 0): root, depurador y certificado de firma; avisa en debug y bloquea en release. Sin Play Integrity | `core/security/AndroidDeviceSignalsReader.kt`, `DeviceIntegrity.kt`; `IntegrityPolicyTest` |
 | 25. PRIVACY: eliminación y exportación de datos, mínimos datos | 1: borrar cuenta, exportar, borrar historial; ubicación solo aproximada; sin analítica | `UsersApi.kt:29`; `AccountApi.kt:31-34` |
-| **Total** | **17,5 / 25 = 70 %** (pipeline 7/10 = 70 %, app 10,5/15 = 70 %). Línea base del 2026-11-20: 16,5/25 = 66 % | |
+| **Total** | **22,5 / 25 = 90 %** (2026-12-02: pipeline 8/10, app 14,5/15). Antes: 17,5/25 = 70 % (2026-11-21) y 16,5/25 = 66 % (línea base 2026-11-20) | |
 
 ## OWASP Mobile Top 10 (2024)
 
@@ -115,13 +133,13 @@ Lista de 25 controles: 10 de prácticas DevSecOps del pipeline y 15 de la app, t
 |---|---|---|
 | M1 Uso indebido de credenciales | Cumple: sin llaves en el código, firma por variables, gitleaks en 0 | `SourceSecurityTest`; `ReleaseConfigTest`; CI "no leaks found" |
 | M2 Cadena de suministro insegura | Cumple (2026-11-21; antes Parcial): Dependabot, OSV bloqueante (0 hallazgos), acciones por SHA y SBOM CycloneDX en cada CI | `ci-pr.yml:156-158`; `.github/dependabot.yml` |
-| M3 Autenticación y autorización inseguras | Parcial: JWT con renovación, logout en servidor y sesiones; enlaces de restablecer con esquema propio interceptable y sin biometría | `TokenRefreshAuthenticator.kt`; `AuthApi.kt:97-101`; `AndroidManifest.xml:44-51` |
+| M3 Autenticación y autorización inseguras | Cumple (2026-12-02; antes Parcial): JWT con renovación, logout en servidor, biometría opcional y sin enlaces con esquema propio | `TokenRefreshAuthenticator.kt`; `BiometricAuth.kt`; `AndroidManifest.xml` |
 | M4 Validación de entrada y salida insuficiente | Cumple en el cliente: ids de push y enlaces validados con regex, formularios validados, Room parametrizado; moderación de contenido en el servidor | `PushDestination.kt:55-60`; `EmailLink.kt:17-18`; `AddFriendViewModel.kt:25-26` |
-| M5 Comunicación insegura | Parcial: solo HTTPS, sin tráfico en claro y solo CA del sistema; sin *certificate pinning* | `network_security_config.xml`; `ConnectionSecurityTest` |
+| M5 Comunicación insegura | Cumple (2026-12-02; antes Parcial): solo HTTPS, sin tráfico en claro y *certificate pinning* | `network_security_config.xml`; `ConnectionSecurityTest` |
 | M6 Controles de privacidad inadecuados | Cumple: ubicación aproximada y opcional, eliminación y exportación de cuenta, logs redactados, sin analítica | `AndroidManifest.xml:9-10`; `UsersApi.kt:29`; `AccountApi.kt:31` |
-| M7 Protección del binario insuficiente | Parcial: R8 minifica y ofusca; sin anti-tamper, root ni Play Integrity | `build.gradle.kts:80-82` |
+| M7 Protección del binario insuficiente | Parcial: R8, detección de root, depurador y firma; falta Play Integrity | `build.gradle.kts`; `DeviceIntegrity.kt` |
 | M8 Configuración de seguridad incorrecta | Cumple: sin respaldo, solo el launcher exportado, FCM y FileProvider no exportados, release minificado | `AndroidManifest.xml:14-58`; `PlatformSecurityTest` |
-| M9 Almacenamiento de datos inseguro | Parcial: tokens cifrados con Keystore; la base Room (perfil y caché) no está cifrada, mitigado por no permitir respaldo | `KeystoreTokenCipher.kt`; `core/database/` (sin SQLCipher) |
+| M9 Almacenamiento de datos inseguro | Cumple (2026-12-02; antes Parcial): tokens con Keystore y Room cifrada con SQLCipher (llave en Keystore, en `noBackupFilesDir`) | `KeystoreTokenCipher.kt`; `core/database/EncryptedDatabase.kt` |
 | M10 Criptografía insuficiente | Cumple: AES-256-GCM, IV aleatorio, clave en Keystore no exportable | `KeystoreTokenCipher.kt:13-38` |
 
 ## Pantallas sin prueba de integración

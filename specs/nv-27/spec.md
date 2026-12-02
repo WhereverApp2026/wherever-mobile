@@ -109,6 +109,12 @@ Estos datos no tienen endpoint publicado. Lista de necesidades, no un contrato.
 
 Slice propio: `spec→datos→dominio→ViewModel→UI→tests→gates→tag`. Requiere `nv-01` y `nv-02` ejecutadas, y los endpoints de "Pendiente de backend". Ver `plan.md`, `task.md` y `checklists/gates.md`.
 
+## Implementado: 38_CambiarHora (2026-12-02)
+
+- Hoja `ChangeTimeSheet` (`feature/reservations/ui/ChangeTimeSheet.kt`) con la hora actual, días de hoy a +13 (`Days` de Reservar), turnos de `GET /lugares/{id}/disponibilidad` sin la hora actual, la política de cancelación y «Confirmar cambio» (`PATCH /reservas/{id}` con `If-Match`). Estado `ChangeTimeState` en `ReservationViewModel`; 409 vuelve a leer la reserva.
+- Pruebas: `ReservationsViewModelsTest` (día, turno lleno, confirmar, reintento, conflicto) y captura `38_cambiar_hora`. Teléfono: `docs/pruebas-telefono.md` #45.
+- Difiere: el frame habla de «costo»; la API no cobra por cambiar, así que la hoja dice que no tiene costo y repite la política de cancelación.
+
 ## Aprobación
 - [x] Revisor: Jorge — fecha: 2026-11-06
 - [ ] CHECKLIST_PR.md OK

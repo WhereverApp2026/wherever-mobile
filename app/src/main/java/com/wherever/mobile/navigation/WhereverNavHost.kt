@@ -73,6 +73,7 @@ import com.wherever.mobile.feature.places.ui.ExploreRoute as ExploreScreen
 import com.wherever.mobile.feature.places.ui.FavoritesRoute as FavoritesScreen
 import com.wherever.mobile.feature.places.ui.PlaceDetailRoute as PlaceDetailScreen
 import com.wherever.mobile.feature.places.ui.SealRoute as SealScreen
+import com.wherever.mobile.feature.plans.ui.ArrivalTarget
 import com.wherever.mobile.feature.plans.ui.CreatePlanRoute as CreatePlanScreen
 import com.wherever.mobile.feature.plans.ui.ManualPlanRoute as ManualPlanScreen
 import com.wherever.mobile.feature.plans.ui.MyPlansRoute as MyPlansScreen
@@ -420,18 +421,7 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
         composable<PlanNavigateRoute> { e ->
             PlanNavigateScreen(
                 onExit = { navController.popFrom(e) },
-                onArrived = { target ->
-                    navController.navigateFrom(
-                        e,
-                        ArrivalRoute(
-                            target.placeId,
-                            target.placeName,
-                            target.planId,
-                            target.nextName.orEmpty(),
-                            target.nextMinutes ?: 0
-                        )
-                    )
-                }
+                onArrived = { target -> navController.navigateFrom(e, target.toRoute()) }
             )
         }
         composable<PlanRoute> { e ->
@@ -847,3 +837,6 @@ private fun NavGraphBuilder.memoriesGraph(navController: NavHostController) {
         )
     }
 }
+
+/** «Llegué» de 18_Navegando abre la misma llegada que «Ya llegué» de 39_Plan. */
+private fun ArrivalTarget.toRoute() = ArrivalRoute(placeId, placeName, planId, nextName.orEmpty(), nextMinutes ?: 0)

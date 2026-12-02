@@ -6,7 +6,7 @@
 
 ## % real
 
-**151 de 162 = 93,2 %** con la API real (2026-12-02, Inicio/Feed 15/15 en #115). Tabla por área en `docs/avance.md`.
+**152 de 162 = 93,8 %** con la API real (2026-12-02, 38_CambiarHora). Tabla por área en `docs/avance.md`.
 
 ## Specs de lo que la API tiene y la app no usa (2026-12-02, sin ejecutar)
 
@@ -76,22 +76,22 @@ Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código 
 - P3 · Variantes `ChatAmigo · *`, `GrupoChat · *` y `PerfilAmigo · *`: revisar contra Figma y probar.
 
 ### 3. Planes/IA (22/22)
-- ✅ nv-30: 15_Llegar y 18_Navegando con `GET /geo/ruta` (`feat/nv-30-rutas`, 2026-12-02, D-30k), probadas en el emulador contra staging (`docs/pruebas-telefono.md` #45).
-- P2 · Pasos calle por calle: staging responde `fuente: estimada` porque falta la llave de ORS en el servidor (backend). Cuando la carguen, repetir #45 y revisar los íconos de maniobra.
+- ✅ nv-30: 15_Llegar y 18_Navegando con `GET /geo/ruta` (`feat/nv-30-rutas`, 2026-12-02, D-30k), probadas en el emulador contra staging (`docs/pruebas-telefono.md` #47).
+- P2 · Pasos calle por calle: staging responde `fuente: estimada` porque falta la llave de ORS en el servidor (backend). Cuando la carguen, repetir #47 y revisar los íconos de maniobra.
 - P3 · Constitución E-04 dice «rutas paso a paso en la app de mapas del teléfono»: cambiarlo a `GET /geo/ruta` (propuesta en `docs/revision-jorge.md`).
 - ✅ 26_CheckinOk con el código del mostrador (2026-12-01, `docs/pruebas-telefono.md` #40).
 - P3 · 39_Plan: tras un check-in válido la parada sigue mostrando «Ya llegué»; marcarla como visitada si la API lo da.
-- P2 · Check-in por ubicación desde «Ya llegué» de 39_Plan: con solo la aproximada no pasa (~2 km contra ≤ 100 m, D-30g). Desde 18_Navegando con la precisa sí pasa (probado el 2026-12-02, #45).
+- P2 · Check-in por ubicación desde «Ya llegué» de 39_Plan: con solo la aproximada no pasa (~2 km contra ≤ 100 m, D-30g). Desde 18_Navegando con la precisa sí pasa (probado el 2026-12-02, #47).
 - P3 · Generando: el resultado muestra el chip «Sin_dato» (valor crudo de `compania`); falta traducirlo u ocultarlo.
 - ✅ nv-26: `Vaca · todos pagaron` probada contra staging (2026-11-29, `docs/pruebas-telefono.md` #32). 13_Mapa, 14_MapaFull y `Plan · *` también.
 - ✅ nv-23: `Generando` 4/4 probado en el emulador con el GPS en Tula (2026-12-01, `docs/pruebas-telefono.md` #40).
 - P3 · nv-28 sin red: etiqueta de estado y planes en Room (`nv-56`).
 
-### 4. Detalle de lugar (17/22)
-- P1 · nv-27 pago: 35_Pasarela y 36_PagoError con Stripe (falta acordar la librería y una excepción de stack).
+### 4. Detalle de lugar (18/22)
+- P1 · nv-27 pago: 35_Pasarela y 36_PagoError con Stripe en el PR #114 (nv-68, Osmar): falta su CI en verde (traer `main` con el arreglo de gitleaks, #116) y probar con la llave `pk_test_` en el teléfono.
 - ✅ nv-27: 27_Cancelar probada contra staging (2026-11-29, `docs/pruebas-telefono.md` #33).
-- P2 · nv-27: 38_CambiarHora funciona contra staging pero no sigue el frame: pasarla a hoja con día, hora disponible, política y «Confirmar cambio».
-- P2 · nv-27: variantes `DetReserva · *`.
+- ✅ nv-27: 38_CambiarHora como hoja del frame (día, hora disponible, política, «Confirmar cambio»), probada en el Xiaomi (#45).
+- P2 · nv-27: variantes `DetReserva · *`: hoy toda reserva en staging pide anticipo y queda «Apartada»; se prueban al poder pagar con #114.
 - ✅ nv-21: `Detalle · *` con reserva probada contra staging (#33).
 - ✅ nv-21 D-21a (`feat/portada-mapa`, 2026-11-26): sin foto, la tarjeta y la ficha muestran el mapa de OSM de la ubicación real. Staging no tiene fotos de negocios (`foto_portada` vacía, `fotos: []`); las sube el dueño desde 87_NegGaleria (cuenta Prueba QA para Cafe Madero).
 

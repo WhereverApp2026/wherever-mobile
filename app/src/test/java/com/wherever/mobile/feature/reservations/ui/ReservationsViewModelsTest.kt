@@ -264,22 +264,84 @@ class ReservationsViewModelsTest {
     }
 
     @Test
-    fun `cambiar hora ofrece los otros turnos del dia y manda la version`() = runTest(mainDispatcher.dispatcher) {
+    fun `cambiar hora abre la hoja en el dia de la reserva sin la hora actual`() = runTest(mainDispatcher.dispatcher) {
         val vm = detail()
         advanceUntilIdle()
 
         vm.openChange()
         advanceUntilIdle()
+        val change = checkNotNull(vm.state.value.change)
         // 19:00 es la hora actual de la reserva: no se ofrece.
-        assertEquals(listOf(SLOT_20, FULL), vm.state.value.changeSlots)
+        assertEquals(listOf(SLOT_20, FULL), change.slots)
         // 2026-11-20T01:00Z es el 19 de noviembre en CDMX.
+        assertEquals(LocalDate.of(2026, 11, 19), change.date)
         assertEquals(LocalDate.of(2026, 11, 19), repository.availabilityCalls.last().first)
+        assertEquals(RESERVE_DAYS, change.dates.size)
+        assertNull(change.selected)
+    }
 
-        vm.changeTo(SLOT_20)
+    @Test
+    fun `cambiar de dia pide sus turnos y borra la eleccion`() = runTest(mainDispatcher.dispatcher) {
+        val vm = detail()
         advanceUntilIdle()
+        vm.openChange()
+        advanceUntilIdle()
+        vm.onChangeSlot(SLOT_20)
+        assertEquals(SLOT_20, vm.state.value.change?.selected)
+
+        val next = LocalDate.of(2026, 11, 21)
+        vm.onChangeDay(next)
+        advanceUntilIdle()
+
+        assertEquals(next, repository.availabilityCalls.last().first)
+        assertEquals(next, vm.state.value.change?.date)
+        assertNull(vm.state.value.change?.selected)
+    }
+
+    @Test
+    fun `un turno lleno no se puede elegir`() = runTest(mainDispatcher.dispatcher) {
+        val vm = detail()
+        advanceUntilIdle()
+        vm.openChange()
+        advanceUntilIdle()
+
+        vm.onChangeSlot(FULL)
+
+        assertNull(vm.state.value.change?.selected)
+    }
+
+    @Test
+    fun `confirmar cambio manda la version y cierra la hoja`() = runTest(mainDispatcher.dispatcher) {
+        val vm = detail()
+        advanceUntilIdle()
+        vm.openChange()
+        advanceUntilIdle()
+        vm.onChangeSlot(SLOT_20)
+
+        vm.confirmChange()
+        advanceUntilIdle()
+
         assertTrue("change:1:${SLOT_20.time}" in repository.calls)
         assertEquals(2, vm.state.value.reservation?.version)
-        assertNull(vm.state.value.changeSlots)
+        assertNull(vm.state.value.change)
+        assertEquals(UiText.Res(R.string.reservation_changed), vm.state.value.message)
+    }
+
+    @Test
+    fun `turnos con error se pueden reintentar`() = runTest(mainDispatcher.dispatcher) {
+        val vm = detail()
+        advanceUntilIdle()
+        repository.slots = Result.Failure(AppError.Network)
+        vm.openChange()
+        advanceUntilIdle()
+        assertTrue(vm.state.value.change?.error != null)
+
+        repository.slots = Result.Success(listOf(SLOT_20))
+        vm.loadChangeSlots()
+        advanceUntilIdle()
+
+        assertNull(vm.state.value.change?.error)
+        assertEquals(listOf(SLOT_20), vm.state.value.change?.slots)
     }
 
     @Test

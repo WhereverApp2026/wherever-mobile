@@ -564,7 +564,7 @@
 - A recordar: la historia se cierra sola a los pocos segundos; para tocar el corazón o el campo de respuesta, abrir y tocar por coordenadas enseguida (el foco del campo la pausa).
 
 ## Planes/IA 22/22: 15_Llegar y 18_Navegando (2026-12-02, Diego)
-- Estado: `feat/nv-30-rutas` con `GET /geo/ruta` (backend PR #171): 15 con pestañas A pie / Coche / Bus y pasos, 18 con instrucción siguiente, recálculo y llegada → `ArrivalRoute`. Probado en el emulador contra staging (`docs/pruebas-telefono.md` #45). 153/162 = 94,4 %.
+- Estado: `feat/nv-30-rutas` con `GET /geo/ruta` (backend PR #171): 15 con pestañas A pie / Coche / Bus y pasos, 18 con instrucción siguiente, recálculo y llegada → `ArrivalRoute`. Probado en el emulador contra staging (`docs/pruebas-telefono.md` #47). 154/162 = 95,1 % con 38_CambiarHora (#117).
 - Decisión (D-30k): ubicación precisa solo al tocar «Iniciar ruta»; si se niega se navega con la aproximada y se avisa. Porqué: lo eligió Diego; la matriz de permisos sigue pidiendo la aproximada en todo lo demás.
 - Decisión: fuera del trazo (> 50 m) se recalcula como mucho cada 30 s. Porqué: la API deja 60 rutas por hora por persona.
 - A recordar: staging da `fuente: estimada` (sin llave de ORS): línea punteada, sin pasos. En el emulador recién encendido la red no da ubicación: `adb shell appops set 2000 android:mock_location allow` y `cmd location providers add-test-provider network` + `set-test-provider-location`; el GPS se mueve con `adb emu geo fix <lng> <lat>`.
@@ -579,3 +579,15 @@
 - Decisión: un `Idempotency-Key` nuevo por intento («Pagar» y «Reintentar»); tras cerrar la hoja con éxito, `GET /pagos/{id}/estado` cada 2 s hasta 10 veces y luego «Tu pago se está procesando». Un 409 se resuelve leyendo la reserva (`ya_pagada` vs. `estado_no_permite`), sin tocar `AppError` (spec D-68a…f).
 - A recordar: en el backend la reserva apartada es `bloqueada` y los estados del pago son `requiere_pago`, `procesando`, `aprobado`, `rechazado`, `reembolsado_parcial`, `reembolsado` (`internal/pagos/model.go`). `ReservaResponse` no trae el pago: «Anticipo pagado» se deduce del estado de la reserva.
 - A evitar: el `client_secret` en el estado de la pantalla, en una ruta o en un `toString()`: va solo en el evento que abre la hoja y `SourceSecurityTest` lista los archivos que lo leen.
+
+## 38_CambiarHora (2026-12-02, Jorge)
+- Estado: `feat/nv-27-cambiar-hora`: hoja con día, turnos reales sin la hora actual, política y «Confirmar cambio». Probada en el Xiaomi contra staging (#45) sin confirmar. 152/162 = 93,8 % al fusionar.
+- A recordar: en staging, Cafe Madero y Cafe Prueba QA piden anticipo: toda reserva nueva queda «Apartada» (`puede_cambiar: false`) hasta pagar. Sin la llave `pk_test_` de Stripe (la tiene Osmar, #114) no se puede probar cambio, `DetReserva · *` ni `NegCheckin · *` con anticipo.
+- A recordar: QA D (correo `@example.com` sin verificar) no puede reservar (403 → «Verifica tu correo»); para reservar usar QA B.
+- A evitar: confirmar cambios en W6N8PG de QA B: es la prueba de anticipo de otra persona.
+
+## Evaluación de seguridad 90 % (2026-12-02, Jorge)
+- Estado: `docs/evaluacion-profesor.md` actualizado: 22,5/25 = 90 % (pipeline 8/10, app 14,5/15), OWASP 9 Cumple y M7 Parcial, cobertura 82,43 %, MobSF 46/100 sobre el APK de depuración.
+- Hallazgo: la protección de `main` no está aplicada (`protected: false`, 0 rulesets): `.github/rulesets/main.json` solo es un archivo. Lo tiene que cargar la cuenta administradora `WhereverApp2026`. Por eso se pudo fusionar #115 con `gates` en rojo.
+- A evitar: dar un control por hecho porque su archivo existe en el repo; verificarlo con `gh api` contra GitHub.
+- A recordar: MobSF corre en su propio job `mast` (después de `gates`, advisory): dentro de `gates` el runner lo cancelaba y dejaba el job en rojo (#114, #117).
