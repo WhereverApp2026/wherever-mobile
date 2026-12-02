@@ -35,8 +35,10 @@
 | `BadgesRoute` | Insignias: nivel, puntos, ganadas y por desbloquear | ninguno | release | nv-14 |
 | `CreatePlanRoute(phrase)` | Crear plan con IA: IAPalabra, 17_AjustaPlan y Generando 1/4 a 4/4; luego el plan propuesto (Guardar u Otra idea) | ubicación aproximada (obligatoria para generar) | release | nv-48, nv-23 |
 | `PlanRoute(id)` | Plan: 39_Plan con resumen y paradas, hoja 40_Cambiar y 41_AgregarParada | ninguno | release | nv-48, nv-24 |
-| `PlanMapRoute(id, full)` | 13_Mapa (paradas numeradas y traslados reales; Cómo llegar a la primera) y 14_MapaFull (`full = true`: totales e Iniciar ruta en la app de mapas) | ninguno | release | nv-30 |
 | `PlanBookingRoute(id, book)` | Reserva del plan: «Reservar el plan» de 39_Plan (`book = true`, solo el dueño) y «Reservar» de 45_GrupoChat; resumen por parada (reservada, apartada con «Pagar anticipo» → `PaymentRoute`, ya reservada, sin cupo, fuera de horario, no acepta reservas o no se pudo) | ninguno | release | nv-69 |
+| `PlanMapRoute(id, full)` | 13_Mapa (paradas numeradas y traslados reales; Cómo llegar a la primera → 15_Llegar) y 14_MapaFull (`full = true`: totales, Ver pasos → 15_Llegar e Iniciar ruta → 18_Navegando) | ninguno | release | nv-30 |
+| `PlanArriveRoute(id, stopId)` | 15_Llegar: ruta desde mi ubicación a una parada (`GET /geo/ruta`), pestañas A pie / Coche / Bus, hora de llegada, pasos e Iniciar ruta | ubicación aproximada (precisa al tocar Iniciar ruta) | release | nv-30 |
+| `PlanNavigateRoute(id, stopId, mode)` | 18_Navegando: instrucción siguiente, Luego, recentrar, ver toda la ruta, recalcula al salirse del trazo y «Llegué» → `ArrivalRoute` | ubicación precisa, pedida al tocar Iniciar ruta; sin ella, aproximada | release | nv-30 |
 | `ManualPlanRoute` | CrearPlan: plan a mano (desde 17_AjustaPlan y la hoja 15_Crear) | ninguno | release | nv-24 |
 | `ArrivalRoute(placeId, placeName, planId, nextName, nextMinutes)` | «Ya llegué»: check-in por ubicación o código del mostrador y 26_CheckinOk | ubicación aproximada o cámara, al tocar | release | nv-30 |
 | `NotificationsRoute` | Avisos: lista, filtros, marcar leídas y borrar | ninguno | release | nv-52 |

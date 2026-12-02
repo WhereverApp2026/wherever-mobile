@@ -1262,7 +1262,33 @@
     <!-- Llegada, check-in y 26_CheckinOk (specs/nv-30) -->
     <string name="plan_directions">Cómo llegar</string>
     <string name="plan_arrived">Ya llegué</string>
-    <string name="plan_no_maps">No encontramos una app de mapas en tu teléfono.</string>
+    <!-- 15_Llegar y 18_Navegando (specs/nv-30, D-30k): ruta de GET /geo/ruta. -->
+    <string name="route_mode_walk">A pie</string>
+    <string name="route_mode_car">Coche</string>
+    <string name="route_mode_transit">Bus</string>
+    <string name="route_mode_tab">%1$s %2$s</string>
+    <string name="route_minutes">%1$d min</string>
+    <string name="route_hours_minutes">%1$d h %2$d min</string>
+    <string name="route_meters">%1$d m</string>
+    <string name="route_km">%1$s km</string>
+    <string name="route_arrive_at">Llegas a las %1$s</string>
+    <string name="route_arrive_step">Llegas a %1$s</string>
+    <string name="route_estimated">Tiempo aproximado: para este modo no tenemos indicaciones calle por calle.</string>
+    <string name="route_start">Iniciar ruta</string>
+    <string name="route_need_location">Para trazar la ruta usamos tu ubicación aproximada, solo mientras la ves. No la guardamos.</string>
+    <string name="route_use_location">Usar mi ubicación</string>
+    <string name="route_no_location">No pudimos obtener tu ubicación. Revisa que esté activada e intenta de nuevo.</string>
+    <string name="route_head_to">Dirígete a %1$s</string>
+    <string name="route_then">Luego</string>
+    <string name="route_recenter">Recentrar</string>
+    <string name="route_overview">Ver toda la ruta</string>
+    <string name="route_exit">Salir de la navegación</string>
+    <string name="route_arrived_check">Llegué: registrar mi llegada</string>
+    <string name="route_arrived">Llegaste a %1$s</string>
+    <string name="route_here">Ya llegaste</string>
+    <string name="route_remaining">%1$s · Llegas a %2$s · %3$s</string>
+    <string name="route_recalculating">Recalculando la ruta…</string>
+    <string name="route_imprecise">Con tu ubicación aproximada la navegación avanza poco a poco. Puedes activar la precisa en los ajustes de la app.</string>
     <string name="arrival_title">¿Ya llegaste a %1$s?</string>
     <string name="arrival_permission">Para confirmar tu llegada usamos tu ubicación aproximada, solo en este momento. No la guardamos.</string>
     <string name="arrival_use_location">Usar mi ubicación</string>
@@ -2042,5 +2068,6 @@
     <string name="plan_map_stat_between">entre paradas</string>
     <string name="plan_map_stat_with_stops">con paradas</string>
     <string name="plan_map_start">Iniciar ruta</string>
+    <string name="plan_map_steps">Ver pasos</string>
     <string name="plan_map_open">Ver mapa</string>
 </resources>
