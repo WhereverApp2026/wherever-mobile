@@ -64,13 +64,15 @@ class PlanBookingRepositoryImpl @Inject constructor(
     private suspend fun mine(planId: String): Map<String, ReservationDto> {
         val found = mutableMapOf<String, ReservationDto>()
         var cursor: String? = null
-        for (page in 0 until MAX_PAGES) {
+        var pages = 0
+        do {
             val result = reservations.list("proximas", cursor, PAGE_SIZE)
             result.items
                 .filter { it.planId == planId && it.status in ACTIVE }
                 .forEach { dto -> dto.stopId?.let { found.putIfAbsent(it, dto) } }
-            cursor = result.nextCursor?.takeIf { it.isNotBlank() } ?: break
-        }
+            cursor = result.nextCursor?.takeIf { it.isNotBlank() }
+            pages++
+        } while (cursor != null && pages < MAX_PAGES)
         return found
     }
 

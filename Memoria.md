@@ -591,3 +591,5 @@
 - Decisión: al abrir con `book = true` no se reserva si ya hay resumen; se muestra y se ofrece «Reservar lo que falta». Porqué: no repetir el `POST` al volver a la pantalla.
 - A evitar: grabar las capturas de Roborazzi con `-Proborazzi.record=true` y subirlas todas: en Windows cambian casi todas por el suavizado del texto. Regresar con `git checkout` las que no tocó el cambio y correr `ScreenshotTest` sin grabar.
 - A recordar: el JDK 17 de este equipo está en `D:\Android\jdk-17` (`JAVA_HOME` no está definido); el worktree necesita su propio `local.properties` con `sdk.dir`.
+- A evitar (CI de #120): detekt solo corre en la CI y pide que el archivo se llame como su única declaración pública (`MatchingDeclarationName`) y no deja variables de bucle sin usar. Antes de subir, correr `./gradlew :app:detekt` con el JDK 17 de `D:\Android\jdk-17`.
+- A recordar: `BusinessProfileRepositoryImplTest` («perfil junta míos y panel») falló una vez en local y pasó al repetirlo; es inestable, no es de nv-69.

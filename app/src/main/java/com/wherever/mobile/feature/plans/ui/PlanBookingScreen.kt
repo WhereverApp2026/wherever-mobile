@@ -39,13 +39,6 @@ import com.wherever.mobile.feature.plans.domain.StopReservation
 import com.wherever.mobile.feature.reservations.ui.formatCents
 import java.time.ZoneId
 
-/** Lo que la pantalla de resumen puede abrir: la pasarela de nv-68 y el detalle de una reserva. */
-data class PlanBookingNavigation(
-    val onBack: () -> Unit = {},
-    val onPay: (String) -> Unit = {},
-    val onReservation: (String) -> Unit = {}
-)
-
 /** «Reservar el plan» y su resumen por parada (specs/nv-69). */
 @Composable
 fun PlanBookingRoute(navigation: PlanBookingNavigation, viewModel: PlanBookingViewModel = hiltViewModel()) {
