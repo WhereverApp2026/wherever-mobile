@@ -47,6 +47,9 @@ class FriendPlanViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
     private val planId: String = checkNotNull(savedStateHandle["id"])
+
+    /** «Me apunto» desde la publicación de 11_InicioAmigos: 14_MeApunto se abre al cargar el plan. */
+    private var askOnLoad: Boolean = savedStateHandle.get<Boolean>("join") ?: false
     private val mutableState = MutableStateFlow(FriendPlanUiState())
     val state: StateFlow<FriendPlanUiState> = mutableState.asStateFlow()
 
@@ -63,7 +66,11 @@ class FriendPlanViewModel @Inject constructor(
         mutableState.update { it.copy(loading = true, error = null) }
         viewModelScope.launch {
             when (val result = plans.get(planId)) {
-                is Result.Success -> mutableState.update { it.copy(loading = false, plan = result.data) }
+                is Result.Success -> {
+                    val ask = askOnLoad
+                    askOnLoad = false
+                    mutableState.update { it.copy(loading = false, plan = result.data, confirmJoin = ask) }
+                }
                 is Result.Failure -> mutableState.update {
                     val error = if (result.error is AppError.NotFound) {
                         UiText.Res(R.string.feed_plan_gone)

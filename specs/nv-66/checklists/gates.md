@@ -6,6 +6,6 @@
 - [x] Unitarias, Data, Security y Arquitectura verdes
 - [x] Cobertura ≥45% (`koverVerifyDebug`)
 - [x] Sin secretos, sin tokens en logs, solo HTTPS
-- [x] Probado en teléfono contra staging (2026-12-01, #44: $30 por persona → $60 para 2; check-in con pago pendiente)
+- [x] Probado en teléfono contra staging (2026-12-01, #47: $30 por persona → $60 para 2; check-in con pago pendiente)
 - [x] `Memoria.md` actualizada
 - [ ] Aprobación: Revisor Osmar — fecha:

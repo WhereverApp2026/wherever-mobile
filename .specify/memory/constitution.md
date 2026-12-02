@@ -59,6 +59,7 @@ No se agregan librerías sin evaluar licencia, mantenimiento y seguridad. Regla 
 | E-05 | `androidx.biometric` | Desbloqueo con huella o rostro al abrir la app | Apache 2.0 (Google) | Jorge, 2026-11-23 | Opcional, se activa en Ajustes; sin biometría la app funciona igual |
 | E-06 | SQLCipher (`net.zetetic:sqlcipher-android`) | Cifrar la base de Room | BSD (Zetetic) | Jorge, 2026-11-23 | Llave aleatoria envuelta con Android Keystore; migración de la base sin cifrar probada con datos reales |
 | E-07 | CycloneDX Gradle | SBOM de dependencias en la CI | Apache 2.0 | Jorge, 2026-11-23 | Solo build |
+| E-08 | Stripe Android `com.stripe:paymentsheet` | PaymentSheet para cobrar el anticipo de las reservas (la tarjeta la captura el SDK: PCI SAQ A) | MIT (Stripe) | `specs/nv-68` §5, pendiente de firma de Osmar | Solo `pk_test_` desde `BuildConfig` (`local.properties` o variable de entorno); sin guardar tarjetas ni Google Pay; `client_secret` sin logs ni almacenamiento |
 
 ## 4. Arquitectura
 

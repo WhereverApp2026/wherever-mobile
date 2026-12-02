@@ -79,6 +79,11 @@ Nombres de ruta propuestos. Se registran en `docs/routes.md` al implementar la s
 
 ### Endpoints
 
+- `GET /momentos/feed` y `GET /momentos/{id}`: momentos e historias de amigos.
+- `GET /planes/amigos?cursor=`: planes de amigos con autor, paradas y si ya me apunté.
+- `POST /planes/{id}/me-apunto`: apuntarse a las paradas elegidas.
+- Me gusta y respuesta: los de nv-20 (momentos) y nv-25 (mensaje directo con `momento_id`).
+
 ### Pendiente de backend
 
 Estos datos no tienen endpoint publicado. Lista de necesidades, no un contrato.
@@ -131,9 +136,28 @@ Slice propio: `spec→datos→dominio→ViewModel→UI→tests→gates→tag`. R
 
 - Prueba unitaria `HomeViewModelTest` e integración instrumentada `ProfileRepositoryRoomTest` (2026-11-05). Probado el 2026-11-04 en un teléfono contra staging.
 
+## Implementado (2026-12-01, `feat/nv-17-inicio-completo`)
+
+**Hecho**
+
+- Planes de amigos: `GET /planes/amigos` (cursor) alimenta «Planes de tus amigos» en 10_Inicio y las tarjetas de plan en 11_InicioAmigos (`FriendPlanPostCard`). Reemplaza leer `plan_id` del momento, que staging oculta a quien no es autor (`docs/pruebas-telefono.md` #34). Si una parada llega sin nombre, se completa con la ficha del lugar.
+- 29_PlanAmigo y `PlanAmigo · *`: paradas, horarios, reparto de gastos, Me apunto y Hacer mi versión (copia editable del plan). `FriendPlanRoute(id, join)`: con `join` abre 14_MeApunto al cargar.
+- 14_MeApunto: `POST /planes/{id}/me-apunto` (hoja «Apuntarte al plan»: el plan completo, sin elegir paradas); al volver, Inicio y Amigos recargan y la tarjeta dice «Ya te apuntaste».
+- 16_Historia y `Historia · *`: título, lugar, corazón (me gusta del momento), responder por mensaje directo con el momento adjunto (`momento_id`) y Hacer mi versión cuando el momento trae plan. El campo de respuesta es `OverlayMessageField` del design system.
+- 15_Crear: las cinco opciones navegan (IA, a mano, con amigos → Mis grupos, momento, reseña).
+
+**Difiere de lo especificado**
+
+- 14_MeApunto no tiene las casillas «¿A qué paradas vas?»: `POST /planes/{id}/me-apunto` apunta al plan completo (sin cuerpo de paradas).
+- «Hacer mi versión» del visor abre 29_PlanAmigo (de ahí se copia) en vez de copiar directo; sin plan, arma uno desde el lugar.
+
+**Límites de la verificación**
+
+- Unitarias en `FeedViewModelsTest` y `MomentSocialViewModelsTest` (`FakeFeedRepository`), capturas Roborazzi de Inicio, Amigos y visor de historias, `FriendsFeedTest` instrumentada. Prueba en teléfono contra staging: `docs/pruebas-telefono.md` #44 (Xiaomi, 2026-12-01).
+
 ## Aprobación
 - [x] Revisor: Jorge — fecha: 2026-11-06
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** ✅ Aprobada (Jorge, 2026-11-06); solo el Inicio provisional está implementado.
+**Estado:** ✅ Aprobada (Jorge, 2026-11-06). Implementación completa (15/15) en Borrador con evidencia: falta el revisor del PR.

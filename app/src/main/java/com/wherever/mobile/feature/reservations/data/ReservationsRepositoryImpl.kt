@@ -4,7 +4,10 @@ import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.common.map
 import com.wherever.mobile.core.network.safeApiCall
 import com.wherever.mobile.feature.reservations.domain.CancellationPolicy
+import com.wherever.mobile.feature.reservations.domain.DepositPayment
 import com.wherever.mobile.feature.reservations.domain.NewReservation
+import com.wherever.mobile.feature.reservations.domain.PaymentState
+import com.wherever.mobile.feature.reservations.domain.PaymentStatus
 import com.wherever.mobile.feature.reservations.domain.RefundQuote
 import com.wherever.mobile.feature.reservations.domain.Reservation
 import com.wherever.mobile.feature.reservations.domain.ReservationMessage
@@ -53,6 +56,19 @@ class ReservationsRepositoryImpl @Inject constructor(private val api: Reservatio
 
     override suspend fun changeTime(reservation: Reservation, dateTime: String): Result<Reservation> = safeApiCall {
         api.change(reservation.id, "\"${reservation.version}\"", ChangeReservationDto(dateTime)).toDomain()
+    }
+
+    override suspend fun startPayment(reservationId: String, idempotencyKey: String): Result<DepositPayment> =
+        safeApiCall {
+            api.startPayment(reservationId, idempotencyKey, StartPaymentDto()).let {
+                DepositPayment(it.paymentId, it.clientSecret, it.amountCents, it.currency)
+            }
+        }
+
+    override suspend fun paymentStatus(paymentId: String): Result<PaymentStatus> = safeApiCall {
+        api.paymentStatus(paymentId).let {
+            PaymentStatus(PaymentState.from(it.state), ReservationStatus.from(it.reservationState))
+        }
     }
 }
 

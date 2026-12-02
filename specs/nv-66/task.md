@@ -1,6 +1,6 @@
 # NV-66 — Anticipo por persona en Horas y cupo
 
-> Hecho el 2026-12-01 en `feat/nv-66-anticipo-horas` (sale de `main`); probado en teléfono (`docs/pruebas-telefono.md` #44). Plantilla: `.specify/templates/tasks-template.md`.
+> Hecho el 2026-12-01 en `feat/nv-66-anticipo-horas` (sale de `main`); probado en teléfono (`docs/pruebas-telefono.md` #47). Plantilla: `.specify/templates/tasks-template.md`.
 
 ## T1 — Slice liberable
 - [x] 1. Spec en `specs/nv-66/spec.md` (borrador)

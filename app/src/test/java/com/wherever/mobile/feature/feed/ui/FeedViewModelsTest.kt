@@ -5,7 +5,7 @@ import com.wherever.mobile.R
 import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.ui.UiText
-import com.wherever.mobile.feature.feed.domain.FeedRepository
+import com.wherever.mobile.feature.feed.domain.FriendPlanPage
 import com.wherever.mobile.feature.feed.domain.Moment
 import com.wherever.mobile.feature.feed.domain.MomentAuthor
 import com.wherever.mobile.feature.feed.domain.MomentPage
@@ -16,10 +16,12 @@ import com.wherever.mobile.feature.friends.domain.FriendshipPage
 import com.wherever.mobile.feature.friends.domain.Person
 import com.wherever.mobile.feature.friends.domain.PersonDetail
 import com.wherever.mobile.feature.friends.domain.Relation
+import com.wherever.mobile.testing.FakeFeedRepository
 import com.wherever.mobile.testing.FakeFriendsRepository
 import com.wherever.mobile.testing.FakePlacesRepository
 import com.wherever.mobile.testing.FakePlansRepository
 import com.wherever.mobile.testing.MainDispatcherRule
+import com.wherever.mobile.testing.sampleFriendPlan
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -33,25 +35,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-
-private class FakeFeedRepository : FeedRepository {
-    val pages = mutableMapOf<String?, Result<MomentPage>>()
-    var momentResult: Result<Moment> = Result.Failure(AppError.NotFound())
-    var joinResult: Result<Unit> = Result.Success(Unit)
-    val calls = mutableListOf<String>()
-
-    override suspend fun feed(cursor: String?): Result<MomentPage> {
-        calls += "feed:$cursor"
-        return pages[cursor] ?: Result.Success(MomentPage(emptyList(), null))
-    }
-
-    override suspend fun moment(id: String): Result<Moment> = momentResult
-
-    override suspend fun joinPlan(planId: String): Result<Unit> {
-        calls += "join:$planId"
-        return joinResult
-    }
-}
 
 private fun moment(id: String, author: String = "u1", place: String? = "p1", plan: String? = null) = Moment(
     id = id,
@@ -77,7 +60,7 @@ class FeedViewModelsTest {
     private val places = FakePlacesRepository()
     private val plans = FakePlansRepository()
 
-    private fun feedViewModel() = FriendsFeedViewModel(feed, friends, places, NOW)
+    private fun feedViewModel() = FriendsFeedViewModel(feed, friends, places, plans, NOW)
 
     @Test
     fun `no carga hasta que se muestra la pestaña y luego solo una vez`() = runTest(mainRule.dispatcher) {
@@ -89,7 +72,7 @@ class FeedViewModelsTest {
         vm.onShown()
         advanceUntilIdle()
 
-        assertEquals(listOf("feed:null"), feed.calls)
+        assertEquals(listOf("feed:null", "plans:null"), feed.calls)
     }
 
     @Test
@@ -191,7 +174,77 @@ class FeedViewModelsTest {
         assertEquals("pl1", item?.moment?.planId)
     }
 
-    private fun planViewModel() = FriendPlanViewModel(plans, feed, NOW, SavedStateHandle(mapOf("id" to "pl1")))
+    @Test
+    fun `los planes de amigos llegan con el nombre de cada parada`() = runTest(mainRule.dispatcher) {
+        feed.plansResult = Result.Success(FriendPlanPage(listOf(sampleFriendPlan()), null))
+        val vm = feedViewModel()
+        vm.onShown()
+        advanceUntilIdle()
+
+        val plan = vm.state.value.plans.single()
+        assertEquals(listOf("Café Andrade", "Jardín del Cerro"), plan.stops.map { it.placeName })
+        assertEquals(listOf("p1"), places.detailCalls)
+        assertFalse("con un plan ya no está vacío", vm.state.value.empty)
+    }
+
+    @Test
+    fun `al volver a inicio relee los planes y ve que ya me apunte`() = runTest(mainRule.dispatcher) {
+        feed.plansResult = Result.Success(FriendPlanPage(listOf(sampleFriendPlan()), null))
+        val vm = feedViewModel()
+        vm.onResume()
+        advanceUntilIdle()
+        assertTrue("sin mostrarse no carga", feed.calls.isEmpty())
+
+        vm.onShown()
+        advanceUntilIdle()
+        feed.plansResult = Result.Success(FriendPlanPage(listOf(sampleFriendPlan(joined = true)), null))
+        vm.onResume()
+        advanceUntilIdle()
+
+        assertTrue(vm.state.value.plans.single().joinedByMe)
+        assertEquals(1, feed.calls.count { it == "feed:null" })
+    }
+
+    @Test
+    fun `si fallan los planes el feed de momentos sigue sin error`() = runTest(mainRule.dispatcher) {
+        feed.plansResult = Result.Failure(AppError.Network)
+        feed.pages[null] = Result.Success(MomentPage(listOf(moment("m1")), null))
+        val vm = feedViewModel()
+        vm.onShown()
+        advanceUntilIdle()
+
+        assertTrue(vm.state.value.plans.isEmpty())
+        assertEquals(1, vm.state.value.items.size)
+        assertNull(vm.state.value.error)
+    }
+
+    @Test
+    fun `hacer mi version desde la publicacion copia una vez y abre la copia`() = runTest(mainRule.dispatcher) {
+        val vm = feedViewModel()
+        vm.copy("pl1")
+        vm.copy("pl1")
+        assertEquals("pl1", vm.state.value.copying)
+        advanceUntilIdle()
+
+        assertEquals("2026-11-21", plans.clonedTo)
+        assertEquals("plan2", vm.copied.first())
+        assertNull(vm.state.value.copying)
+    }
+
+    private fun planViewModel(join: Boolean = false) =
+        FriendPlanViewModel(plans, feed, NOW, SavedStateHandle(mapOf("id" to "pl1", "join" to join)))
+
+    @Test
+    fun `me apunto desde la publicacion abre la hoja al cargar y solo esa vez`() = runTest(mainRule.dispatcher) {
+        val vm = planViewModel(join = true)
+        advanceUntilIdle()
+        assertTrue(vm.state.value.confirmJoin)
+
+        vm.dismissJoin()
+        vm.load()
+        advanceUntilIdle()
+        assertFalse(vm.state.value.confirmJoin)
+    }
 
     @Test
     fun `me apunto confirma en la hoja y queda apuntado`() = runTest(mainRule.dispatcher) {

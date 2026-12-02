@@ -116,6 +116,7 @@ import com.wherever.mobile.feature.profile.ui.BadgesPreview
 import com.wherever.mobile.feature.profile.ui.EditProfilePreview
 import com.wherever.mobile.feature.profile.ui.ProfileEditorPreview
 import com.wherever.mobile.feature.profile.ui.ProfilePreview
+import com.wherever.mobile.feature.reservations.ui.ChangeTimeSheetPreview
 import com.wherever.mobile.feature.reviews.ui.MyReviewsConfirmPreview
 import com.wherever.mobile.feature.reviews.ui.MyReviewsPreview
 import com.wherever.mobile.feature.reviews.ui.PendingReviewsEmptyPreview
@@ -138,6 +139,9 @@ import com.wherever.mobile.feature.vaca.ui.VacaAllPaidPreview
 import com.wherever.mobile.feature.vaca.ui.VacaEmptyPreview
 import com.wherever.mobile.feature.vaca.ui.VacaOnePaidPreview
 import com.wherever.mobile.feature.vaca.ui.VacaPreview
+import java.util.TimeZone
+import org.junit.After
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -159,6 +163,15 @@ private const val LARGE_FONT = 1.3f
 class ScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
+
+    private val systemZone = TimeZone.getDefault()
+
+    // Las horas de los ejemplos vienen en UTC: se fija la zona con la que se grabaron (CI corre en UTC).
+    @Before
+    fun fixZone() = TimeZone.setDefault(TimeZone.getTimeZone("America/Mexico_City"))
+
+    @After
+    fun restoreZone() = TimeZone.setDefault(systemZone)
 
     private val screens: List<Pair<String, @Composable () -> Unit>> = listOf(
         "01_bienvenida" to { WelcomePreview() },
@@ -285,6 +298,7 @@ class ScreenshotTest {
         "neg_datos" to { BusinessDataPreview() },
         "87_neg_galeria" to { GalleryPreview() },
         "88_neg_agregar_foto" to { AddPhotoSheetPreview() },
+        "38_cambiar_hora" to { ChangeTimeSheetPreview() },
         "57_neg_cobros" to { PaymentsPreview() },
         "89_neg_banco" to { BankAccountPreview() },
         "90_neg_fiscal" to { TaxDataPreview() }

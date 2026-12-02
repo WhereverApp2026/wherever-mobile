@@ -155,8 +155,8 @@ Pendiente del Sprint 1: `NuevaContrasena` y verificar correo por enlace (D11), S
 | `Vaca · *` | nv-26 | Falta (API lista: backend nv-58) |
 | `45_AgregarGasto` | nv-26 | Falta (API lista: backend nv-58) |
 | `22_Reserva` | nv-27 | Pendiente de backend |
-| `35_Pasarela` | nv-27 | Pendiente de backend |
-| `36_PagoError` | nv-27 | Pendiente de backend |
+| `35_Pasarela` | nv-27, nv-68 | Implementada con la PaymentSheet de Stripe; falta el teléfono |
+| `36_PagoError` | nv-27, nv-68 | Implementada; falta el teléfono |
 | `23_Confirmacion` | nv-27 | Pendiente de backend |
 | `25_MisReservas` | nv-27 | Pendiente de backend |
 | `26_DetReserva` | nv-27 | Pendiente de backend |
@@ -293,7 +293,7 @@ Las dudas siguen abiertas hasta que diseño o backend las confirmen. Mientras ta
 - **D23 · Numeración de frames.** Varios números se repiten con pantallas sin relación (`13_Mapa`/`13_Reacciones`, `45_NegOper`/`45_GrupoChat`, `87_NegGaleria`/`87_PushBloqueo`, entre otros), y faltan 02, 09, 37 y 59-67. `Memoria.md` ya tenía pendiente esta numeración única. Hay 162 frames con variantes frente a las 115 pantallas que cita `Memoria.md`.
 - **D24 · Un solo botón naranja por pantalla.** Constitución §4. El botón + de la barra convive con otro naranja en `10_Inicio` (botón de IA) y `11_InicioAmigos` (Me apunto). Hay que aclarar si el + cuenta.
 - **D25 · Mapas y navegación.** `13_Mapa`, `14_MapaFull`, `15_Llegar` y `18_Navegando` dibujan navegación paso a paso dentro de la app. Falta proveedor de mapas y de rutas (pendiente en `Memoria.md`) y sus licencias. Alternativa más barata: abrir la app de mapas del teléfono.
-- **D26 · Pasarela de pago.** `35_Pasarela` captura la tarjeta en una pantalla propia, y `22_Reserva` dice "pasarela externa". Falta el proveedor. Capturar tarjeta en UI propia amplía el alcance PCI: propuesta, usar el SDK o la página del proveedor. Tampoco está clara la fórmula del anticipo ($74 con consumo de $420 y cupón de $50).
+- **D26 · Pasarela de pago.** Resuelta en nv-68 (2026-12-01): PaymentSheet de Stripe (excepción E-08), la app nunca captura la tarjeta. `35_Pasarela` captura la tarjeta en una pantalla propia, y `22_Reserva` dice "pasarela externa". Falta el proveedor. Capturar tarjeta en UI propia amplía el alcance PCI: propuesta, usar el SDK o la página del proveedor. Tampoco está clara la fórmula del anticipo ($74 con consumo de $420 y cupón de $50).
 - **D27 · Cuenta de negocio.** `42_NegCuenta` crea una cuenta nueva y `85_Ajustes` tiene "Tengo un negocio". La API crea solo rol consumidor y `POST /usuarios/yo/modo` exige rol comerciante. Falta saber si es otra cuenta o la misma con otro rol, y cómo se otorga.
 - **D28 · Tiempo real en chats.** Chats, votaciones y "En línea" necesitan WebSocket o sondeo. No está definido en la API, y el stack no incluye cliente propio más allá de OkHttp.
 - **D29 · Generación del plan con IA.** `Generando 1…4` dibuja cuatro pasos. Falta saber si son reales (requieren sondeo o eventos del backend) o una animación, y si "Cancelar" detiene el trabajo en el servidor. **Resuelta (2026-11-22):** la API no publica avance ni cancelación; los 4 pasos son animación y Cancelar descarta la respuesta (`specs/nv-23`).

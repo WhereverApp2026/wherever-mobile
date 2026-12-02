@@ -6,21 +6,26 @@ import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.ui.UiText
 import com.wherever.mobile.core.ui.toUiText
 import com.wherever.mobile.feature.feed.domain.FeedRepository
+import com.wherever.mobile.feature.feed.domain.FriendPlanPost
 import com.wherever.mobile.feature.feed.domain.Moment
 import com.wherever.mobile.feature.friends.domain.FriendSuggestion
 import com.wherever.mobile.feature.friends.domain.FriendsRepository
 import com.wherever.mobile.feature.friends.domain.FriendshipList
 import com.wherever.mobile.feature.friends.domain.Person
 import com.wherever.mobile.feature.places.domain.PlacesRepository
+import com.wherever.mobile.feature.plans.domain.PlansRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
+import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
@@ -41,9 +46,13 @@ data class FriendsFeedUiState(
     val error: UiText? = null,
     val suggestions: List<FriendSuggestion> = emptyList(),
     val sent: Set<String> = emptySet(),
-    val sending: Set<String> = emptySet()
+    val sending: Set<String> = emptySet(),
+    /** Planes de amistades (`GET /planes/amigos`), con el nombre de cada parada ya resuelto. */
+    val plans: List<FriendPlanPost> = emptyList(),
+    /** Plan que se está copiando con «Hacer mi versión». */
+    val copying: String? = null
 ) {
-    val empty: Boolean get() = !loading && error == null && items.isEmpty()
+    val empty: Boolean get() = !loading && error == null && items.isEmpty() && plans.isEmpty()
 }
 
 /**
@@ -55,10 +64,16 @@ class FriendsFeedViewModel @Inject constructor(
     private val feed: FeedRepository,
     private val friends: FriendsRepository,
     private val places: PlacesRepository,
+    private val plansRepository: PlansRepository,
     private val clock: Clock
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(FriendsFeedUiState())
     val state: StateFlow<FriendsFeedUiState> = mutableState.asStateFlow()
+
+    private val copiedChannel = Channel<String>(Channel.BUFFERED)
+
+    /** Id de la copia propia que dejó «Hacer mi versión», para abrirla. */
+    val copied = copiedChannel.receiveAsFlow()
 
     private var started = false
     private val people = mutableMapOf<String, Person>()
@@ -71,6 +86,15 @@ class FriendsFeedViewModel @Inject constructor(
         refresh()
     }
 
+    /**
+     * Al volver a Inicio (p. ej. de 29_PlanAmigo tras «Me apunto»): relee solo los planes para que la
+     * publicación pase a «Ya te apuntaste» y cuente a quien se sumó. Antes de mostrarse no hace nada.
+     */
+    fun onResume() {
+        if (!started || state.value.loading) return
+        viewModelScope.launch { loadPlans() }
+    }
+
     fun refresh() {
         mutableState.update { it.copy(loading = it.items.isEmpty(), error = null) }
         viewModelScope.launch {
@@ -78,7 +102,8 @@ class FriendsFeedViewModel @Inject constructor(
                 val page = async { feed.feed(null) }
                 val people = async { loadFriends() }
                 val suggestions = async { loadSuggestions() }
-                Pair(page.await(), listOf(people, suggestions).awaitAll())
+                val plans = async { loadPlans() }
+                Pair(page.await(), listOf(people, suggestions, plans).awaitAll())
             }
             when (page) {
                 is Result.Success -> {
@@ -125,6 +150,48 @@ class FriendsFeedViewModel @Inject constructor(
         }
     }
 
+    /**
+     * 11_InicioAmigos · «Hacer mi versión»: copia el plan para mañana (`POST /planes/{id}/clonar`, nv-84),
+     * como 29_PlanAmigo; la fecha se cambia en la copia.
+     */
+    fun copy(planId: String) {
+        if (state.value.copying != null) return
+        mutableState.update { it.copy(copying = planId) }
+        viewModelScope.launch {
+            when (val result = plansRepository.clone(planId, LocalDate.now(clock).plusDays(1).toString())) {
+                is Result.Success -> {
+                    mutableState.update { it.copy(copying = null) }
+                    copiedChannel.send(result.data.id)
+                }
+                is Result.Failure -> mutableState.update { it.copy(copying = null, error = result.error.toUiText()) }
+            }
+        }
+    }
+
+    /** Sin planes no se muestra la sección: su error no tapa el feed de momentos. */
+    private suspend fun loadPlans() {
+        val page = (feed.friendPlans() as? Result.Success)?.data ?: return
+        val stops = page.items.flatMap { it.stops }
+        resolvePlaces(stops.filter { it.placeName == null }.mapNotNull { it.placeId })
+        val plans = page.items.map { plan ->
+            val named = plan.stops.map { stop ->
+                stop.copy(placeName = stop.placeName ?: stop.placeId?.let(placeNames::get))
+            }
+            plan.copy(stops = named)
+        }
+        mutableState.update { it.copy(plans = plans) }
+    }
+
+    /** Nombre de cada lugar, una vez por lugar (el feed y `planes/amigos` pueden traerlo vacío). */
+    private suspend fun resolvePlaces(ids: List<String>) {
+        val missing = ids.distinct().filterNot { it in placeNames }
+        coroutineScope {
+            missing.map { id ->
+                async { (places.detail(id) as? Result.Success)?.data?.name?.let { placeNames[id] = it } }
+            }.awaitAll()
+        }
+    }
+
     private suspend fun loadFriends() {
         (friends.list(FriendshipList.FRIENDS) as? Result.Success)?.data?.items?.forEach {
             people[it.person.id] =
@@ -139,12 +206,7 @@ class FriendsFeedViewModel @Inject constructor(
     }
 
     private suspend fun enrich(moments: List<Moment>): List<FeedItem> {
-        val missing = moments.mapNotNull { it.placeId }.distinct().filterNot { it in placeNames }
-        coroutineScope {
-            missing.map { id ->
-                async { (places.detail(id) as? Result.Success)?.data?.name?.let { placeNames[id] = it } }
-            }.awaitAll()
-        }
+        resolvePlaces(moments.mapNotNull { it.placeId })
         val now = clock.instant()
         return moments.map { moment ->
             val person = people[moment.author.id]
@@ -164,6 +226,9 @@ data class FriendsFeedActions(
     val onMoment: (String) -> Unit,
     val onPlace: (String) -> Unit,
     val onPlan: (String) -> Unit,
+    /** 14_MeApunto desde la publicación: abre 29_PlanAmigo con la hoja abierta. */
+    val onJoinPlan: (String) -> Unit,
+    val onCopyPlan: (String) -> Unit,
     val onPerson: (String) -> Unit,
     val onAddFriends: () -> Unit,
     val onRequest: (Person) -> Unit,

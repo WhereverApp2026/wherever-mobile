@@ -22,7 +22,7 @@ class CheckinRepositoryImplTest {
     private val server = MockWebServer()
     private val logs = mutableListOf<String>()
     private lateinit var repository: CheckinRepositoryImpl
-    private val point = GeoPoint(19.432607, -99.133209)
+    private val point = GeoPoint(19.432607, -99.133209, accuracyM = 35)
 
     @Before
     fun setUp() {
@@ -40,7 +40,7 @@ class CheckinRepositoryImplTest {
         "dia":"2026-10-18","resena_id":null,"creado_en":"2026-10-18T23:02:00Z"}"""
 
     @Test
-    fun `por ubicacion manda lat, lng y plan`() = runTest {
+    fun `por ubicacion manda lat, lng, precision y plan`() = runTest {
         enqueue(201, ok)
 
         val checkin = (repository.checkIn("n3", "p1", point, null) as Result.Success).data
@@ -48,6 +48,7 @@ class CheckinRepositoryImplTest {
         val body = server.takeRequest(5, TimeUnit.SECONDS)!!.body!!.utf8()
         assertTrue(body.contains("\"metodo\":\"ubicacion\""))
         assertTrue(body.contains("\"lat\":19.432607"))
+        assertTrue(body.contains("\"precision_m\":35"))
         assertTrue(body.contains("\"plan_id\":\"p1\""))
         assertFalse(body.contains("codigo"))
         assertTrue(checkin.valid)
@@ -63,6 +64,7 @@ class CheckinRepositoryImplTest {
         assertTrue(body.contains("\"metodo\":\"qr_negocio\""))
         assertTrue(body.contains("\"codigo\":\"WH-ABC123\""))
         assertFalse(body.contains("lat"))
+        assertFalse(body.contains("precision_m"))
         assertFalse(body.contains("plan_id"))
     }
 

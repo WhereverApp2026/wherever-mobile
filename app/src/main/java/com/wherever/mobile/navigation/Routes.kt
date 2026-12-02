@@ -137,6 +137,10 @@ data class ReserveRoute(val placeId: String, val placeName: String = "")
 @Serializable
 data class ReservationRoute(val id: String)
 
+/** 35_Pasarela y 36_PagoError (nv-68). Solo el id: el `client_secret` nunca viaja en una ruta. */
+@Serializable
+data class PaymentRoute(val reservationId: String)
+
 @Serializable
 data object MyReservationsRoute
 
@@ -208,7 +212,7 @@ data class MomentRoute(val id: String)
 
 /** 29_PlanAmigo: plan público de un amigo, con Me apunto y Hacer mi versión (specs/nv-17). */
 @Serializable
-data class FriendPlanRoute(val id: String)
+data class FriendPlanRoute(val id: String, val join: Boolean = false)
 
 /** Alta del negocio: 43_NegRegistro a 47_NegListo (specs/nv-34). 42_NegCuenta se salta con sesión. */
 @Serializable

@@ -539,6 +539,50 @@
 - A recordar: QA C tiene el número ficticio +52 55 0000 0101 y `buscable_por_telefono` activo para esta prueba. QA Perm está en eliminación: no sirve para pruebas nuevas.
 - A evitar: escribir con `adb shell input text` de un jalón en el emulador recién arrancado: pierde letras. Escribir en partes y revisar con `uiautomator dump`.
 
+## Planes/IA: Generando 4/4 y check-in (2026-12-01, Diego)
+- Estado: Generando 4/4 probado en el emulador (GPS en Tula) → Planes/IA 19/22, 145/162 (89,5 %). 26_CheckinOk sigue abierto; 15_Llegar y 18_Navegando esperan D25.
+- Decisión: el check-in manda `precision_m` (D-30c); sin ella la API responde 422 «datos inválidos» a cualquier check-in por ubicación.
+- A recordar: con `ACCESS_COARSE_LOCATION` el punto llega movido con radio de ~2 km y la API pide ≤ 100 m (D-30g): por ubicación no pasa; probar 26_CheckinOk con el código del mostrador.
+- A evitar: diagnosticar un 422 solo con el mensaje de la pantalla; repetir el cuerpo contra staging muestra el `campo` que falla.
+
+## Specs nv-68 a nv-91 de las rutas sin usar (2026-12-02, Osmar)
+- Estado: 24 specs en borrador, sin ejecutar: 17 con frame en Figma (nv-68 a nv-84), 5 con diseño validado por Osmar (nv-85, nv-86, nv-88, nv-89 y nv-90), 1 mixta (nv-87) y nv-91 sin diseño. Índice en `docs/pendientes.md`.
+- Decisión: Osmar (jefe del proyecto) valida el diseño del alcance nuevo en el canvas «Wherever — Maqueta móvil» (pantallas 112 a 122); ya no espera a Jorge. Porqué: lo indicó Osmar el 2026-12-02.
+- Decisión: una spec por área (PR = 1 slice), numeradas desde nv-68 porque nv-66 es el PR #110 y nv-67 la tiene apartada Borre (check-in 409 y horas en UTC).
+- Decisión: lo que el diseño validado pide y la API no tiene queda fuera (tamaños y extras del menú, platillo del día, «Agregar a mi plan», cupo de eventos, «Responder», resumen semanal); no se pide al backend. Porqué: lo decidió Osmar el 2026-12-02. Lo que tiene equivalente en la API se adapta (quitar teléfono = `buscable_por_telefono`, fin del evento = inicio + 2 h). Cada spec lo lista en «Diferencias con el diseño».
+- A recordar: el 405 de `GET /usuarios/yo/privacidad` que salió en la comparación no está en la app (solo usa `PATCH`, que existe); nv-71 lo confirma en el teléfono antes de tocar código.
+- A evitar: contar una ruta sin usar como pantalla faltante; las de alcance nuevo no suben el avance de 162.
+- 26_CheckinOk (2026-12-01): hecho en el teléfono con el código del mostrador → Planes/IA 20/22, 146/162 (90,1 %). Para repetirlo: el dueño del negocio saca el contenido con `GET /negocios/{id}/qr`, se dibuja con ZXing `core` (ya en la caché de Gradle) y otra cuenta lo escanea; un check-in válido por día y negocio.
+
+## Inicio/Feed 15/15 (2026-12-01, Jorge)
+- Estado: `feat/nv-17-inicio-completo` con planes de amigos (`GET /planes/amigos`), 29_PlanAmigo, 14_MeApunto, `Historia · *` (corazón, responder con `momento_id`, Hacer mi versión) y 15_Crear. Probado en el Xiaomi contra staging (`docs/pruebas-telefono.md` #44). 151/162 = 93,2 % al fusionar.
+- Decisión: los planes de amigos salen de `GET /planes/amigos` y no del `plan_id` del momento. Porqué: staging ocultaba `plan_id` a quien no es autor (#34); ya lo manda, pero el endpoint de planes trae paradas, costo y `yo.apuntado` en una sola llamada.
+- Decisión: probar con una cuenta nueva (QA D, amiga de QA B) cuando falta la contraseña de QA A: la de `qa_accounts.json` dejó de servir (401) tras la rotación del 2026-12-01.
+- A evitar: dos botones lado a lado con `weight(1f)` en el visor o en tarjetas: en 1080 px «Hacer mi versión» se corta. Apilarlos a lo ancho.
+- A evitar: escribir credenciales con `adb input text` sin revisar qué campo tiene el foco: el teclado mueve el layout y la contraseña cae en el correo (y sale en el volcado). Pasar de campo con `KEYCODE_ENTER` (ImeAction.Next) y confirmar `focused`/`password` en `uiautomator dump`.
+- A recordar: en el Xiaomi, `INSTALL_FAILED_USER_RESTRICTED` = «Instalar vía USB» apagado en Opciones de desarrollador. La `.qa` de otro equipo tiene otra firma: desinstalarla antes. El init script `.qa` debe desactivar `processDebugGoogleServices` (sin cliente `.qa` en `google-services.json`).
+- A recordar: la historia se cierra sola a los pocos segundos; para tocar el corazón o el campo de respuesta, abrir y tocar por coordenadas enseguida (el foco del campo la pausa).
+
+## nv-68 pago del anticipo (2026-12-01)
+- Estado: 35_Pasarela y 36_PagoError en `PaymentRoute(reservationId)` con la PaymentSheet de Stripe; Reservar abre la pasarela si la reserva quedó apartada con anticipo; 26_DetReserva con «Pagar anticipo» y «Anticipo pagado». Compuertas locales verdes. **Sin prueba en teléfono** (`docs/pruebas-telefono.md` #46): falta la llave `pk_test_` en `local.properties` y un negocio QA de staging con cobros de Stripe Connect activos. No cuenta en `docs/avance.md`.
+- Decisión: Stripe `com.stripe:paymentsheet` 23.26.0 como excepción E-08 (MIT), pendiente de firma de Osmar. Porqué: la tarjeta la captura el SDK y la app queda en PCI SAQ A; `paymentsheet` en vez de `stripe-android` para no traer Financial Connections ni Identity. Se eligió una versión de tres semanas, no la 24.0.0 del día anterior.
+- Decisión: `STRIPE_PUBLISHABLE_KEY` de `local.properties` o `WHEREVER_STRIPE_PUBLISHABLE_KEY`; el build falla con cualquier valor que no sea `pk_test_…`, y vacía la pasarela dice que el pago no está disponible. Porqué: la CI compila sin llave y `pk_live` necesita su propia revisión.
+- Decisión: un `Idempotency-Key` nuevo por intento («Pagar» y «Reintentar»); tras cerrar la hoja con éxito, `GET /pagos/{id}/estado` cada 2 s hasta 10 veces y luego «Tu pago se está procesando». Un 409 se resuelve leyendo la reserva (`ya_pagada` vs. `estado_no_permite`), sin tocar `AppError` (spec D-68a…f).
+- A recordar: en el backend la reserva apartada es `bloqueada` y los estados del pago son `requiere_pago`, `procesando`, `aprobado`, `rechazado`, `reembolsado_parcial`, `reembolsado` (`internal/pagos/model.go`). `ReservaResponse` no trae el pago: «Anticipo pagado» se deduce del estado de la reserva.
+- A evitar: el `client_secret` en el estado de la pantalla, en una ruta o en un `toString()`: va solo en el evento que abre la hoja y `SourceSecurityTest` lista los archivos que lo leen.
+
+## 38_CambiarHora (2026-12-02, Jorge)
+- Estado: `feat/nv-27-cambiar-hora`: hoja con día, turnos reales sin la hora actual, política y «Confirmar cambio». Probada en el Xiaomi contra staging (#45) sin confirmar. 152/162 = 93,8 % al fusionar.
+- A recordar: en staging, Cafe Madero y Cafe Prueba QA piden anticipo: toda reserva nueva queda «Apartada» (`puede_cambiar: false`) hasta pagar. Sin la llave `pk_test_` de Stripe (la tiene Osmar, #114) no se puede probar cambio, `DetReserva · *` ni `NegCheckin · *` con anticipo.
+- A recordar: QA D (correo `@example.com` sin verificar) no puede reservar (403 → «Verifica tu correo»); para reservar usar QA B.
+- A evitar: confirmar cambios en W6N8PG de QA B: es la prueba de anticipo de otra persona.
+
+## Evaluación de seguridad 90 % (2026-12-02, Jorge)
+- Estado: `docs/evaluacion-profesor.md` actualizado: 22,5/25 = 90 % (pipeline 8/10, app 14,5/15), OWASP 9 Cumple y M7 Parcial, cobertura 82,43 %, MobSF 46/100 sobre el APK de depuración.
+- Hallazgo: la protección de `main` no está aplicada (`protected: false`, 0 rulesets): `.github/rulesets/main.json` solo es un archivo. Lo tiene que cargar la cuenta administradora `WhereverApp2026`. Por eso se pudo fusionar #115 con `gates` en rojo.
+- A evitar: dar un control por hecho porque su archivo existe en el repo; verificarlo con `gh api` contra GitHub.
+- A recordar: MobSF corre en su propio job `mast` (después de `gates`, advisory): dentro de `gates` el runner lo cancelaba y dejaba el job en rojo (#114, #117).
+
 ## Anticipo por persona en 55_NegHoras (2026-12-01, Borre)
 - Estado: nv-66 probado en el teléfono contra staging. $30 por persona en Horas y cupo → reserva de Borre para 2 con anticipo de $60 → check-in «Pago pendiente · Anticipo por cobrar $60» (`NegCheckin · Familia Ortega`) → 145/162 al fusionar. Las 3 variantes «Pagado» esperan el pago en la app (35_Pasarela).
 - Decisión: D-66a (el anticipo se edita en 55, fuera de Figma), D-66b (solo por persona, pasos de $10) y D-66c (la app en centavos; la API en pesos).

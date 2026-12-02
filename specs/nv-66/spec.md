@@ -61,7 +61,7 @@ Sin datos nuevos del usuario. El monto no se registra en logs.
 - Data: `BusinessCouponsRepositoryImplTest`: con anticipo manda `por_persona` en pesos; sin anticipo manda `fijo` 0; lee `por_persona` de `reservas_config`.
 - Capturas: `55_neg_horas_anticipo` (encendido).
 - Security y Arquitectura: sin cambios; `SourceSecurityTest` y `ArchitectureTest` verdes.
-- Prueba en teléfono (hecha 2026-12-01, `docs/pruebas-telefono.md` #44): con «Cafe Prueba QA», $30 guardado; reserva de Borre para 2 con anticipo de $60; el dueño ve «Pago pendiente · Anticipo por cobrar $60» (`NegCheckin · Familia Ortega`). «Anticipo cobrado» necesita el pago en la app (35_Pasarela), fuera de este slice.
+- Prueba en teléfono (hecha 2026-12-01, `docs/pruebas-telefono.md` #47): con «Cafe Prueba QA», $30 guardado; reserva de Borre para 2 con anticipo de $60; el dueño ve «Pago pendiente · Anticipo por cobrar $60» (`NegCheckin · Familia Ortega`). «Anticipo cobrado» necesita el pago en la app (35_Pasarela), fuera de este slice.
 
 ## 7. Plan de entrega
 

@@ -6,6 +6,8 @@ import com.wherever.mobile.core.security.SessionTokens
 import com.wherever.mobile.feature.reservations.data.ReservationsApi
 import com.wherever.mobile.feature.reservations.data.ReservationsRepositoryImpl
 import com.wherever.mobile.feature.reservations.domain.NewReservation
+import com.wherever.mobile.feature.reservations.domain.PaymentState
+import com.wherever.mobile.feature.reservations.domain.PaymentStatus
 import com.wherever.mobile.feature.reservations.domain.ReservationStatus
 import com.wherever.mobile.testing.ApiDoc
 import com.wherever.mobile.testing.FakeTokenStore
@@ -16,6 +18,7 @@ import kotlinx.coroutines.test.runTest
 import mockwebserver3.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -30,6 +33,7 @@ class ReservationsIntegrationTest {
 
     private val server = MockWebServer()
     private lateinit var repository: ReservationsRepositoryImpl
+    private lateinit var network: RealNetwork
 
     private val reservationJson =
         """{"id":"r1","codigo":"K7M2P9","negocio_id":"p1","fecha_hora":"2026-11-20T01:00:00Z","personas":2,""" +
@@ -42,7 +46,7 @@ class ReservationsIntegrationTest {
     @Before
     fun setUp() {
         server.start()
-        val network = RealNetwork(server, FakeTokenStore(SessionTokens("vigente", "r", "2026-11-19T15:00:00Z")))
+        network = RealNetwork(server, FakeTokenStore(SessionTokens("vigente", "r", "2026-11-19T15:00:00Z")))
         repository = ReservationsRepositoryImpl(network.retrofit.create(ReservationsApi::class.java))
     }
 
@@ -129,5 +133,56 @@ class ReservationsIntegrationTest {
         assertEquals("\"3\"", patch.headers["If-Match"])
         assertEquals("""{"fecha_hora":"2026-11-20T02:00:00Z"}""", patch.body?.utf8())
         assertEquals(4, changed.version)
+    }
+
+    @Test
+    fun `pagar el anticipo manda Idempotency-Key, cuerpo vacio y no registra el client_secret`() = runTest {
+        // wherever-backend `internal/pagos/dto.go` PagoResponse.
+        server.reply(
+            200,
+            """{"pago_id":"pg1","client_secret":"pi_3Qx_secret_prueba","monto_centavos":20000,"moneda":"mxn"}"""
+        )
+
+        val payment = (repository.startPayment("r1", "llave-pago-1") as Result.Success).data
+
+        val request = server.takeRequest()
+        assertEquals("POST", request.method)
+        assertEquals("/api/v1/reservas/r1/pago", request.url.encodedPath)
+        assertEquals("llave-pago-1", request.headers["Idempotency-Key"])
+        assertEquals("{}", request.body?.utf8())
+        assertEquals("pg1", payment.paymentId)
+        assertEquals("pi_3Qx_secret_prueba", payment.clientSecret)
+        assertEquals(20_000L, payment.amountCents)
+        assertEquals("mxn", payment.currency)
+        assertFalse(payment.toString().contains("secret"))
+        assertTrue(network.logs.isNotEmpty())
+        assertTrue(network.logs.none { it.contains("secret") })
+    }
+
+    @Test
+    fun `estado del pago con la reserva confirmada`() = runTest {
+        // wherever-backend `internal/pagos/dto.go` EstadoResponse.
+        server.reply(200, """{"estado":"aprobado","reserva_estado":"confirmada"}""")
+        server.reply(200, """{"estado":"procesando","reserva_estado":"bloqueada"}""")
+
+        val approved = (repository.paymentStatus("pg1") as Result.Success).data
+        val processing = (repository.paymentStatus("pg1") as Result.Success).data
+
+        assertEquals("/api/v1/pagos/pg1/estado", server.takeRequest().url.encodedPath)
+        assertEquals(PaymentStatus(PaymentState.APPROVED, ReservationStatus.CONFIRMED), approved)
+        assertEquals(PaymentStatus(PaymentState.PROCESSING, ReservationStatus.HELD), processing)
+    }
+
+    @Test
+    fun `apartado vencido 410, ya pagada 409 y pagos no disponibles 503`() = runTest {
+        // Códigos específicos de wherever-backend `internal/pagos`: decide el estado HTTP.
+        fun body(code: String) = """{"codigo":"$code","mensaje":"m","campos":[],"traza_id":"t"}"""
+        server.reply(410, body("apartado_vencido"))
+        server.reply(409, body("ya_pagada"))
+        server.reply(503, body("pagos_no_disponibles"))
+
+        assertTrue((repository.startPayment("r1", "k1") as Result.Failure).error is AppError.Gone)
+        assertTrue((repository.startPayment("r1", "k2") as Result.Failure).error is AppError.Conflict)
+        assertTrue((repository.startPayment("r1", "k3") as Result.Failure).error is AppError.Server)
     }
 }
