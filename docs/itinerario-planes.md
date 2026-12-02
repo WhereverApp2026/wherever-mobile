@@ -85,7 +85,7 @@ Va primero porque las fases 2 a 5 escriben sobre el mismo repositorio. Si otra r
 ### Fase 5 — El día del plan (`feat/nv-30-dia`)
 - [ ] Requiere la decisión D25, acordada con Jorge (`32_ExpMapa` usa la misma).
 - [ ] `26_CheckinOk` primero: no depende del mapa. `POST /checkins` con el QR del mostrador (ZXing) o la ubicación; 409 y 422 con su mensaje.
-- [ ] `13_Mapa`, `14_MapaFull`, `15_Llegar`, `18_Navegando` según D25.
+- [x] `13_Mapa`, `14_MapaFull` (osmdroid, D-30f), `15_Llegar` y `18_Navegando` (`GET /geo/ruta`, D-30k).
 - [ ] Security: sin histórico de ubicación en disco ni en logs.
 
 ## Decisiones que se toman en la Fase 0

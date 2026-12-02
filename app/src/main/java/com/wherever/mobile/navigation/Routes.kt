@@ -120,6 +120,14 @@ data class PlanRoute(val id: String)
 @Serializable
 data class PlanMapRoute(val id: String, val full: Boolean = false)
 
+/** 15_Llegar: ruta a la parada `stopId` del plan `id` (specs/nv-30, D-30k). PlanArriveViewModel lee ambos. */
+@Serializable
+data class PlanArriveRoute(val id: String, val stopId: String)
+
+/** 18_Navegando. PlanNavigateViewModel lee `id`, `stopId` y `mode` (`a_pie`, `auto`, `transporte_publico`). */
+@Serializable
+data class PlanNavigateRoute(val id: String, val stopId: String, val mode: String = "")
+
 @Serializable
 data object MyPlansRoute
 

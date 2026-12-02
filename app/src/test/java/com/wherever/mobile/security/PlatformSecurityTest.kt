@@ -106,12 +106,14 @@ class PlatformSecurityTest {
         // POST_NOTIFICATIONS: push de specs/nv-46, pedido en contexto; nv-47: ubicación solo aproximada (US-004).
         // ACCESS_NETWORK_STATE (normal, sin diálogo): detectar Sin conexión con ConnectivityManager (nv-16).
         // READ_CONTACTS: 07_EncuentraAmigos (nv-20), pedido en contexto solo al tocar «Mis contactos».
+        // ACCESS_FINE_LOCATION: solo al tocar «Iniciar ruta» para 18_Navegando (nv-30, D-30k).
         assertEquals(
             listOf(
                 "android.permission.INTERNET",
                 "android.permission.ACCESS_NETWORK_STATE",
                 "android.permission.POST_NOTIFICATIONS",
                 "android.permission.ACCESS_COARSE_LOCATION",
+                "android.permission.ACCESS_FINE_LOCATION",
                 "android.permission.READ_CONTACTS"
             ),
             permissions

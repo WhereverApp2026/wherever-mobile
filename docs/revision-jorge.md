@@ -1,3 +1,13 @@
+# Revisión — 2026-12-02: nv-30 15_Llegar y 18_Navegando (Diego)
+
+> Rama `feat/nv-30-rutas` (sale de `main`). Frames: `15_Llegar` (`120:3808`) y `18_Navegando` (`188:216`). Usa `GET /api/v1/geo/ruta` (backend PR #171). Revisor: Osmar.
+
+## Pendiente de ti
+- **D-30k** 15_Llegar y 18_Navegando con `GET /geo/ruta`: «Cómo llegar», «Ver pasos» e «Iniciar ruta» ya no abren la app de mapas del teléfono. Sin librería nueva: el proveedor (OpenRouteService) vive en el backend. La nota de E-04 en la constitución («rutas paso a paso en la app de mapas del teléfono») queda vieja: propongo cambiarla a «rutas paso a paso con `GET /geo/ruta`».
+- **D-30k permiso** `ACCESS_FINE_LOCATION` nuevo en el manifiesto, pedido solo al tocar «Iniciar ruta» (`docs/permissions-matrix.md`). Si se niega, se navega con la aproximada y se avisa.
+- **D-30g** queda resuelta en parte: quien navega con la precisa puede registrar su llegada por ubicación. Con solo la aproximada sigue el código del mostrador.
+- Staging responde `fuente: estimada` (falta la llave de ORS en el servidor): la app dibuja la línea punteada con «tiempo aproximado» y sin pasos. Los pasos reales se verán cuando el backend cargue la llave.
+
 # Revisión — 2026-11-30: Negocios probado en teléfono y arreglos nv-58 a nv-64 (Borre)
 
 > PR #84 (nv-58), #88 (nv-59), #99 (nv-60), #101 (nv-61), #102 (nv-62), #103 (nv-63) y #104 (nv-64). Probado en el Samsung SM-A315G contra staging con Prueba QA y Borre (`docs/pruebas-telefono.md` #38 a #42; las de nv-58, #36 y #37, están en #84).

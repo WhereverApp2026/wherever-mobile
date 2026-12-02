@@ -25,14 +25,28 @@ import com.wherever.mobile.feature.places.domain.ReviewPage
 import com.wherever.mobile.feature.places.domain.ReviewQuery
 import com.wherever.mobile.feature.places.domain.ReviewsRepository
 import com.wherever.mobile.feature.places.domain.Traffic
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
+import kotlinx.coroutines.flow.emptyFlow
 
 /** Coordenadas del centro de Guadalajara: datos de prueba, no de una persona. */
 val TEST_POINT = GeoPoint(20.6767, -103.3475)
 
-class FakeLocationProvider(var granted: Boolean = false, var point: GeoPoint? = TEST_POINT) : LocationProvider {
+class FakeLocationProvider(
+    var granted: Boolean = false,
+    var point: GeoPoint? = TEST_POINT,
+    var precise: Boolean = false
+) : LocationProvider {
+    /** Lo que emite `updates()` mientras se navega (18_Navegando). */
+    val positions = MutableSharedFlow<GeoPoint>()
+
     override fun hasPermission(): Boolean = granted
 
     override suspend fun current(): GeoPoint? = point.takeIf { granted }
+
+    override fun hasPrecisePermission(): Boolean = precise && granted
+
+    override fun updates(): Flow<GeoPoint> = if (granted) positions else emptyFlow()
 }
 
 class FakeLocationPermissionPreferences(

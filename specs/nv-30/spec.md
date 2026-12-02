@@ -2,7 +2,7 @@
 
 > Rector: `.specify/memory/constitution.md`. Plantilla: `.specify/templates/spec-template.md`. Arquitectura: `specs/nv-04/spec.md`. Mapa: `specs/nv-05/spec.md`.
 > Sección de la maqueta: 8 · El día del plan.
-> **Contrato conciliado el 2026-11-22** con `wherever-backend/docs/endpoints.md` (`origin/main`): check-in (backend nv-62) y paquete sin conexión (nv-68) existen; rutas y navegación no tienen endpoint (D25). Sin código. Fase 5 de `docs/itinerario-planes.md`.
+> **Contrato conciliado el 2026-11-22** con `wherever-backend/docs/endpoints.md` (`origin/main`): check-in (backend nv-62) y paquete sin conexión (nv-68) existen; rutas y navegación no tenían endpoint (D25); `GET /geo/ruta` llegó el 2026-12-02 (D-30k). Sin código. Fase 5 de `docs/itinerario-planes.md`.
 
 ## 1. Objetivo
 
@@ -15,7 +15,7 @@ Acompañar a la persona durante el plan: ruta, llegada y check-in.
 **HU propuesta.** Como usuario quiero llegar a cada parada sin salir de la app.
 
 - [x] Veo la ruta con tiempos y modo de transporte (traslados de `GET /planes/{id}`; 13_Mapa y 14_MapaFull, D-30f).
-- [ ] Veo instrucciones paso a paso (espera un proveedor de rutas, D-30f; mientras, la app de mapas del teléfono, D-30g).
+- [x] Veo instrucciones paso a paso (15_Llegar y 18_Navegando con `GET /geo/ruta`, D-30k).
 - [ ] Sin permiso de ubicación se ofrece la ruta sin posición.
 
 **HU propuesta.** Como usuario quiero que mi visita quede verificada.
@@ -100,6 +100,16 @@ Contrato vivo: `wherever-backend/docs/endpoints.md`.
 - **D-30i Totales.** "N min de traslados · X km" suma los traslados de la API; "h con paradas" va de la llegada a la primera parada al fin de la última (`llega` + `minutos`).
 - **D-30j Entrada.** 39_Plan gana «Ver mapa» bajo el resumen → `PlanMapRoute(id)` (13_Mapa); desde ahí «Ver todo el recorrido» → `PlanMapRoute(id, full = true)` (14_MapaFull).
 
+### Rutas paso a paso (2026-12-02, Diego, rama `feat/nv-30-rutas`)
+
+- **D-30k 15_Llegar y 18_Navegando con `GET /geo/ruta`** (backend PR #171; proveedor OpenRouteService del lado del servidor, la app no lleva llave ni librería nueva). Reemplaza D-30f (para 15 y 18), D-30g y D-30h: «Cómo llegar» (39_Plan y 13_Mapa) y «Ver pasos» (14_MapaFull) abren `PlanArriveRoute(id, stopId)`; «Iniciar ruta» abre `PlanNavigateRoute(id, stopId, mode)`. Ya no se abre la app de mapas del teléfono.
+  - 15 pide las tres pestañas (A pie, Coche, Bus) en paralelo desde la ubicación actual y empieza en la movilidad del plan (bici → a pie). Hora de llegada = reloj inyectado + `duracion_s`.
+  - `fuente: estimada` (sin llave de ORS o transporte público): línea recta punteada, sin pasos y el aviso «tiempo aproximado». No se inventan pasos (constitución §2.7).
+  - 18 sigue `LocationProvider.updates()`; proyecta la posición sobre el trazo para el paso siguiente, lo que falta y la llegada (≤ 30 m). A más de 50 m del trazo pide otra ruta, como mucho una cada 30 s (la API deja 60 por hora por persona). Al llegar, «Llegué: registrar mi llegada» abre `ArrivalRoute`.
+  - Ubicación precisa (`ACCESS_FINE_LOCATION`) solo al tocar «Iniciar ruta»; si se niega se navega con la aproximada y se avisa. Resuelve en parte D-30g del check-in: quien navega con la precisa puede registrar su llegada por ubicación.
+  - La posición no se guarda ni se registra; las coordenadas no salen en el log (`DirectionsRepositoryImplTest`).
+  - Pruebas: `NavigationProgressTest`, `DirectionsRepositoryImplTest`, `RouteViewModelsTest`, capturas `15_llegar*` y `18_navegando*`.
+
 ## 4. Modelo de datos
 
 Ruta en memoria; paradas desde `PlanStopEntity` (`nv-56`). El resultado del check-in se guarda en Room para leerlo sin red.
@@ -128,4 +138,4 @@ Slice propio: rama `feat/nv-30-dia` (Fase 5 de `docs/itinerario-planes.md`). `26
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** ✅ Aprobada (Jorge, 2026-11-06). Contrato conciliado el 2026-11-22 en borrador, pendiente de Osmar. Parcial el 2026-11-22 (Diego) en `feat/nv-30-checkin`: 26_CheckinOk, check-in y «Cómo llegar»; 13, 14, 15 y 18 esperan D25. 13_Mapa y 14_MapaFull el 2026-11-26 (Borre, `feat/nv-30-mapas`, D-30f a D-30j); 15 y 18 esperan un proveedor de rutas.
+**Estado:** ✅ Aprobada (Jorge, 2026-11-06). Contrato conciliado el 2026-11-22 en borrador, pendiente de Osmar. Parcial el 2026-11-22 (Diego) en `feat/nv-30-checkin`: 26_CheckinOk, check-in y «Cómo llegar»; 13, 14, 15 y 18 esperan D25. 13_Mapa y 14_MapaFull el 2026-11-26 (Borre, `feat/nv-30-mapas`, D-30f a D-30j). 15_Llegar y 18_Navegando el 2026-12-02 (Diego, `feat/nv-30-rutas`, D-30k) con `GET /geo/ruta`.

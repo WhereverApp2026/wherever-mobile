@@ -1,8 +1,11 @@
 package com.wherever.mobile.feature.plans.data.di
 
+import com.wherever.mobile.feature.plans.data.DirectionsApi
+import com.wherever.mobile.feature.plans.data.DirectionsRepositoryImpl
 import com.wherever.mobile.feature.plans.data.PlanAssistantRepositoryImpl
 import com.wherever.mobile.feature.plans.data.PlansApi
 import com.wherever.mobile.feature.plans.data.PlansRepositoryImpl
+import com.wherever.mobile.feature.plans.domain.DirectionsRepository
 import com.wherever.mobile.feature.plans.domain.PlanAssistantRepository
 import com.wherever.mobile.feature.plans.domain.PlansRepository
 import dagger.Binds
@@ -19,6 +22,9 @@ abstract class PlansModule {
     @Binds
     abstract fun bindAssistant(impl: PlanAssistantRepositoryImpl): PlanAssistantRepository
 
+    @Binds
+    abstract fun bindDirections(impl: DirectionsRepositoryImpl): DirectionsRepository
+
     /** Singleton: comparte el caché de nombres de lugares entre pantallas. */
     @Binds
     @Singleton
@@ -27,5 +33,8 @@ abstract class PlansModule {
     companion object {
         @Provides
         fun provideApi(retrofit: Retrofit): PlansApi = retrofit.create(PlansApi::class.java)
+
+        @Provides
+        fun provideDirectionsApi(retrofit: Retrofit): DirectionsApi = retrofit.create(DirectionsApi::class.java)
     }
 }
