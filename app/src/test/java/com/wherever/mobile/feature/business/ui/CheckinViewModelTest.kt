@@ -90,6 +90,24 @@ class CheckinViewModelTest {
         assertFalse(viewModel.state.value.arrived)
     }
 
+    /** nv-67: `escanear` responde sin `cliente`; tras confirmar no se pierde el nombre (visto en el teléfono). */
+    @Test
+    fun `al confirmar se conserva el nombre del cliente`() = runTest {
+        repository.reservationsResult = Result.Success(listOf(sampleBusinessReservation()))
+        repository.checkInResult = Result.Success(
+            sampleBusinessReservation(status = ReservationStatus.CONFIRMED).copy(client = "")
+        )
+        viewModel.start("n1", "WH-4821")
+        advanceUntilIdle()
+
+        viewModel.confirm()
+        advanceUntilIdle()
+
+        val reservation = viewModel.state.value.reservation
+        assertEquals("Mariana G.", reservation?.client)
+        assertEquals(ReservationStatus.ARRIVED, reservation?.status)
+    }
+
     /** nv-67 (D-67a): la API solo deja confirmar reservas `confirmada`; con el anticipo sin pagar se avisa. */
     @Test
     fun `con el anticipo sin pagar no se confirma y se dice por que`() = runTest {

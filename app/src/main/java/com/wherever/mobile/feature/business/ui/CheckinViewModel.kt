@@ -121,7 +121,11 @@ class CheckinViewModel @Inject constructor(private val repository: BusinessHomeR
                     it.copy(
                         confirming = false,
                         arrived = true,
-                        reservation = result.data.copy(status = ReservationStatus.ARRIVED),
+                        // `escanear` responde la reserva sin `cliente`: se conserva el nombre ya mostrado (nv-67).
+                        reservation = result.data.copy(
+                            status = ReservationStatus.ARRIVED,
+                            client = result.data.client.ifBlank { it.reservation?.client.orEmpty() }
+                        ),
                         notFound = false,
                         message = UiText.Res(R.string.business_checkin_done)
                     )

@@ -23,6 +23,7 @@ Que el dueño entienda por qué no puede confirmar la llegada de una reserva con
 - [ ] Con una reserva `bloqueada`, se ve el aviso «El anticipo aún no está pagado. La reserva se confirma cuando tu cliente pague.» y el botón queda desactivado.
 - [ ] Con una reserva `pendiente`, el aviso dice que primero hay que confirmarla en Reservas; con `expirada` o `cancelada`, que ya no está vigente.
 - [ ] Si la API responde 409 de todos modos, se vuelve a leer la reserva y el aviso sale de su estado; «Este código ya se usó» solo con `asistio` o si no se encuentra la reserva.
+- [ ] Al confirmar la llegada se conserva el nombre del cliente: `escanear` responde la reserva sin `cliente` (visto en el teléfono el 2026-12-02).
 - [ ] 55_NegHoras muestra cada turno como `HH:mm` en la hora de la Ciudad de México (D-67b); si `hora` no es un instante válido, se muestra como llega.
 
 ### Decisiones
