@@ -114,6 +114,7 @@ Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código 
 - ✅ Probados en el teléfono contra staging: #36 (restablecer, 2026-12-02, Borre) y #37 (verificar, 2026-11-30).
 
 ### 7. Técnico (no suma frames)
+- P2 · Actualizar `docs/evaluacion-profesor.md`: su tabla «Respuestas» es la línea base del 2026-11-20 (66 %, 91 endpoints, sin MCP). Cifras medidas el 2026-12-02 sobre `main` `0eed495` (CI `46919765712`): seguridad 22,5/25 = 90 % (`main` sin protección de rama, control 8 en 0); Mobile Top 10 9 cumplen y M7 parcial; 191 endpoints en 27 interfaces + S3; 955 pruebas JVM (~604 unitarias, 54 de seguridad en 16 clases, 278 de integración con MockWebServer, 15 de arquitectura, 4 de capturas con 394 PNG) y 80 instrumentadas en 33 clases; cobertura 82,5 %; 5 subagentes y 27 skills; MCP Figma (`.mcp.json`); 6 funciones de IA generativa (plan, otra idea, título de cupón, descripción del negocio, respuesta a reseña, consejo del día); push en 5 flujos; métodos de repositorio sin prueba de integración según Kover (alta del negocio, consejo, cobro, contactar, desbloquear, eventos, planes de amigos, contactos, categorías, recientes, menú, favoritos, editar perfil, agregar/cambiar parada, clonar y borrar plan, entre otros).
 - Subir a SDK 37 + AGP 9.1 para poder integrar AGP 9.5.2 (#65), coil 3.6.3 (#63) y los PR #8–#12.
 - Arreglar las 16 pruebas JVM que fallan por MockK (ByteBuddy no se adjunta a la JVM local).
 

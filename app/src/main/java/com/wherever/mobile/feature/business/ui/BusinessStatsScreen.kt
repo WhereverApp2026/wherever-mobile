@@ -210,7 +210,7 @@ private fun StatsBody(stats: BusinessStats, range: StatsRange) {
 }
 
 @Composable
-private fun StatTile(value: String, @StringRes label: Int, color: Color, modifier: Modifier) {
+internal fun StatTile(value: String, @StringRes label: Int, color: Color, modifier: Modifier) {
     SurfaceCard(modifier = modifier) {
         Column(modifier = Modifier.padding(horizontal = Spacing.L, vertical = Spacing.S)) {
             Text(

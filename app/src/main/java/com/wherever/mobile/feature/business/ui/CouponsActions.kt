@@ -9,5 +9,10 @@ internal data class CouponsActions(
     val onToggle: (Coupon) -> Unit = {},
     val onRetry: () -> Unit = {},
     val onCreate: () -> Unit = {},
-    val onMessageShown: () -> Unit = {}
+    val onMessageShown: () -> Unit = {},
+    val onOpen: (Coupon) -> Unit = {},
+    val onCloseDetail: () -> Unit = {},
+    val onAskDelete: () -> Unit = {},
+    val onCancelDelete: () -> Unit = {},
+    val onDelete: () -> Unit = {}
 )

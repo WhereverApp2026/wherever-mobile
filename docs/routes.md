@@ -106,6 +106,18 @@ Copiados de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-01).
 
 Uso en la app: un `Idempotency-Key` nuevo por intento («Pagar» y «Reintentar»); el estado se consulta cada 2 s, hasta 10 veces, después de cerrar la hoja con éxito. `estado` ∈ `requiere_pago`, `procesando`, `aprobado`, `rechazado`, `reembolsado_parcial`, `reembolsado` (`internal/pagos/model.go`); la reserva apartada es `bloqueada`.
 
+## Contratos del canje y las estadísticas de cupones (nv-72)
+
+Copiados de `docs/endpoints.md` de wherever-backend (`origin/main` `9348a67`, 2026-12-02). Si cambian allá, se actualizan aquí y en `specs/nv-72`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| POST | `/api/v1/negocios/{id}/cupones/validar` con `{codigo}` (6 símbolos de `23456789ABCDEFGHJKLMNPQRSTUVWXYZ`, vive 5 min) → 200 `{valido: true, cupon, repetido?}` o 409 `{valido: false, motivo}` (`ya_usado`, `vencido`, `otro_negocio`, `fuera_de_horario`, `agotado`, `no_existe`); **canjea en el acto**; el mismo código en 5 min = el mismo verde con `repetido: true` sin contar | JWT dueño del negocio | 60 cada 10 min | 200/401/403/409/429 | nv-61 (J6) |
+| GET | `/api/v1/negocios/{id}/cupones/{cid}/estadisticas` (`?desde=&hasta=` opcionales, 30 días por omisión) → `{cupon_id, dias[{dia, vistas, guardados, canjes}], totales}` | JWT dueño del negocio | global | 200/401/403/404/422 | nv-61 (J6, US-097) |
+| DELETE | `/api/v1/negocios/{id}/cupones/{cid}` con `If-Match` → 204; con canjes = 409 `con_canjes` (se pausa en su lugar); versión vieja = 409 | JWT dueño del negocio | global | 204/400/401/403/404/409 | nv-61 (J6) |
+
+Uso en la app: `validar` solo se llama con «Canjear como cupón» en 50_NegCheckin, cuando el código ya se buscó y no es de una reserva de hoy (D-72a): nunca para «probar» un código. El código no se guarda ni se registra.
+
 ## Contrato de reservar todo un plan (nv-69)
 
 Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-02). Si cambia allá, se actualiza aquí y en `specs/nv-69`.

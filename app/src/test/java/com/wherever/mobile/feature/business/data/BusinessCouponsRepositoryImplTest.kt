@@ -4,8 +4,10 @@ import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.network.RedactedLoggingInterceptor
 import com.wherever.mobile.feature.business.domain.CapacityConfig
+import com.wherever.mobile.feature.business.domain.CouponRedemption
 import com.wherever.mobile.feature.business.domain.CouponType
 import com.wherever.mobile.feature.business.domain.NewCoupon
+import com.wherever.mobile.feature.business.domain.RedemptionRejection
 import com.wherever.mobile.testing.sampleCoupon
 import com.wherever.mobile.testing.testRetrofit
 import java.time.LocalDate
@@ -228,6 +230,73 @@ class BusinessCouponsRepositoryImplTest {
 
         assertEquals(listOf("18:00", "13:00"), slots.map { it.hour })
         assertEquals(10, slots.first().free)
+    }
+
+    /** nv-72: verde (200), repetido y rojo (409 con `motivo`, no el error estándar). El código no sale en el log. */
+    @Test
+    fun `canjear manda el codigo en mayusculas y lee verde, repetido y rojo`() = runTest {
+        enqueue(200, """{"valido":true,"cupon":$couponJson}""")
+        enqueue(200, """{"valido":true,"repetido":true}""")
+        enqueue(409, """{"valido":false,"motivo":"fuera_de_horario"}""")
+
+        val ok = (repository.redeem("n1", " 7kq2mx ") as Result.Success).data
+        val again = (repository.redeem("n1", "7KQ2MX") as Result.Success).data
+        val red = (repository.redeem("n1", "7KQ2MX") as Result.Success).data
+
+        val request = server.takeRequest(5, TimeUnit.SECONDS)!!
+        assertEquals("/negocios/n1/cupones/validar", request.url.encodedPath)
+        assertEquals("""{"codigo":"7KQ2MX"}""", request.body!!.utf8())
+        assertEquals("Café secreto", (ok as CouponRedemption.Accepted).coupon?.title)
+        assertTrue((again as CouponRedemption.Accepted).repeated)
+        assertEquals(RedemptionRejection.OUT_OF_HOURS, (red as CouponRedemption.Rejected).reason)
+        logs.forEach { assertFalse(it, it.contains("7KQ2MX")) }
+    }
+
+    @Test
+    fun `un 409 sin motivo y un 403 son errores`() = runTest {
+        enqueue(409, """{"codigo":"conflicto","mensaje":"x","campos":[],"traza_id":"t"}""")
+        enqueue(403, """{"codigo":"sin_permiso","mensaje":"x","campos":[],"traza_id":"t"}""")
+
+        val conflict = repository.redeem("n1", "7KQ2MX")
+        val forbidden = repository.redeem("n1", "7KQ2MX")
+
+        // `{codigo, mensaje}` se lee como rojo sin motivo conocido; el 403 sigue siendo error.
+        assertEquals(
+            RedemptionRejection.OTHER,
+            ((conflict as Result.Success).data as CouponRedemption.Rejected).reason
+        )
+        assertTrue((forbidden as Result.Failure).error is AppError.Forbidden)
+    }
+
+    @Test
+    fun `estadisticas lee los dias y los totales`() = runTest {
+        enqueue(
+            200,
+            """{"cupon_id":"c9","dias":[{"dia":"2026-12-01","vistas":12,"guardados":3,"canjes":2},
+            {"dia":"mal","vistas":1}],"totales":{"dia":"","vistas":12,"guardados":3,"canjes":2}}"""
+        )
+
+        val stats = (repository.stats("n1", "c9") as Result.Success).data
+
+        assertEquals("/negocios/n1/cupones/c9/estadisticas", server.takeRequest(5, TimeUnit.SECONDS)!!.url.encodedPath)
+        assertEquals(listOf(LocalDate.of(2026, 12, 1)), stats.days.map { it.day })
+        assertEquals(2, stats.redemptions)
+    }
+
+    @Test
+    fun `borrar usa DELETE con If-Match y 409 con canjes es conflicto`() = runTest {
+        server.enqueue(MockResponse.Builder().code(204).build())
+        enqueue(409, """{"codigo":"conflicto","mensaje":"con_canjes: ya tiene canjes","campos":[],"traza_id":"t"}""")
+
+        val deleted = repository.delete("n1", sampleCoupon("c9", version = 4))
+        val refused = repository.delete("n1", sampleCoupon("c9", version = 4))
+
+        val request = server.takeRequest(5, TimeUnit.SECONDS)!!
+        assertEquals("DELETE", request.method)
+        assertEquals("/negocios/n1/cupones/c9", request.url.encodedPath)
+        assertEquals("\"4\"", request.headers["If-Match"])
+        assertTrue(deleted is Result.Success)
+        assertTrue((refused as Result.Failure).error is AppError.Conflict)
     }
 
     @Test

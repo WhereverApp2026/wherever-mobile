@@ -1,6 +1,7 @@
 package com.wherever.mobile.feature.business.ui
 
 import android.content.res.Configuration
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -59,7 +60,12 @@ fun CouponsRoute(businessId: String, onCreate: () -> Unit, viewModel: CouponsVie
             onToggle = viewModel::toggle,
             onRetry = viewModel::load,
             onCreate = onCreate,
-            onMessageShown = viewModel::messageShown
+            onMessageShown = viewModel::messageShown,
+            onOpen = viewModel::open,
+            onCloseDetail = viewModel::closeDetail,
+            onAskDelete = viewModel::askDelete,
+            onCancelDelete = viewModel::cancelDelete,
+            onDelete = viewModel::delete
         )
     )
 }
@@ -125,6 +131,7 @@ internal fun CouponsContent(state: CouponsUiState, actions: CouponsActions) {
             else -> state.visible.forEachIndexed { index, coupon -> CouponRow(coupon, index, state, actions) }
         }
     }
+    CouponStatsSheet(state, actions)
 }
 
 @Composable
@@ -137,7 +144,8 @@ private fun CouponRow(coupon: Coupon, index: Int, state: CouponsUiState, actions
         coupon.conditions ?: coupon.validUntil?.take(DATE_CHARS)?.let {
             stringResource(R.string.coupons_until, it)
         },
-        modifier = Modifier.testTag("coupon_${coupon.id}"),
+        // nv-72 (D-72b): tocar el cupón abre sus estadísticas y «Borrar cupón».
+        modifier = Modifier.clickable { actions.onOpen(coupon) }.testTag("coupon_${coupon.id}"),
         footer = {
             Text(
                 pluralStringResource(R.plurals.coupons_used, coupon.uses, coupon.uses),
