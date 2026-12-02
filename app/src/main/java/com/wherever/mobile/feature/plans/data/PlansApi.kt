@@ -1,6 +1,7 @@
 package com.wherever.mobile.feature.plans.data
 
 import com.wherever.mobile.feature.places.data.PlaceCardDto
+import com.wherever.mobile.feature.reservations.data.ReservationDto
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import retrofit2.http.Body
@@ -13,7 +14,7 @@ import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
 
-// Contratos de wherever-backend docs/endpoints.md (nv-30 a nv-33, nv-38, nv-68).
+// Contratos de wherever-backend docs/endpoints.md (nv-30 a nv-33, nv-38, nv-68, nv-89).
 
 @Serializable
 data class StopDto(
@@ -49,7 +50,9 @@ data class PlanDto(
     @SerialName("costo_por_persona") val costPerPerson: Int = 0,
     @SerialName("origen") val origin: String? = null,
     @SerialName("visibilidad") val visibility: String? = null,
-    @SerialName("version") val version: Int = 0
+    @SerialName("version") val version: Int = 0,
+    /** Solo lo reciben los integrantes del grupo (`ver` o `editar`); el dueño no lo lleva. */
+    @SerialName("mi_permiso") val myPermission: String? = null
 )
 
 @Serializable
@@ -150,6 +153,26 @@ data class AlternativesDto(@SerialName("items") val items: List<AlternativeDto> 
 @Serializable
 data class ShareDto(@SerialName("enlace") val link: String = "", @SerialName("vence_en") val expiresAt: String = "")
 
+/** Cuerpo de `POST /planes/{id}/reservas`: sin `personas`, la API usa las del plan. */
+@Serializable
+data class BookPlanDto(@SerialName("personas") val people: Int? = null, @SerialName("nota") val note: String? = null)
+
+@Serializable
+data class StopBookingDto(
+    @SerialName("parada_id") val stopId: String,
+    @SerialName("negocio_id") val placeId: String = "",
+    @SerialName("estado") val status: String,
+    @SerialName("reserva") val reservation: ReservationDto? = null,
+    @SerialName("motivo") val reason: String? = null
+)
+
+@Serializable
+data class PlanBookingDto(
+    @SerialName("resultados") val results: List<StopBookingDto> = emptyList(),
+    @SerialName("anticipo_total") val depositTotalCents: Long = 0,
+    @SerialName("requieren_pago") val toPay: Int = 0
+)
+
 @Suppress("TooManyFunctions")
 interface PlansApi {
     @POST("planes/generar")
@@ -217,4 +240,12 @@ interface PlansApi {
 
     @POST("planes/{id}/compartir")
     suspend fun share(@Path("id") id: String): ShareDto
+
+    /** Reservar todo el plan (nv-69): éxito parcial, un resultado por parada. */
+    @POST("planes/{id}/reservas")
+    suspend fun bookAll(
+        @Path("id") id: String,
+        @Header("Idempotency-Key") key: String,
+        @Body body: BookPlanDto
+    ): PlanBookingDto
 }

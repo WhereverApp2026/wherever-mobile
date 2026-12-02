@@ -39,7 +39,7 @@ import org.osmdroid.views.overlay.Polyline
 private const val SINGLE_ZOOM = 16.0
 private const val BOX_MARGIN = 1.5f
 private const val LABEL_SCALE = 0.5f
-private const val ROUTE_WIDTH_SCALE = 2f
+internal const val ROUTE_WIDTH_SCALE = 2f
 
 /** Naranja, verde y azul se repiten cada tres paradas. */
 private const val STOP_COLORS = 3
@@ -125,7 +125,7 @@ private fun fit(view: MapView, points: List<OsmPoint>) {
 }
 
 /** Círculo del color de la parada con su número, del tamaño de `Sizes.StepBadge`. */
-private fun numberPin(context: Context, density: Density, number: Int): BitmapDrawable {
+internal fun numberPin(context: Context, density: Density, number: Int): BitmapDrawable {
     val size = with(density) { Sizes.StepBadge.roundToPx() }
     val ring = with(density) { Strokes.Thin.toPx() } * ROUTE_WIDTH_SCALE
     val bitmap = createBitmap(size, size)
@@ -145,7 +145,7 @@ private fun numberPin(context: Context, density: Density, number: Int): BitmapDr
     return bitmap.toDrawable(context.resources)
 }
 
-private fun newRouteMap(context: Context): MapView {
+internal fun newRouteMap(context: Context): MapView {
     Configuration.getInstance().apply {
         // Política de teselas de OSM: agente de usuario propio y caché en el almacenamiento privado.
         userAgentValue = context.packageName

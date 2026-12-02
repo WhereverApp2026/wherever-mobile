@@ -727,6 +727,7 @@
     <string name="groups_chat_send">Enviar mensaje</string>
     <string name="groups_chat_plan_line">%1$s · %2$s · $%3$d por persona</string>
     <string name="groups_chat_see_plan">Ver plan</string>
+    <string name="groups_chat_book">Reservar</string>
     <string name="groups_chat_deleted">Mensaje eliminado</string>
     <string name="groups_chat_sending">Enviando…</string>
     <string name="groups_chat_failed">No se envió</string>
@@ -1268,7 +1269,33 @@
     <!-- Llegada, check-in y 26_CheckinOk (specs/nv-30) -->
     <string name="plan_directions">Cómo llegar</string>
     <string name="plan_arrived">Ya llegué</string>
-    <string name="plan_no_maps">No encontramos una app de mapas en tu teléfono.</string>
+    <!-- 15_Llegar y 18_Navegando (specs/nv-30, D-30k): ruta de GET /geo/ruta. -->
+    <string name="route_mode_walk">A pie</string>
+    <string name="route_mode_car">Coche</string>
+    <string name="route_mode_transit">Bus</string>
+    <string name="route_mode_tab">%1$s %2$s</string>
+    <string name="route_minutes">%1$d min</string>
+    <string name="route_hours_minutes">%1$d h %2$d min</string>
+    <string name="route_meters">%1$d m</string>
+    <string name="route_km">%1$s km</string>
+    <string name="route_arrive_at">Llegas a las %1$s</string>
+    <string name="route_arrive_step">Llegas a %1$s</string>
+    <string name="route_estimated">Tiempo aproximado: para este modo no tenemos indicaciones calle por calle.</string>
+    <string name="route_start">Iniciar ruta</string>
+    <string name="route_need_location">Para trazar la ruta usamos tu ubicación aproximada, solo mientras la ves. No la guardamos.</string>
+    <string name="route_use_location">Usar mi ubicación</string>
+    <string name="route_no_location">No pudimos obtener tu ubicación. Revisa que esté activada e intenta de nuevo.</string>
+    <string name="route_head_to">Dirígete a %1$s</string>
+    <string name="route_then">Luego</string>
+    <string name="route_recenter">Recentrar</string>
+    <string name="route_overview">Ver toda la ruta</string>
+    <string name="route_exit">Salir de la navegación</string>
+    <string name="route_arrived_check">Llegué: registrar mi llegada</string>
+    <string name="route_arrived">Llegaste a %1$s</string>
+    <string name="route_here">Ya llegaste</string>
+    <string name="route_remaining">%1$s · Llegas a %2$s · %3$s</string>
+    <string name="route_recalculating">Recalculando la ruta…</string>
+    <string name="route_imprecise">Con tu ubicación aproximada la navegación avanza poco a poco. Puedes activar la precisa en los ajustes de la app.</string>
     <string name="arrival_title">¿Ya llegaste a %1$s?</string>
     <string name="arrival_permission">Para confirmar tu llegada usamos tu ubicación aproximada, solo en este momento. No la guardamos.</string>
     <string name="arrival_use_location">Usar mi ubicación</string>
@@ -1655,6 +1682,38 @@
     <string name="direct_chat_invite_joined">%1$s se unió al plan</string>
     <string name="direct_chat_invite_you_joined">Ya estás en este plan</string>
     <string name="plan_invite_friends">Invitar amigos</string>
+    <!-- Reservar todo el plan (specs/nv-69) -->
+    <string name="plan_book">Reservar el plan</string>
+    <string name="plan_book_title">Reserva del plan</string>
+    <string name="plan_book_missing">Reservar lo que falta</string>
+    <string name="plan_book_sending">Reservando las paradas…</string>
+    <string name="plan_book_owner_only">Solo quien creó el plan puede reservarlo. Aquí verás tus reservas de este plan.</string>
+    <string name="plan_book_all_done">Listo: todas las paradas quedaron reservadas.</string>
+    <string name="plan_book_pay">Pagar anticipo · %1$s</string>
+    <string name="plan_book_view">Ver reserva</string>
+    <string name="plan_book_status_booked">Reservada</string>
+    <string name="plan_book_status_awaiting">Apartada: falta el anticipo</string>
+    <string name="plan_book_status_already">Ya estaba reservada</string>
+    <string name="plan_book_status_not_accepted">No acepta reservas</string>
+    <string name="plan_book_status_full">Sin cupo</string>
+    <string name="plan_book_status_out_of_hours">Fuera de horario</string>
+    <string name="plan_book_status_failed">No se pudo reservar</string>
+    <string name="plan_book_status_none">Sin reservar</string>
+    <plurals name="plan_book_intro">
+        <item quantity="one">Reservamos de una vez cada parada que acepta reservas, para %1$d persona.</item>
+        <item quantity="many">Reservamos de una vez cada parada que acepta reservas, para %1$d personas.</item>
+        <item quantity="other">Reservamos de una vez cada parada que acepta reservas, para %1$d personas.</item>
+    </plurals>
+    <plurals name="plan_book_count">
+        <item quantity="one">%1$d de %2$d parada reservada</item>
+        <item quantity="many">%1$d de %2$d paradas reservadas</item>
+        <item quantity="other">%1$d de %2$d paradas reservadas</item>
+    </plurals>
+    <plurals name="plan_book_deposits">
+        <item quantity="one">Anticipo por pagar: %1$s. Se paga aparte en cada parada.</item>
+        <item quantity="many">Anticipos por pagar: %1$s. Se pagan aparte en cada parada.</item>
+        <item quantity="other">Anticipos por pagar: %1$s. Se pagan aparte en cada parada.</item>
+    </plurals>
     <!-- Integridad del dispositivo (constitución §6) -->
     <string name="integrity_blocked_title">No podemos abrir Wherever en este teléfono</string>
     <string name="integrity_blocked_body">Para proteger tu cuenta, Wherever no funciona si detecta: %1$s. Usa un teléfono sin modificar o instala la app desde la tienda oficial.</string>
@@ -2016,5 +2075,6 @@
     <string name="plan_map_stat_between">entre paradas</string>
     <string name="plan_map_stat_with_stops">con paradas</string>
     <string name="plan_map_start">Iniciar ruta</string>
+    <string name="plan_map_steps">Ver pasos</string>
     <string name="plan_map_open">Ver mapa</string>
 </resources>

@@ -31,24 +31,3 @@ fun routeTotals(stops: List<PlanStop>, transfers: List<Transfer>): RouteTotals {
 }
 
 private fun parse(iso: String): Instant? = runCatching { Instant.parse(iso) }.getOrNull()
-
-/** `travelmode` de la URL de mapas según la movilidad del plan (D-30g). */
-fun Mobility.travelMode(): String = when (this) {
-    Mobility.WALK -> "walking"
-    Mobility.BIKE -> "bicycling"
-    Mobility.CAR -> "driving"
-    Mobility.TRANSIT -> "transit"
-}
-
-/** «Iniciar ruta»: todas las paradas en orden en la app de mapas del teléfono (D-30g). */
-fun routeUrl(points: List<RoutePoint>, mobility: Mobility): String? {
-    if (points.isEmpty()) return null
-    val coord = { p: RoutePoint -> "${p.lat},${p.lng}" }
-    val destination = coord(points.last())
-    val waypoints = points.dropLast(1).joinToString("|") { coord(it) }
-    return buildString {
-        append("https://www.google.com/maps/dir/?api=1&destination=").append(destination)
-        if (waypoints.isNotEmpty()) append("&waypoints=").append(waypoints)
-        append("&travelmode=").append(mobility.travelMode())
-    }
-}

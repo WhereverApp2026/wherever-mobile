@@ -3,6 +3,7 @@ package com.wherever.mobile.security
 import com.wherever.mobile.navigation.CheckEmailRoute
 import com.wherever.mobile.navigation.NewPasswordRoute
 import com.wherever.mobile.navigation.PaymentRoute
+import com.wherever.mobile.navigation.PlanBookingRoute
 import com.wherever.mobile.navigation.TastesRoute
 import java.io.File
 import java.lang.reflect.Modifier
@@ -152,5 +153,16 @@ class SourceSecurityTest {
         assertEquals(emptyList<String>(), offenders(Regex("""\.apps\.googleusercontent\.com"""), sources))
         val module = File("src/main/java/com/wherever/mobile/feature/auth/data/di/AuthModule.kt").readText()
         assertTrue(module.contains("GoogleSignInConfig(BuildConfig.GOOGLE_WEB_CLIENT_ID)"))
+    }
+
+    @Test
+    fun `reservar el plan manda una llave nueva por intento y su ruta no lleva datos de reservas`() {
+        // specs/nv-69 §5: `Idempotency-Key` nuevo en cada intento; la ruta solo lleva el plan.
+        val fields = PlanBookingRoute::class.java.declaredFields
+            .filterNot { it.isSynthetic || Modifier.isStatic(it.modifiers) }
+        assertEquals(listOf("id", "book"), fields.map { it.name })
+        val viewModel = File("src/main/java/com/wherever/mobile/feature/plans/ui/PlanBookingViewModel.kt").readText()
+        assertTrue(viewModel.contains("bookings.book(planId, UUID.randomUUID().toString())"))
+        assertTrue(!viewModel.contains("private var key") && !viewModel.contains("idempotencyKey ="))
     }
 }
