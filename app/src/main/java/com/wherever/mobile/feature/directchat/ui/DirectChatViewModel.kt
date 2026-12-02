@@ -42,10 +42,12 @@ data class DirectChatUiState(
     val draft: String = "",
     val error: UiText? = null,
     /** Ya no son amigos o la cuenta no está activa (404): la pantalla se cierra. */
-    val gone: Boolean = false
+    val gone: Boolean = false,
+    /** Escribir dio 404: la otra cuenta se borró; el historial se lee, pero ya no se envía (specs/nv-92 D-92e). */
+    val closed: Boolean = false
 ) {
     val canSend: Boolean
-        get() = draft.isNotBlank() && draft.trim().length <= MAX_MESSAGE_LENGTH && conversation != null
+        get() = draft.isNotBlank() && draft.trim().length <= MAX_MESSAGE_LENGTH && conversation != null && !closed
 
     val empty: Boolean
         get() = !loading && loadError == null && messages.isEmpty()
@@ -53,8 +55,12 @@ data class DirectChatUiState(
     val title: String
         get() = conversation?.otherName ?: personName
 
-    /** Mío si no lo escribió la otra persona (los pendientes aún no tienen autor). */
-    fun isMine(message: DirectMessage): Boolean = message.authorId == null || message.authorId != conversation?.otherId
+    /**
+     * Mío si no lo escribió la otra persona (los pendientes aún no tienen autor). Si la API ya no manda su id
+     * (cuenta borrada), se usa el de la ruta, que es el de la otra persona.
+     */
+    fun isMine(message: DirectMessage): Boolean =
+        message.authorId == null || message.authorId != (conversation?.otherId ?: personId)
 }
 
 /** ChatAmigo (specs/nv-25): chat 1 a 1 con un amigo, envío optimista y planes compartidos con su invitación. */
@@ -201,7 +207,7 @@ class DirectChatViewModel @Inject constructor(
     }
 
     fun retry(message: DirectMessage) {
-        if (message.status != MessageStatus.FAILED) return
+        if (message.status != MessageStatus.FAILED || state.value.closed) return
         replace(message.id) { it.copy(status = MessageStatus.PENDING) }
         deliver(message)
     }
@@ -216,7 +222,13 @@ class DirectChatViewModel @Inject constructor(
                 }
                 is Result.Failure -> {
                     replace(message.id) { it.copy(status = MessageStatus.FAILED) }
-                    mutableState.update { it.copy(error = sendError(result.error)) }
+                    mutableState.update {
+                        if (result.error is AppError.NotFound) {
+                            it.copy(closed = true, error = null)
+                        } else {
+                            it.copy(error = sendError(result.error))
+                        }
+                    }
                 }
             }
         }

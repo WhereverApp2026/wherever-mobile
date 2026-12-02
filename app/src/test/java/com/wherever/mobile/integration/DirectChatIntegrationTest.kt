@@ -103,4 +103,21 @@ class DirectChatIntegrationTest {
         val result = repository.open("u9")
         assertTrue((result as Result.Failure).error is AppError.NotFound)
     }
+
+    @Test
+    fun `otro sin id es la cuenta borrada y escribirle da 404`() = runTest {
+        server.reply(
+            200,
+            """{"id":"c1","otro":{"nombre":"Usuario de Wherever"},"ultimo_mensaje":null,"no_leidos":0,""" +
+                """"creada_en":"2026-11-24T18:00:00Z"}"""
+        )
+        server.reply(404, ApiDoc.error(404, "conversación no encontrada"))
+
+        val conversation = (repository.open("u2") as Result.Success).data
+        assertNull(conversation.otherId)
+        assertEquals("Usuario de Wherever", conversation.otherName)
+        assertNull(conversation.otherPhoto)
+        val sent = repository.send("c1", "hola", "cli-1")
+        assertTrue((sent as Result.Failure).error is AppError.NotFound)
+    }
 }

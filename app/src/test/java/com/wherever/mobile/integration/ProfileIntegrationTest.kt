@@ -14,6 +14,7 @@ import com.wherever.mobile.testing.FakeUserProfileDao
 import com.wherever.mobile.testing.RealNetwork
 import com.wherever.mobile.testing.reply
 import kotlinx.coroutines.test.runTest
+import mockwebserver3.MockResponse
 import mockwebserver3.MockWebServer
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -147,12 +148,14 @@ class ProfileIntegrationTest {
     }
 
     @Test
-    fun `eliminar 202 devuelve la fecha y cancelar 409 llega como conflicto`() = runTest {
-        server.reply(202, ApiDoc.response("DELETE /api/v1/usuarios/yo", 202))
-        server.reply(409, ApiDoc.error(409, "fuera de plazo"))
+    fun `eliminar 204 sin cuerpo es exito y 409 reservas_futuras llega como conflicto con su mensaje`() = runTest {
+        server.enqueue(MockResponse.Builder().code(204).build())
+        server.reply(409, ApiDoc.error(409, "reservas_futuras"))
 
-        assertEquals(Result.Success("2026-12-03T19:10:00Z"), repository.deleteAccount("ELIMINAR"))
-        assertTrue((repository.cancelDeletion() as Result.Failure).error is AppError.Conflict)
+        assertEquals(Result.Success(Unit), repository.deleteAccount("ELIMINAR"))
+        val error = (repository.deleteAccount("ELIMINAR") as Result.Failure).error
+        assertTrue(error is AppError.Conflict)
+        assertEquals("reservas_futuras", error.apiMessage)
     }
 
     @Test
