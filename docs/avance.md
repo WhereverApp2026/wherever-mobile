@@ -4,7 +4,7 @@
 > Una pantalla cuenta si tiene código, llama a la API real, maneja carga, error y vacío, tiene pruebas y se probó en el teléfono.
 > "Con datos locales" = UI completa con repositorio falso detrás de una interfaz porque falta el endpoint (`docs/revision-jorge.md`); se cuentan aparte y **no** suman al % real.
 
-## Corte actual (main, 2026-12-01, Generando 4/4)
+## Corte actual (main, 2026-12-01, 26_CheckinOk)
 
 «Hechas» = funcionan con la API real y se probaron en el teléfono contra staging. «En ramas sin integrar» = 0: las 22 de Negocios probadas el 2026-11-30 entraron a `main` con #88 y la integración #107 (#99, #101, #102, #103, #104, #84, #106 y #105); las demás ramas con avance están en `main` (salvo AGP 9.5.2 y coil 3.6.3, que no compilan con SDK 36).
 
@@ -15,16 +15,16 @@
 | Explorar/Mapa | nv-19, nv-21 (30, 31, 32), nv-22 | 9 | 0 | 0 | 9 | 100 % |
 | Detalle de lugar | nv-21 (33_Detalle y variantes), nv-27, nv-32 | 17 | 0 | 5 | 22 | 77 % |
 | Social | nv-20, nv-25, nv-31 | 40 | 0 | 0 | 40 | 100 % |
-| Planes/IA | nv-23, nv-24, nv-26, nv-28, nv-30 | 19 | 0 | 3 | 22 | 86 % |
+| Planes/IA | nv-23, nv-24, nv-26, nv-28, nv-30 | 20 | 0 | 2 | 22 | 91 % |
 | Perfil/Ajustes | nv-13, nv-14, nv-15, nv-33 | 8 | 0 | 0 | 8 | 100 % |
 | Notificaciones | nv-18 | 4 | 0 | 0 | 4 | 100 % |
 | Negocios/Sello | nv-34 a nv-38, 34_Sello | 23 | 0 | 4 | 27 | 85 % |
 | Otros | nv-16, nv-29 | 6 | 0 | 0 | 6 | 100 % |
-| **Total** | | **145** | **0** | **17** | **162** | **89,5 %** |
+| **Total** | | **146** | **0** | **16** | **162** | **90,1 %** |
 
 Cambio respecto al corte anterior (104): 25_MiCodigo (escanear), 42_Compartir, `ChatAmigo · *`, `GrupoChat · Familia Reséndiz`, `GrupoChat · Nosotros` y 47_PuntoMedio, probados contra staging el 2026-11-29 en el Samsung SM-A346M con QA A, QA B y QA C (`docs/pruebas-telefono.md` #1 y #31). En Social solo faltan `07_EncuentraAmigos` y su variante: buscar en contactos manda a staging los números reales de la agenda (#17).
 
-Planes/IA (110 → 114): 13_Mapa, 14_MapaFull, `Plan · *` (Paseo familiar) y `Vaca · todos pagaron` probados el 2026-11-29 (#32). Generando 4/4 probado el 2026-12-01 en el emulador con el GPS en Tula (#40). Faltan 15_Llegar y 18_Navegando (sin proveedor de rutas) y 26_CheckinOk: por ubicación no puede pasar con el permiso aproximado (Android da ~2 km y la API pide ≤ 100 m, D-30g); queda el código del mostrador.
+Planes/IA (110 → 114): 13_Mapa, 14_MapaFull, `Plan · *` (Paseo familiar) y `Vaca · todos pagaron` probados el 2026-11-29 (#32). Generando 4/4 probado el 2026-12-01 en el emulador con el GPS en Tula (#40). 26_CheckinOk probado el 2026-12-01 en el teléfono con el código del mostrador (#40); por ubicación no puede pasar con el permiso aproximado (Android da ~2 km y la API pide ≤ 100 m, D-30g). Faltan 15_Llegar y 18_Navegando (sin proveedor de rutas).
 
 Detalle de lugar (114 → 116): `Detalle · *` con reserva (ficha con Sello → Reservar → 22_Reserva) y 27_Cancelar, probados el 2026-11-29 (#33). No cuentan aún: 38_CambiarHora (cambia la hora contra staging, pero es un diálogo solo con horas: faltan día, política y «Confirmar cambio» del frame), `DetReserva · *` (staging no tiene reservas confirmadas por el negocio ni con anticipo pendiente) y 35_Pasarela/36_PagoError (sin Stripe).
 
@@ -60,6 +60,7 @@ Negocios/Sello (0 → 22 en ramas sin integrar, 2026-11-30): probadas en el Sams
 | 2026-11-30 | #88 y #107 integrados | Las 22 de Negocios pasan a `main` (nv-59 a nv-64); entran también nv-58 (códigos de 6 dígitos, sin probar en teléfono) y nv-65 (mi ubicación en Explorar) | 142 | 87,7 % |
 | 2026-12-01 | Social completo | 07_EncuentraAmigos y `EncuentraAmigos · solicitud enviada` en el emulador con una agenda de prueba (QA A encuentra a QA C) | 144 | 88,9 % |
 | 2026-12-01 | Generando 4/4 | Plan con IA generado en el emulador con el GPS en Tula; el check-in manda `precision_m` (D-30c) | 145 | 89,5 % |
+| 2026-12-01 | 26_CheckinOk | Check-in con el código del mostrador en el teléfono (QA B en Cafe Prueba QA) | 146 | 90,1 % |
 
 ---
 
