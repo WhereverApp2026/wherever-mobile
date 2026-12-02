@@ -6,7 +6,7 @@
 - [ ] 1. Spec aprobada por el revisor
 - [x] 2. Contrato, DTO y repositorio
 - [x] 3. ViewModel y pantalla
-- [ ] 4. Compuertas y prueba en teléfono (compuertas locales verdes; teléfono pendiente: `docs/pruebas-telefono.md` #44)
+- [ ] 4. Compuertas y prueba en teléfono (compuertas locales verdes; teléfono pendiente: `docs/pruebas-telefono.md` #46)
 - [ ] 5. `Memoria.md` y `docs/avance.md` (`Memoria.md` al día; `docs/avance.md` cambia cuando se pruebe en teléfono)
 
 ## T2 — Pruebas

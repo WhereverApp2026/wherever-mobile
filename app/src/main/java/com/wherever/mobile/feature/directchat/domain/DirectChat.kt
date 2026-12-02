@@ -14,6 +14,7 @@ data class DirectAttachment(val kind: String, val id: String, val name: String?,
 
     companion object {
         const val KIND_PLAN = "plan"
+        const val KIND_MOMENT = "momento"
     }
 }
 
@@ -44,12 +45,13 @@ interface DirectChatRepository {
     /** Lo nuevo después de `afterId`, del más viejo al más nuevo. */
     suspend fun newer(conversationId: String, afterId: String): Result<List<DirectMessage>>
 
-    /** `id_cliente` hace idempotente el reenvío; `planId` adjunta un plan. */
+    /** `id_cliente` hace idempotente el reenvío; `planId` adjunta un plan y `momentId` un momento (historia). */
     suspend fun send(
         conversationId: String,
         text: String,
         clientId: String,
-        planId: String? = null
+        planId: String? = null,
+        momentId: String? = null
     ): Result<DirectMessage>
 
     suspend fun markRead(conversationId: String): Result<Unit>

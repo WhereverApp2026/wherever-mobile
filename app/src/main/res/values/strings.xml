@@ -962,6 +962,14 @@
     <string name="feed_joined">Listo, ya estás en el plan.</string>
     <string name="feed_plan_full">El plan ya está lleno.</string>
     <string name="feed_plan_private">Este plan es privado.</string>
+    <string name="feed_plan_post_author">%1$s armó un plan</string>
+    <string name="feed_plan_cost">$%1$d por persona</string>
+    <string name="feed_plan_stop">Parada %1$d</string>
+    <plurals name="feed_plan_joined">
+        <item quantity="one">%1$d se apuntó</item>
+        <item quantity="many">%1$d se apuntaron</item>
+        <item quantity="other">%1$d se apuntaron</item>
+    </plurals>
 
     <!-- Negocio: registro (specs/nv-34) -->
     <string name="settings_register_business">Registrar mi negocio</string>
@@ -1732,6 +1740,11 @@
     <string name="stories_close">Cerrar historias</string>
     <string name="stories_verified">Visita verificada</string>
     <string name="stories_see_post">Ver publicación</string>
+    <string name="stories_reply_hint">Responder a @%1$s</string>
+    <string name="stories_like">Me gusta</string>
+    <string name="stories_unlike">Quitar me gusta</string>
+    <string name="stories_send">Enviar respuesta</string>
+    <string name="stories_reply_sent">Respuesta enviada</string>
     <!-- 32_ExpMapa (D25: OpenStreetMap) -->
     <string name="explore_map">Ver mapa</string>
     <string name="map_search_here">Buscar en esta zona</string>

@@ -33,7 +33,7 @@ Cargando la hoja, procesando, confirmado, rechazado, vencido (la reserva ya no e
 
 ### Depende de
 
-Un negocio QA de staging con cobros de Stripe Connect activos (backend nv-95 y nv-98) y la llave `pk_test_` en `local.properties` del equipo que prueba. Ninguno de los dos estaba listo el 2026-12-01: `docs/pruebas-telefono.md` #44.
+Un negocio QA de staging con cobros de Stripe Connect activos (backend nv-95 y nv-98) y la llave `pk_test_` en `local.properties` del equipo que prueba. Ninguno de los dos estaba listo el 2026-12-01: `docs/pruebas-telefono.md` #46.
 
 ### Decisiones
 
@@ -66,7 +66,7 @@ La tarjeta solo la ve el SDK de Stripe (PCI SAQ A); la app no registra `client_s
 - [x] Unit: `feature/reservations/ui/PaymentViewModelTest.kt` (éxito, rechazo en la hoja y en el estado, cancelación, vencido, pago tardío cancelado, 409 ya pagada, tope, red, sin llave y reintento con llave nueva) y `ReservationsViewModelsTest` (Reservar abre la pasarela si quedó apartada con anticipo).
 - [x] Data: `integration/ReservationsIntegrationTest.kt` (la suite Data de reservas; no existe un `ReservationsRepositoryImplTest` aparte) con MockWebServer y la cadena de red real: cabecera `Idempotency-Key`, cuerpo `{}`, lectura de `pagos/{id}/estado`, 410/409/503 y el `client_secret` fuera de los logs.
 - [x] Security: `SourceSecurityTest` (sin llaves de Stripe en código ni en Gradle, solo `pk_test_`, ruta sin secreto, `client_secret` solo en datos y pasarela) y `ArchitectureTest`.
-- [ ] Teléfono: tarjeta de prueba 4242 (éxito) y 4000 0000 0000 0002 (rechazo) contra staging con un negocio QA con cobros activos (`docs/pruebas-telefono.md` #44).
+- [ ] Teléfono: tarjeta de prueba 4242 (éxito) y 4000 0000 0000 0002 (rechazo) contra staging con un negocio QA con cobros activos (`docs/pruebas-telefono.md` #46).
 
 ## 7. Plan de entrega
 

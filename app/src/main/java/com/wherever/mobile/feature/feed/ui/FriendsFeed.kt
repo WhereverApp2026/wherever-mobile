@@ -83,6 +83,17 @@ fun LazyListScope.friendsFeedItems(state: FriendsFeedUiState, actions: FriendsFe
             suggestionsItem(state, actions)
         }
         else -> {
+            state.plans.forEach { plan ->
+                item(key = "plan_${plan.id}") {
+                    FriendPlanPostCard(
+                        plan,
+                        copying = state.copying == plan.id,
+                        actions = actions,
+                        modifier = Modifier.padding(horizontal = ScreenPadding)
+                    )
+                }
+            }
+            if (state.items.isEmpty()) suggestionsItem(state, actions)
             state.items.forEachIndexed { index, item ->
                 item(key = "moment_${item.moment.id}") {
                     MomentCard(item, actions, Modifier.padding(horizontal = ScreenPadding))
@@ -335,13 +346,14 @@ internal fun FriendsFeedPreview() {
                 FriendsFeedUiState(
                     loading = false,
                     items = listOf(PREVIEW_FEED_ITEM),
+                    plans = listOf(PREVIEW_FRIEND_PLAN),
                     suggestions = listOf(
                         FriendSuggestion(Person("u2", "Luis Mendoza", "luis", null), PREVIEW_MUTUAL),
                         FriendSuggestion(Person("u3", "Sofía Ramírez", "sofia", null), 2)
                     ),
                     sent = setOf("u3")
                 ),
-                FriendsFeedActions({}, {}, {}, {}, {}, {}, {}, {})
+                FriendsFeedActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {})
             )
         }
     }
@@ -354,7 +366,10 @@ internal fun FriendsFeedEmptyPreview() {
         LazyColumn(
             modifier = Modifier.background(MaterialTheme.colorScheme.background)
         ) {
-            friendsFeedItems(FriendsFeedUiState(loading = false), FriendsFeedActions({}, {}, {}, {}, {}, {}, {}, {}))
+            friendsFeedItems(
+                FriendsFeedUiState(loading = false),
+                FriendsFeedActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {})
+            )
         }
     }
 }

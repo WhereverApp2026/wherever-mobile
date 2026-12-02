@@ -76,6 +76,7 @@ import com.wherever.mobile.feature.feed.ui.FriendsFeedActions
 import com.wherever.mobile.feature.feed.ui.FriendsFeedUiState
 import com.wherever.mobile.feature.feed.ui.FriendsFeedViewModel
 import com.wherever.mobile.feature.feed.ui.PREVIEW_FEED_ITEM
+import com.wherever.mobile.feature.feed.ui.PREVIEW_FRIEND_PLAN
 import com.wherever.mobile.feature.feed.ui.StoriesRow
 import com.wherever.mobile.feature.feed.ui.StoriesViewModel
 import com.wherever.mobile.feature.feed.ui.friendsFeedItems
@@ -102,7 +103,9 @@ data class HomeNavigation(
     val onPerson: (String) -> Unit,
     val onAddFriends: () -> Unit,
     /** Visor de historias desde la persona tocada (backend nv-84). */
-    val onStory: (String) -> Unit = {}
+    val onStory: (String) -> Unit = {},
+    /** «Me apunto» de una publicación de plan: 29_PlanAmigo con la hoja 14_MeApunto abierta. */
+    val onJoinFriendPlan: (String) -> Unit = {}
 )
 
 /** 10_Inicio. */
@@ -126,9 +129,11 @@ fun HomeRouteScreen(
     val undoMessage = stringResource(R.string.home_not_interested_done)
     val undoLabel = stringResource(R.string.home_undo)
     LaunchedEffect(viewModel) { viewModel.openPlan.collect(navigation.onPlan) }
+    LaunchedEffect(feed) { feed.copied.collect(navigation.onPlan) }
     if (state.askNotifications) RequestNotificationPermission()
     LifecycleResumeEffect(viewModel) {
         viewModel.onResume()
+        feed.onResume()
         badge.refresh()
         onPauseOrDispose { }
     }
@@ -158,6 +163,8 @@ fun HomeRouteScreen(
                     onMoment = navigation.onMoment,
                     onPlace = navigation.onPlace,
                     onPlan = navigation.onFriendPlan,
+                    onJoinPlan = navigation.onJoinFriendPlan,
+                    onCopyPlan = feed::copy,
                     onPerson = navigation.onPerson,
                     onAddFriends = navigation.onAddFriends,
                     onRequest = feed::request,
@@ -285,7 +292,7 @@ private fun LazyListScope.nearbyItems(
             else -> item { NearbyCarousel(state.recommendations, navigation.onPlace, actions.onNotInterested) }
         }
     }
-    val friendPlans = friends.state.items.filter { it.moment.planId != null }
+    val friendPlans = friends.state.plans
     if (friendPlans.isNotEmpty()) {
         item {
             SectionHeader(
@@ -562,9 +569,13 @@ internal fun HomePreview() {
             navigation = HomeNavigation({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}),
             friends = HomeFriendsTab(
                 selected = false,
-                state = FriendsFeedUiState(loading = false, items = listOf(PREVIEW_FEED_ITEM)),
+                state = FriendsFeedUiState(
+                    loading = false,
+                    items = listOf(PREVIEW_FEED_ITEM),
+                    plans = listOf(PREVIEW_FRIEND_PLAN)
+                ),
                 onSelectTab = {},
-                actions = FriendsFeedActions({}, {}, {}, {}, {}, {}, {}, {})
+                actions = FriendsFeedActions({}, {}, {}, {}, {}, {}, {}, {}, {}, {})
             ),
             actions = HomeActions({}, {}, {}, {}, {}, {}),
             modifier = Modifier

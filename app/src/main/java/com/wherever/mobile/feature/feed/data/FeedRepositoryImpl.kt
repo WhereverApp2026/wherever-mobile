@@ -4,6 +4,10 @@ import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.common.map
 import com.wherever.mobile.core.network.safeApiCall
 import com.wherever.mobile.feature.feed.domain.FeedRepository
+import com.wherever.mobile.feature.feed.domain.FriendPlanAuthor
+import com.wherever.mobile.feature.feed.domain.FriendPlanPage
+import com.wherever.mobile.feature.feed.domain.FriendPlanPost
+import com.wherever.mobile.feature.feed.domain.FriendPlanStop
 import com.wherever.mobile.feature.feed.domain.Moment
 import com.wherever.mobile.feature.feed.domain.MomentAuthor
 import com.wherever.mobile.feature.feed.domain.MomentPage
@@ -17,6 +21,10 @@ class FeedRepositoryImpl @Inject constructor(private val api: FeedApi) : FeedRep
     }.map { page -> MomentPage(page.items.map { it.toDomain() }, page.nextCursor?.takeIf { it.isNotBlank() }) }
 
     override suspend fun moment(id: String): Result<Moment> = safeApiCall { api.moment(id).toDomain() }
+
+    override suspend fun friendPlans(cursor: String?): Result<FriendPlanPage> = safeApiCall {
+        api.friendPlans(cursor?.takeIf { it.isNotBlank() }, PAGE_SIZE)
+    }.map { page -> FriendPlanPage(page.items.map { it.toDomain() }, page.nextCursor?.takeIf { it.isNotBlank() }) }
 
     override suspend fun joinPlan(planId: String): Result<Unit> = safeApiCall { api.joinPlan(planId) }.map { }
 }
@@ -35,4 +43,21 @@ internal fun MomentDto.toDomain() = Moment(
     own = own,
     likes = likes,
     comments = comments
+)
+
+private fun FriendPlanAuthorDto.toDomain() =
+    FriendPlanAuthor(id, name.orNullIfBlank(), username.orNullIfBlank(), photoUrl.orNullIfBlank())
+
+internal fun FriendPlanDto.toDomain() = FriendPlanPost(
+    id = id,
+    name = name,
+    date = date,
+    author = author.toDomain(),
+    stops = stops.map { FriendPlanStop(it.time, it.place?.id.orNullIfBlank(), it.place?.name.orNullIfBlank()) },
+    costPerPerson = costPerPerson,
+    joinedTotal = joined.total,
+    joinedFriends = joined.friends.map { it.toDomain() },
+    likes = likes,
+    comments = comments,
+    joinedByMe = me.joined
 )
