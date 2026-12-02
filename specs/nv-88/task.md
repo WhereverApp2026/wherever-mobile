@@ -1,4 +1,4 @@
-# NV-88 — Grupos: borrar grupo, permisos, sorpresa y mensajes del chat
+# NV-88 — Administrar grupo
 
 > Sin ejecutar. Plantilla: `.specify/templates/tasks-template.md`.
 

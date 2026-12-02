@@ -1,45 +1,49 @@
-# NV-88 — Grupos: borrar grupo, permisos, sorpresa y mensajes del chat
+# NV-88 — Administrar grupo
 
 > Rector: `.specify/memory/constitution.md`. Plantilla: `.specify/templates/spec-template.md`. Arquitectura: `specs/nv-04/spec.md`.
-> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Alcance nuevo: sin frame en Figma.** Frames: Ninguno; se apoya en 46_Grupo y 45_GrupoChat. Rama `feat/nv-88-grupos-administrar`. **Sin ejecutar.**
+> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Alcance nuevo con diseño validado por Osmar (canvas «Wherever — Maqueta móvil», pantallas 112 a 122).** Frames: [119. Administrar grupo](https://claude.ai/artifact/So86VbAX195mM3roaK9WGA#artboard-GrupoAdmin). Rama `feat/nv-88-grupos-administrar`. **Sin ejecutar.**
 
 ## 1. Objetivo
 
-Dar al organizador las acciones de administración que la API ya tiene.
+Dar al organizador las acciones de administración que la API ya tiene, con el diseño validado.
 
 ## 2. Alcance / No-alcance
 
 ### Lo que se vio
 
-La app no usa `DELETE /grupos/{id}`, `PATCH .../integrantes/{id}` (`permiso_plan`), `PUT .../sorpresa` ni borrar o reaccionar a mensajes del grupo.
+La app no renombra, no quita integrantes ni borra el grupo. Osmar validó 119 («Solo el organizador ve esto»).
 
 ### Historias y criterios de aceptación
 
-- [ ] 46_Grupo: «Borrar grupo» (solo organizador) con confirmación.
-- [ ] En la lista de integrantes, el organizador cambia el permiso de cada uno entre `ver` y `editar`.
-- [ ] «Plan sorpresa» oculta el plan a un integrante hasta `revelar_en`.
-- [ ] En 45_GrupoChat, borrar un mensaje propio y reaccionar a cualquiera.
+- [ ] Desde 46_Grupo, el organizador abre 119: nombre del grupo editable (`PATCH /grupos/{id}` con `If-Match`).
+- [ ] Lista de integrantes con su rol; «Quitar» a uno pide confirmación (`DELETE .../integrantes/{usuario_id}`).
+- [ ] «Agregar» invita amigos (`POST /planes/{id}/invitaciones`, nv-75).
+- [ ] «Salir del grupo» para quien no organiza (`DELETE .../integrantes/yo`) y «Eliminar grupo» para el organizador (`DELETE /grupos/{id}` con `If-Match`); con saldos de la Vaca sin liquidar la API responde 409 `saldos_pendientes` y la app lo explica.
 
 ### No-alcance
 
 - Transferir la organización del grupo.
+- Permisos y plan sorpresa (sin diseño).
 
 ### Estados
 
-Confirmar borrado, sorpresa activa, mensaje borrado y error.
+Confirmar quitar o eliminar, saldos pendientes (409), conflicto de versión y error.
 
 ### Depende de
 
-Visto bueno de diseño de Jorge.
+nv-75 para «Agregar».
 
 ## 3. Contratos (API y navegación)
 
-- `DELETE /api/v1/grupos/{id}`.
-- `PATCH /api/v1/grupos/{id}/integrantes/{usuario_id}` con `{permiso_plan}`.
-- `PUT /api/v1/grupos/{id}/sorpresa`.
-- `DELETE` y `PUT /api/v1/grupos/{id}/mensajes/{mid}[/reacciones]`.
+- `PATCH /api/v1/grupos/{id}` y `DELETE /api/v1/grupos/{id}` (`If-Match`).
+- `DELETE /api/v1/grupos/{id}/integrantes/{usuario_id}` y `.../integrantes/yo`.
 
 Fuente: `docs/endpoints.md` del backend; se copian a `docs/routes.md` al programar.
+
+### Brechas entre el diseño y la API
+
+- **Permisos `ver`/`editar` y plan sorpresa**: la API los tiene, pero 119 no los muestra. Quedan fuera hasta que se diseñen.
+- **El organizador sale del grupo** (119 muestra «Salir del grupo» al organizador): la API responde 422. Para él, la opción es «Eliminar grupo».
 
 ## 4. Modelo de datos
 
@@ -47,18 +51,18 @@ Se reutiliza `GroupDto`. Sin Room.
 
 ## 5. Seguridad y privacidad
 
-Solo el organizador administra; la app oculta las acciones a los demás y la API responde 403.
+Solo el organizador ve 119; la API responde 403 a los demás.
 
 ## 6. Tests / Gates
 
-- Unit: ViewModels de cada acción.
+- Unit: ViewModel de 119 (renombrar, quitar, eliminar con saldos).
 - Data: `GroupsRepositoryImplTest` con MockWebServer.
-- Security: `ArchitectureTest` y `SourceSecurityTest`; un integrante no ve las acciones.
+- Security: `ArchitectureTest` y `SourceSecurityTest`; un integrante no llega a 119.
 - Teléfono: grupo de QA A, B y C.
 
 ## 7. Plan de entrega
 
-Un PR: "feat(nv-88): grupos: borrar grupo, permisos, sorpresa y mensajes del chat". Ver `plan.md`, `task.md` y `checklists/gates.md`.
+Un PR: "feat(nv-88): administrar grupo". Ver `plan.md`, `task.md` y `checklists/gates.md`.
 
 ## Aprobación
 - [ ] Revisor: Osmar — fecha:

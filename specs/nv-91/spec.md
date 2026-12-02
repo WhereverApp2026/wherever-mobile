@@ -1,7 +1,7 @@
 # NV-91 — Administración de la plataforma (decidir dónde vive)
 
 > Rector: `.specify/memory/constitution.md`. Plantilla: `.specify/templates/spec-template.md`. Arquitectura: `specs/nv-04/spec.md`.
-> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Alcance nuevo: sin frame en Figma.** Frames: Ninguno. El inventario (`docs/avance.md`) deja fuera EP-16 porque no hay panel. Rama `feat/nv-91-administracion`. **Sin ejecutar.**
+> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Alcance nuevo: sin frame en Figma.** Frames: Ninguno. El canvas validado por Osmar (112 a 122) no trae pantallas de administración, y el inventario (`docs/avance.md`) deja fuera EP-16. Rama `feat/nv-91-administracion`. **Sin ejecutar.**
 
 ## 1. Objetivo
 

@@ -1,4 +1,4 @@
-# plan.md — NV-88 — Grupos: borrar grupo, permisos, sorpresa y mensajes del chat
+# plan.md — NV-88 — Administrar grupo
 
 > Deriva de `specs/nv-88/spec.md`. Plantilla: `.specify/templates/plan-template.md`.
 

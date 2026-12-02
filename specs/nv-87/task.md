@@ -1,4 +1,4 @@
-# NV-87 — Mensajes directos: lista de conversaciones, borrar y reaccionar
+# NV-87 — Mensajes: lista de conversaciones y opciones de un mensaje
 
 > Sin ejecutar. Plantilla: `.specify/templates/tasks-template.md`.
 

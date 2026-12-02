@@ -1,4 +1,4 @@
-# NV-86 — Eventos: crear, editar, cancelar y detalle
+# NV-86 — Eventos del negocio: lista, crear y detalle
 
 > Sin ejecutar. Plantilla: `.specify/templates/tasks-template.md`.
 

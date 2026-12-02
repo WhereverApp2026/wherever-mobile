@@ -1,4 +1,4 @@
-# plan.md — NV-87 — Mensajes directos: lista de conversaciones, borrar y reaccionar
+# plan.md — NV-87 — Mensajes: lista de conversaciones y opciones de un mensaje
 
 > Deriva de `specs/nv-87/spec.md`. Plantilla: `.specify/templates/plan-template.md`.
 

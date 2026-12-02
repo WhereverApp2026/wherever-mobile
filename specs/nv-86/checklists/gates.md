@@ -1,4 +1,4 @@
-# Checklist — NV-86 — Eventos: crear, editar, cancelar y detalle
+# Checklist — NV-86 — Eventos del negocio: lista, crear y detalle
 
 > Trazabilidad: `spec §1-§7 ↔ plan §1-§5 ↔ task T1-T3`. Estado: borrador (Osmar, 2026-12-02), sin ejecutar.
 

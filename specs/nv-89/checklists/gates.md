@@ -1,4 +1,4 @@
-# Checklist — NV-89 — Búsqueda por significado, recomendaciones y clima
+# Checklist — NV-89 — Buscar por significado
 
 > Trazabilidad: `spec §1-§7 ↔ plan §1-§5 ↔ task T1-T3`. Estado: borrador (Osmar, 2026-12-02), sin ejecutar.
 

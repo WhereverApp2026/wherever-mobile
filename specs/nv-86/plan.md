@@ -1,4 +1,4 @@
-# plan.md — NV-86 — Eventos: crear, editar, cancelar y detalle
+# plan.md — NV-86 — Eventos del negocio: lista, crear y detalle
 
 > Deriva de `specs/nv-86/spec.md`. Plantilla: `.specify/templates/plan-template.md`.
 

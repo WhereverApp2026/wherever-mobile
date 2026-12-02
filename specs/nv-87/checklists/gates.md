@@ -1,4 +1,4 @@
-# Checklist — NV-87 — Mensajes directos: lista de conversaciones, borrar y reaccionar
+# Checklist — NV-87 — Mensajes: lista de conversaciones y opciones de un mensaje
 
 > Trazabilidad: `spec §1-§7 ↔ plan §1-§5 ↔ task T1-T3`. Estado: borrador (Osmar, 2026-12-02), sin ejecutar.
 

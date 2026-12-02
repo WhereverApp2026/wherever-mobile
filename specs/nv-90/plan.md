@@ -1,4 +1,4 @@
-# plan.md — NV-90 — Dispositivos: avisos por canal y quitar un teléfono
+# plan.md — NV-90 — Avisos por canal y teléfono
 
 > Deriva de `specs/nv-90/spec.md`. Plantilla: `.specify/templates/plan-template.md`.
 

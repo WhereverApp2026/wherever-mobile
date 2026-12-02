@@ -1,4 +1,4 @@
-# Checklist — NV-88 — Grupos: borrar grupo, permisos, sorpresa y mensajes del chat
+# Checklist — NV-88 — Administrar grupo
 
 > Trazabilidad: `spec §1-§7 ↔ plan §1-§5 ↔ task T1-T3`. Estado: borrador (Osmar, 2026-12-02), sin ejecutar.
 

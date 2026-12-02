@@ -1,4 +1,4 @@
-# plan.md — NV-89 — Búsqueda por significado, recomendaciones y clima
+# plan.md — NV-89 — Buscar por significado
 
 > Deriva de `specs/nv-89/spec.md`. Plantilla: `.specify/templates/plan-template.md`.
 

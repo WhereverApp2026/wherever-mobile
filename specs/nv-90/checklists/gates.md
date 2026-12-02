@@ -1,4 +1,4 @@
-# Checklist — NV-90 — Dispositivos: avisos por canal y quitar un teléfono
+# Checklist — NV-90 — Avisos por canal y teléfono
 
 > Trazabilidad: `spec §1-§7 ↔ plan §1-§5 ↔ task T1-T3`. Estado: borrador (Osmar, 2026-12-02), sin ejecutar.
 

@@ -1,4 +1,4 @@
-# NV-89 — Búsqueda por significado, recomendaciones y clima
+# NV-89 — Buscar por significado
 
 > Sin ejecutar. Plantilla: `.specify/templates/tasks-template.md`.
 

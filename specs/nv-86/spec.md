@@ -1,7 +1,7 @@
-# NV-86 — Eventos: crear, editar, cancelar y detalle
+# NV-86 — Eventos del negocio: lista, crear y detalle
 
 > Rector: `.specify/memory/constitution.md`. Plantilla: `.specify/templates/spec-template.md`. Arquitectura: `specs/nv-04/spec.md`.
-> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Alcance nuevo: sin frame en Figma.** Frames: Ninguno. Inicio ya muestra eventos (`GET /eventos`); el detalle y la edición se diseñan nuevos. Rama `feat/nv-86-eventos`. **Sin ejecutar.**
+> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Alcance nuevo con diseño validado por Osmar (canvas «Wherever — Maqueta móvil», pantallas 112 a 122).** Frames: [116. Eventos del negocio](https://claude.ai/artifact/So86VbAX195mM3roaK9WGA#artboard-NegEventos) y [117. Nuevo evento](https://claude.ai/artifact/So86VbAX195mM3roaK9WGA#artboard-NegEvento); el detalle para el cliente reutiliza la tarjeta de evento de Inicio. Rama `feat/nv-86-eventos`. **Sin ejecutar.**
 
 ## 1. Objetivo
 
@@ -11,12 +11,14 @@ Que el negocio publique eventos y el cliente abra su detalle.
 
 ### Lo que se vio
 
-La app lista eventos en Inicio, pero no abre `GET /eventos/{id}` ni crea, edita o borra.
+La app lista eventos en Inicio, pero no abre `GET /eventos/{id}` ni crea, edita o borra. Osmar validó 116 y 117.
 
 ### Historias y criterios de aceptación
 
-- [ ] Tocar un evento en Inicio abre su detalle (título, fecha, lugar, precio y foto).
-- [ ] El comerciante crea un evento de su negocio desde 48_NegPanel; lo edita con `If-Match`, lo cancela (`estado: cancelado`) o lo borra.
+- [ ] 116 «Eventos»: pestañas Próximos, Pasados y Borradores; cada tarjeta con día, hora y estado (Publicado o Borrador).
+- [ ] 117 «Nuevo evento»: foto, nombre, fecha, hora, descripción y precio («Gratis» = 0); «Publicar evento» hace `POST /eventos`.
+- [ ] Abrir un evento propio permite editarlo (`PATCH` con `If-Match`), cancelarlo (`estado: cancelado`) o borrarlo.
+- [ ] Tocar un evento en Inicio abre su detalle con `GET /eventos/{id}`.
 
 ### No-alcance
 
@@ -25,11 +27,11 @@ La app lista eventos en Inicio, pero no abre `GET /eventos/{id}` ni crea, edita 
 
 ### Estados
 
-Borrador, en revisión, publicado, cancelado y error.
+Borrador, en revisión, publicado, cancelado, sin eventos y error.
 
 ### Depende de
 
-Visto bueno de diseño de Jorge.
+Decidir la brecha de cupo con el backend.
 
 ## 3. Contratos (API y navegación)
 
@@ -38,9 +40,14 @@ Visto bueno de diseño de Jorge.
 
 Fuente: `docs/endpoints.md` del backend; se copian a `docs/routes.md` al programar.
 
+### Brechas entre el diseño y la API
+
+- **Cupo y «apuntados»** (116: «18 apuntados de 40»; 117: «Cupo 40 personas»): la API de eventos no tiene cupo ni registro de asistentes. Se dejan fuera o se pide al backend `cupo` y `POST /eventos/{id}/apuntarme`.
+- **Fin del evento**: la API pide `inicio` y `fin`; el diseño solo pide fecha y hora. Se propone duración por omisión de 2 horas, editable.
+
 ## 4. Modelo de datos
 
-`EventDto` ampliado. Sin Room.
+`EventDto` ampliado (`estado`, `version`). Sin Room.
 
 ## 5. Seguridad y privacidad
 
@@ -48,14 +55,14 @@ Solo quien lo creó o el dueño del negocio edita; textos moderados en el servid
 
 ## 6. Tests / Gates
 
-- Unit: ViewModels de detalle y edición.
+- Unit: ViewModels de 116 (pestañas) y 117 (validación de fecha y precio).
 - Data: repositorio con MockWebServer.
 - Security: `ArchitectureTest` y `SourceSecurityTest`.
-- Teléfono: Café Prueba QA publica un evento.
+- Teléfono: Café Prueba QA publica un evento y QA B lo abre desde Inicio.
 
 ## 7. Plan de entrega
 
-Un PR: "feat(nv-86): eventos: crear, editar, cancelar y detalle". Ver `plan.md`, `task.md` y `checklists/gates.md`.
+Un PR: "feat(nv-86): eventos del negocio: lista, crear y detalle". Ver `plan.md`, `task.md` y `checklists/gates.md`.
 
 ## Aprobación
 - [ ] Revisor: Osmar — fecha:

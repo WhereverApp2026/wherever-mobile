@@ -1,31 +1,32 @@
-# NV-89 — Búsqueda por significado, recomendaciones y clima
+# NV-89 — Buscar por significado
 
 > Rector: `.specify/memory/constitution.md`. Plantilla: `.specify/templates/spec-template.md`. Arquitectura: `specs/nv-04/spec.md`.
-> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Alcance nuevo: sin frame en Figma.** Frames: Ninguno propio; se muestra dentro de 19_Buscar y 10_Inicio. Rama `feat/nv-89-busqueda-ia`. **Sin ejecutar.**
+> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Alcance nuevo con diseño validado por Osmar (canvas «Wherever — Maqueta móvil», pantallas 112 a 122).** Frames: [120. Buscar por significado](https://claude.ai/artifact/So86VbAX195mM3roaK9WGA#artboard-BuscarSignificado). Rama `feat/nv-89-buscar-significado`. **Sin ejecutar.**
 
 ## 1. Objetivo
 
-Aprovechar la búsqueda por significado y las recomendaciones de la API para pedidos como «algo tranquilo para cenar».
+Que el usuario describa lo que quiere («un lugar tranquilo para trabajar con buen café») y reciba lugares parecidos.
 
 ## 2. Alcance / No-alcance
 
 ### Lo que se vio
 
-La app usa `/inicio` (que ya trae clima y recomendaciones), pero no `GET /lugares/semantica`, `GET /recomendaciones` ni `GET /contexto/clima` por separado.
+La app no usa `GET /lugares/semantica`. Osmar validó 120.
 
 ### Historias y criterios de aceptación
 
-- [ ] 19_Buscar: si la búsqueda normal da pocos resultados, ofrece «Buscar por lo que quieres decir» con `lugares/semantica` y muestra el `aviso` de la API.
-- [ ] «Ver más recomendaciones» en 10_Inicio abre la lista completa de `GET /recomendaciones` con sus razones.
-- [ ] El clima se refresca con `GET /contexto/clima` al cambiar de ciudad, sin recargar todo Inicio.
+- [ ] 120: caja de texto libre con chips «Por significado» y «Por nombre» (este usa la búsqueda normal de 19_Buscar).
+- [ ] Resultado: «N lugares parecidos a lo que describes» y tarjetas con nombre, giro y distancia.
+- [ ] Si la API responde `fuente: reglas`, la app muestra su `aviso` y los resultados igual.
 
 ### No-alcance
 
 - Chat con IA.
+- Recomendaciones y clima por separado (`/inicio` ya los trae).
 
 ### Estados
 
-Fuente degradada (`fuente` y `aviso`), sin resultados y error.
+Fuente degradada (`aviso`), sin resultados, límite de peticiones (429) y error.
 
 ### Depende de
 
@@ -33,30 +34,33 @@ Ninguna.
 
 ## 3. Contratos (API y navegación)
 
-- `GET /api/v1/lugares/semantica`.
-- `GET /api/v1/recomendaciones`.
-- `GET /api/v1/contexto/clima`.
+- `GET /api/v1/lugares/semantica?q=&limite=`.
 
 Fuente: `docs/endpoints.md` del backend; se copian a `docs/routes.md` al programar.
 
+### Brechas entre el diseño y la API
+
+- **Razón de cada resultado** (120: «Tranquilo, wifi y mesas con enchufe»): la API solo da `afinidad`. Se muestra la descripción corta del lugar o se pide al backend `razon`.
+- **Distancia**: la tarjeta semántica no trae `distancia_m`; la app la calcula con la ubicación del momento o la omite.
+
 ## 4. Modelo de datos
 
-DTO de resultado semántico con `afinidad`; recomendación con `razones`. Sin Room.
+DTO de resultado con `afinidad`. Sin Room.
 
 ## 5. Seguridad y privacidad
 
-El texto de búsqueda no se registra; la ubicación solo va en la petición.
+El texto de búsqueda no se registra; la ubicación solo se usa en el teléfono para la distancia.
 
 ## 6. Tests / Gates
 
-- Unit: ViewModels con fuente degradada y sin resultados.
+- Unit: ViewModel con fuente degradada, sin resultados y cambio de modo.
 - Data: `PlacesRepositoryImplTest` con MockWebServer.
 - Security: `ArchitectureTest` y `SourceSecurityTest`.
 - Teléfono: «algo tranquilo para cenar» en Tula.
 
 ## 7. Plan de entrega
 
-Un PR: "feat(nv-89): búsqueda por significado, recomendaciones y clima". Ver `plan.md`, `task.md` y `checklists/gates.md`.
+Un PR: "feat(nv-89): buscar por significado". Ver `plan.md`, `task.md` y `checklists/gates.md`.
 
 ## Aprobación
 - [ ] Revisor: Osmar — fecha:

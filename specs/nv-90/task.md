@@ -1,4 +1,4 @@
-# NV-90 — Dispositivos: avisos por canal y quitar un teléfono
+# NV-90 — Avisos por canal y teléfono
 
 > Sin ejecutar. Plantilla: `.specify/templates/tasks-template.md`.
 
