@@ -576,3 +576,9 @@
 - A recordar: en staging, Cafe Madero y Cafe Prueba QA piden anticipo: toda reserva nueva queda «Apartada» (`puede_cambiar: false`) hasta pagar. Sin la llave `pk_test_` de Stripe (la tiene Osmar, #114) no se puede probar cambio, `DetReserva · *` ni `NegCheckin · *` con anticipo.
 - A recordar: QA D (correo `@example.com` sin verificar) no puede reservar (403 → «Verifica tu correo»); para reservar usar QA B.
 - A evitar: confirmar cambios en W6N8PG de QA B: es la prueba de anticipo de otra persona.
+
+## Evaluación de seguridad 90 % (2026-12-02, Jorge)
+- Estado: `docs/evaluacion-profesor.md` actualizado: 22,5/25 = 90 % (pipeline 8/10, app 14,5/15), OWASP 9 Cumple y M7 Parcial, cobertura 82,43 %, MobSF 46/100 sobre el APK de depuración.
+- Hallazgo: la protección de `main` no está aplicada (`protected: false`, 0 rulesets): `.github/rulesets/main.json` solo es un archivo. Lo tiene que cargar la cuenta administradora `WhereverApp2026`. Por eso se pudo fusionar #115 con `gates` en rojo.
+- A evitar: dar un control por hecho porque su archivo existe en el repo; verificarlo con `gh api` contra GitHub.
+- A recordar: MobSF corre en su propio job `mast` (después de `gates`, advisory): dentro de `gates` el runner lo cancelaba y dejaba el job en rojo (#114, #117).
