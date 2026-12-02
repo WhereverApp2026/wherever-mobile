@@ -129,6 +129,30 @@ class GroupsIntegrationTest {
     }
 
     @Test
+    fun `autor borrado llega sin id ni foto y se guarda como anonimo, no como propio ni del sistema`() = runTest {
+        server.reply(
+            200,
+            """{"items":[{"id":"m5","autor":{"nombre":"Usuario de Wherever"},"tipo":"texto","texto":"",""" +
+                """"reacciones":[],"eliminado":true,"creado_en":"2026-11-20T18:05:00Z"},""" +
+                """{"id":"m4","tipo":"sistema","texto":"Ana se unió","reacciones":[],"eliminado":false,""" +
+                """"creado_en":"2026-11-20T18:04:00Z"}],"siguiente_cursor":null,"limite":30}"""
+        )
+
+        assertTrue(repository.refreshMessages("g1") is Result.Success)
+
+        val (anonymous, system) = repository.observeMessages("g1").first()
+        assertNull(anonymous.authorId)
+        assertEquals("Usuario de Wherever", anonymous.authorName)
+        assertNull(anonymous.authorPhoto)
+        assertTrue(anonymous.anonymous)
+        assertFalse(anonymous.system)
+        assertFalse(anonymous.isMine("u1"))
+        assertFalse("sin mi id cargado tampoco es mío", anonymous.isMine(null))
+        assertTrue(system.system)
+        assertFalse(system.anonymous)
+    }
+
+    @Test
     fun `envio optimista con id_cliente, falla, reintento sin duplicar`() = runTest {
         server.reply(503, ApiDoc.error(503, "no disponible"))
 

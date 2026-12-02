@@ -224,28 +224,32 @@ class SettingsViewModelsTest {
     }
 
     @Test
-    fun `eliminacion pendiente se puede cancelar`() = runTest {
-        profiles.profile.value = sampleProfile(deleteAt = "2026-12-03T19:10:00Z")
-        val viewModel = DeletionPendingViewModel(profiles, auth, clock)
-        advanceUntilIdle()
-        assertTrue(viewModel.state.value.deleteDate.contains("2026"))
+    fun `eliminar con reservas futuras explica y ofrece ir al negocio sin cerrar la sesion`() = runTest {
+        val viewModel = DeleteAccountViewModel(profiles, auth).apply { onConfirmationChange("ELIMINAR") }
+        profiles.deleteResult = Result.Failure(AppError.Conflict("reservas_futuras"))
 
-        viewModel.events.test {
-            viewModel.cancelDeletion()
-            assertEquals(DeletionPendingEvent.CANCELLED, awaitItem())
-        }
+        viewModel.delete()
+        advanceUntilIdle()
+
+        assertEquals(0, auth.clearCalls)
+        assertTrue(viewModel.state.value.futureBookings)
+        assertEquals(UiText.Res(R.string.delete_account_future_bookings), viewModel.state.value.error)
+        assertFalse(viewModel.state.value.deleting)
+
+        viewModel.onConfirmationChange("ELIMINA")
+        assertFalse(viewModel.state.value.futureBookings)
     }
 
     @Test
-    fun `cancelar fuera de plazo muestra el error`() = runTest {
-        val viewModel = DeletionPendingViewModel(profiles, auth, clock)
-        profiles.cancelResult = Result.Failure(AppError.Conflict("fuera de plazo"))
+    fun `otro 409 al eliminar muestra el mensaje de la API sin acceso al negocio`() = runTest {
+        val viewModel = DeleteAccountViewModel(profiles, auth).apply { onConfirmationChange("ELIMINAR") }
+        profiles.deleteResult = Result.Failure(AppError.Conflict("otro conflicto"))
 
-        viewModel.cancelDeletion()
+        viewModel.delete()
         advanceUntilIdle()
 
-        assertEquals(UiText.Plain("Fuera de plazo"), viewModel.state.value.error)
-        assertFalse(viewModel.state.value.working)
+        assertFalse(viewModel.state.value.futureBookings)
+        assertEquals(UiText.Plain("Otro conflicto"), viewModel.state.value.error)
     }
 }
 

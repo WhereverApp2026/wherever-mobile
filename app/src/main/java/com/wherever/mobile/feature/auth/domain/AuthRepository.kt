@@ -19,7 +19,7 @@ data class ActiveSession(
 )
 
 /** A dónde ir después de abrir sesión. */
-enum class PostAuthDestination { HOME, TASTES, DELETION_PENDING }
+enum class PostAuthDestination { HOME, TASTES }
 
 /** Lo que una cuenta nueva de Google debe completar antes de crearse (specs/nv-70): 18+ y términos. */
 data class GoogleSignup(val birthDate: String, val acceptsTerms: Boolean)

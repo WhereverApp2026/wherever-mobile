@@ -118,14 +118,6 @@ class AuthRepositoryImplTest {
     }
 
     @Test
-    fun `login con eliminacion pendiente lleva a su pantalla`() = runTest {
-        respond(200, tokensJson)
-        profiles.profile.value = sampleProfile(deleteAt = "2026-12-03T19:10:00Z")
-
-        assertEquals(Result.Success(PostAuthDestination.DELETION_PENDING), repository.login("a@b.co", TEST_PASSWORD))
-    }
-
-    @Test
     fun `login fallido no guarda tokens`() = runTest {
         respond(401, """{"codigo":"no_autenticado","mensaje":"correo o contraseña incorrectos","campos":[]}""")
 

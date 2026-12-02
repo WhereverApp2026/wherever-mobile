@@ -13,7 +13,8 @@ data class OpenConversationDto(@SerialName("usuario_id") val userId: String)
 
 @Serializable
 data class DirectPersonDto(
-    @SerialName("id") val id: String,
+    /** Sin `id` ni foto si la otra cuenta se borró: `nombre` es «Usuario de Wherever» (backend nv-104). */
+    @SerialName("id") val id: String? = null,
     @SerialName("nombre") val name: String = "",
     @SerialName("foto_url") val photoUrl: String? = null
 )
