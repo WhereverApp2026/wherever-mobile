@@ -4,7 +4,7 @@
 > Una pantalla cuenta si tiene código, llama a la API real, maneja carga, error y vacío, tiene pruebas y se probó en el teléfono.
 > "Con datos locales" = UI completa con repositorio falso detrás de una interfaz porque falta el endpoint (`docs/revision-jorge.md`); se cuentan aparte y **no** suman al % real.
 
-## Corte actual (main, 2026-12-01, 26_CheckinOk)
+## Corte actual (2026-12-02, 162/162: 15_Llegar y 18_Navegando)
 
 «Hechas» = funcionan con la API real y se probaron en el teléfono contra staging. «En ramas sin integrar» = 0: las 22 de Negocios probadas el 2026-11-30 entraron a `main` con #88 y la integración #107 (#99, #101, #102, #103, #104, #84, #106 y #105); las demás ramas con avance están en `main` (salvo AGP 9.5.2 y coil 3.6.3, que no compilan con SDK 36).
 
@@ -13,20 +13,22 @@
 | Auth/Onboarding | nv-06 a nv-11 | 9 | 0 | 0 | 9 | 100 % |
 | Inicio/Feed | nv-17 | 15 | 0 | 0 | 15 | 100 % |
 | Explorar/Mapa | nv-19, nv-21 (30, 31, 32), nv-22 | 9 | 0 | 0 | 9 | 100 % |
-| Detalle de lugar | nv-21 (33_Detalle y variantes), nv-27, nv-32 | 18 | 0 | 4 | 22 | 82 % |
+| Detalle de lugar | nv-21 (33_Detalle y variantes), nv-27, nv-32 | 22 | 0 | 0 | 22 | 100 % |
 | Social | nv-20, nv-25, nv-31 | 40 | 0 | 0 | 40 | 100 % |
 | Planes/IA | nv-23, nv-24, nv-26, nv-28, nv-30 | 22 | 0 | 0 | 22 | 100 % |
 | Perfil/Ajustes | nv-13, nv-14, nv-15, nv-33 | 8 | 0 | 0 | 8 | 100 % |
 | Notificaciones | nv-18 | 4 | 0 | 0 | 4 | 100 % |
 | Negocios/Sello | nv-34 a nv-38, 34_Sello | 27 | 0 | 0 | 27 | 100 % |
 | Otros | nv-16, nv-29 | 6 | 0 | 0 | 6 | 100 % |
-| **Total** | | **158** | **0** | **4** | **162** | **97,5 %** |
+| **Total** | | **162** | **0** | **0** | **162** | **100 %** |
 
 Inicio/Feed (PR #115, 2026-12-02): 29_PlanAmigo, `PlanAmigo · *`, 14_MeApunto, 15_Crear y `Historia · *` probados en el Xiaomi contra staging con QA D y QA B (`docs/pruebas-telefono.md` #44). Inicio/Feed 15/15.
 
 Cambio respecto al corte anterior (104): 25_MiCodigo (escanear), 42_Compartir, `ChatAmigo · *`, `GrupoChat · Familia Reséndiz`, `GrupoChat · Nosotros` y 47_PuntoMedio, probados contra staging el 2026-11-29 en el Samsung SM-A346M con QA A, QA B y QA C (`docs/pruebas-telefono.md` #1 y #31). En Social solo faltan `07_EncuentraAmigos` y su variante: buscar en contactos manda a staging los números reales de la agenda (#17).
 
 Planes/IA (110 → 114): 13_Mapa, 14_MapaFull, `Plan · *` (Paseo familiar) y `Vaca · todos pagaron` probados el 2026-11-29 (#32). Generando 4/4 probado el 2026-12-01 en el emulador con el GPS en Tula (#40). 26_CheckinOk probado el 2026-12-01 en el teléfono con el código del mostrador (#40); por ubicación no puede pasar con el permiso aproximado (Android da ~2 km y la API pide ≤ 100 m, D-30g). 15_Llegar y 18_Navegando el 2026-12-02 con `GET /geo/ruta` (backend PR #171), probadas en el emulador contra staging con el GPS en Tula y en el Xiaomi 2207117BPG con QA B (#49): Planes/IA 22/22.
+
+Detalle de lugar (156 → 160, 2026-12-02): 35_Pasarela, 36_PagoError y `DetReserva · *` («Apartada» con «Pagar anticipo» y «Confirmada · Anticipo pagado») probados en el teléfono con Stripe en modo de prueba (`docs/pruebas-telefono.md` #46): pago con éxito, rechazo, hoja cerrada y apartado vencido (410).
 
 Detalle de lugar (151 → 152, 2026-12-02): 38_CambiarHora pasa a hoja con día, hora disponible, política y «Confirmar cambio» (`docs/pruebas-telefono.md` #45). Faltan 35_Pasarela y 36_PagoError (PR #114 de Osmar, con Stripe) y `DetReserva · *` (necesitan pagar el anticipo).
 
@@ -67,7 +69,8 @@ Negocios/Sello (0 → 22 en ramas sin integrar, 2026-11-30): probadas en el Sams
 | 2026-12-01 | 26_CheckinOk | Check-in con el código del mostrador en el teléfono (QA B en Cafe Prueba QA) | 146 | 90,1 % |
 | 2026-12-01 | `NegCheckin · Familia Ortega` (nv-66) | Anticipo de $30 por persona en 55_NegHoras; reserva de Borre para 2 con anticipo de $60; check-in «Pago pendiente · Anticipo por cobrar $60». Las otras 3 variantes («Pagado») se prueban con el pago de nv-68 | 153 | 94,4 % |
 | 2026-12-02 | Negocios completo (nv-67) | Borre paga el anticipo de $60 con Stripe (nv-68) y el dueño ve `NegCheckin · *` «Pagado · Anticipo cobrado» y confirma la llegada; las otras 3 variantes quedan probadas. Check-in sin pagar avisa en vez del 409 y 55 muestra las horas locales | 156 | 96,3 % |
-| 2026-12-02 | 15_Llegar y 18_Navegando | Ruta con `GET /geo/ruta` en el emulador (QA A) y en el Xiaomi (QA B) contra staging (Tarde de tacos QA): pestañas, estimada punteada, precisa al iniciar, llegada y check-in por ubicación | 158 | 97,5 % |
+| 2026-12-02 | Detalle de lugar completo | 35_Pasarela, 36_PagoError y `DetReserva · *` con Stripe en modo de prueba (éxito, rechazo, hoja cerrada y apartado vencido) | 160 | 98,8 % |
+| 2026-12-02 | 15_Llegar y 18_Navegando | Ruta con `GET /geo/ruta` en el emulador (QA A) y en el Xiaomi (QA B) contra staging (Tarde de tacos QA): pestañas, estimada punteada, precisa al iniciar, llegada y check-in por ubicación | 162 | 100 % |
 
 ---
 
