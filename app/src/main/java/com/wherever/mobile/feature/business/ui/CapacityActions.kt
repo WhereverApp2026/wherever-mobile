@@ -9,6 +9,8 @@ internal data class CapacityActions(
     val onDay: (LocalDate) -> Unit = {},
     val onCapacity: (Int) -> Unit = {},
     val onTurn: (Int) -> Unit = {},
+    val onDepositEnabled: (Boolean) -> Unit = {},
+    val onDeposit: (Long) -> Unit = {},
     val onSave: () -> Unit = {},
     val onMessageShown: () -> Unit = {}
 )

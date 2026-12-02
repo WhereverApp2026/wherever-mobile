@@ -139,7 +139,13 @@ internal fun CheckinContent(state: CheckinUiState, actions: CheckinActions) {
             InfoBanner(stringResource(R.string.business_checkin_not_found), tag = "checkin_not_found")
         }
         state.error?.let { ErrorBanner(it.asString()) }
-        InfoBanner(stringResource(R.string.business_checkin_notice), icon = Icons.Outlined.CheckCircle)
+        val blocked = state.blockedReason
+        if (blocked != null && !state.arrived) {
+            // D-67a: la API no deja confirmar esta reserva; se dice por qué en lugar de esperar su 409.
+            InfoBanner(stringResource(blocked), tag = "checkin_blocked")
+        } else {
+            InfoBanner(stringResource(R.string.business_checkin_notice), icon = Icons.Outlined.CheckCircle)
+        }
     }
     if (state.contactOpen) {
         WhereverBottomSheet(onDismissRequest = actions.onCloseContact, tag = "checkin_contact_sheet") {
@@ -235,6 +241,12 @@ private fun PaymentPill(state: CheckinUiState) {
 @Composable
 internal fun CheckinPreview() {
     WhereverTheme { CheckinContent(sampleCheckinState(), CheckinActions()) }
+}
+
+@Preview(name = "Check-in por pagar")
+@Composable
+internal fun CheckinUnpaidPreview() {
+    WhereverTheme { CheckinContent(sampleCheckinUnpaidState(), CheckinActions()) }
 }
 
 @Preview(name = "Check-in vacío")

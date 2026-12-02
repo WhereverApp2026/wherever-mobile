@@ -6,7 +6,7 @@
 - [ ] 1. Spec aprobada por el revisor
 - [x] 2. Contrato, DTO y repositorio
 - [x] 3. ViewModel y pantalla
-- [x] 4. Compuertas y prueba en teléfono (`docs/pruebas-telefono.md` #47)
+- [x] 4. Compuertas y prueba en teléfono (`docs/pruebas-telefono.md` #49)
 - [x] 5. `Memoria.md` y `docs/avance.md` (Auth/Onboarding ya contaba 9/9; queda una nota)
 
 ## T2 — Pruebas

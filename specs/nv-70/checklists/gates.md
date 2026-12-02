@@ -6,6 +6,6 @@
 - [x] Unitarias, Data, Security y Arquitectura verdes
 - [x] Cobertura ≥45% (`koverVerifyDebug`)
 - [x] Sin secretos ni datos personales en logs (`SourceSecurityTest`)
-- [x] Probado en teléfono (`docs/pruebas-telefono.md` #47, Xiaomi 22101320G contra staging)
+- [x] Probado en teléfono (`docs/pruebas-telefono.md` #49, Xiaomi 22101320G contra staging)
 - [x] `Memoria.md` actualizada
 - [ ] Aprobación: Revisor Osmar — fecha:

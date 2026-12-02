@@ -583,8 +583,24 @@
 - A evitar: dar un control por hecho porque su archivo existe en el repo; verificarlo con `gh api` contra GitHub.
 - A recordar: MobSF corre en su propio job `mast` (después de `gates`, advisory): dentro de `gates` el runner lo cancelaba y dejaba el job en rojo (#114, #117).
 
+## Anticipo por persona en 55_NegHoras (2026-12-01, Borre)
+- Estado: nv-66 probado en el teléfono contra staging. $30 por persona en Horas y cupo → reserva de Borre para 2 con anticipo de $60 → check-in «Pago pendiente · Anticipo por cobrar $60» (`NegCheckin · Familia Ortega`) → 153/162 al fusionar. Las 3 variantes «Pagado» ya se pueden probar con el pago de nv-68 (#114).
+- Decisión: D-66a (el anticipo se edita en 55, fuera de Figma), D-66b (solo por persona, pasos de $10) y D-66c (la app en centavos; la API en pesos).
+- A evitar: suponer centavos en todo el dinero de la API. `anticipo.valor` de `reservas-config` va en **pesos** (`CalcularAnticipo` multiplica × 100), aunque `monto_centavos` de la reserva sí va en centavos. Antes de mandar un monto, lee cómo lo usa el backend; la primera prueba cobró $3,000 por persona.
+- A recordar: `escanear` responde 409 `codigo_ya_usado` a toda reserva no `confirmada` (también la `bloqueada` sin pagar); la app lo dice como «Este código ya se usó». Se arregla en nv-67, junto con las horas en UTC de 55.
+
+## Negocios 27/27: pago del anticipo y check-in «Pagado» (2026-12-02, Borre)
+- Estado: nv-67 probado en el teléfono contra staging junto con nv-66 y el pago de nv-68 (#114). Borre paga $60 con Stripe → el dueño ve «Pagado · Anticipo cobrado» y confirma la llegada; 55 muestra las horas locales y abre con el anticipo guardado (backend nv-96 resolvió #164 en staging). Negocios 27/27, 156/162 al fusionar #110 y nv-67.
+- Decisión: D-67a (solo se confirma una reserva `confirmada`; el resto se explica en la pantalla) y D-67b (horas en `BUSINESS_ZONE`). nv-67 va apilado sobre nv-66 porque sus documentos de avance son acumulativos.
+- A evitar: reemplazar la tarjeta con la respuesta de `escanear`, que no trae `cliente` (se perdía el nombre). Y numerar filas de `docs/pruebas-telefono.md` sin revisar `main`: otros PR usan los mismos números.
+- A recordar: el cable USB se desconecta seguido; la depuración inalámbrica (`adb mdns services` + `adb connect IP:puerto`) es más estable. La llave `pk_test` de Stripe va solo en `local.properties` (`STRIPE_PUBLISHABLE_KEY`).
+
+## Detalle de lugar 22/22: pago con Stripe en el teléfono (2026-12-02, Borre)
+- Estado: prueba #46 hecha con Stripe en modo de prueba (éxito, rechazo, hoja cerrada y apartado vencido con 410) y #36 (restablecer con código) también. `main` queda en 160/162 al fusionar; faltan 15_Llegar y 18_Navegando (PR #119).
+- A recordar: la PaymentSheet de Stripe avisa el rechazo dentro de la hoja y no la cierra; 36_PagoError solo aparece al cerrarla. El backend vence los apartados con un barrido cada 5 min, así que por unos minutos la reserva sigue «Apartada» aunque `pago` ya responda 410.
+
 ## nv-70 entrar con Google (2026-12-02)
-- Estado: `feat/nv-70-google`. «Continuar con Google» en 03_Login y 05_Registro abre «Sign in with Google» de Credential Manager y manda el `id_token` a `POST /auth/google`; la cuenta nueva completa fecha (18+) y términos en la hoja «Completa tu registro». Se quitó «llega pronto». Compuertas locales verdes, detekt incluido (JDK 17 en `D:\Android\jdk-17`). Probado en el Xiaomi contra staging (`docs/pruebas-telefono.md` #47): cancelar, cuenta nueva (422 → hoja → 201 → Gustos), menor de edad y cuenta existente (200). Sin probar: 409. No suma frames (03 y 05 ya contaban).
+- Estado: `feat/nv-70-google`. «Continuar con Google» en 03_Login y 05_Registro abre «Sign in with Google» de Credential Manager y manda el `id_token` a `POST /auth/google`; la cuenta nueva completa fecha (18+) y términos en la hoja «Completa tu registro». Se quitó «llega pronto». Compuertas locales verdes, detekt incluido (JDK 17 en `D:\Android\jdk-17`). Probado en el Xiaomi contra staging (`docs/pruebas-telefono.md` #49): cancelar, cuenta nueva (422 → hoja → 201 → Gustos), menor de edad y cuenta existente (200). Sin probar: 409. No suma frames (03 y 05 ya contaban).
 - Decisión: Credential Manager 1.6.0 + `googleid` 1.2.1 como excepción E-09, pendiente de firma de Osmar. Porqué: es la vía actual de Google para el `id_token` (Google Sign-In clásico está obsoleto) y no agrega permisos al manifiesto.
 - Decisión: un `GoogleSignInViewModel` para el bloque compartido, con el `id_token` en memoria hasta terminar el registro. Porqué: el mismo flujo en dos pantallas, y el token no puede ir en una ruta ni guardarse. Detalle en spec D-70a…f.
 - Decisión: el ID de cliente es el **web** (`serverClientId`), no el de Android. Porqué: el backend valida `aud` = `GOOGLE_CLIENT_ID` (`internal/auth/google.go`); el cliente Android solo autoriza paquete + SHA-1.
