@@ -18,9 +18,9 @@
 | Planes/IA | nv-23, nv-24, nv-26, nv-28, nv-30 | 20 | 0 | 2 | 22 | 91 % |
 | Perfil/Ajustes | nv-13, nv-14, nv-15, nv-33 | 8 | 0 | 0 | 8 | 100 % |
 | Notificaciones | nv-18 | 4 | 0 | 0 | 4 | 100 % |
-| Negocios/Sello | nv-34 a nv-38, 34_Sello | 23 | 0 | 4 | 27 | 85 % |
+| Negocios/Sello | nv-34 a nv-38, 34_Sello | 27 | 0 | 0 | 27 | 100 % |
 | Otros | nv-16, nv-29 | 6 | 0 | 0 | 6 | 100 % |
-| **Total** | | **152** | **0** | **10** | **162** | **93,8 %** |
+| **Total** | | **156** | **0** | **6** | **162** | **96,3 %** |
 
 Inicio/Feed (PR #115, 2026-12-02): 29_PlanAmigo, `PlanAmigo · *`, 14_MeApunto, 15_Crear y `Historia · *` probados en el Xiaomi contra staging con QA D y QA B (`docs/pruebas-telefono.md` #44). Inicio/Feed 15/15.
 
@@ -65,6 +65,8 @@ Negocios/Sello (0 → 22 en ramas sin integrar, 2026-11-30): probadas en el Sams
 | 2026-12-01 | Social completo | 07_EncuentraAmigos y `EncuentraAmigos · solicitud enviada` en el emulador con una agenda de prueba (QA A encuentra a QA C) | 144 | 88,9 % |
 | 2026-12-01 | Generando 4/4 | Plan con IA generado en el emulador con el GPS en Tula; el check-in manda `precision_m` (D-30c) | 145 | 89,5 % |
 | 2026-12-01 | 26_CheckinOk | Check-in con el código del mostrador en el teléfono (QA B en Cafe Prueba QA) | 146 | 90,1 % |
+| 2026-12-01 | `NegCheckin · Familia Ortega` (nv-66) | Anticipo de $30 por persona en 55_NegHoras; reserva de Borre para 2 con anticipo de $60; check-in «Pago pendiente · Anticipo por cobrar $60». Las otras 3 variantes («Pagado») se prueban con el pago de nv-68 | 153 | 94,4 % |
+| 2026-12-02 | Negocios completo (nv-67) | Borre paga el anticipo de $60 con Stripe (nv-68) y el dueño ve `NegCheckin · *` «Pagado · Anticipo cobrado» y confirma la llegada; las otras 3 variantes quedan probadas. Check-in sin pagar avisa en vez del 409 y 55 muestra las horas locales | 156 | 96,3 % |
 
 ---
 

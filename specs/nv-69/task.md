@@ -1,6 +1,6 @@
 # NV-69 — Reservar todo un plan
 
-> Implementada el 2026-12-02; falta la prueba en teléfono (`docs/pruebas-telefono.md` #47). Plantilla: `.specify/templates/tasks-template.md`.
+> Implementada el 2026-12-02; falta la prueba en teléfono (`docs/pruebas-telefono.md` #49). Plantilla: `.specify/templates/tasks-template.md`.
 
 ## T1 — Slice liberable
 - [ ] 1. Spec aprobada por el revisor

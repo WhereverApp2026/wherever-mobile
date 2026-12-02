@@ -109,6 +109,19 @@ internal fun sampleReservationsState(): BusinessReservationsUiState {
     )
 }
 
+/** `NegCheckin · Familia Ortega`: anticipo sin pagar; la API no deja confirmar (specs/nv-67). */
+internal fun sampleCheckinUnpaidState(): CheckinUiState = CheckinUiState(
+    code = "WH-4830",
+    reservation = sampleReservation(
+        "30",
+        "Familia Ortega",
+        LocalDate.of(2026, 10, 17).atTime(18, 30),
+        5,
+        ReservationStatus.BLOCKED,
+        12_000
+    )
+)
+
 internal fun sampleCheckinState(): CheckinUiState {
     val day = LocalDate.of(2026, 10, 17)
     return CheckinUiState(

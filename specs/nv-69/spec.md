@@ -63,7 +63,7 @@ Solo el dueño del plan lo reserva (la API responde 403 a los demás y la app oc
 - Data: repositorio con MockWebServer: cabecera `Idempotency-Key`, cuerpo, resultados, `ya_reservada` y resumen desde `GET /reservas` (`PlanBookingIntegrationTest`).
 - Security: `ArchitectureTest`, `SourceSecurityTest` (llave nueva por intento y ruta sin datos de reservas).
 - Capturas: `reserva_del_plan_mixta_*`, `45_grupo_chat_*`, `39_plan_*` y `plan_paseo_familiar_*` (`ScreenshotTest`).
-- Teléfono: plan de 3 paradas con una sin reservas contra staging. **Pendiente** (`docs/pruebas-telefono.md` #47).
+- Teléfono: plan de 3 paradas con una sin reservas contra staging. **Pendiente** (`docs/pruebas-telefono.md` #49).
 
 ## 7. Plan de entrega
 
