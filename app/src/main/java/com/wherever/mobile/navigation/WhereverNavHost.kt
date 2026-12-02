@@ -49,6 +49,8 @@ import com.wherever.mobile.feature.friends.ui.FriendsRoute as FriendsScreen
 import com.wherever.mobile.feature.friends.ui.MyCodeRoute as MyCodeScreen
 import com.wherever.mobile.feature.friends.ui.PersonRoute as PersonScreen
 import com.wherever.mobile.feature.groups.ui.CreateGroupRoute as CreateGroupScreen
+import com.wherever.mobile.feature.groups.ui.GroupAdminNavigation
+import com.wherever.mobile.feature.groups.ui.GroupAdminRoute as GroupAdminScreen
 import com.wherever.mobile.feature.groups.ui.GroupChatRoute as GroupChatScreen
 import com.wherever.mobile.feature.groups.ui.GroupDetailNavigation
 import com.wherever.mobile.feature.groups.ui.GroupDetailRoute as GroupDetailScreen
@@ -526,6 +528,16 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                     onVotes = { navController.navigateFrom(e, VoteRoute(it)) },
                     onVaca = { navController.navigateFrom(e, VacaRoute(it)) },
                     onMeetingPoint = { navController.navigateFrom(e, MeetingPointRoute(it)) },
+                    onInvite = { plan, group -> navController.navigateFrom(e, CreateGroupRoute(plan, group)) },
+                    onAdmin = { navController.navigateFrom(e, GroupAdminRoute(it)) },
+                    onGone = { navController.leaveGroup(e) }
+                )
+            )
+        }
+        composable<GroupAdminRoute> { e ->
+            GroupAdminScreen(
+                GroupAdminNavigation(
+                    onBack = { navController.popFrom(e) },
                     onInvite = { plan, group -> navController.navigateFrom(e, CreateGroupRoute(plan, group)) },
                     onGone = { navController.leaveGroup(e) }
                 )

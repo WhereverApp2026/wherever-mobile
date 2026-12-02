@@ -75,6 +75,7 @@ import com.wherever.mobile.feature.friends.ui.FindFriendsPreview
 import com.wherever.mobile.feature.friends.ui.MyCodePreview
 import com.wherever.mobile.feature.friends.ui.MyCodeScanPreview
 import com.wherever.mobile.feature.groups.ui.CreateGroupPreview
+import com.wherever.mobile.feature.groups.ui.GroupAdminPreview
 import com.wherever.mobile.feature.groups.ui.GroupChatPreview
 import com.wherever.mobile.feature.groups.ui.GroupDetailPreview
 import com.wherever.mobile.feature.groups.ui.InvitePlanPreview
@@ -210,6 +211,7 @@ class ScreenshotTest {
         "44_mis_grupos" to { MyGroupsPreview() },
         "45_grupo_chat" to { GroupChatPreview() },
         "46_grupo" to { GroupDetailPreview() },
+        "119_administrar_grupo" to { GroupAdminPreview() },
         "47_punto_medio" to { MeetingPointPreview() },
         "47_punto_medio_faltan" to { MeetingPointNeedLocationsPreview() },
         "32_exp_mapa_tarjeta" to { PlaceMapCardPreview() },

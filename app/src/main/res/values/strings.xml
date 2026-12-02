@@ -1601,6 +1601,13 @@
     <string name="group_detail_remove_body">Dejará de ver el chat y el plan. Puedes invitarle de nuevo cuando quieras.</string>
     <string name="group_detail_remove_a11y">Sacar a %1$s del grupo</string>
     <string name="group_detail_removed">Listo, ya no está en el grupo.</string>
+    <string name="group_admin_title">Administrar grupo</string>
+    <string name="group_admin_subtitle">Solo el organizador ve esto</string>
+    <string name="group_admin_add">Agregar</string>
+    <string name="group_admin_delete">Eliminar grupo</string>
+    <string name="group_admin_delete_title">¿Eliminar el grupo?</string>
+    <string name="group_admin_delete_body">Todos dejarán de ver el chat y el plan. El plan sigue siendo tuyo. No se puede deshacer.</string>
+    <string name="group_admin_balances">Todavía hay saldos pendientes en La vaca. Liquídenlos antes de eliminar el grupo.</string>
     <string name="vote_title">Votar</string>
     <string name="vote_empty">Todavía no hay votaciones en este grupo. Quien organiza puede proponer lugares para una parada.</string>
     <string name="vote_stop">Votación %1$d</string>

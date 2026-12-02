@@ -214,6 +214,34 @@ class GroupsIntegrationTest {
     }
 
     @Test
+    fun `eliminar el grupo manda If-Match y borra sus mensajes, con saldos es 409`() = runTest {
+        server.reply(200, """{"items":[${message("m1", "2026-11-20T11:00:00Z")}],"siguiente_cursor":null}""")
+        repository.refreshMessages("g1")
+        server.takeRequest()
+        server.reply(
+            200,
+            group.replace("\"mi_rol\":\"integrante\"", "\"mi_rol\":\"organizador\",\"version\":4")
+        )
+        val mine = (repository.group("g1") as Result.Success).data
+        server.takeRequest()
+
+        server.reply(409, """{"codigo":"conflicto","mensaje":"saldos_pendientes: liquida La Vaca"}""")
+        val blocked = (members.delete(mine) as Result.Failure).error
+        assertTrue(blocked is AppError.Conflict)
+        assertEquals("saldos_pendientes: liquida La Vaca", blocked.apiMessage)
+        assertEquals(1, dao.rows.value.size)
+        server.takeRequest()
+
+        server.reply(204, "")
+        assertTrue(members.delete(mine) is Result.Success)
+        val delete = server.takeRequest()
+        assertEquals("DELETE", delete.method)
+        assertEquals("/api/v1/grupos/g1", delete.url.encodedPath)
+        assertEquals("\"4\"", delete.headers["If-Match"])
+        assertTrue(dao.rows.value.isEmpty())
+    }
+
+    @Test
     fun `invitar a un plan usa su grupo o lo crea`() = runTest {
         server.reply(200, """{"items":[$group],"siguiente_cursor":null,"limite":20}""")
         server.reply(200, group)

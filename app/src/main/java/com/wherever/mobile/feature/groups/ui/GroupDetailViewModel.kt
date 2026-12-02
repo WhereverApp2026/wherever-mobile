@@ -29,6 +29,9 @@ import kotlinx.coroutines.launch
 /** Límite de la API para el nombre del grupo (backend nv-69). */
 const val MAX_GROUP_NAME = 40
 
+/** Así empieza el `mensaje` del 409 al eliminar un grupo con deudas (backend `internal/grupos/extras.go`). */
+private const val PENDING_BALANCES = "saldos_pendientes"
+
 data class GroupDetailUiState(
     val loading: Boolean = true,
     val loadError: UiText? = null,
@@ -42,6 +45,8 @@ data class GroupDetailUiState(
     val nameDraft: String? = null,
     val confirmLeave: Boolean = false,
     val confirmRemove: GroupMember? = null,
+    /** 119: confirmar «Eliminar grupo» (nv-88). */
+    val confirmDelete: Boolean = false,
     /** Salí del grupo o ya no es mío: la pantalla se cierra. */
     val gone: Boolean = false
 ) {
@@ -62,7 +67,10 @@ data class GroupDetailUiState(
         get() = nameDraft?.trim()?.let { it.isNotEmpty() && it.length <= MAX_GROUP_NAME } == true && !busy
 }
 
-/** 46_Grupo (specs/nv-25): integrantes, plan, votaciones y La vaca; el organizador invita, renombra y saca. */
+/**
+ * 46_Grupo (specs/nv-25): integrantes, plan, votaciones y La vaca; el organizador invita, renombra y saca.
+ * También es el de 119 «Administrar grupo» (specs/nv-88): las mismas acciones más eliminar el grupo.
+ */
 @HiltViewModel
 class GroupDetailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
@@ -148,7 +156,33 @@ class GroupDetailViewModel @Inject constructor(
 
     fun askRemove(member: GroupMember) = mutableState.update { it.copy(confirmRemove = member) }
 
-    fun dismissConfirm() = mutableState.update { it.copy(confirmLeave = false, confirmRemove = null) }
+    fun askDelete() = mutableState.update { it.copy(confirmDelete = it.group?.iAmOrganizer == true) }
+
+    fun dismissConfirm() =
+        mutableState.update { it.copy(confirmLeave = false, confirmRemove = null, confirmDelete = false) }
+
+    fun delete() {
+        val group = state.value.group?.takeIf { it.iAmOrganizer } ?: return
+        mutableState.update { it.copy(confirmDelete = false, busy = true, error = null) }
+        viewModelScope.launch {
+            when (val result = members.delete(group)) {
+                is Result.Success -> mutableState.update { it.copy(busy = false, gone = true) }
+                is Result.Failure -> onDeleteFailure(result.error)
+            }
+        }
+    }
+
+    private fun onDeleteFailure(error: AppError) {
+        val conflict = error is AppError.Conflict
+        val balances = conflict && error.apiMessage?.startsWith(PENDING_BALANCES) == true
+        val text = when {
+            balances -> UiText.Res(R.string.group_admin_balances)
+            conflict -> UiText.Res(R.string.group_detail_conflict)
+            else -> error.toUiText()
+        }
+        mutableState.update { it.copy(busy = false, error = text) }
+        if (conflict && !balances) reload(clearError = false)
+    }
 
     fun leave() {
         mutableState.update { it.copy(confirmLeave = false, busy = true, error = null) }

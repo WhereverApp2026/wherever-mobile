@@ -112,6 +112,11 @@ class FakeGroupsRepository :
         return actionResult
     }
 
+    override suspend fun delete(group: Group): Result<Unit> {
+        calls += "delete:${group.id}:${group.version}"
+        return actionResult
+    }
+
     override suspend fun votes(groupId: String): Result<List<Vote>> = votesResult
 
     override suspend fun vote(voteId: String, placeId: String): Result<Vote> {

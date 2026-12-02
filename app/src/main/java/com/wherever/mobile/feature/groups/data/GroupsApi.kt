@@ -173,6 +173,9 @@ interface GroupsApi {
         @Body body: RenameGroupDto
     ): GroupDto
 
+    @DELETE("grupos/{id}")
+    suspend fun delete(@Path("id") id: String, @Header("If-Match") ifMatch: String)
+
     @GET("grupos/{id}/votaciones")
     suspend fun votes(@Path("id") id: String): VoteListDto
 

@@ -120,6 +120,9 @@ interface GroupMembersRepository {
 
     /** Sacar a un integrante (solo el organizador). */
     suspend fun removeMember(groupId: String, userId: String): Result<Unit>
+
+    /** Eliminar el grupo (solo el organizador); con saldos de La vaca sin liquidar, 409 (nv-88). */
+    suspend fun delete(group: Group): Result<Unit>
 }
 
 /** Votaciones del grupo (backend nv-39). */

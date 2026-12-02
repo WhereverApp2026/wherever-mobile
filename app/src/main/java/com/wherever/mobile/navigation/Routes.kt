@@ -179,6 +179,10 @@ data class StoryRoute(val authorId: String)
 @Serializable
 data class GroupRoute(val id: String)
 
+/** 119 «Administrar grupo», solo el organizador; GroupDetailViewModel lee `id` (specs/nv-88). */
+@Serializable
+data class GroupAdminRoute(val id: String)
+
 /** 47_PuntoMedio del grupo; MeetingPointViewModel lee `id` (specs/nv-25). */
 @Serializable
 data class MeetingPointRoute(val id: String)
