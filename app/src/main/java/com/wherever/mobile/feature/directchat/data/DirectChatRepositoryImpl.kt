@@ -32,9 +32,11 @@ class DirectChatRepositoryImpl @Inject constructor(private val api: DirectChatAp
         conversationId: String,
         text: String,
         clientId: String,
-        planId: String?
+        planId: String?,
+        momentId: String?
     ): Result<DirectMessage> = safeApiCall {
         val attachment = planId?.let { AttachmentRequestDto(DirectAttachment.KIND_PLAN, it) }
+            ?: momentId?.let { AttachmentRequestDto(DirectAttachment.KIND_MOMENT, it) }
         api.send(conversationId, DirectSendDto(text, clientId, attachment)).toDomain()
     }
 

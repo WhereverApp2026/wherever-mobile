@@ -17,7 +17,7 @@
 | `PlaceRoute(id, origin)` | Ficha del lugar | ninguno | release | nv-47 |
 | `SealRoute` | 34_Sello: qué es el Sello de Excelencia, su regla y los negocios con Sello cerca | ubicación aproximada (opcional) | release | nv-21 |
 | `MomentRoute(id)` | Publicación de un amigo (17_PostDetalle) | ninguno | release | nv-17 |
-| `FriendPlanRoute(id)` | Plan de un amigo con Me apunto y Hacer mi versión (29_PlanAmigo) | ninguno | release | nv-17 |
+| `FriendPlanRoute(id, join)` | Plan de un amigo con Me apunto y Hacer mi versión (29_PlanAmigo); `join` abre 14_MeApunto al cargar | ninguno | release | nv-17 |
 | `PendingReviewsRoute` | Por reseñar (77_ResPend) | ninguno | release | nv-32 |
 | `MyReviewsRoute` | Mis reseñas, eliminar con Deshacer (79_MisRes) | ninguno | release | nv-32 |
 | `CouponsRoute` | Mis cupones: Disponibles y Usados (29_Cupones) | ninguno | release | nv-29 |

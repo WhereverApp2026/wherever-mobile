@@ -37,9 +37,10 @@ class FakeDirectChatRepository : DirectChatRepository {
         conversationId: String,
         text: String,
         clientId: String,
-        planId: String?
+        planId: String?,
+        momentId: String?
     ): Result<DirectMessage> {
-        calls += "send:$conversationId:$text:${planId.orEmpty()}"
+        calls += "send:$conversationId:$text:${planId.orEmpty()}" + (momentId?.let { ":momento:$it" } ?: "")
         return sendResult?.invoke(text, clientId)
             ?: Result.Success(sampleDirect("s${calls.size}", "yo", "2026-11-24T18:00:00Z").copy(text = text))
     }

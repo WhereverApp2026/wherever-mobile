@@ -6,7 +6,7 @@
 
 ## % real
 
-**146 de 162 = 90,1 %** con la API real (2026-12-01, 26_CheckinOk). Tabla por área en `docs/avance.md`.
+**151 de 162 = 93,2 %** con la API real (2026-12-02, Inicio/Feed 15/15 en #115). Tabla por área en `docs/avance.md`.
 
 ## Specs de lo que la API tiene y la app no usa (2026-12-02, sin ejecutar)
 
@@ -93,12 +93,12 @@ Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código 
 - ✅ nv-21: `Detalle · *` con reserva probada contra staging (#33).
 - ✅ nv-21 D-21a (`feat/portada-mapa`, 2026-11-26): sin foto, la tarjeta y la ficha muestran el mapa de OSM de la ubicación real. Staging no tiene fotos de negocios (`foto_portada` vacía, `fotos: []`); las sube el dueño desde 87_NegGaleria (cuenta Prueba QA para Cafe Madero).
 
-### 5. Inicio/Feed (10/15)
-- P1 · Backend: `GET /momentos/feed` y `GET /momentos/{id}` mandan `plan_id: null` a quien no es autor, aunque el plan sea público y la persona esté confirmada en su grupo (2026-11-29, `docs/pruebas-telefono.md` #34). Bloquea 29_PlanAmigo, `PlanAmigo · *` y 14_MeApunto.
+### 5. Inicio/Feed (15/15)
+- ✅ Rama `feat/nv-17-inicio-completo` (2026-12-01): planes de amigos con `GET /planes/amigos` en Inicio y Amigos, 29_PlanAmigo, `PlanAmigo · *`, 14_MeApunto, `Historia · *` (título, corazón, responder con el momento adjunto, Hacer mi versión) y 15_Crear con sus cinco opciones; probado en el Xiaomi (`docs/pruebas-telefono.md` #44). PR #115.
+- ✅ Backend: `plan_id` ya llega a los amigos en `GET /momentos/{id}` (bloqueo de #34 resuelto).
 - ✅ 13_Reacciones: «Agregar» y «Pendiente» según `relacion` (#98); `Reacciones · solicitud enviada` probada contra staging (2026-11-30).
-- P3 · 16_Historia: lugar verificado, título, Hacer mi versión, responder y corazón del frame (destraba `Historia · *`).
-- P2 · 15_Crear: las 3 opciones que dicen «Próximamente».
-- P3 · 10_Inicio: corazón de favoritos y paradas en las tarjetas (falta que la API del feed los mande).
+- P3 · 14_MeApunto: casillas «¿A qué paradas vas?» del frame (la API apunta al plan completo).
+- P3 · 10_Inicio: corazón de favoritos en las tarjetas de «Cerca de ti».
 
 ### 6. Otros (6/6)
 - ✅ nv-29 Cupones: 29_Cupones, 47_DetCupon y `DetCupon · *` probados en teléfono contra staging con la cuenta QA B (2026-11-26, `docs/pruebas-telefono.md` #26). PR #75. Las variantes de monto y regalo, con cupones creados en Cafe Madero, también (2026-11-30, #35).
@@ -224,7 +224,7 @@ Bugs conocidos del área: Bienvenida en horizontal (✅ nv-55); enlaces corridos
 - [ ] nv-24 Plan: detalle y edición (3/5).
 - [ ] nv-20 Amigos (12/15): 27_AmigoOpc y 25_MiCodigo (QR con ZXing) hechos. Falta 07_EncuentraAmigos (contactos: permiso `READ_CONTACTS` en la matriz) y variantes.
 - [ ] nv-27 Reserva y pago (4/10): pago.
-- [ ] nv-17 Inicio y feed (3/15): feed social.
+- [x] nv-17 Inicio y feed (15/15, PR #115, 2026-12-02).
 - [x] nv-19 Búsqueda (4/4).
 - [ ] nv-14 Insignias con API real (cuando exista el endpoint).
 

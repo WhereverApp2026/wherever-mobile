@@ -137,6 +137,9 @@ import com.wherever.mobile.feature.vaca.ui.VacaAllPaidPreview
 import com.wherever.mobile.feature.vaca.ui.VacaEmptyPreview
 import com.wherever.mobile.feature.vaca.ui.VacaOnePaidPreview
 import com.wherever.mobile.feature.vaca.ui.VacaPreview
+import java.util.TimeZone
+import org.junit.After
+import org.junit.Before
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -158,6 +161,15 @@ private const val LARGE_FONT = 1.3f
 class ScreenshotTest {
     @get:Rule
     val compose = createComposeRule()
+
+    private val systemZone = TimeZone.getDefault()
+
+    // Las horas de los ejemplos vienen en UTC: se fija la zona con la que se grabaron (CI corre en UTC).
+    @Before
+    fun fixZone() = TimeZone.setDefault(TimeZone.getTimeZone("America/Mexico_City"))
+
+    @After
+    fun restoreZone() = TimeZone.setDefault(systemZone)
 
     private val screens: List<Pair<String, @Composable () -> Unit>> = listOf(
         "01_bienvenida" to { WelcomePreview() },

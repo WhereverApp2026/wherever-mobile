@@ -553,3 +553,12 @@
 - A recordar: el 405 de `GET /usuarios/yo/privacidad` que salió en la comparación no está en la app (solo usa `PATCH`, que existe); nv-71 lo confirma en el teléfono antes de tocar código.
 - A evitar: contar una ruta sin usar como pantalla faltante; las de alcance nuevo no suben el avance de 162.
 - 26_CheckinOk (2026-12-01): hecho en el teléfono con el código del mostrador → Planes/IA 20/22, 146/162 (90,1 %). Para repetirlo: el dueño del negocio saca el contenido con `GET /negocios/{id}/qr`, se dibuja con ZXing `core` (ya en la caché de Gradle) y otra cuenta lo escanea; un check-in válido por día y negocio.
+
+## Inicio/Feed 15/15 (2026-12-01, Jorge)
+- Estado: `feat/nv-17-inicio-completo` con planes de amigos (`GET /planes/amigos`), 29_PlanAmigo, 14_MeApunto, `Historia · *` (corazón, responder con `momento_id`, Hacer mi versión) y 15_Crear. Probado en el Xiaomi contra staging (`docs/pruebas-telefono.md` #44). 151/162 = 93,2 % al fusionar.
+- Decisión: los planes de amigos salen de `GET /planes/amigos` y no del `plan_id` del momento. Porqué: staging ocultaba `plan_id` a quien no es autor (#34); ya lo manda, pero el endpoint de planes trae paradas, costo y `yo.apuntado` en una sola llamada.
+- Decisión: probar con una cuenta nueva (QA D, amiga de QA B) cuando falta la contraseña de QA A: la de `qa_accounts.json` dejó de servir (401) tras la rotación del 2026-12-01.
+- A evitar: dos botones lado a lado con `weight(1f)` en el visor o en tarjetas: en 1080 px «Hacer mi versión» se corta. Apilarlos a lo ancho.
+- A evitar: escribir credenciales con `adb input text` sin revisar qué campo tiene el foco: el teclado mueve el layout y la contraseña cae en el correo (y sale en el volcado). Pasar de campo con `KEYCODE_ENTER` (ImeAction.Next) y confirmar `focused`/`password` en `uiautomator dump`.
+- A recordar: en el Xiaomi, `INSTALL_FAILED_USER_RESTRICTED` = «Instalar vía USB» apagado en Opciones de desarrollador. La `.qa` de otro equipo tiene otra firma: desinstalarla antes. El init script `.qa` debe desactivar `processDebugGoogleServices` (sin cliente `.qa` en `google-services.json`).
+- A recordar: la historia se cierra sola a los pocos segundos; para tocar el corazón o el campo de respuesta, abrir y tocar por coordenadas enseguida (el foco del campo la pausa).

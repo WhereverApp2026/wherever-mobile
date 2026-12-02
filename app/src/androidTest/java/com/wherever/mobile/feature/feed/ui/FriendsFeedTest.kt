@@ -82,6 +82,8 @@ class FriendsFeedTest {
         onMoment = {},
         onPlace = {},
         onPlan = {},
+        onJoinPlan = {},
+        onCopyPlan = {},
         onPerson = {},
         onAddFriends = onAddFriends,
         onRequest = onRequest,

@@ -41,6 +41,7 @@ import com.wherever.mobile.feature.feed.ui.FriendPlanNavigation
 import com.wherever.mobile.feature.feed.ui.FriendPlanRoute as FriendPlanScreen
 import com.wherever.mobile.feature.feed.ui.MomentDetailRoute
 import com.wherever.mobile.feature.feed.ui.MomentNavigation
+import com.wherever.mobile.feature.feed.ui.StoryViewerNavigation
 import com.wherever.mobile.feature.feed.ui.StoryViewerRoute as StoryViewerScreen
 import com.wherever.mobile.feature.friends.ui.AddFriendRoute as AddFriendScreen
 import com.wherever.mobile.feature.friends.ui.FindFriendsRoute as FindFriendsScreen
@@ -226,14 +227,19 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                     onFriendPlan = { navController.navigateFrom(e, FriendPlanRoute(it)) },
                     onPerson = { navController.navigateFrom(e, PersonRoute(it)) },
                     onAddFriends = { navController.navigateFrom(e, AddFriendRoute) },
-                    onStory = { navController.navigateFrom(e, StoryRoute(it)) }
+                    onStory = { navController.navigateFrom(e, StoryRoute(it)) },
+                    onJoinFriendPlan = { navController.navigateFrom(e, FriendPlanRoute(it, join = true)) }
                 )
             )
         }
         composable<StoryRoute> { e ->
             StoryViewerScreen(
-                onClose = { navController.popOnResult(e) },
-                onMoment = { navController.navigateFrom(e, MomentRoute(it)) }
+                StoryViewerNavigation(
+                    onClose = { navController.popOnResult(e) },
+                    onMoment = { navController.navigateFrom(e, MomentRoute(it)) },
+                    onPlan = { navController.navigateFrom(e, FriendPlanRoute(it)) },
+                    onPlanFromPlace = { navController.navigateFrom(e, CreatePlanRoute(phrase = it)) }
+                )
             )
         }
         composable<MomentRoute> { e ->
