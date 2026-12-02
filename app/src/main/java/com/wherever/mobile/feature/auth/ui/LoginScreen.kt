@@ -47,6 +47,7 @@ fun LoginRoute(
     onForgotPassword: () -> Unit,
     onCreateAccount: () -> Unit,
     onLoggedIn: (PostAuthDestination) -> Unit,
+    onHelp: () -> Unit,
     viewModel: LoginViewModel = hiltViewModel()
 ) {
     SecureScreen()
@@ -60,7 +61,8 @@ fun LoginRoute(
         onSubmit = viewModel::submit,
         onBack = onBack,
         onForgotPassword = onForgotPassword,
-        onCreateAccount = onCreateAccount
+        onCreateAccount = onCreateAccount,
+        googleBlock = { GoogleSignInBlock(tag = "login_google", onSignedIn = onLoggedIn, onHelp = onHelp) }
     )
 }
 
@@ -73,7 +75,8 @@ private fun LoginContent(
     onSubmit: () -> Unit,
     onBack: () -> Unit,
     onForgotPassword: () -> Unit,
-    onCreateAccount: () -> Unit
+    onCreateAccount: () -> Unit,
+    googleBlock: @Composable () -> Unit
 ) {
     val submit = rememberFormSubmit(onSubmit)
     FormScreen(
@@ -90,7 +93,7 @@ private fun LoginContent(
                 loading = state.submitting,
                 tag = "login_submit"
             )
-            GoogleSignInBlock(tag = "login_google")
+            googleBlock()
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(Spacing.XS)
@@ -142,6 +145,8 @@ private fun LoginContent(
 @Composable
 internal fun LoginPreview() {
     WhereverTheme {
-        LoginContent(LoginUiState(email = "tu@ejemplo.com"), {}, {}, {}, {}, {}, {}, {})
+        LoginContent(LoginUiState(email = "tu@ejemplo.com"), {}, {}, {}, {}, {}, {}, {}) {
+            GoogleSignInContent(GoogleSignInUiState(available = true), tag = "login_google", onClick = {})
+        }
     }
 }

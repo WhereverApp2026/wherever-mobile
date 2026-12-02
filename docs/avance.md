@@ -22,11 +22,13 @@
 | Otros | nv-16, nv-29 | 6 | 0 | 0 | 6 | 100 % |
 | **Total** | | **162** | **0** | **0** | **162** | **100 %** |
 
+Auth/Onboarding (nv-70, 2026-12-02): «Continuar con Google» de 03_Login y 05_Registro deja de decir «llega pronto» y entra con Google contra staging (`docs/pruebas-telefono.md` #50). No suma frames: las dos pantallas ya contaban.
+
 Inicio/Feed (PR #115, 2026-12-02): 29_PlanAmigo, `PlanAmigo · *`, 14_MeApunto, 15_Crear y `Historia · *` probados en el Xiaomi contra staging con QA D y QA B (`docs/pruebas-telefono.md` #44). Inicio/Feed 15/15.
 
 Cambio respecto al corte anterior (104): 25_MiCodigo (escanear), 42_Compartir, `ChatAmigo · *`, `GrupoChat · Familia Reséndiz`, `GrupoChat · Nosotros` y 47_PuntoMedio, probados contra staging el 2026-11-29 en el Samsung SM-A346M con QA A, QA B y QA C (`docs/pruebas-telefono.md` #1 y #31). En Social solo faltan `07_EncuentraAmigos` y su variante: buscar en contactos manda a staging los números reales de la agenda (#17).
 
-Planes/IA (110 → 114): 13_Mapa, 14_MapaFull, `Plan · *` (Paseo familiar) y `Vaca · todos pagaron` probados el 2026-11-29 (#32). Generando 4/4 probado el 2026-12-01 en el emulador con el GPS en Tula (#40). 26_CheckinOk probado el 2026-12-01 en el teléfono con el código del mostrador (#40); por ubicación no puede pasar con el permiso aproximado (Android da ~2 km y la API pide ≤ 100 m, D-30g). 15_Llegar y 18_Navegando el 2026-12-02 con `GET /geo/ruta` (backend PR #171), probadas en el emulador contra staging con el GPS en Tula y en el Xiaomi 2207117BPG con QA B (#49): Planes/IA 22/22.
+Planes/IA (110 → 114): 13_Mapa, 14_MapaFull, `Plan · *` (Paseo familiar) y `Vaca · todos pagaron` probados el 2026-11-29 (#32). Generando 4/4 probado el 2026-12-01 en el emulador con el GPS en Tula (#40). 26_CheckinOk probado el 2026-12-01 en el teléfono con el código del mostrador (#40); por ubicación no puede pasar con el permiso aproximado (Android da ~2 km y la API pide ≤ 100 m, D-30g). 15_Llegar y 18_Navegando el 2026-12-02 con `GET /geo/ruta` (backend PR #171), probadas en el emulador contra staging con el GPS en Tula y en el Xiaomi 2207117BPG con QA B (#51): Planes/IA 22/22.
 
 Detalle de lugar (156 → 160, 2026-12-02): 35_Pasarela, 36_PagoError y `DetReserva · *` («Apartada» con «Pagar anticipo» y «Confirmada · Anticipo pagado») probados en el teléfono con Stripe en modo de prueba (`docs/pruebas-telefono.md` #46): pago con éxito, rechazo, hoja cerrada y apartado vencido (410).
 

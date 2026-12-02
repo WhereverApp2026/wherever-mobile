@@ -1,6 +1,7 @@
 package com.wherever.mobile.feature.auth.data
 
 import com.wherever.mobile.BuildConfig
+import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.common.SessionCleaner
 import com.wherever.mobile.core.common.map
@@ -12,6 +13,8 @@ import com.wherever.mobile.core.security.TokenStore
 import com.wherever.mobile.feature.auth.domain.ActiveSession
 import com.wherever.mobile.feature.auth.domain.AuthRepository
 import com.wherever.mobile.feature.auth.domain.DeviceInfoProvider
+import com.wherever.mobile.feature.auth.domain.GoogleSignInResult
+import com.wherever.mobile.feature.auth.domain.GoogleSignup
 import com.wherever.mobile.feature.auth.domain.OnboardingPreferences
 import com.wherever.mobile.feature.auth.domain.PostAuthDestination
 import com.wherever.mobile.feature.auth.domain.Registration
@@ -40,6 +43,28 @@ class AuthRepositoryImpl @Inject constructor(
     }.map { tokens ->
         save(tokens)
         destinationFor(tokens)
+    }
+
+    override suspend fun signInWithGoogle(idToken: String, signup: GoogleSignup?): Result<GoogleSignInResult> {
+        val body = GoogleLoginRequestDto(
+            idToken = idToken,
+            device = device(),
+            birthDate = signup?.birthDate,
+            acceptsTerms = signup?.acceptsTerms,
+            termsVersion = signup?.let { BuildConfig.TERMS_VERSION },
+            emailPromotions = signup?.let { false }
+        )
+        return when (val result = safeApiCall { api.googleSignIn(body) }) {
+            is Result.Success -> {
+                save(result.data)
+                Result.Success(GoogleSignInResult.SignedIn(destinationFor(result.data)))
+            }
+            is Result.Failure -> if (result.error.isIncompleteSignup()) {
+                Result.Success(GoogleSignInResult.NeedsSignup)
+            } else {
+                result
+            }
+        }
     }
 
     override suspend fun isEmailAvailable(email: String): Result<Boolean> = safeApiCall {
@@ -133,5 +158,12 @@ class AuthRepositoryImpl @Inject constructor(
         }
     }
 
+    private fun AppError.isIncompleteSignup() = this is AppError.Validation && apiMessage == INCOMPLETE_SIGNUP
+
     private fun device() = deviceInfo.deviceInfo().let { DeviceDto(it.model, it.system, it.appVersion) }
+
+    private companion object {
+        /** `mensaje` del 422 de `POST /auth/google` cuando la cuenta es nueva (backend nv-72, D-1 camino B). */
+        const val INCOMPLETE_SIGNUP = "registro_incompleto"
+    }
 }

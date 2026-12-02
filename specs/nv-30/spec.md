@@ -138,4 +138,4 @@ Slice propio: rama `feat/nv-30-dia` (Fase 5 de `docs/itinerario-planes.md`). `26
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** ✅ Aprobada (Jorge, 2026-11-06). Contrato conciliado el 2026-11-22 en borrador, pendiente de Osmar. Parcial el 2026-11-22 (Diego) en `feat/nv-30-checkin`: 26_CheckinOk, check-in y «Cómo llegar»; 13, 14, 15 y 18 esperan D25. 13_Mapa y 14_MapaFull el 2026-11-26 (Borre, `feat/nv-30-mapas`, D-30f a D-30j). 15_Llegar y 18_Navegando el 2026-12-02 (Diego, `feat/nv-30-rutas`, D-30k) con `GET /geo/ruta`, probadas en el emulador y en el Xiaomi contra staging (`docs/pruebas-telefono.md` #49).
+**Estado:** ✅ Aprobada (Jorge, 2026-11-06). Contrato conciliado el 2026-11-22 en borrador, pendiente de Osmar. Parcial el 2026-11-22 (Diego) en `feat/nv-30-checkin`: 26_CheckinOk, check-in y «Cómo llegar»; 13, 14, 15 y 18 esperan D25. 13_Mapa y 14_MapaFull el 2026-11-26 (Borre, `feat/nv-30-mapas`, D-30f a D-30j). 15_Llegar y 18_Navegando el 2026-12-02 (Diego, `feat/nv-30-rutas`, D-30k) con `GET /geo/ruta`, probadas en el emulador y en el Xiaomi contra staging (`docs/pruebas-telefono.md` #51).
