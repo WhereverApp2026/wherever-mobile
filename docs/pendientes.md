@@ -1,12 +1,49 @@
 # Pendientes — Wherever Móvil
 
-> Actualizado: 2026-11-29. Una rama y un PR por spec. Pruebas que esperan el teléfono: `docs/pruebas-telefono.md`.
+> Actualizado: 2026-12-02. Una rama y un PR por spec. Pruebas que esperan el teléfono: `docs/pruebas-telefono.md`.
 > Métrica: pantallas que funcionan de verdad / 162 frames de la maqueta (detalle y registro de cortes en `docs/avance.md`).
 > Una pantalla cuenta si tiene código, llama a la API real, maneja carga, error y vacío, tiene pruebas y se probó en el teléfono.
 
 ## % real
 
-**144 de 162 = 88,9 %** con la API real (2026-12-01, Negocios integrado en #107). Tabla por área en `docs/avance.md`.
+**152 de 162 = 93,8 %** con la API real (2026-12-02, 38_CambiarHora). Tabla por área en `docs/avance.md`.
+
+## Specs de lo que la API tiene y la app no usa (2026-12-02, sin ejecutar)
+
+Salen de comparar las 287 rutas del backend con las que llama la app: 71 le tocan a la app. Todas en borrador, revisor Osmar.
+
+- **Figma:** la pantalla está en la maqueta y cuenta para las 162.
+- **Diseño validado:** sin frame en Figma; Osmar validó su diseño en el canvas [«Wherever — Maqueta móvil»](https://claude.ai/artifact/So86VbAX195mM3roaK9WGA), pantallas 112 a 122. No suben el avance de 162. Decisión de Osmar (2026-12-02): lo que el diseño muestra y la API no tiene **queda fuera**; cada spec lo lista en «Diferencias con el diseño», junto con lo que se adapta a la API.
+- **Nuevo:** sin diseño. nv-91 (administración) espera la decisión D-91a: en la app o en un panel web.
+
+Orden sugerido: nv-68 (pago) → nv-70 y nv-71 → nv-69 → el resto de Figma → diseño validado.
+
+| Spec | Qué | Origen |
+|---|---|---|
+| [nv-68](../specs/nv-68/spec.md) | Pagar el anticipo de una reserva | Figma |
+| [nv-69](../specs/nv-69/spec.md) | Reservar todo un plan | Figma |
+| [nv-70](../specs/nv-70/spec.md) | Entrar con Google | Figma |
+| [nv-71](../specs/nv-71/spec.md) | Correcciones: rutas de comerciante y check-in desde la reserva | Figma |
+| [nv-72](../specs/nv-72/spec.md) | Negocio: canjear cupones en el mostrador, estadísticas y borrar | Figma |
+| [nv-73](../specs/nv-73/spec.md) | Negocio: cupo por hora, cobros, documentos e insignia del Sello | Figma |
+| [nv-74](../specs/nv-74/spec.md) | Planes de amigos: lista, me gusta, comentarios y salir de «me apunto» | Figma |
+| [nv-75](../specs/nv-75/spec.md) | Invitar a un plan, abrir un plan compartido y unirse por enlace | Figma |
+| [nv-76](../specs/nv-76/spec.md) | Votaciones: crear y «Falta tu voto» | Figma |
+| [nv-77](../specs/nv-77/spec.md) | Perfil de otra persona: momentos, planes, reseñas e insignias | Figma |
+| [nv-78](../specs/nv-78/spec.md) | Lugar: amigos que fueron y galería de postales | Figma |
+| [nv-79](../specs/nv-79/spec.md) | Cupones del cliente: guardar, quitar y cupones cerca | Figma |
+| [nv-80](../specs/nv-80/spec.md) | Datos personales: cambiar el teléfono | Figma |
+| [nv-81](../specs/nv-81/spec.md) | Sin conexión: paquete del plan y sincronización | Figma |
+| [nv-82](../specs/nv-82/spec.md) | Vaca: mis deudas y editar o borrar gastos | Figma |
+| [nv-83](../specs/nv-83/spec.md) | Recuerdo del plan y editar o borrar momentos y postales | Figma |
+| [nv-84](../specs/nv-84/spec.md) | Búsqueda: autocompletar, conteo de filtros, recientes y buscar en favoritos | Figma |
+| [nv-85](../specs/nv-85/spec.md) | Menú del negocio | Diseño validado |
+| [nv-86](../specs/nv-86/spec.md) | Eventos del negocio: lista, crear y detalle | Diseño validado |
+| [nv-87](../specs/nv-87/spec.md) | Mensajes: lista de conversaciones y opciones de un mensaje | Mixto |
+| [nv-88](../specs/nv-88/spec.md) | Administrar grupo | Diseño validado |
+| [nv-89](../specs/nv-89/spec.md) | Buscar por significado | Diseño validado |
+| [nv-90](../specs/nv-90/spec.md) | Avisos por canal y teléfono | Diseño validado |
+| [nv-91](../specs/nv-91/spec.md) | Administración de la plataforma (decidir dónde vive) | Nuevo |
 
 ## Lo que falta, por área (2026-11-25, para repartir)
 
@@ -38,27 +75,30 @@ Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código 
 - ✅ 07_EncuentraAmigos y su variante «solicitud enviada» probadas en el emulador con una agenda de prueba (2026-12-01, `docs/pruebas-telefono.md` #17).
 - P3 · Variantes `ChatAmigo · *`, `GrupoChat · *` y `PerfilAmigo · *`: revisar contra Figma y probar.
 
-### 3. Planes/IA (18/22)
+### 3. Planes/IA (20/22)
 - P1 · nv-30: 13_Mapa y 14_MapaFull hechos con osmdroid (`feat/nv-30-mapas`, 2026-11-26), probados en teléfono con un plan de QA B. 15_Llegar y 18_Navegando esperan un proveedor de rutas (instrucciones calle por calle y tiempos por modo; OSRM o GraphHopper con excepción de stack): decisión de Jorge (D-30f).
-- P1 · Probar 26_CheckinOk en el teléfono con un check-in real dentro de un plan.
+- ✅ 26_CheckinOk con el código del mostrador (2026-12-01, `docs/pruebas-telefono.md` #40).
+- P3 · 39_Plan: tras un check-in válido la parada sigue mostrando «Ya llegué»; marcarla como visitada si la API lo da.
+- P2 · Check-in por ubicación: no puede pasar: con el permiso aproximado Android da ~2 km y la API pide `precision_m` ≤ 100 (D-30g, decisión del equipo: ubicación precisa solo en la llegada o más radio en la API).
+- P3 · Generando: el resultado muestra el chip «Sin_dato» (valor crudo de `compania`); falta traducirlo u ocultarlo.
 - ✅ nv-26: `Vaca · todos pagaron` probada contra staging (2026-11-29, `docs/pruebas-telefono.md` #32). 13_Mapa, 14_MapaFull y `Plan · *` también.
-- P2 · nv-23: probar `Generando` 4/4 en el teléfono **cerca de Tula** (o con negocios de staging cerca del teléfono): la API ya genera (200, fuente `ia`), pero lejos de Tula responde «No encontramos un plan».
+- ✅ nv-23: `Generando` 4/4 probado en el emulador con el GPS en Tula (2026-12-01, `docs/pruebas-telefono.md` #40).
 - P3 · nv-28 sin red: etiqueta de estado y planes en Room (`nv-56`).
 
-### 4. Detalle de lugar (17/22)
-- P1 · nv-27 pago: 35_Pasarela y 36_PagoError con Stripe (falta acordar la librería y una excepción de stack).
+### 4. Detalle de lugar (18/22)
+- P1 · nv-27 pago: 35_Pasarela y 36_PagoError con Stripe en el PR #114 (nv-68, Osmar): falta su CI en verde (traer `main` con el arreglo de gitleaks, #116) y probar con la llave `pk_test_` en el teléfono.
 - ✅ nv-27: 27_Cancelar probada contra staging (2026-11-29, `docs/pruebas-telefono.md` #33).
-- P2 · nv-27: 38_CambiarHora funciona contra staging pero no sigue el frame: pasarla a hoja con día, hora disponible, política y «Confirmar cambio».
-- P2 · nv-27: variantes `DetReserva · *`.
+- ✅ nv-27: 38_CambiarHora como hoja del frame (día, hora disponible, política, «Confirmar cambio»), probada en el Xiaomi (#45).
+- P2 · nv-27: variantes `DetReserva · *`: hoy toda reserva en staging pide anticipo y queda «Apartada»; se prueban al poder pagar con #114.
 - ✅ nv-21: `Detalle · *` con reserva probada contra staging (#33).
 - ✅ nv-21 D-21a (`feat/portada-mapa`, 2026-11-26): sin foto, la tarjeta y la ficha muestran el mapa de OSM de la ubicación real. Staging no tiene fotos de negocios (`foto_portada` vacía, `fotos: []`); las sube el dueño desde 87_NegGaleria (cuenta Prueba QA para Cafe Madero).
 
-### 5. Inicio/Feed (10/15)
-- P1 · Backend: `GET /momentos/feed` y `GET /momentos/{id}` mandan `plan_id: null` a quien no es autor, aunque el plan sea público y la persona esté confirmada en su grupo (2026-11-29, `docs/pruebas-telefono.md` #34). Bloquea 29_PlanAmigo, `PlanAmigo · *` y 14_MeApunto.
+### 5. Inicio/Feed (15/15)
+- ✅ Rama `feat/nv-17-inicio-completo` (2026-12-01): planes de amigos con `GET /planes/amigos` en Inicio y Amigos, 29_PlanAmigo, `PlanAmigo · *`, 14_MeApunto, `Historia · *` (título, corazón, responder con el momento adjunto, Hacer mi versión) y 15_Crear con sus cinco opciones; probado en el Xiaomi (`docs/pruebas-telefono.md` #44). PR #115.
+- ✅ Backend: `plan_id` ya llega a los amigos en `GET /momentos/{id}` (bloqueo de #34 resuelto).
 - ✅ 13_Reacciones: «Agregar» y «Pendiente» según `relacion` (#98); `Reacciones · solicitud enviada` probada contra staging (2026-11-30).
-- P3 · 16_Historia: lugar verificado, título, Hacer mi versión, responder y corazón del frame (destraba `Historia · *`).
-- P2 · 15_Crear: las 3 opciones que dicen «Próximamente».
-- P3 · 10_Inicio: corazón de favoritos y paradas en las tarjetas (falta que la API del feed los mande).
+- P3 · 14_MeApunto: casillas «¿A qué paradas vas?» del frame (la API apunta al plan completo).
+- P3 · 10_Inicio: corazón de favoritos en las tarjetas de «Cerca de ti».
 
 ### 6. Otros (6/6)
 - ✅ nv-29 Cupones: 29_Cupones, 47_DetCupon y `DetCupon · *` probados en teléfono contra staging con la cuenta QA B (2026-11-26, `docs/pruebas-telefono.md` #26). PR #75. Las variantes de monto y regalo, con cupones creados en Cafe Madero, también (2026-11-30, #35).
@@ -184,7 +224,7 @@ Bugs conocidos del área: Bienvenida en horizontal (✅ nv-55); enlaces corridos
 - [ ] nv-24 Plan: detalle y edición (3/5).
 - [ ] nv-20 Amigos (12/15): 27_AmigoOpc y 25_MiCodigo (QR con ZXing) hechos. Falta 07_EncuentraAmigos (contactos: permiso `READ_CONTACTS` en la matriz) y variantes.
 - [ ] nv-27 Reserva y pago (4/10): pago.
-- [ ] nv-17 Inicio y feed (3/15): feed social.
+- [x] nv-17 Inicio y feed (15/15, PR #115, 2026-12-02).
 - [x] nv-19 Búsqueda (4/4).
 - [ ] nv-14 Insignias con API real (cuando exista el endpoint).
 

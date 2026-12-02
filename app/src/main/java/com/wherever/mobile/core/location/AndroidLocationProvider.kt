@@ -13,6 +13,7 @@ import dagger.hilt.android.qualifiers.ApplicationContext
 import java.util.concurrent.Executor
 import javax.inject.Inject
 import kotlin.coroutines.resume
+import kotlin.math.ceil
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -39,8 +40,11 @@ class AndroidLocationProvider @Inject constructor(@ApplicationContext private va
             .mapNotNull { provider -> runCatching { manager.getLastKnownLocation(provider) }.getOrNull() }
             .maxByOrNull { it.time }
         val location = last ?: freshLocation()
-        return location?.let { GeoPoint(it.latitude, it.longitude) }
+        return location?.let { GeoPoint(it.latitude, it.longitude, it.accuracyMeters()) }
     }
+
+    /** Radio de precisión redondeado hacia arriba: la API pide un entero de al menos 1 metro. */
+    private fun Location.accuracyMeters(): Int? = if (hasAccuracy()) ceil(accuracy).toInt().coerceAtLeast(1) else null
 
     @SuppressLint("MissingPermission")
     private suspend fun freshLocation(): Location? {

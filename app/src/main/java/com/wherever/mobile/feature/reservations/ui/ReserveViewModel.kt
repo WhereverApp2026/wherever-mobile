@@ -11,6 +11,7 @@ import com.wherever.mobile.core.ui.toUiText
 import com.wherever.mobile.feature.reservations.domain.NewReservation
 import com.wherever.mobile.feature.reservations.domain.ReservationsRepository
 import com.wherever.mobile.feature.reservations.domain.TimeSlot
+import com.wherever.mobile.feature.reservations.domain.awaitingDeposit
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
@@ -48,6 +49,9 @@ data class ReserveUiState(
         get() = slot != null && !submitting
 }
 
+/** Resultado de «Confirmar reserva»; [needsPayment] = apartada con anticipo por pagar. */
+data class CreatedReservation(val id: String, val needsPayment: Boolean)
+
 /** 55_Reservar (US-075, US-082): día, personas, turno con cupo, nota y resumen antes de confirmar. */
 @HiltViewModel
 class ReserveViewModel @Inject constructor(
@@ -64,9 +68,9 @@ class ReserveViewModel @Inject constructor(
     )
     val state: StateFlow<ReserveUiState> = mutableState.asStateFlow()
 
-    private val createdChannel = Channel<String>(Channel.BUFFERED)
+    private val createdChannel = Channel<CreatedReservation>(Channel.BUFFERED)
 
-    /** Id de la reserva creada: la pantalla abre su confirmación. */
+    /** Reserva creada: la pantalla abre su confirmación o, si quedó apartada con anticipo, la pasarela (nv-68). */
     val created = createdChannel.receiveAsFlow()
 
     /** Se repite en los reintentos del mismo intento y cambia con el turno (misma llave = misma reserva). */
@@ -129,7 +133,7 @@ class ReserveViewModel @Inject constructor(
             when (val result = repository.create(request)) {
                 is Result.Success -> {
                     mutableState.update { it.copy(submitting = false) }
-                    createdChannel.send(result.data.id)
+                    createdChannel.send(CreatedReservation(result.data.id, result.data.awaitingDeposit))
                 }
                 is Result.Failure -> onFailure(result.error)
             }

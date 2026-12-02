@@ -43,6 +43,7 @@ import com.wherever.mobile.core.designsystem.SurfaceCard
 import com.wherever.mobile.core.designsystem.WhereverDangerButton
 import com.wherever.mobile.core.designsystem.WhereverDialog
 import com.wherever.mobile.core.designsystem.WhereverOutlinedButton
+import com.wherever.mobile.core.designsystem.WhereverPrimaryButton
 import com.wherever.mobile.core.designsystem.WhereverTextButton
 import com.wherever.mobile.core.ui.formatDate
 import com.wherever.mobile.core.ui.formatDateTime
@@ -50,6 +51,8 @@ import com.wherever.mobile.core.ui.formatTime
 import com.wherever.mobile.feature.reservations.domain.RefundQuote
 import com.wherever.mobile.feature.reservations.domain.Reservation
 import com.wherever.mobile.feature.reservations.domain.ReservationStatus
+import com.wherever.mobile.feature.reservations.domain.awaitingDeposit
+import com.wherever.mobile.feature.reservations.domain.depositPaid
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
@@ -59,7 +62,7 @@ private const val DEFAULT_DURATION_MIN = 90L
 
 /** 56_ReservaConfirmada y detalle de la reserva (US-076, US-077, US-088). */
 @Composable
-fun ReservationRoute(onBack: () -> Unit, viewModel: ReservationViewModel = hiltViewModel()) {
+fun ReservationRoute(onBack: () -> Unit, onPay: (String) -> Unit, viewModel: ReservationViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val reservation = state.reservation
     val loadError = state.loadError
@@ -69,23 +72,25 @@ fun ReservationRoute(onBack: () -> Unit, viewModel: ReservationViewModel = hiltV
             BackCircleButton(onClick = onBack)
             ErrorState(loadError.asString(), viewModel::load)
         }
-        reservation != null -> ReservationContent(reservation, state, viewModel, onBack)
+        reservation != null -> ReservationContent(reservation, state, viewModel, onBack, onPay)
     }
     state.cancelQuote?.let { CancelDialog(it, viewModel) }
-    state.changeSlots?.let { slots ->
+    val change = state.change
+    if (reservation != null && change != null) {
         val zone = remember { ZoneId.systemDefault() }
-        WhereverDialog(
-            onDismissRequest = viewModel::dismissChange,
-            title = { Text(stringResource(R.string.reservation_change)) },
-            text = {
-                if (slots.none { it.available }) {
-                    Text(stringResource(R.string.reserve_no_slots))
-                } else {
-                    SlotGrid(slots, null, zone, viewModel::changeTo)
-                }
-            },
-            confirmButton = {
-                WhereverTextButton(onClick = viewModel::dismissChange) { Text(stringResource(R.string.common_cancel)) }
+        ChangeTimeSheet(
+            reservation = reservation,
+            change = change,
+            working = state.working,
+            zone = zone,
+            actions = remember(viewModel) {
+                ChangeTimeActions(
+                    onDay = viewModel::onChangeDay,
+                    onSlot = viewModel::onChangeSlot,
+                    onRetry = viewModel::loadChangeSlots,
+                    onConfirm = viewModel::confirmChange,
+                    onDismiss = viewModel::dismissChange
+                )
             }
         )
     }
@@ -96,7 +101,8 @@ private fun ReservationContent(
     reservation: Reservation,
     state: ReservationUiState,
     viewModel: ReservationViewModel,
-    onBack: () -> Unit
+    onBack: () -> Unit,
+    onPay: (String) -> Unit
 ) {
     val context = LocalContext.current
     val zone = remember { ZoneId.systemDefault() }
@@ -107,7 +113,19 @@ private fun ReservationContent(
         formatDateTime(reservation.dateTime, zone),
         reservation.code
     )
-    FormScreen(footer = { Actions(reservation, state, viewModel, context, placeName, shareText) }) {
+    FormScreen(
+        footer = {
+            // 26_DetReserva: mientras esté apartada, el único botón principal es pagar el anticipo (nv-68).
+            if (reservation.awaitingDeposit) {
+                WhereverPrimaryButton(
+                    text = stringResource(R.string.reservation_pay_deposit),
+                    onClick = { onPay(reservation.id) },
+                    tag = "reservation_pay"
+                )
+            }
+            Actions(reservation, state, viewModel, context, placeName, shareText)
+        }
+    ) {
         BackCircleButton(onClick = onBack)
         state.message?.let { InfoBanner(it.asString(), tag = "reservation_message") }
         state.error?.let { ErrorBanner(it.asString()) }
@@ -167,7 +185,12 @@ private fun Details(reservation: Reservation, zone: ZoneId) {
             Text(pluralStringResource(R.plurals.reserve_people_count, reservation.people, reservation.people))
             reservation.note?.let { Text(stringResource(R.string.reservation_note, it)) }
             if (reservation.depositCents > 0) {
-                Text(stringResource(R.string.reservation_deposit, formatCents(reservation.depositCents)))
+                val label =
+                    if (reservation.depositPaid) R.string.reservation_deposit_paid else R.string.reservation_deposit
+                Text(
+                    stringResource(label, formatCents(reservation.depositCents)),
+                    modifier = Modifier.testTag("reservation_deposit")
+                )
             }
             Text(
                 stringResource(
@@ -183,10 +206,10 @@ private fun Details(reservation: Reservation, zone: ZoneId) {
     }
 }
 
-/** Apartada con anticipo: la app aún no cobra (sin SDK de pagos en el stack), así que se avisa cuándo vence. */
+/** Apartada con anticipo: se avisa cuándo vence el apartado mientras no se pague (nv-68). */
 @Composable
 private fun HoldNotice(reservation: Reservation, zone: ZoneId) {
-    if (reservation.status != ReservationStatus.HELD) return
+    if (!reservation.awaitingDeposit) return
     InfoBanner(
         stringResource(
             R.string.reservation_held_notice,

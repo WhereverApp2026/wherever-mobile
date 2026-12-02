@@ -11,6 +11,7 @@ data class CheckinRequestDto(
     @SerialName("metodo") val method: String,
     @SerialName("lat") val lat: Double? = null,
     @SerialName("lng") val lng: Double? = null,
+    @SerialName("precision_m") val accuracyM: Int? = null,
     @SerialName("codigo") val code: String? = null,
     @SerialName("plan_id") val planId: String? = null
 )

@@ -854,13 +854,36 @@
     <string name="reservation_note">Nota: %1$s</string>
     <string name="reservation_deposit">Anticipo: %1$s</string>
     <string name="reservation_policy">Si cancelas con %2$d horas o más de anticipación te devolvemos el %1$d %%; después, el %3$d %%.</string>
-    <string name="reservation_held_notice">Este lugar pide un anticipo de %1$s. El pago desde la app llega pronto; tu lugar está apartado hasta las %2$s.</string>
+    <string name="reservation_held_notice">Este lugar pide un anticipo de %1$s. Tu lugar está apartado hasta las %2$s: paga el anticipo para confirmar.</string>
+    <string name="reservation_deposit_paid">Anticipo pagado: %1$s</string>
+    <string name="reservation_pay_deposit">Pagar anticipo</string>
+    <string name="payment_title">Pagar anticipo</string>
+    <string name="payment_total_label">Anticipo a pagar hoy</string>
+    <string name="payment_pay">Pagar %1$s</string>
+    <string name="payment_held_until">Tu lugar está apartado hasta las %1$s.</string>
+    <string name="payment_secure_notice">Pago seguro con Stripe. Los datos de tu tarjeta van directo al procesador: Wherever nunca ve su número ni el CVC.</string>
+    <string name="payment_not_configured">El pago no está disponible en esta versión de la app.</string>
+    <string name="payment_merchant_fallback">Wherever</string>
+    <string name="payment_confirming">Confirmando tu pago…</string>
+    <string name="payment_processing_title">Tu pago se está procesando</string>
+    <string name="payment_processing_body">El banco aún no responde. Tu reserva se confirma sola en cuanto llegue el pago; puedes revisarla en su detalle.</string>
+    <string name="payment_view_reservation">Ver mi reservación</string>
+    <string name="payment_error_title">No se pudo procesar el pago</string>
+    <string name="payment_expired_title">Tu lugar ya no está apartado</string>
+    <string name="payment_error_rejected">Tu banco rechazó el pago o no se pudo verificar la tarjeta. No se hizo ningún cargo.</string>
+    <string name="payment_error_canceled">Cerraste el pago antes de terminar. No se hizo ningún cargo.</string>
+    <string name="payment_error_expired">Se venció el tiempo para pagar el anticipo y el lugar se liberó. No se hizo ningún cargo.</string>
+    <string name="payment_retry">Intentar con otra tarjeta</string>
+    <string name="payment_back_to_reservation">Volver a mi reservación</string>
     <string name="reservation_messages">Mensajes del lugar</string>
     <string name="reservation_calendar">Agregar al calendario</string>
     <string name="reservation_share">Compartir</string>
     <string name="reservation_share_text">Reservé en %1$s para el %2$s. Código: %3$s</string>
     <string name="reservation_change">Cambiar hora</string>
     <string name="reservation_changed">Listo, cambiamos la hora de tu reserva.</string>
+    <string name="reservation_change_now">Ahora: %1$s · %2$s · %3$s</string>
+    <string name="reservation_change_confirm">Confirmar cambio</string>
+    <string name="reservation_change_policy">Cambiar la hora no tiene costo y tu anticipo se queda en la reserva. Si luego cancelas con %2$d horas o más de anticipación te devolvemos el %1$d %%; después, el %3$d %%.</string>
     <string name="reservation_cancel">Cancelar reserva</string>
     <string name="reservation_keep">Conservarla</string>
     <string name="reservation_cancel_title">¿Cancelar tu reserva?</string>
@@ -942,6 +965,14 @@
     <string name="feed_joined">Listo, ya estás en el plan.</string>
     <string name="feed_plan_full">El plan ya está lleno.</string>
     <string name="feed_plan_private">Este plan es privado.</string>
+    <string name="feed_plan_post_author">%1$s armó un plan</string>
+    <string name="feed_plan_cost">$%1$d por persona</string>
+    <string name="feed_plan_stop">Parada %1$d</string>
+    <plurals name="feed_plan_joined">
+        <item quantity="one">%1$d se apuntó</item>
+        <item quantity="many">%1$d se apuntaron</item>
+        <item quantity="other">%1$d se apuntaron</item>
+    </plurals>
 
     <!-- Negocio: registro (specs/nv-34) -->
     <string name="settings_register_business">Registrar mi negocio</string>
@@ -1717,6 +1748,11 @@
     <string name="stories_close">Cerrar historias</string>
     <string name="stories_verified">Visita verificada</string>
     <string name="stories_see_post">Ver publicación</string>
+    <string name="stories_reply_hint">Responder a @%1$s</string>
+    <string name="stories_like">Me gusta</string>
+    <string name="stories_unlike">Quitar me gusta</string>
+    <string name="stories_send">Enviar respuesta</string>
+    <string name="stories_reply_sent">Respuesta enviada</string>
     <!-- 32_ExpMapa (D25: OpenStreetMap) -->
     <string name="explore_map">Ver mapa</string>
     <string name="map_search_here">Buscar en esta zona</string>

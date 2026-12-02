@@ -40,6 +40,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import coil3.compose.AsyncImage
 import com.wherever.mobile.R
 import com.wherever.mobile.core.designsystem.Ink
+import com.wherever.mobile.core.designsystem.RouteBlue
 import com.wherever.mobile.core.designsystem.RouteBlueTint
 import com.wherever.mobile.core.designsystem.ScreenPadding
 import com.wherever.mobile.core.designsystem.Sizes
@@ -47,7 +48,8 @@ import com.wherever.mobile.core.designsystem.Spacing
 import com.wherever.mobile.core.designsystem.SurfaceCard
 import com.wherever.mobile.core.designsystem.WhereverShapes
 import com.wherever.mobile.core.designsystem.WhereverTextLink
-import com.wherever.mobile.feature.feed.ui.FeedItem
+import com.wherever.mobile.feature.feed.domain.FriendPlanPost
+import com.wherever.mobile.feature.feed.ui.friendPlanDay
 import com.wherever.mobile.feature.places.domain.PlaceCard
 import com.wherever.mobile.feature.places.ui.PlaceMapCover
 import com.wherever.mobile.feature.places.ui.ratingLabel
@@ -194,60 +196,49 @@ private fun PhotoTag(text: String, modifier: Modifier = Modifier) {
     }
 }
 
-/** "Planes de tus amigos" (10_Inicio): momentos de amigos que traen un plan. */
+/** "Planes de tus amigos" (10_Inicio): planes de amistades de `GET /planes/amigos` (backend nv-84). */
 @Composable
-internal fun FriendPlansCarousel(items: List<FeedItem>, onPlan: (String) -> Unit) {
+internal fun FriendPlansCarousel(plans: List<FriendPlanPost>, onPlan: (String) -> Unit) {
     LazyRow(
         contentPadding = PaddingValues(horizontal = ScreenPadding),
         horizontalArrangement = Arrangement.spacedBy(Spacing.M),
         modifier = Modifier.testTag("home_friend_plans")
     ) {
-        items(items, key = { it.moment.id }) { item ->
-            item.moment.planId?.let { planId -> FriendPlanCard(item) { onPlan(planId) } }
-        }
+        items(plans, key = { it.id }) { plan -> FriendPlanCard(plan) { onPlan(plan.id) } }
     }
 }
 
 @Composable
-private fun FriendPlanCard(item: FeedItem, onClick: () -> Unit) {
-    val moment = item.moment
-    val author = item.authorName ?: moment.author.username ?: stringResource(R.string.feed_a_friend)
+private fun FriendPlanCard(plan: FriendPlanPost, onClick: () -> Unit) {
+    val author = plan.author.name ?: plan.author.username ?: stringResource(R.string.feed_a_friend)
     SurfaceCard(
         modifier = Modifier
             .width(Sizes.FriendPlanCardWidth)
             .clickable(onClick = onClick)
-            .testTag("home_friend_plan_${moment.id}")
+            .testTag("home_friend_plan_${plan.id}")
     ) {
-        Box(modifier = Modifier.fillMaxWidth().height(Sizes.FriendPlanPhoto).background(RouteBlueTint)) {
-            moment.imageUrl?.let { url ->
-                AsyncImage(
-                    model = url,
-                    contentDescription = null,
-                    contentScale = ContentScale.Crop,
-                    modifier = Modifier.matchParentSize()
-                )
-            }
-            Box(
-                modifier = Modifier.matchParentSize().background(
-                    Brush.verticalGradient(SCRIM_START to Color.Transparent, 1f to Ink.copy(alpha = CARD_SCRIM))
-                )
-            )
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .height(Sizes.FriendPlanPhoto)
+                .background(Brush.linearGradient(listOf(RouteBlue, Ink)))
+        ) {
             ProfileAvatar(
                 author,
-                item.authorPhoto,
+                plan.author.photoUrl,
                 size = Sizes.IconXL,
                 modifier = Modifier.align(Alignment.TopStart).padding(Spacing.M)
             )
             Column(modifier = Modifier.align(Alignment.BottomStart).padding(Spacing.M)) {
                 Text(
-                    item.placeName ?: moment.text ?: stringResource(R.string.feed_see_plan),
+                    plan.name,
                     style = MaterialTheme.typography.titleMedium,
                     color = Color.White,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    listOfNotNull(author, item.time?.asString()).joinToString(" · "),
+                    listOf(author, friendPlanDay(plan.date)).joinToString(" · "),
                     style = MaterialTheme.typography.bodySmall,
                     color = Color.White,
                     maxLines = 1
@@ -259,11 +250,10 @@ private fun FriendPlanCard(item: FeedItem, onClick: () -> Unit) {
             modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.M, vertical = Spacing.S)
         ) {
             Text(
-                if (item.placeName != null) moment.text.orEmpty() else "",
+                pluralStringResource(R.plurals.feed_join_stops, plan.stops.size, plan.stops.size),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 2,
-                overflow = TextOverflow.Ellipsis,
+                maxLines = 1,
                 modifier = Modifier.weight(1f)
             )
             Surface(

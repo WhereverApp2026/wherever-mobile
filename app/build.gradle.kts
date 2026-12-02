@@ -29,6 +29,19 @@ val localProperties = Properties().apply {
 val configuredApiBaseUrl: String? = localProperties.getProperty("API_BASE_URL")
 val stagingApiBaseUrl: String = providers.gradleProperty("wherever.stagingApiBaseUrl").get()
 
+// Llave publicable de Stripe (specs/nv-68 §5): `local.properties` o variable de entorno, nunca en el repo.
+// Vacía = la app compila y avisa que el pago no está disponible. Solo modo de prueba hasta su propia revisión.
+val stripePublishableKey: String = localProperties.getProperty("STRIPE_PUBLISHABLE_KEY")
+    ?: System.getenv("WHEREVER_STRIPE_PUBLISHABLE_KEY").orEmpty()
+
+/** Falla al configurar con cualquier llave que no sea `pk_test_`: `pk_live` y las secretas no entran a la app. */
+fun checkedStripeKey(key: String): String {
+    require(key.isEmpty() || Regex("pk_test_[0-9A-Za-z]+").matches(key)) {
+        "STRIPE_PUBLISHABLE_KEY debe ser una llave publicable de prueba (pk_test_…)"
+    }
+    return key
+}
+
 /** Falla al configurar si la URL rompe la regla de solo HTTPS (constitución §6) o la de Retrofit (barra final). */
 fun checkedApiBaseUrl(url: String): String {
     require(url.startsWith("https://") && url.endsWith("/")) {
@@ -56,6 +69,8 @@ android {
         // Huella SHA-256 del certificado de firma de release (sin dos puntos). Vacía = no se comprueba la firma
         // (debug y builds sin firmar). Llega por variable de entorno, como la firma (specs/nv-41).
         buildConfigField("String", "RELEASE_CERT_SHA256", "\"${System.getenv("WHEREVER_CERT_SHA256").orEmpty()}\"")
+        // Igual en debug y release mientras Stripe siga en modo de prueba (specs/nv-68 §2, no-alcance).
+        buildConfigField("String", "STRIPE_PUBLISHABLE_KEY", "\"${checkedStripeKey(stripePublishableKey)}\"")
     }
 
     // Firma de release solo por variables de entorno; sin ellas el APK sale sin firmar (specs/nv-41).
@@ -216,6 +231,7 @@ dependencies {
     implementation(libs.androidx.biometric)
     implementation(libs.sqlcipher.android)
     implementation(libs.osmdroid.android)
+    implementation(libs.stripe.paymentsheet)
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)

@@ -37,10 +37,14 @@ import java.util.Locale
 
 /** 55_Reservar (US-075, US-082). */
 @Composable
-fun ReserveRoute(onBack: () -> Unit, onCreated: (String) -> Unit, viewModel: ReserveViewModel = hiltViewModel()) {
+fun ReserveRoute(
+    onBack: () -> Unit,
+    onCreated: (id: String, pay: Boolean) -> Unit,
+    viewModel: ReserveViewModel = hiltViewModel()
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val zone = remember { ZoneId.systemDefault() }
-    LaunchedEffect(viewModel) { viewModel.created.collect(onCreated) }
+    LaunchedEffect(viewModel) { viewModel.created.collect { onCreated(it.id, it.needsPayment) } }
     FormScreen(
         footer = {
             WhereverPrimaryButton(
@@ -104,7 +108,7 @@ fun ReserveRoute(onBack: () -> Unit, onCreated: (String) -> Unit, viewModel: Res
 private val DAY_FORMAT: DateTimeFormatter = DateTimeFormatter.ofPattern("EEE d MMM", Locale.forLanguageTag("es-MX"))
 
 @Composable
-private fun Label(text: Int) {
+internal fun Label(text: Int) {
     Text(
         stringResource(text),
         style = MaterialTheme.typography.labelLarge,
@@ -113,7 +117,7 @@ private fun Label(text: Int) {
 }
 
 @Composable
-private fun Days(dates: List<LocalDate>, selected: LocalDate?, onSelect: (LocalDate) -> Unit) {
+internal fun Days(dates: List<LocalDate>, selected: LocalDate?, onSelect: (LocalDate) -> Unit) {
     LazyRow(horizontalArrangement = Arrangement.spacedBy(Spacing.S), modifier = Modifier.testTag("reserve_days")) {
         items(dates) { date ->
             SelectChip(

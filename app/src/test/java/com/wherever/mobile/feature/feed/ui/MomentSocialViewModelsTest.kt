@@ -10,12 +10,16 @@ import com.wherever.mobile.core.ui.UiText
 import com.wherever.mobile.feature.feed.domain.Comment
 import com.wherever.mobile.feature.feed.domain.CommentAuthor
 import com.wherever.mobile.feature.feed.domain.CommentState
+import com.wherever.mobile.feature.feed.domain.Moment
+import com.wherever.mobile.feature.feed.domain.MomentAuthor
 import com.wherever.mobile.feature.feed.domain.MomentSocialRepository
 import com.wherever.mobile.feature.feed.domain.ReactionPerson
 import com.wherever.mobile.feature.feed.domain.ReactionTab
 import com.wherever.mobile.feature.feed.domain.Reactions
 import com.wherever.mobile.feature.feed.domain.StoryMoment
 import com.wherever.mobile.feature.feed.domain.StoryPerson
+import com.wherever.mobile.testing.FakeDirectChatRepository
+import com.wherever.mobile.testing.FakeFeedRepository
 import com.wherever.mobile.testing.FakeFriendsRepository
 import com.wherever.mobile.testing.MainDispatcherRule
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -87,6 +91,13 @@ class MomentSocialViewModelsTest {
     private val social = FakeMomentSocial()
 
     private val friends = FakeFriendsRepository()
+
+    private val feed = FakeFeedRepository()
+
+    private val chats = FakeDirectChatRepository()
+
+    private fun viewer(author: String = "u2") =
+        StoryViewerViewModel(SavedStateHandle(mapOf("authorId" to author)), social, feed, chats)
 
     private fun vm() = MomentSocialViewModel(SavedStateHandle(mapOf("id" to "m1")), social, friends)
 
@@ -203,7 +214,7 @@ class MomentSocialViewModelsTest {
             ),
             StoryPerson("u2", "luis", null, listOf(StoryMoment("l1", null, null, false, "")))
         )
-        val viewer = StoryViewerViewModel(SavedStateHandle(mapOf("authorId" to "u2")), social)
+        val viewer = viewer()
         advanceUntilIdle()
         assertEquals("l1", viewer.state.value.currentMoment?.id)
         viewer.previous()
@@ -262,5 +273,77 @@ class MomentSocialViewModelsTest {
         advanceUntilIdle()
         assertTrue(vm.state.value.sheet?.data?.people?.single()?.canAdd == true)
         assertTrue(vm.state.value.error != null)
+    }
+
+    private fun oneStory() {
+        social.stories = listOf(
+            StoryPerson("u2", "qa_b", null, listOf(StoryMoment("l1", null, "Cafe Madero", true, "")))
+        )
+    }
+
+    @Test
+    fun `la historia trae titulo, plan y mi me gusta del momento`() = runTest {
+        oneStory()
+        feed.momentResult = Result.Success(
+            Moment("l1", MomentAuthor("u2", "qa_b", null), null, "Tarde de tacos", "p1", "pl9", "", own = false)
+        )
+        val viewer = viewer()
+        advanceUntilIdle()
+
+        assertEquals(StoryDetail("Tarde de tacos", "pl9", liked = true), viewer.state.value.currentDetail)
+        assertEquals(1, feed.calls.count { it == "moment:l1" })
+    }
+
+    @Test
+    fun `el corazon cambia al instante y regresa si la API falla`() = runTest {
+        oneStory()
+        social.reactions = Reactions(0, 0, 0, emptyList())
+        val viewer = viewer()
+        advanceUntilIdle()
+
+        viewer.toggleLike()
+        assertTrue(viewer.state.value.currentDetail?.liked == true)
+        advanceUntilIdle()
+        assertTrue("like:true" in social.calls)
+
+        social.likeResult = Result.Failure(AppError.Network)
+        viewer.toggleLike()
+        advanceUntilIdle()
+        assertTrue("regresa", viewer.state.value.currentDetail?.liked == true)
+        assertEquals(UiText.Res(R.string.error_network), viewer.state.value.message)
+    }
+
+    @Test
+    fun `responder pausa la historia y manda un mensaje directo con el momento`() = runTest {
+        oneStory()
+        val viewer = viewer()
+        advanceUntilIdle()
+
+        viewer.onReply("  ¡Qué rico!  ")
+        assertTrue(viewer.state.value.paused)
+        viewer.sendReply()
+        advanceUntilIdle()
+
+        assertEquals(listOf("open:u2", "send:c1:¡Qué rico!::momento:l1"), chats.calls)
+        assertEquals("", viewer.state.value.reply)
+        assertFalse(viewer.state.value.paused)
+        assertEquals(UiText.Res(R.string.stories_reply_sent), viewer.state.value.message)
+    }
+
+    @Test
+    fun `sin amistad la respuesta no se manda y avisa`() = runTest {
+        oneStory()
+        chats.openResult = Result.Failure(AppError.NotFound())
+        val viewer = viewer()
+        advanceUntilIdle()
+
+        viewer.onReply("hola")
+        viewer.sendReply()
+        advanceUntilIdle()
+
+        assertEquals(listOf("open:u2"), chats.calls)
+        assertEquals("hola", viewer.state.value.reply)
+        assertFalse(viewer.state.value.sending)
+        assertTrue(viewer.state.value.message != null)
     }
 }
