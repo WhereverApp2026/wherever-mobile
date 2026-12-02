@@ -8,6 +8,8 @@ import com.wherever.mobile.core.security.SessionTokens
 import com.wherever.mobile.core.security.TokenStore
 import com.wherever.mobile.feature.auth.domain.ActiveSession
 import com.wherever.mobile.feature.auth.domain.AuthRepository
+import com.wherever.mobile.feature.auth.domain.GoogleSignInResult
+import com.wherever.mobile.feature.auth.domain.GoogleSignup
 import com.wherever.mobile.feature.auth.domain.PostAuthDestination
 import com.wherever.mobile.feature.auth.domain.Registration
 import com.wherever.mobile.feature.profile.data.UserProfileDao
@@ -269,6 +271,17 @@ class FakeAuthRepository : AuthRepository {
     }
 
     override suspend fun login(email: String, password: String) = loginResult
+
+    /** Respuestas de `signInWithGoogle` en orden; la última se repite. */
+    val googleResults = ArrayDeque<Result<GoogleSignInResult>>(
+        listOf(Result.Success(GoogleSignInResult.SignedIn(PostAuthDestination.HOME)))
+    )
+    val googleCalls = mutableListOf<Pair<String, GoogleSignup?>>()
+
+    override suspend fun signInWithGoogle(idToken: String, signup: GoogleSignup?): Result<GoogleSignInResult> {
+        googleCalls += idToken to signup
+        return if (googleResults.size > 1) googleResults.removeFirst() else googleResults.first()
+    }
 
     override suspend fun isEmailAvailable(email: String): Result<Boolean> {
         emailChecks += email

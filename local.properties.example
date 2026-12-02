@@ -11,3 +11,12 @@ API_BASE_URL=https://example.invalid/api/v1/
 # Solo se acepta `pk_test_…`; vacía, la app compila y la pasarela dice que el pago no está disponible.
 # En la CI llega como variable de entorno WHEREVER_STRIPE_PUBLISHABLE_KEY.
 # STRIPE_PUBLISHABLE_KEY=
+
+# Entrar con Google (specs/nv-70): ID de cliente OAuth **web** del proyecto de Google Cloud del equipo
+# (el mismo que el backend tiene en GOOGLE_CLIENT_ID). Se pide al equipo; no se sube.
+# Además, Google exige un cliente Android con el paquete y la huella SHA-1 de la firma que instala la app.
+# Vacío, la app compila y «Continuar con Google» avisa que no está disponible.
+# En la CI llega como variable de entorno WHEREVER_GOOGLE_WEB_CLIENT_ID.
+# GOOGLE_WEB_CLIENT_ID=
+# Opcional: otro ID para release (si falta, release usa GOOGLE_WEB_CLIENT_ID).
+# GOOGLE_WEB_CLIENT_ID_RELEASE=

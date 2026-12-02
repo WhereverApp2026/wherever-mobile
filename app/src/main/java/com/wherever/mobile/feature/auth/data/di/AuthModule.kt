@@ -8,6 +8,7 @@ import com.wherever.mobile.feature.auth.data.SharedOnboardingPreferences
 import com.wherever.mobile.feature.auth.domain.AuthRepository
 import com.wherever.mobile.feature.auth.domain.DeviceInfo
 import com.wherever.mobile.feature.auth.domain.DeviceInfoProvider
+import com.wherever.mobile.feature.auth.domain.GoogleSignInConfig
 import com.wherever.mobile.feature.auth.domain.OnboardingPreferences
 import dagger.Binds
 import dagger.Module
@@ -28,6 +29,9 @@ abstract class AuthModule {
     companion object {
         @Provides
         fun provideApi(retrofit: Retrofit): AuthApi = retrofit.create(AuthApi::class.java)
+
+        @Provides
+        fun provideGoogleSignInConfig(): GoogleSignInConfig = GoogleSignInConfig(BuildConfig.GOOGLE_WEB_CLIENT_ID)
 
         @Provides
         fun provideDeviceInfo(): DeviceInfoProvider = DeviceInfoProvider {

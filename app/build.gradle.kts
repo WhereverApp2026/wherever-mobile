@@ -42,6 +42,23 @@ fun checkedStripeKey(key: String): String {
     return key
 }
 
+// ID de cliente OAuth **web** de Google (specs/nv-70 §5): el `aud` que valida `POST /auth/google` en el backend.
+// `local.properties` o variable de entorno, nunca en el repo. Vacío = la app compila y «Continuar con Google» avisa
+// que no está disponible. `GOOGLE_WEB_CLIENT_ID_RELEASE` permite otro proyecto para release; si falta, usa el mismo.
+val googleWebClientIdDebug: String = localProperties.getProperty("GOOGLE_WEB_CLIENT_ID")
+    ?: System.getenv("WHEREVER_GOOGLE_WEB_CLIENT_ID").orEmpty()
+val googleWebClientIdRelease: String = localProperties.getProperty("GOOGLE_WEB_CLIENT_ID_RELEASE")
+    ?: System.getenv("WHEREVER_GOOGLE_WEB_CLIENT_ID_RELEASE")
+    ?: googleWebClientIdDebug
+
+/** Falla al configurar con algo que no sea un ID de cliente OAuth (`<número>-<id>.apps.googleusercontent.com`). */
+fun checkedGoogleClientId(id: String): String {
+    require(id.isEmpty() || Regex("""[0-9]+-[0-9a-z]+\.apps\.googleusercontent\.com""").matches(id)) {
+        "GOOGLE_WEB_CLIENT_ID debe ser un ID de cliente OAuth web (…apps.googleusercontent.com)"
+    }
+    return id
+}
+
 /** Falla al configurar si la URL rompe la regla de solo HTTPS (constitución §6) o la de Retrofit (barra final). */
 fun checkedApiBaseUrl(url: String): String {
     require(url.startsWith("https://") && url.endsWith("/")) {
@@ -94,6 +111,7 @@ android {
                 "API_BASE_URL",
                 "\"${checkedApiBaseUrl(configuredApiBaseUrl ?: stagingApiBaseUrl)}\""
             )
+            buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${checkedGoogleClientId(googleWebClientIdDebug)}\"")
         }
         release {
             isMinifyEnabled = true
@@ -106,6 +124,7 @@ android {
                 // Sin URL de producción todavía: release usa la de staging, igual que debug (specs/nv-40).
                 "\"${checkedApiBaseUrl(configuredApiBaseUrl ?: stagingApiBaseUrl)}\""
             )
+            buildConfigField("String", "GOOGLE_WEB_CLIENT_ID", "\"${checkedGoogleClientId(googleWebClientIdRelease)}\"")
         }
     }
 
@@ -232,6 +251,9 @@ dependencies {
     implementation(libs.sqlcipher.android)
     implementation(libs.osmdroid.android)
     implementation(libs.stripe.paymentsheet)
+    implementation(libs.androidx.credentials)
+    implementation(libs.androidx.credentials.play.services.auth)
+    implementation(libs.googleid)
 
     implementation(platform(libs.firebase.bom))
     implementation(libs.firebase.messaging)

@@ -37,6 +37,23 @@ data class RegisterRequestDto(
     @SerialName("dispositivo") val device: DeviceDto
 )
 
+/**
+ * `POST /auth/google` (specs/nv-70). Los datos de registro solo van cuando la API los pidió con 422
+ * `registro_incompleto`; si son null no se mandan (`explicitNulls = false`): la API rechaza campos de más.
+ */
+@Serializable
+data class GoogleLoginRequestDto(
+    @SerialName("id_token") val idToken: String,
+    @SerialName("dispositivo") val device: DeviceDto,
+    @SerialName("fecha_nacimiento") val birthDate: String? = null,
+    @SerialName("acepta_terminos") val acceptsTerms: Boolean? = null,
+    @SerialName("version_terminos") val termsVersion: String? = null,
+    @SerialName("promociones_correo") val emailPromotions: Boolean? = null
+) {
+    /** El `id_token` nunca sale en un `toString()` (registros, fallas de pruebas). */
+    override fun toString(): String = "GoogleLoginRequestDto(id_token=***, birthDate=$birthDate)"
+}
+
 @Serializable
 data class RecoverRequestDto(@SerialName("correo") val email: String)
 
@@ -66,6 +83,11 @@ interface AuthApi {
     @PublicEndpoint
     @POST("auth/login")
     suspend fun login(@Body body: LoginRequestDto): AuthTokensDto
+
+    /** 200 cuenta existente, 201 cuenta nueva; 422 `registro_incompleto` si faltan fecha y términos. */
+    @PublicEndpoint
+    @POST("auth/google")
+    suspend fun googleSignIn(@Body body: GoogleLoginRequestDto): AuthTokensDto
 
     @PublicEndpoint
     @GET("usuarios/correo-disponible")

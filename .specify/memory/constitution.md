@@ -1,7 +1,7 @@
 ---
 version: 1.0.0
 ratified: 2026-10-28
-last_amended: 2026-11-23
+last_amended: 2026-12-02
 status: borrador (pendiente de firma del revisor)
 source_of_truth: .specify/memory/constitution.md
 mirror: ./constitution.md
@@ -60,6 +60,7 @@ No se agregan librerías sin evaluar licencia, mantenimiento y seguridad. Regla 
 | E-06 | SQLCipher (`net.zetetic:sqlcipher-android`) | Cifrar la base de Room | BSD (Zetetic) | Jorge, 2026-11-23 | Llave aleatoria envuelta con Android Keystore; migración de la base sin cifrar probada con datos reales |
 | E-07 | CycloneDX Gradle | SBOM de dependencias en la CI | Apache 2.0 | Jorge, 2026-11-23 | Solo build |
 | E-08 | Stripe Android `com.stripe:paymentsheet` | PaymentSheet para cobrar el anticipo de las reservas (la tarjeta la captura el SDK: PCI SAQ A) | MIT (Stripe) | `specs/nv-68` §5, pendiente de firma de Osmar | Solo `pk_test_` desde `BuildConfig` (`local.properties` o variable de entorno); sin guardar tarjetas ni Google Pay; `client_secret` sin logs ni almacenamiento |
+| E-09 | Credential Manager (`androidx.credentials:credentials` y `credentials-play-services-auth`) + `com.google.android.libraries.identity.googleid:googleid` | «Continuar con Google» en 03_Login y 05_Registro: el selector de cuentas da el `id_token` que valida `POST /auth/google` | Apache 2.0 (AndroidX); googleid con la licencia del Android SDK (Google) | `specs/nv-70` §5, pendiente de firma de Osmar | Solo el `id_token` (sin contraseñas, passkeys ni Block Store); ID de cliente web desde `BuildConfig` (`local.properties` o variable de entorno); el token no se guarda ni se registra; sin permisos nuevos en el manifiesto |
 
 ## 4. Arquitectura
 

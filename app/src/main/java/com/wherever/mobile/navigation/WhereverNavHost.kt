@@ -165,13 +165,18 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                 onCreateAccount = { navController.navigateFrom(e, RegisterRoute) },
                 onLoggedIn = { destination ->
                     navController.navigateOnResult(e, destination.route()) { clearStack(navController) }
-                }
+                },
+                onHelp = { navController.navigateFrom(e, HelpRoute) }
             )
         }
         composable<RegisterRoute> { e ->
             RegisterScreen(
                 onBack = { navController.popFrom(e) },
                 onRegistered = { navController.navigateOnResult(e, TastesRoute()) { clearStack(navController) } },
+                // Entrar con Google desde 05_Registro sigue el destino del login (specs/nv-70).
+                onGoogleSignedIn = { destination ->
+                    navController.navigateOnResult(e, destination.route()) { clearStack(navController) }
+                },
                 onHelp = { navController.navigateFrom(e, HelpRoute) }
             )
         }

@@ -52,10 +52,11 @@ import com.wherever.mobile.core.designsystem.WhereverTheme
 import com.wherever.mobile.core.designsystem.rememberFormSubmit
 import com.wherever.mobile.core.ui.SecureScreen
 import com.wherever.mobile.core.ui.formatCountdown
+import com.wherever.mobile.feature.auth.domain.PostAuthDestination
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 
-private val DISPLAY_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
+internal val DISPLAY_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 private val PREVIEW_TODAY: LocalDate = LocalDate.parse("2026-11-12")
 
 /** 05_Registro */
@@ -63,6 +64,7 @@ private val PREVIEW_TODAY: LocalDate = LocalDate.parse("2026-11-12")
 fun RegisterRoute(
     onBack: () -> Unit,
     onRegistered: () -> Unit,
+    onGoogleSignedIn: (PostAuthDestination) -> Unit,
     onHelp: () -> Unit,
     viewModel: RegisterViewModel = hiltViewModel()
 ) {
@@ -79,7 +81,8 @@ fun RegisterRoute(
         onTermsChange = viewModel::onTermsChange,
         onSubmit = viewModel::submit,
         onBack = onBack,
-        onHelp = onHelp
+        onHelp = onHelp,
+        googleBlock = { GoogleSignInBlock(tag = "register_google", onSignedIn = onGoogleSignedIn, onHelp = onHelp) }
     )
 }
 
@@ -94,7 +97,8 @@ private fun RegisterContent(
     onTermsChange: (Boolean) -> Unit,
     onSubmit: () -> Unit,
     onBack: () -> Unit,
-    onHelp: () -> Unit
+    onHelp: () -> Unit,
+    googleBlock: @Composable () -> Unit
 ) {
     var showDatePicker by remember { mutableStateOf(false) }
     val submit = rememberFormSubmit(onSubmit)
@@ -112,7 +116,7 @@ private fun RegisterContent(
                 loading = state.submitting,
                 tag = "register_submit"
             )
-            GoogleSignInBlock(tag = "register_google")
+            googleBlock()
         }
     ) {
         StepHeader(stringResource(R.string.register_step), step = 1, total = ONBOARDING_STEPS, onBack = onBack)
@@ -227,13 +231,15 @@ internal fun BirthDatePicker(
 @Composable
 internal fun RegisterPreview() {
     WhereverTheme {
-        RegisterContent(RegisterUiState(today = PREVIEW_TODAY), {}, {}, {}, {}, {}, {}, {}, {}, {})
+        RegisterContent(RegisterUiState(today = PREVIEW_TODAY), {}, {}, {}, {}, {}, {}, {}, {}, {}) {
+            GoogleSignInContent(GoogleSignInUiState(available = true), tag = "register_google", onClick = {})
+        }
     }
 }
 
 /** "Acepto los términos y el aviso de privacidad.": los dos enlaces abren 86_Ayuda (Figma 05_Registro). */
 @Composable
-private fun TermsText(onHelp: () -> Unit, modifier: Modifier = Modifier) {
+internal fun TermsText(onHelp: () -> Unit, modifier: Modifier = Modifier) {
     val full = stringResource(R.string.register_terms)
     val links = listOf(stringResource(R.string.register_terms_link), stringResource(R.string.register_privacy_link))
     val linkStyle = TextLinkStyles(
