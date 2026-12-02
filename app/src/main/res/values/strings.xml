@@ -1385,6 +1385,8 @@
     <string name="business_status_no_show">No llegó</string>
     <string name="business_status_cancelled">Cancelada</string>
     <string name="business_status_other">Reserva</string>
+    <string name="business_status_blocked">Por pagar</string>
+    <string name="business_status_expired">Expirada</string>
     <string name="business_people_with">%1$s, %2$s</string>
     <string name="business_sheet_detail">%1$s · %2$s</string>
     <string name="business_action_confirm">Confirmar reserva</string>
@@ -1420,6 +1422,9 @@
     <string name="business_checkin_confirm">Confirmar llegada</string>
     <string name="business_checkin_done">Llegada registrada.</string>
     <string name="business_checkin_used">Este código ya se usó.</string>
+    <string name="business_checkin_unpaid">El anticipo aún no está pagado. La reserva se confirma cuando tu cliente pague.</string>
+    <string name="business_checkin_unconfirmed">Esta reserva está por confirmar. Confírmala primero en Reservas.</string>
+    <string name="business_checkin_not_valid">Esta reserva ya no está vigente.</string>
     <string name="business_checkin_not_found">No hay una reserva de hoy con ese código.</string>
     <string name="business_checkin_notice">Al confirmar, tu cliente podrá dejar una reseña verificada de tu negocio.</string>
     <string name="business_paid">Pagado</string>
@@ -1515,6 +1520,10 @@
     <string name="capacity_not_configured">Tu negocio aún no tiene reservaciones configuradas.</string>
     <string name="capacity_first_setup">Aún no recibes reservaciones. Define cuántas personas caben por turno y cuánto dura cada uno; al guardar, tus reservaciones quedan activas.</string>
     <string name="capacity_first_saved">Listo, ya recibes reservaciones. Puedes apagarlas en «Recibir reservaciones».</string>
+    <string name="capacity_deposit">Pedir anticipo al reservar</string>
+    <string name="capacity_deposit_hint">Cubre lugares que no se presentan</string>
+    <string name="capacity_deposit_per_person">Anticipo por persona</string>
+    <string name="capacity_deposit_no_charges">Para pedir anticipo, primero activa tus cobros en «Cobros y pasarela de pago».</string>
     <!-- 46_Grupo, 48_Votar, 43_CrearGrupo e InvitarPlan (specs/nv-25) -->
     <string name="group_detail_title">El grupo</string>
     <string name="group_detail_open">Ver el grupo</string>

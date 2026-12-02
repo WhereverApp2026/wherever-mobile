@@ -2,16 +2,21 @@ package com.wherever.mobile.feature.business.ui
 
 import com.wherever.mobile.R
 import com.wherever.mobile.core.common.AppError
+import com.wherever.mobile.core.common.FieldError
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.ui.UiText
 import com.wherever.mobile.feature.business.domain.CAPACITY_MAX
 import com.wherever.mobile.feature.business.domain.CapacityConfig
 import com.wherever.mobile.feature.business.domain.CouponGroup
 import com.wherever.mobile.feature.business.domain.CouponType
+import com.wherever.mobile.feature.business.domain.DEPOSIT_DEFAULT
+import com.wherever.mobile.feature.business.domain.DEPOSIT_MAX
+import com.wherever.mobile.feature.business.domain.DEPOSIT_STEP
 import com.wherever.mobile.feature.business.domain.HourSlot
 import com.wherever.mobile.feature.business.domain.TURN_MAX
 import com.wherever.mobile.feature.business.domain.isValidCapacity
 import com.wherever.mobile.feature.business.domain.isValidCoupon
+import com.wherever.mobile.feature.business.domain.isValidDeposit
 import com.wherever.mobile.testing.FakeBusinessCouponsRepository
 import com.wherever.mobile.testing.MainDispatcherRule
 import com.wherever.mobile.testing.businessClock
@@ -227,5 +232,65 @@ class CouponsAndCapacityViewModelsTest {
         assertEquals(CapacityConfig(10, 60, 3, configured = false), repository.savedConfig)
         assertEquals(UiText.Res(R.string.capacity_first_saved), vm.state.value.message)
         assertFalse(vm.state.value.firstSetup)
+    }
+
+    /** nv-66: encender propone $30, pasos de $10 sin bajar de $10, y cambiar solo el anticipo deja guardar. */
+    @Test
+    fun `anticipo por persona se enciende, cambia y se guarda`() = runTest(mainDispatcher.dispatcher) {
+        assertTrue(isValidDeposit(0))
+        assertFalse(isValidDeposit(500))
+        assertFalse(isValidDeposit(DEPOSIT_MAX + 1))
+        val vm = CapacityViewModel(repository, businessClock)
+        vm.start("n1")
+        advanceUntilIdle()
+        assertFalse(vm.state.value.canSave)
+
+        vm.onDepositEnabled(true)
+        assertEquals(DEPOSIT_DEFAULT, vm.state.value.depositPerPerson)
+        assertTrue(vm.state.value.canSave)
+        vm.onDeposit(vm.state.value.depositPerPerson + DEPOSIT_STEP)
+        assertEquals(4_000L, vm.state.value.depositPerPerson)
+        vm.onDeposit(0)
+        assertEquals("el menos no lo apaga", DEPOSIT_STEP, vm.state.value.depositPerPerson)
+
+        vm.save()
+        advanceUntilIdle()
+        assertEquals(CapacityConfig(12, 60, 3, depositPerPerson = DEPOSIT_STEP), repository.savedConfig)
+        assertFalse("ya guardado", vm.state.value.canSave)
+
+        vm.onDepositEnabled(false)
+        assertEquals(0L, vm.state.value.depositPerPerson)
+        assertTrue(vm.state.value.canSave)
+    }
+
+    @Test
+    fun `al cargar muestra el anticipo guardado`() = runTest(mainDispatcher.dispatcher) {
+        repository.capacityResult = Result.Success(CapacityConfig(12, 60, 3, depositPerPerson = 7_400))
+        val vm = CapacityViewModel(repository, businessClock)
+        vm.start("n1")
+        advanceUntilIdle()
+
+        assertEquals(7_400L, vm.state.value.depositPerPerson)
+        vm.onDepositEnabled(true)
+        assertEquals("encenderlo otra vez no lo cambia", 7_400L, vm.state.value.depositPerPerson)
+    }
+
+    /** nv-66: la API pide cobros activos para un anticipo mayor a $0. */
+    @Test
+    fun `sin cobros activos avisa y conserva el anticipo`() = runTest(mainDispatcher.dispatcher) {
+        repository.saveResult = Result.Failure(
+            AppError.Validation(listOf(FieldError("anticipo", "cobros_no_activos")), apiMessage = "cobros_no_activos")
+        )
+        val vm = CapacityViewModel(repository, businessClock)
+        vm.start("n1")
+        advanceUntilIdle()
+
+        vm.onDepositEnabled(true)
+        vm.save()
+        advanceUntilIdle()
+
+        assertEquals(UiText.Res(R.string.capacity_deposit_no_charges), vm.state.value.message)
+        assertEquals(DEPOSIT_DEFAULT, vm.state.value.depositPerPerson)
+        assertTrue(vm.state.value.canSave)
     }
 }
