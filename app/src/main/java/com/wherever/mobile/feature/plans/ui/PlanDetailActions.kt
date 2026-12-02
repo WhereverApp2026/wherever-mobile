@@ -11,6 +11,8 @@ internal data class PlanDetailActions(
     val onShare: () -> Unit = {},
     /** 43_CrearGrupo con este plan (specs/nv-25). */
     val onInviteFriends: () -> Unit = {},
+    /** «Reservar el plan»: abre el resumen de specs/nv-69 y reserva todas las paradas. */
+    val onBookPlan: () -> Unit = {},
     /** 13_Mapa del plan (specs/nv-30, D-30j). */
     val onMap: () -> Unit = {},
     val onRepeat: () -> Unit = {},

@@ -77,6 +77,7 @@ fun GroupChatRoute(
     onGone: () -> Unit,
     onVaca: (String) -> Unit = {},
     onDetails: (String) -> Unit = {},
+    onPlanBooking: (String) -> Unit = {},
     viewModel: GroupChatViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -90,6 +91,7 @@ fun GroupChatRoute(
         GroupChatActions(
             onBack = onBack,
             onPlan = onPlan,
+            onPlanBooking = onPlanBooking,
             onVaca = { state.group?.id?.let(onVaca) },
             onDetails = { state.group?.id?.let(onDetails) },
             onRetry = viewModel::load,
@@ -104,6 +106,8 @@ fun GroupChatRoute(
 data class GroupChatActions(
     val onBack: () -> Unit = {},
     val onPlan: (String) -> Unit = {},
+    /** «Reservar»: el resumen de la reserva del plan (specs/nv-69). */
+    val onPlanBooking: (String) -> Unit = {},
     /** La vaca virtual del grupo (specs/nv-26). */
     val onVaca: () -> Unit = {},
     /** 46_Grupo (specs/nv-25): al tocar el encabezado. */
@@ -129,7 +133,7 @@ fun GroupChatContent(state: GroupChatUiState, actions: GroupChatActions, zone: Z
             modifier = Modifier.padding(horizontal = ScreenPadding),
             verticalArrangement = Arrangement.spacedBy(Spacing.S)
         ) {
-            state.plan?.let { PinnedPlan(it, actions.onPlan, actions.onVaca) }
+            state.plan?.let { PinnedPlan(it, actions) }
             if (state.offline) InfoBanner(stringResource(R.string.groups_chat_offline), tag = "chat_offline")
             state.error?.takeIf { !state.offline }?.let { ErrorBanner(it.asString()) }
         }
@@ -196,7 +200,7 @@ private fun ChatHeader(state: GroupChatUiState, onBack: () -> Unit, onDetails: (
 }
 
 @Composable
-private fun PinnedPlan(plan: Plan, onPlan: (String) -> Unit, onVaca: () -> Unit) {
+private fun PinnedPlan(plan: Plan, actions: GroupChatActions) {
     SurfaceCard(modifier = Modifier.testTag("chat_plan")) {
         Column(modifier = Modifier.padding(Spacing.L), verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
             Text(plan.name, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
@@ -213,18 +217,25 @@ private fun PinnedPlan(plan: Plan, onPlan: (String) -> Unit, onVaca: () -> Unit)
             Row(horizontalArrangement = Arrangement.spacedBy(Spacing.S)) {
                 WhereverOutlinedButton(
                     text = stringResource(R.string.groups_chat_see_plan),
-                    onClick = { onPlan(plan.id) },
+                    onClick = { actions.onPlan(plan.id) },
                     modifier = Modifier.weight(1f),
                     tag = "chat_see_plan"
                 )
                 // Punto de entrada de 28_Vaca (specs/nv-26).
                 WhereverOutlinedButton(
                     text = stringResource(R.string.vaca_open),
-                    onClick = onVaca,
+                    onClick = actions.onVaca,
                     modifier = Modifier.weight(1f),
                     tag = "chat_vaca"
                 )
             }
+            // Tarjeta de reserva del plan (specs/nv-69): abre el mismo resumen que «Reservar el plan» de 39_Plan.
+            WhereverOutlinedButton(
+                text = stringResource(R.string.groups_chat_book),
+                onClick = { actions.onPlanBooking(plan.id) },
+                modifier = Modifier.fillMaxWidth(),
+                tag = "chat_plan_booking"
+            )
         }
     }
 }

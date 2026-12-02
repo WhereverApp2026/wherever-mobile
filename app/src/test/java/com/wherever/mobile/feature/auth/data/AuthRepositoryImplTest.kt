@@ -1,9 +1,12 @@
 package com.wherever.mobile.feature.auth.data
 
+import com.wherever.mobile.BuildConfig
 import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.security.SessionTokens
 import com.wherever.mobile.feature.auth.domain.DeviceInfo
+import com.wherever.mobile.feature.auth.domain.GoogleSignInResult
+import com.wherever.mobile.feature.auth.domain.GoogleSignup
 import com.wherever.mobile.feature.auth.domain.OnboardingPreferences
 import com.wherever.mobile.feature.auth.domain.PostAuthDestination
 import com.wherever.mobile.feature.auth.domain.Registration
@@ -221,5 +224,88 @@ class AuthRepositoryImplTest {
         assertEquals(Result.Success(Unit), repository.recoverPassword("a@b.co"))
         assertEquals("a@b.co", server.takeRequest().url.queryParameter("correo"))
         assertFalse(server.takeRequest().body?.utf8().isNullOrEmpty())
+    }
+
+    // POST /auth/google (specs/nv-70), contrato de `docs/endpoints.md` del backend (nv-72).
+
+    private val incompleteSignup = """
+        {"codigo":"validacion","mensaje":"registro_incompleto","campos":[
+        {"campo":"fecha_nacimiento","mensaje":"falta"},{"campo":"acepta_terminos","mensaje":"falta"},
+        {"campo":"version_terminos","mensaje":"falta"}],"traza_id":"t1"}
+    """.trimIndent()
+
+    @Test
+    fun `google con cuenta existente manda solo token y dispositivo y guarda la sesion`() = runTest {
+        respond(200, tokensJson)
+        profiles.profile.value = sampleProfile(tastes = Tastes(listOf("a"), 0, 1, emptyList(), ""))
+
+        val result = repository.signInWithGoogle(GOOGLE_TOKEN)
+
+        assertEquals(Result.Success(GoogleSignInResult.SignedIn(PostAuthDestination.HOME)), result)
+        val request = server.takeRequest()
+        assertEquals("/auth/google", request.url.encodedPath)
+        assertEquals(
+            """{"id_token":"$GOOGLE_TOKEN",""" +
+                """"dispositivo":{"modelo":"Pixel 8","sistema":"Android 15","app_version":"0.1.0"}}""",
+            request.body?.utf8()
+        )
+        assertEquals(SessionTokens("a", "r", "2026-11-04T15:15:00Z"), tokenStore.tokens)
+        assertEquals(listOf("registerInBackground"), devices.calls)
+    }
+
+    @Test
+    fun `google con 422 registro_incompleto pide registro sin guardar nada`() = runTest {
+        respond(422, incompleteSignup)
+
+        assertEquals(Result.Success(GoogleSignInResult.NeedsSignup), repository.signInWithGoogle(GOOGLE_TOKEN))
+        assertNull(tokenStore.tokens)
+        assertTrue(devices.calls.isEmpty())
+    }
+
+    @Test
+    fun `google con registro manda fecha, terminos y su version y lleva a Gustos`() = runTest {
+        respond(201, tokensJson)
+        profiles.profile.value = sampleProfile(tastes = null)
+
+        val result = repository.signInWithGoogle(GOOGLE_TOKEN, GoogleSignup("1999-04-12", acceptsTerms = true))
+
+        assertEquals(Result.Success(GoogleSignInResult.SignedIn(PostAuthDestination.TASTES)), result)
+        val body = server.takeRequest().body?.utf8().orEmpty()
+        assertTrue(body.contains(""""fecha_nacimiento":"1999-04-12""""))
+        assertTrue(body.contains(""""acepta_terminos":true"""))
+        assertTrue(body.contains(""""version_terminos":"${BuildConfig.TERMS_VERSION}""""))
+        assertTrue(body.contains(""""promociones_correo":false"""))
+        assertNotNull(tokenStore.tokens)
+    }
+
+    @Test
+    fun `google rechazado, ligado a otra cuenta o no disponible no guarda sesion`() = runTest {
+        respond(401, """{"codigo":"no_autenticado","mensaje":"credenciales inválidas","campos":[]}""")
+        respond(409, """{"codigo":"conflicto","mensaje":"cuenta_vinculada","campos":[]}""")
+        respond(503, """{"codigo":"no_disponible","mensaje":"inicio con Google no disponible","campos":[]}""")
+        respond(
+            422,
+            """{"codigo":"validacion","mensaje":"datos inválidos",""" +
+                """"campos":[{"campo":"fecha_nacimiento","mensaje":"debes tener 18 años o más"}]}"""
+        )
+
+        val errors = List(4) { (repository.signInWithGoogle(GOOGLE_TOKEN) as Result.Failure).error }
+
+        assertTrue(errors[0] is AppError.Unauthorized)
+        assertEquals(AppError.Conflict("cuenta_vinculada"), errors[1])
+        assertTrue(errors[2] is AppError.Server)
+        assertEquals("fecha_nacimiento", (errors[3] as AppError.Validation).fields.single().field)
+        assertNull(tokenStore.tokens)
+        assertTrue(devices.calls.isEmpty())
+    }
+
+    @Test
+    fun `el id_token no sale en el toString del DTO`() {
+        val dto = GoogleLoginRequestDto(GOOGLE_TOKEN, DeviceDto("Pixel 8", "Android 15", "0.1.0"))
+        assertFalse(dto.toString().contains(GOOGLE_TOKEN))
+    }
+
+    private companion object {
+        const val GOOGLE_TOKEN = "id-token-de-prueba"
     }
 }

@@ -21,11 +21,33 @@ data class ActiveSession(
 /** A dónde ir después de abrir sesión. */
 enum class PostAuthDestination { HOME, TASTES, DELETION_PENDING }
 
+/** Lo que una cuenta nueva de Google debe completar antes de crearse (specs/nv-70): 18+ y términos. */
+data class GoogleSignup(val birthDate: String, val acceptsTerms: Boolean)
+
+/** Resultado de entrar con Google. */
+sealed interface GoogleSignInResult {
+    data class SignedIn(val destination: PostAuthDestination) : GoogleSignInResult
+
+    /** 422 `registro_incompleto`: el correo no tiene cuenta y hacen falta fecha y términos. */
+    data object NeedsSignup : GoogleSignInResult
+}
+
+/** ID de cliente OAuth web (`BuildConfig` por variante). Vacío = «Continuar con Google» no disponible. */
+data class GoogleSignInConfig(val webClientId: String) {
+    val isAvailable: Boolean get() = webClientId.isNotBlank()
+}
+
 @Suppress("TooManyFunctions") // Una función por endpoint de la API (docs/contexto_api_sprint1.md).
 interface AuthRepository {
     suspend fun hasSession(): Boolean
 
     suspend fun login(email: String, password: String): Result<PostAuthDestination>
+
+    /**
+     * `POST /auth/google` con el `id_token` de Credential Manager (specs/nv-70). Sin [signup] entra o vincula una
+     * cuenta existente; con [signup] crea la cuenta. El token no se guarda ni se registra.
+     */
+    suspend fun signInWithGoogle(idToken: String, signup: GoogleSignup? = null): Result<GoogleSignInResult>
 
     suspend fun isEmailAvailable(email: String): Result<Boolean>
 

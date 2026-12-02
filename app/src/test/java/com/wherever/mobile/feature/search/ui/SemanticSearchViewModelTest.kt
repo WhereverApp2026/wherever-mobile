@@ -117,6 +117,19 @@ class SemanticSearchViewModelTest {
     }
 
     @Test
+    fun `si la busqueda siguiente falla se quita el aviso anterior`() = runTest {
+        repository.result = Result.Success(SemanticResult(SemanticSource.RULES, "Búsqueda por palabras", emptyList()))
+        val vm = viewModel(query = "tacos baratos")
+        advanceUntilIdle()
+        repository.result = Result.Failure(AppError.RateLimited(60, null, null))
+        vm.search()
+        advanceUntilIdle()
+
+        assertNotNull(vm.state.value.error)
+        assertNull(vm.state.value.notice)
+    }
+
+    @Test
     fun `con permiso calcula la distancia y sin permiso no`() = runTest {
         val far = GeoPoint(20.0570, -99.3372)
         repository.result = Result.Success(

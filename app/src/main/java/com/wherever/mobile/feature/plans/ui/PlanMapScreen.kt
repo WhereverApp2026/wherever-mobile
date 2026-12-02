@@ -1,9 +1,6 @@
 package com.wherever.mobile.feature.plans.ui
 
-import android.content.ActivityNotFoundException
-import android.content.Intent
 import android.content.res.Configuration
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -20,17 +17,12 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
@@ -38,7 +30,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wherever.mobile.R
@@ -50,61 +41,50 @@ import com.wherever.mobile.core.designsystem.Radius
 import com.wherever.mobile.core.designsystem.Sizes
 import com.wherever.mobile.core.designsystem.Spacing
 import com.wherever.mobile.core.designsystem.SurfaceCard
+import com.wherever.mobile.core.designsystem.WhereverOutlinedButton
 import com.wherever.mobile.core.designsystem.WhereverPrimaryButton
-import com.wherever.mobile.core.designsystem.WhereverSnackbarHost
 import com.wherever.mobile.core.designsystem.WhereverTextLink
 import com.wherever.mobile.core.designsystem.WhereverTheme
 import com.wherever.mobile.core.ui.formatTime
 import com.wherever.mobile.feature.plans.domain.Mobility
 import com.wherever.mobile.feature.plans.domain.RoutePoint
 import com.wherever.mobile.feature.plans.domain.Transfer
+import com.wherever.mobile.feature.plans.domain.TravelMode
 import com.wherever.mobile.feature.plans.domain.into
+import com.wherever.mobile.feature.plans.domain.routeMode
 import java.time.ZoneId
 import java.util.Locale
 
 private const val MINUTES_PER_HOUR = 60
 
-/** 13_Mapa y 14_MapaFull (specs/nv-30, D-30f a D-30j). */
+/** 13_Mapa y 14_MapaFull (specs/nv-30, D-30f a D-30k). */
 @Composable
-fun PlanMapRoute(onBack: () -> Unit, onFull: () -> Unit, viewModel: PlanMapViewModel = hiltViewModel()) {
+fun PlanMapRoute(
+    onBack: () -> Unit,
+    onFull: () -> Unit,
+    onArrive: (stopId: String) -> Unit,
+    onNavigate: (stopId: String, TravelMode) -> Unit,
+    viewModel: PlanMapViewModel = hiltViewModel()
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
-    val context = LocalContext.current
-    val snackbar = remember { SnackbarHostState() }
-    LaunchedEffect(viewModel) {
-        viewModel.events.collect { event ->
-            val uri = when (event) {
-                is PlanMapEvent.Directions ->
-                    "geo:${event.lat},${event.lng}?q=${event.lat},${event.lng}(${Uri.encode(event.name)})"
-                is PlanMapEvent.StartRoute -> event.url
-            }
-            try {
-                context.startActivity(Intent(Intent.ACTION_VIEW, uri.toUri()))
-            } catch (_: ActivityNotFoundException) {
-                viewModel.noMapsApp()
-            }
-        }
+    val start = rememberStartNavigation {
+        val current = viewModel.state.value
+        val stopId = current.firstStopId
+        val mobility = current.plan?.mobility
+        if (stopId != null && mobility != null) onNavigate(stopId, mobility.routeMode())
     }
-    val message = state.message?.asString()
-    LaunchedEffect(message) {
-        if (message != null) {
-            snackbar.showSnackbar(message)
-            viewModel.messageShown()
-        }
-    }
-    Scaffold(snackbarHost = { WhereverSnackbarHost(snackbar) }) { padding ->
-        Box(Modifier.fillMaxSize().padding(bottom = padding.calculateBottomPadding())) {
-            PlanMapContent(
-                state,
-                ZoneId.systemDefault(),
-                PlanMapActions(
-                    onBack = onBack,
-                    onFull = onFull,
-                    onDirections = viewModel::directionsToFirst,
-                    onStartRoute = viewModel::startRoute,
-                    onRetry = viewModel::load
-                )
-            ) { points -> PlanRouteMap(points, Modifier.fillMaxSize()) }
-        }
+    Box(Modifier.fillMaxSize()) {
+        PlanMapContent(
+            state,
+            ZoneId.systemDefault(),
+            PlanMapActions(
+                onBack = onBack,
+                onFull = onFull,
+                onDirections = { state.firstStopId?.let(onArrive) },
+                onStartRoute = start,
+                onRetry = viewModel::load
+            )
+        ) { points -> PlanRouteMap(points, Modifier.fillMaxSize()) }
     }
 }
 
@@ -290,12 +270,22 @@ private fun FullSheet(state: PlanMapUiState, zone: ZoneId, actions: PlanMapActio
             tag = "plan_map_missing"
         )
     }
-    WhereverPrimaryButton(
-        stringResource(R.string.plan_map_start),
-        actions.onStartRoute,
-        enabled = state.points.isNotEmpty(),
-        tag = "plan_map_start"
-    )
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.M)) {
+        WhereverOutlinedButton(
+            stringResource(R.string.plan_map_steps),
+            actions.onDirections,
+            enabled = state.points.isNotEmpty(),
+            modifier = Modifier.weight(1f),
+            tag = "plan_map_steps"
+        )
+        WhereverPrimaryButton(
+            stringResource(R.string.plan_map_start),
+            actions.onStartRoute,
+            enabled = state.points.isNotEmpty(),
+            modifier = Modifier.weight(1f),
+            tag = "plan_map_start"
+        )
+    }
 }
 
 @Composable

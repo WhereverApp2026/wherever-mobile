@@ -70,7 +70,7 @@ class SemanticSearchViewModel @Inject constructor(
         val query = state.value.query.trim()
         if (query.length < MIN_SEMANTIC_QUERY) return
         job?.cancel()
-        mutableState.update { it.copy(loading = true, error = null) }
+        mutableState.update { it.copy(loading = true, error = null, notice = null) }
         job = viewModelScope.launch {
             when (val result = repository.search(query)) {
                 is Result.Success -> {
