@@ -33,7 +33,14 @@
     <!-- "Continuar con Google" en Login y Registro (Boceto 2) -->
     <string name="auth_or">o</string>
     <string name="auth_google">Continuar con Google</string>
-    <string name="auth_google_soon">Entrar con Google llega pronto. Por ahora usa tu correo.</string>
+    <string name="auth_google_unavailable">Entrar con Google no está disponible en esta versión. Usa tu correo.</string>
+    <string name="auth_google_error_no_account">No hay una cuenta de Google en este teléfono. Agrégala en Ajustes o usa tu correo.</string>
+    <string name="auth_google_error_failed">No se pudo abrir Google. Intenta de nuevo.</string>
+    <string name="auth_google_error_rejected">Google no confirmó tu cuenta. Intenta de nuevo o usa tu correo.</string>
+    <string name="auth_google_error_linked">Este correo ya está ligado a otra cuenta de Google.</string>
+    <string name="auth_google_signup_title">Completa tu registro</string>
+    <string name="auth_google_signup_subtitle">Es tu primera vez con Google en Wherever. Dinos tu fecha de nacimiento y acepta los términos.</string>
+    <string name="auth_google_signup_submit">Crear cuenta</string>
 
     <!-- Notificaciones push (specs/nv-46) -->
     <string name="notifications_channel_general">Avisos</string>

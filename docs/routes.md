@@ -104,4 +104,14 @@ Copiados de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-01).
 
 Uso en la app: un `Idempotency-Key` nuevo por intento («Pagar» y «Reintentar»); el estado se consulta cada 2 s, hasta 10 veces, después de cerrar la hoja con éxito. `estado` ∈ `requiere_pago`, `procesando`, `aprobado`, `rechazado`, `reembolsado_parcial`, `reembolsado` (`internal/pagos/model.go`); la reserva apartada es `bloqueada`.
 
+## Contrato de entrar con Google (nv-70)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-02). Si cambia allá, se actualiza aquí y en `specs/nv-70`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| POST | `/api/v1/auth/google` → `{id_token, dispositivo{modelo, sistema, app_version}, fecha_nacimiento?, acepta_terminos?, version_terminos?, promociones_correo?}` → tokens (misma respuesta de login). Valida el `id_token` con las llaves de Google (`aud` = `GOOGLE_CLIENT_ID`, `iss`, `exp`, `email_verified`); cualquier falla = 401 igual. Entra por `google_id`; si no, vincula la cuenta del mismo correo (sin verificar: borra `password_hash` y cierra sus sesiones); correo ya vinculado a otro `google_id` = 409 `cuenta_vinculada`. Sin cuenta: crea solo con fecha (18+), términos aceptados y versión (201); si faltan, 422 `registro_incompleto` con los faltantes en `campos[]` y no guarda nada (D-1 camino B). Campo de más = 400. Sin `GOOGLE_CLIENT_ID` o Google caído = 503 | no | 10/min por IP (`auth_google`) | 200/201/400/401/409/422/429/503 | nv-72 (J1) |
+
+Uso en la app: el `id_token` sale de Credential Manager («Sign in with Google») pedido con el ID de cliente OAuth **web**, el mismo que el backend tiene en `GOOGLE_CLIENT_ID` (`internal/auth/google.go` valida `aud` contra ese valor con `idtoken`). El 422 llega como `{codigo: validacion, mensaje: registro_incompleto, campos[]}` (`internal/auth/google_service.go`): la app pide fecha y términos en la hoja «Completa tu registro» y reenvía el mismo token con `version_terminos` = `BuildConfig.TERMS_VERSION` y `promociones_correo: false`. Sin datos de registro, esos campos no se mandan (`explicitNulls = false`). El token vive en memoria del ViewModel: no va a la ruta, a Room, a preferencias ni a los logs.
+
 Convención: rutas tipadas (`@Serializable`, en `navigation/Routes.kt`), sin parámetros sensibles (nunca tokens ni códigos). `email` en `CheckEmailRoute` y `NewPasswordRoute` es un dato personal: vive solo en la pila de navegación y se muestra enmascarado.

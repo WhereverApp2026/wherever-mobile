@@ -102,9 +102,16 @@ fun WhereverOutlinedButton(
 
 /** Botón secundario "Continuar con Google" (03_Login y 05_Registro): blanco, borde suave y la "G" a color. */
 @Composable
-fun WhereverGoogleButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, tag: String = "") {
+fun WhereverGoogleButton(
+    text: String,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+    enabled: Boolean = true,
+    tag: String = ""
+) {
     OutlinedButton(
         onClick = onClick,
+        enabled = enabled,
         shape = CircleShape,
         border = BorderStroke(Strokes.Hairline, MaterialTheme.colorScheme.outline),
         colors = ButtonDefaults.outlinedButtonColors(

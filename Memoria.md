@@ -582,3 +582,11 @@
 - Hallazgo: la protección de `main` no está aplicada (`protected: false`, 0 rulesets): `.github/rulesets/main.json` solo es un archivo. Lo tiene que cargar la cuenta administradora `WhereverApp2026`. Por eso se pudo fusionar #115 con `gates` en rojo.
 - A evitar: dar un control por hecho porque su archivo existe en el repo; verificarlo con `gh api` contra GitHub.
 - A recordar: MobSF corre en su propio job `mast` (después de `gates`, advisory): dentro de `gates` el runner lo cancelaba y dejaba el job en rojo (#114, #117).
+
+## nv-70 entrar con Google (2026-12-02)
+- Estado: `feat/nv-70-google`. «Continuar con Google» en 03_Login y 05_Registro abre «Sign in with Google» de Credential Manager y manda el `id_token` a `POST /auth/google`; la cuenta nueva completa fecha (18+) y términos en la hoja «Completa tu registro». Se quitó «llega pronto». Compuertas locales verdes, detekt incluido (JDK 17 en `D:\Android\jdk-17`). **Sin prueba en teléfono** (`docs/pruebas-telefono.md` #47): falta `GOOGLE_WEB_CLIENT_ID` en `local.properties` y registrar la SHA-1 de la firma de debug en Google Cloud. No cuenta en `docs/avance.md`.
+- Decisión: Credential Manager 1.6.0 + `googleid` 1.2.1 como excepción E-09, pendiente de firma de Osmar. Porqué: es la vía actual de Google para el `id_token` (Google Sign-In clásico está obsoleto) y no agrega permisos al manifiesto.
+- Decisión: un `GoogleSignInViewModel` para el bloque compartido, con el `id_token` en memoria hasta terminar el registro. Porqué: el mismo flujo en dos pantallas, y el token no puede ir en una ruta ni guardarse. Detalle en spec D-70a…f.
+- Decisión: el ID de cliente es el **web** (`serverClientId`), no el de Android. Porqué: el backend valida `aud` = `GOOGLE_CLIENT_ID` (`internal/auth/google.go`); el cliente Android solo autoriza paquete + SHA-1.
+- A recordar: staging ya tiene `GOOGLE_CLIENT_ID` (un token falso da 401, no 503). El 422 de cuenta nueva es `codigo: validacion` con `mensaje: registro_incompleto`; la API rechaza campos de más (400), así que los opcionales van null y `explicitNulls = false` los omite.
+- A evitar: el heredoc con comillas simples en Bash falló con texto largo en español («unexpected EOF»); escribir el script a un archivo del scratchpad y correrlo con `python -I`.
