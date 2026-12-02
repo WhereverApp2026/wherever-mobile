@@ -562,3 +562,8 @@
 - A evitar: escribir credenciales con `adb input text` sin revisar qué campo tiene el foco: el teclado mueve el layout y la contraseña cae en el correo (y sale en el volcado). Pasar de campo con `KEYCODE_ENTER` (ImeAction.Next) y confirmar `focused`/`password` en `uiautomator dump`.
 - A recordar: en el Xiaomi, `INSTALL_FAILED_USER_RESTRICTED` = «Instalar vía USB» apagado en Opciones de desarrollador. La `.qa` de otro equipo tiene otra firma: desinstalarla antes. El init script `.qa` debe desactivar `processDebugGoogleServices` (sin cliente `.qa` en `google-services.json`).
 - A recordar: la historia se cierra sola a los pocos segundos; para tocar el corazón o el campo de respuesta, abrir y tocar por coordenadas enseguida (el foco del campo la pausa).
+
+## Evaluación de seguridad 90 % (2026-12-02, Jorge)
+- Estado: `docs/evaluacion-profesor.md` actualizado: 22,5/25 = 90 % (pipeline 8/10, app 14,5/15), OWASP 9 Cumple y M7 Parcial, cobertura 82,43 %, MobSF 46/100 sobre el APK de depuración.
+- Hallazgo: la protección de `main` no está aplicada (`protected: false`, 0 rulesets): `.github/rulesets/main.json` solo es un archivo. Lo tiene que cargar la cuenta administradora `WhereverApp2026`. Por eso se pudo fusionar #115 con `gates` en rojo.
+- A evitar: dar un control por hecho porque su archivo existe en el repo; verificarlo con `gh api` contra GitHub.
