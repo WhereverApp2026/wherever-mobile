@@ -100,6 +100,7 @@ fun PlaceDetailRoute(
     onReserve: (id: String, name: String) -> Unit,
     onReviews: (id: String, name: String) -> Unit = { _, _ -> },
     onSeal: () -> Unit = {},
+    onArrive: (id: String, name: String) -> Unit = { _, _ -> },
     viewModel: PlaceDetailViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -115,7 +116,8 @@ fun PlaceDetailRoute(
         val place = state.place
         Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(padding)) {
             when {
-                place != null -> PlaceContent(place, state, viewModel, onBack, PlaceLinks(onReserve, onReviews, onSeal))
+                place != null ->
+                    PlaceContent(place, state, viewModel, onBack, PlaceLinks(onReserve, onReviews, onSeal, onArrive))
                 state.loading -> LoadingState()
                 else -> ErrorState(state.error?.asString().orEmpty(), onRetry = viewModel::load)
             }
@@ -139,7 +141,8 @@ fun PlaceDetailRoute(
 private data class PlaceLinks(
     val onReserve: (id: String, name: String) -> Unit,
     val onReviews: (id: String, name: String) -> Unit,
-    val onSeal: () -> Unit
+    val onSeal: () -> Unit,
+    val onArrive: (id: String, name: String) -> Unit
 )
 
 @Composable
@@ -179,6 +182,17 @@ private fun PlaceContent(
         }
         item { Header(place, links.onSeal) }
         item { Actions(place, context) }
+        // Con una reserva hoy aquí: check-in con el código del mostrador o la ubicación (nv-71).
+        if (state.canArrive) {
+            item {
+                WhereverPrimaryButton(
+                    text = stringResource(R.string.arrival_register),
+                    onClick = { links.onArrive(place.id, place.name) },
+                    modifier = Modifier.padding(horizontal = ScreenPadding),
+                    tag = "place_arrive"
+                )
+            }
+        }
         if (place.acceptsReservations) {
             item {
                 WhereverPrimaryButton(

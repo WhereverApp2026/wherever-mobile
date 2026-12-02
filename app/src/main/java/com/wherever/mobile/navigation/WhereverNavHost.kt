@@ -305,7 +305,8 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                 onBack = { navController.popFrom(e) },
                 onReserve = { id, name -> navController.navigateFrom(e, ReserveRoute(id, name)) },
                 onReviews = { id, name -> navController.navigateFrom(e, PlaceReviewsRoute(id, name)) },
-                onSeal = { navController.navigateFrom(e, SealRoute) }
+                onSeal = { navController.navigateFrom(e, SealRoute) },
+                onArrive = { id, name -> navController.navigateFrom(e, ArrivalRoute(id, name)) }
             )
         }
         composable<SealRoute> { e ->
@@ -363,7 +364,8 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
         composable<ReservationRoute> { e ->
             ReservationScreen(
                 onBack = { navController.popFrom(e) },
-                onPay = { navController.navigateFrom(e, PaymentRoute(it)) }
+                onPay = { navController.navigateFrom(e, PaymentRoute(it)) },
+                onArrive = { id, name -> navController.navigateFrom(e, ArrivalRoute(id, name)) }
             )
         }
         composable<PaymentRoute> { e ->

@@ -1296,6 +1296,7 @@
     <string name="route_remaining">%1$s · Llegas a %2$s · %3$s</string>
     <string name="route_recalculating">Recalculando la ruta…</string>
     <string name="route_imprecise">Con tu ubicación aproximada la navegación avanza poco a poco. Puedes activar la precisa en los ajustes de la app.</string>
+    <string name="arrival_register">Registrar llegada</string>
     <string name="arrival_title">¿Ya llegaste a %1$s?</string>
     <string name="arrival_permission">Para confirmar tu llegada usamos tu ubicación aproximada, solo en este momento. No la guardamos.</string>
     <string name="arrival_use_location">Usar mi ubicación</string>
