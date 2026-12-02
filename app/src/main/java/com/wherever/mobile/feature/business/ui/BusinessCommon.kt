@@ -93,6 +93,8 @@ internal fun String.initials(): String = trim().split(Regex("\\s+")).filter { it
 @Composable
 internal fun ReservationStatusPill(status: ReservationStatus, modifier: Modifier = Modifier) {
     val (label, container) = when (status) {
+        ReservationStatus.BLOCKED -> R.string.business_status_blocked to GoldTint
+        ReservationStatus.EXPIRED -> R.string.business_status_expired to DangerTint
         ReservationStatus.PENDING -> R.string.business_status_pending to GoldTint
         ReservationStatus.CONFIRMED -> R.string.business_status_confirmed to MintTint
         ReservationStatus.ARRIVED -> R.string.business_status_arrived to RouteBlueTint

@@ -564,7 +564,7 @@
 - A recordar: la historia se cierra sola a los pocos segundos; para tocar el corazón o el campo de respuesta, abrir y tocar por coordenadas enseguida (el foco del campo la pausa).
 
 ## Planes/IA 22/22: 15_Llegar y 18_Navegando (2026-12-02, Diego)
-- Estado: `feat/nv-30-rutas` con `GET /geo/ruta` (backend PR #171): 15 con pestañas A pie / Coche / Bus y pasos, 18 con instrucción siguiente, recálculo y llegada → `ArrivalRoute`. Probado en el emulador contra staging (`docs/pruebas-telefono.md` #47). 154/162 = 95,1 % con 38_CambiarHora (#117).
+- Estado: `feat/nv-30-rutas` con `GET /geo/ruta` (backend PR #171): 15 con pestañas A pie / Coche / Bus y pasos, 18 con instrucción siguiente, recálculo y llegada → `ArrivalRoute`. Probado en el emulador contra staging (`docs/pruebas-telefono.md` #49). 154/162 = 95,1 % con 38_CambiarHora (#117).
 - Decisión (D-30k): ubicación precisa solo al tocar «Iniciar ruta»; si se niega se navega con la aproximada y se avisa. Porqué: lo eligió Diego; la matriz de permisos sigue pidiendo la aproximada en todo lo demás.
 - Decisión: fuera del trazo (> 50 m) se recalcula como mucho cada 30 s. Porqué: la API deja 60 rutas por hora por persona.
 - A recordar: staging da `fuente: estimada` (sin llave de ORS): línea punteada, sin pasos. En el emulador recién encendido la red no da ubicación: `adb shell appops set 2000 android:mock_location allow` y `cmd location providers add-test-provider network` + `set-test-provider-location`; el GPS se mueve con `adb emu geo fix <lng> <lat>`.
@@ -591,3 +591,15 @@
 - Hallazgo: la protección de `main` no está aplicada (`protected: false`, 0 rulesets): `.github/rulesets/main.json` solo es un archivo. Lo tiene que cargar la cuenta administradora `WhereverApp2026`. Por eso se pudo fusionar #115 con `gates` en rojo.
 - A evitar: dar un control por hecho porque su archivo existe en el repo; verificarlo con `gh api` contra GitHub.
 - A recordar: MobSF corre en su propio job `mast` (después de `gates`, advisory): dentro de `gates` el runner lo cancelaba y dejaba el job en rojo (#114, #117).
+
+## Anticipo por persona en 55_NegHoras (2026-12-01, Borre)
+- Estado: nv-66 probado en el teléfono contra staging. $30 por persona en Horas y cupo → reserva de Borre para 2 con anticipo de $60 → check-in «Pago pendiente · Anticipo por cobrar $60» (`NegCheckin · Familia Ortega`) → 153/162 al fusionar. Las 3 variantes «Pagado» ya se pueden probar con el pago de nv-68 (#114).
+- Decisión: D-66a (el anticipo se edita en 55, fuera de Figma), D-66b (solo por persona, pasos de $10) y D-66c (la app en centavos; la API en pesos).
+- A evitar: suponer centavos en todo el dinero de la API. `anticipo.valor` de `reservas-config` va en **pesos** (`CalcularAnticipo` multiplica × 100), aunque `monto_centavos` de la reserva sí va en centavos. Antes de mandar un monto, lee cómo lo usa el backend; la primera prueba cobró $3,000 por persona.
+- A recordar: `escanear` responde 409 `codigo_ya_usado` a toda reserva no `confirmada` (también la `bloqueada` sin pagar); la app lo dice como «Este código ya se usó». Se arregla en nv-67, junto con las horas en UTC de 55.
+
+## Negocios 27/27: pago del anticipo y check-in «Pagado» (2026-12-02, Borre)
+- Estado: nv-67 probado en el teléfono contra staging junto con nv-66 y el pago de nv-68 (#114). Borre paga $60 con Stripe → el dueño ve «Pagado · Anticipo cobrado» y confirma la llegada; 55 muestra las horas locales y abre con el anticipo guardado (backend nv-96 resolvió #164 en staging). Negocios 27/27, 156/162 al fusionar #110 y nv-67.
+- Decisión: D-67a (solo se confirma una reserva `confirmada`; el resto se explica en la pantalla) y D-67b (horas en `BUSINESS_ZONE`). nv-67 va apilado sobre nv-66 porque sus documentos de avance son acumulativos.
+- A evitar: reemplazar la tarjeta con la respuesta de `escanear`, que no trae `cliente` (se perdía el nombre). Y numerar filas de `docs/pruebas-telefono.md` sin revisar `main`: otros PR usan los mismos números.
+- A recordar: el cable USB se desconecta seguido; la depuración inalámbrica (`adb mdns services` + `adb connect IP:puerto`) es más estable. La llave `pk_test` de Stripe va solo en `local.properties` (`STRIPE_PUBLISHABLE_KEY`).

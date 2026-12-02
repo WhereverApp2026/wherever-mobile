@@ -39,12 +39,28 @@ data class CheckinUiState(
     val sending: Boolean = false,
     val message: UiText? = null
 ) {
-    val canConfirm: Boolean get() = code.isNotBlank() && !confirming && !arrived
+    /**
+     * Por qué la reserva encontrada no se puede confirmar; nulo si se puede. La API (`escanear`) solo acepta
+     * reservas `confirmada` y a las demás responde 409 (specs/nv-67, D-67a).
+     */
+    val blockedReason: Int? get() = reservation?.status?.let(::blockedReasonFor)
+
+    val canConfirm: Boolean get() = code.isNotBlank() && !confirming && !arrived && blockedReason == null
 
     /** Contactar solo con la reserva encontrada (reemplaza a Reprogramar, que no existe en la API). */
     val canContact: Boolean get() = reservation != null
 
     val canSendContact: Boolean get() = !sending && isValidContactText(contactText)
+}
+
+/** Aviso para cada estado que la API no deja confirmar; `OTHER` (desconocido) se deja intentar. */
+internal fun blockedReasonFor(status: ReservationStatus): Int? = when (status) {
+    ReservationStatus.BLOCKED -> R.string.business_checkin_unpaid
+    ReservationStatus.PENDING -> R.string.business_checkin_unconfirmed
+    ReservationStatus.ARRIVED -> R.string.business_checkin_used
+    ReservationStatus.NO_SHOW, ReservationStatus.CANCELLED, ReservationStatus.EXPIRED ->
+        R.string.business_checkin_not_valid
+    ReservationStatus.CONFIRMED, ReservationStatus.OTHER -> null
 }
 
 /** 50_NegCheckin: código escrito → `POST reservas/escanear` (specs/nv-35). El QR queda en D-35a. */
@@ -105,22 +121,48 @@ class CheckinViewModel @Inject constructor(private val repository: BusinessHomeR
                     it.copy(
                         confirming = false,
                         arrived = true,
-                        reservation = result.data.copy(status = ReservationStatus.ARRIVED),
+                        // `escanear` responde la reserva sin `cliente`: se conserva el nombre ya mostrado (nv-67).
+                        reservation = result.data.copy(
+                            status = ReservationStatus.ARRIVED,
+                            client = result.data.client.ifBlank { it.reservation?.client.orEmpty() }
+                        ),
                         notFound = false,
                         message = UiText.Res(R.string.business_checkin_done)
                     )
                 }
-                is Result.Failure -> _state.update {
-                    it.copy(
-                        confirming = false,
-                        error = when (result.error) {
-                            is AppError.Conflict -> UiText.Res(R.string.business_checkin_used)
-                            is AppError.NotFound -> UiText.Res(R.string.business_checkin_not_found)
-                            else -> result.error.toUiText()
-                        }
-                    )
+                is Result.Failure -> if (result.error is AppError.Conflict) {
+                    explainConflict(id, current)
+                } else {
+                    _state.update {
+                        it.copy(
+                            confirming = false,
+                            error = when (result.error) {
+                                is AppError.NotFound -> UiText.Res(R.string.business_checkin_not_found)
+                                else -> result.error.toUiText()
+                            }
+                        )
+                    }
                 }
             }
+        }
+    }
+
+    /**
+     * El 409 de `escanear` no dice por qué (`codigo_ya_usado` para todo lo que no está `confirmada`): se vuelve a
+     * leer la reserva y el aviso sale de su estado actual (D-67a). Sin reserva, «ya se usó».
+     */
+    private suspend fun explainConflict(id: String, current: CheckinUiState) {
+        val fresh = (repository.reservations(id, date = null, query = current.code) as? Result.Success)
+            ?.data?.items?.firstOrNull { it.code.equals(current.code, ignoreCase = true) }
+        val reservation = fresh ?: current.reservation
+        // Con un estado que lo explique, el aviso de la pantalla ya lo dice ([CheckinUiState.blockedReason]).
+        val explained = reservation?.status?.let(::blockedReasonFor) != null
+        _state.update {
+            it.copy(
+                confirming = false,
+                reservation = reservation,
+                error = if (explained) null else UiText.Res(R.string.business_checkin_used)
+            )
         }
     }
 
