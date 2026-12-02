@@ -16,7 +16,7 @@ La app abre una conversación desde el perfil, pero no lista `GET /conversacione
 ### Historias y criterios de aceptación
 
 - [ ] 44_MisGrupos agrega «Mensajes» con las conversaciones y `no_leidos`.
-- [ ] 118: mantener presionado un mensaje abre la hoja con la fila de reacciones, «Copiar texto» y, en los propios, «Borrar mensaje».
+- [ ] 118: mantener presionado un mensaje abre la hoja con la fila de reacciones, «Copiar texto» y, en los propios, «Borrar mensaje» (sin «Responder»).
 - [ ] Aplica al chat directo y al de grupo (45_GrupoChat), con las rutas de cada uno.
 
 ### No-alcance
@@ -29,7 +29,7 @@ Sin conversaciones, mensaje borrado y error.
 
 ### Depende de
 
-Decidir la brecha de «Responder» con el backend.
+Ninguna en el backend.
 
 ## 3. Contratos (API y navegación)
 
@@ -39,9 +39,9 @@ Decidir la brecha de «Responder» con el backend.
 
 Fuente: `docs/endpoints.md` del backend; se copian a `docs/routes.md` al programar.
 
-### Brechas entre el diseño y la API
+### Diferencias con el diseño (decisión de Osmar, 2026-12-02: lo que la API no tiene queda fuera)
 
-- **«Responder»** (118): la API no guarda a qué mensaje se responde. Se deja fuera o se pide al backend `responde_a` en los dos chats.
+- **Fuera:** «Responder» (118). La API no guarda a qué mensaje se responde.
 
 ## 4. Modelo de datos
 

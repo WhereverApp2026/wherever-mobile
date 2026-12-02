@@ -17,7 +17,7 @@ La app no usa las preferencias de notificación ni quita el teléfono. Osmar val
 
 - [ ] Push «Planes y amigos» (invitaciones, votos y mensajes) y «Recordatorios» (reservación y planes de hoy): `PATCH /usuarios/yo/preferencias` con `notificaciones{social, grupos, recordatorios_plan}`.
 - [ ] Correo «Promociones» (cupones de negocios aliados): `PATCH /usuarios/yo/privacidad` con `promociones_correo`.
-- [ ] Teléfono: muestra el número enmascarado y «Quitar mi teléfono» con el aviso del diseño.
+- [ ] Teléfono: muestra «Teléfono registrado» y «Quitar mi teléfono», que apaga `buscable_por_telefono` (`PATCH /usuarios/yo/privacidad`) con el aviso del diseño.
 - [ ] Los avisos de reservas no se pueden apagar (la API responde 422 a `reservas: false`); la app no muestra ese interruptor.
 
 ### No-alcance
@@ -31,7 +31,7 @@ Guardando, error y sin red.
 
 ### Depende de
 
-nv-80 (teléfono) y las brechas con el backend.
+nv-80 (teléfono).
 
 ## 3. Contratos (API y navegación)
 
@@ -41,12 +41,12 @@ nv-80 (teléfono) y las brechas con el backend.
 
 Fuente: `docs/endpoints.md` del backend; se copian a `docs/routes.md` al programar.
 
-### Brechas entre el diseño y la API
+### Diferencias con el diseño (decisión de Osmar, 2026-12-02: lo que la API no tiene queda fuera)
 
-- **«Resumen semanal» por correo**: la API no lo tiene. Se deja fuera o se pide al backend.
-- **Quitar el teléfono**: la API solo tiene `PUT /usuarios/yo/telefono`. Se pide `DELETE` al backend; mientras, «Quitar» apaga `buscable_por_telefono` en privacidad.
-- **Número enmascarado**: la API guarda solo el HMAC del teléfono y no puede devolverlo. La app muestra «Teléfono registrado» o se pide guardar los últimos 2 dígitos.
-- **Por teléfono (dispositivo)**: `PUT /dispositivos/{id}` con `canales_activos` permite avisos distintos por teléfono; 121 los trata como de la cuenta. Se usan las preferencias de la cuenta.
+- **Fuera:** «Resumen semanal» por correo. La API no lo tiene.
+- **Se adapta:** la API no borra el teléfono (solo `PUT`); «Quitar mi teléfono» apaga `buscable_por_telefono`, que es lo que promete el aviso del diseño.
+- **Se adapta:** la API guarda solo el HMAC del teléfono y no puede devolverlo; en lugar de «+52 77 •••• ••12» se lee «Teléfono registrado».
+- **Se adapta:** 121 trata los avisos como de la cuenta; se usan las preferencias de la cuenta, no `canales_activos` por dispositivo.
 
 ## 4. Modelo de datos
 

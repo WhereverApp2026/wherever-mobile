@@ -15,11 +15,11 @@ La API tiene el menú (`POST`/`PATCH`/`DELETE /negocios/{id}/menu`, `GET /lugare
 
 ### Historias y criterios de aceptación
 
-- [ ] 114 «Mi menú»: contadores (productos, disponibles, agotados hoy), chips por sección y lista con interruptor «Disponible» por producto (`PATCH` con `disponible` e `If-Match`).
-- [ ] 115 «Nuevo producto»: foto (imagen de nv-45), nombre, descripción, precio, categoría (sección) y «Disponible hoy»; «Guardar producto» hace `POST` o `PATCH`.
+- [ ] 114 «Mi menú»: contadores (productos, disponibles, no disponibles), chips por sección y lista con interruptor «Disponible» por producto (`PATCH` con `disponible` e `If-Match`).
+- [ ] 115 «Nuevo producto»: foto (imagen de nv-45), nombre, descripción, precio, categoría (sección) y «Disponible» (sin «Platillo del día»); «Guardar producto» hace `POST` o `PATCH`.
 - [ ] 122 «Secciones del menú»: lista de secciones con conteo; arrastrar cambia el orden (se guarda con `orden` de cada platillo); una sección sin productos no se muestra al cliente.
-- [ ] 112 «Menú del lugar» desde 33_Detalle: chips por sección, platillos con precio y etiquetas, y «Agregar a mi plan» con el total.
-- [ ] 113 «Detalle de producto»: foto, nombre, etiquetas, precio, descripción y cantidad.
+- [ ] 112 «Menú del lugar» desde 33_Detalle: chips por sección y platillos con precio y etiquetas (sin «Agregar a mi plan» ni total).
+- [ ] 113 «Detalle de producto»: foto, nombre, etiquetas, precio y descripción (sin tamaños, extras ni cantidad).
 - [ ] Borrar un producto pide confirmación (`DELETE` con `If-Match`).
 
 ### No-alcance
@@ -32,7 +32,7 @@ Menú vacío, agotado, conflicto de versión (409), tope de 200 platillos (409 `
 
 ### Depende de
 
-Decidir las brechas con el backend antes de programar 113 completa.
+Ninguna en el backend.
 
 ## 3. Contratos (API y navegación)
 
@@ -41,12 +41,12 @@ Decidir las brechas con el backend antes de programar 113 completa.
 
 Fuente: `docs/endpoints.md` del backend; se copian a `docs/routes.md` al programar.
 
-### Brechas entre el diseño y la API
+### Diferencias con el diseño (decisión de Osmar, 2026-12-02: lo que la API no tiene queda fuera)
 
-- **Tamaños y extras** (113: «Mediano +$7», «Leche de avena +$8»): la API no tiene variantes. Se dejan fuera o se pide al backend `opciones[]`.
-- **Platillo del día y «Más vendido»** (112, 114): la API no los tiene. «Platillo del día» necesita un campo `destacado`; «Más vendido» necesita ventas, que Wherever no registra.
-- **Secciones como objeto** (122): en la API la sección es un texto por platillo. Renombrar una sección cambia todos sus platillos; una sección vacía no existe hasta tener un platillo.
-- **«Agregar a mi plan»** (112): no hay pedido ni carrito en la API. Se propone que solo sume una nota o un estimado al plan, sin cobro.
+- **Fuera:** tamaños y extras (113: «Mediano +$7», «Leche de avena +$8»). La API no tiene variantes.
+- **Fuera:** «Platillo del día» y «Más vendido» (112, 114). La API no los tiene y Wherever no registra ventas.
+- **Se adapta:** en la API la sección es un texto por platillo. 122 arma las secciones con ese texto; renombrar una cambia todos sus platillos y no hay secciones vacías (se quita «Bebidas frías · 0 productos»).
+- **Fuera:** «Agregar a mi plan», cantidad y total (112, 113). La API no tiene pedido ni carrito.
 
 ## 4. Modelo de datos
 

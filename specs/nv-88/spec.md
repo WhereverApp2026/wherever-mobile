@@ -40,10 +40,10 @@ nv-75 para «Agregar».
 
 Fuente: `docs/endpoints.md` del backend; se copian a `docs/routes.md` al programar.
 
-### Brechas entre el diseño y la API
+### Diferencias con el diseño (decisión de Osmar, 2026-12-02: lo que la API no tiene queda fuera)
 
-- **Permisos `ver`/`editar` y plan sorpresa**: la API los tiene, pero 119 no los muestra. Quedan fuera hasta que se diseñen.
-- **El organizador sale del grupo** (119 muestra «Salir del grupo» al organizador): la API responde 422. Para él, la opción es «Eliminar grupo».
+- **Fuera:** permisos `ver`/`editar` y plan sorpresa. La API los tiene, pero 119 no los muestra.
+- **Se adapta:** 119 muestra «Salir del grupo» al organizador y la API se lo prohíbe (422); el organizador solo ve «Eliminar grupo».
 
 ## 4. Modelo de datos
 

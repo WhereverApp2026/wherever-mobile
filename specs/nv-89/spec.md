@@ -16,7 +16,7 @@ La app no usa `GET /lugares/semantica`. Osmar validó 120.
 ### Historias y criterios de aceptación
 
 - [ ] 120: caja de texto libre con chips «Por significado» y «Por nombre» (este usa la búsqueda normal de 19_Buscar).
-- [ ] Resultado: «N lugares parecidos a lo que describes» y tarjetas con nombre, giro y distancia.
+- [ ] Resultado: «N lugares parecidos a lo que describes» y tarjetas con nombre, giro, distancia y la descripción corta del lugar.
 - [ ] Si la API responde `fuente: reglas`, la app muestra su `aviso` y los resultados igual.
 
 ### No-alcance
@@ -38,10 +38,10 @@ Ninguna.
 
 Fuente: `docs/endpoints.md` del backend; se copian a `docs/routes.md` al programar.
 
-### Brechas entre el diseño y la API
+### Diferencias con el diseño (decisión de Osmar, 2026-12-02: lo que la API no tiene queda fuera)
 
-- **Razón de cada resultado** (120: «Tranquilo, wifi y mesas con enchufe»): la API solo da `afinidad`. Se muestra la descripción corta del lugar o se pide al backend `razon`.
-- **Distancia**: la tarjeta semántica no trae `distancia_m`; la app la calcula con la ubicación del momento o la omite.
+- **Se adapta:** la API no da la razón de cada resultado (120: «Tranquilo, wifi y mesas con enchufe»), solo `afinidad`; en su lugar va la descripción corta del lugar.
+- **Se adapta:** la tarjeta semántica no trae `distancia_m`; la app la calcula con la ubicación del momento y, sin permiso, no la muestra.
 
 ## 4. Modelo de datos
 

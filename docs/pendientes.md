@@ -13,7 +13,7 @@
 Salen de comparar las 287 rutas del backend con las que llama la app: 71 le tocan a la app. Todas en borrador, revisor Osmar.
 
 - **Figma:** la pantalla está en la maqueta y cuenta para las 162.
-- **Diseño validado:** sin frame en Figma; Osmar validó su diseño en el canvas [«Wherever — Maqueta móvil»](https://claude.ai/artifact/So86VbAX195mM3roaK9WGA), pantallas 112 a 122. No suben el avance de 162. Cada spec lista sus **brechas entre el diseño y la API** (campos que el diseño muestra y la API no tiene), que se deciden con el backend antes de programar.
+- **Diseño validado:** sin frame en Figma; Osmar validó su diseño en el canvas [«Wherever — Maqueta móvil»](https://claude.ai/artifact/So86VbAX195mM3roaK9WGA), pantallas 112 a 122. No suben el avance de 162. Decisión de Osmar (2026-12-02): lo que el diseño muestra y la API no tiene **queda fuera**; cada spec lo lista en «Diferencias con el diseño», junto con lo que se adapta a la API.
 - **Nuevo:** sin diseño. nv-91 (administración) espera la decisión D-91a: en la app o en un panel web.
 
 Orden sugerido: nv-68 (pago) → nv-70 y nv-71 → nv-69 → el resto de Figma → diseño validado.

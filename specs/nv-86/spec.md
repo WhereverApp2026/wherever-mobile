@@ -15,8 +15,8 @@ La app lista eventos en Inicio, pero no abre `GET /eventos/{id}` ni crea, edita 
 
 ### Historias y criterios de aceptación
 
-- [ ] 116 «Eventos»: pestañas Próximos, Pasados y Borradores; cada tarjeta con día, hora y estado (Publicado o Borrador).
-- [ ] 117 «Nuevo evento»: foto, nombre, fecha, hora, descripción y precio («Gratis» = 0); «Publicar evento» hace `POST /eventos`.
+- [ ] 116 «Eventos»: pestañas Próximos, Pasados y Borradores; cada tarjeta con día, hora y estado (Publicado o Borrador), sin «apuntados».
+- [ ] 117 «Nuevo evento»: foto, nombre, fecha, hora, descripción y precio («Gratis» = 0), sin cupo; «Publicar evento» hace `POST /eventos`.
 - [ ] Abrir un evento propio permite editarlo (`PATCH` con `If-Match`), cancelarlo (`estado: cancelado`) o borrarlo.
 - [ ] Tocar un evento en Inicio abre su detalle con `GET /eventos/{id}`.
 
@@ -31,7 +31,7 @@ Borrador, en revisión, publicado, cancelado, sin eventos y error.
 
 ### Depende de
 
-Decidir la brecha de cupo con el backend.
+Ninguna en el backend.
 
 ## 3. Contratos (API y navegación)
 
@@ -40,10 +40,10 @@ Decidir la brecha de cupo con el backend.
 
 Fuente: `docs/endpoints.md` del backend; se copian a `docs/routes.md` al programar.
 
-### Brechas entre el diseño y la API
+### Diferencias con el diseño (decisión de Osmar, 2026-12-02: lo que la API no tiene queda fuera)
 
-- **Cupo y «apuntados»** (116: «18 apuntados de 40»; 117: «Cupo 40 personas»): la API de eventos no tiene cupo ni registro de asistentes. Se dejan fuera o se pide al backend `cupo` y `POST /eventos/{id}/apuntarme`.
-- **Fin del evento**: la API pide `inicio` y `fin`; el diseño solo pide fecha y hora. Se propone duración por omisión de 2 horas, editable.
+- **Fuera:** cupo y «apuntados» (116: «18 apuntados de 40»; 117: «Cupo 40 personas»). La API de eventos no los tiene.
+- **Se adapta:** la API pide `inicio` y `fin` y el diseño solo pide fecha y hora; la app manda `fin` = inicio + 2 horas.
 
 ## 4. Modelo de datos
 
