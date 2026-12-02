@@ -73,11 +73,16 @@ import com.wherever.mobile.feature.places.ui.ExploreRoute as ExploreScreen
 import com.wherever.mobile.feature.places.ui.FavoritesRoute as FavoritesScreen
 import com.wherever.mobile.feature.places.ui.PlaceDetailRoute as PlaceDetailScreen
 import com.wherever.mobile.feature.places.ui.SealRoute as SealScreen
+import com.wherever.mobile.feature.plans.ui.ArrivalTarget
 import com.wherever.mobile.feature.plans.ui.CreatePlanRoute as CreatePlanScreen
 import com.wherever.mobile.feature.plans.ui.ManualPlanRoute as ManualPlanScreen
 import com.wherever.mobile.feature.plans.ui.MyPlansRoute as MyPlansScreen
+import com.wherever.mobile.feature.plans.ui.PlanArriveRoute as PlanArriveScreen
+import com.wherever.mobile.feature.plans.ui.PlanBookingNavigation
+import com.wherever.mobile.feature.plans.ui.PlanBookingRoute as PlanBookingScreen
 import com.wherever.mobile.feature.plans.ui.PlanDetailRoute as PlanDetailScreen
 import com.wherever.mobile.feature.plans.ui.PlanMapRoute as PlanMapScreen
+import com.wherever.mobile.feature.plans.ui.PlanNavigateRoute as PlanNavigateScreen
 import com.wherever.mobile.feature.profile.ui.BadgesRoute as BadgesScreen
 import com.wherever.mobile.feature.profile.ui.EditProfileRoute as EditProfileScreen
 import com.wherever.mobile.feature.profile.ui.ProfileEditorRoute as ProfileEditorScreen
@@ -160,13 +165,18 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                 onCreateAccount = { navController.navigateFrom(e, RegisterRoute) },
                 onLoggedIn = { destination ->
                     navController.navigateOnResult(e, destination.route()) { clearStack(navController) }
-                }
+                },
+                onHelp = { navController.navigateFrom(e, HelpRoute) }
             )
         }
         composable<RegisterRoute> { e ->
             RegisterScreen(
                 onBack = { navController.popFrom(e) },
                 onRegistered = { navController.navigateOnResult(e, TastesRoute()) { clearStack(navController) } },
+                // Entrar con Google desde 05_Registro sigue el destino del login (specs/nv-70).
+                onGoogleSignedIn = { destination ->
+                    navController.navigateOnResult(e, destination.route()) { clearStack(navController) }
+                },
                 onHelp = { navController.navigateFrom(e, HelpRoute) }
             )
         }
@@ -399,7 +409,26 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
             val route = e.toRoute<PlanMapRoute>()
             PlanMapScreen(
                 onBack = { navController.popFrom(e) },
-                onFull = { navController.navigateFrom(e, PlanMapRoute(route.id, full = true)) }
+                onFull = { navController.navigateFrom(e, PlanMapRoute(route.id, full = true)) },
+                onArrive = { stopId -> navController.navigateFrom(e, PlanArriveRoute(route.id, stopId)) },
+                onNavigate = { stopId, mode ->
+                    navController.navigateFrom(e, PlanNavigateRoute(route.id, stopId, mode.apiValue))
+                }
+            )
+        }
+        composable<PlanArriveRoute> { e ->
+            val route = e.toRoute<PlanArriveRoute>()
+            PlanArriveScreen(
+                onBack = { navController.popFrom(e) },
+                onNavigate = { mode ->
+                    navController.navigateFrom(e, PlanNavigateRoute(route.id, route.stopId, mode.apiValue))
+                }
+            )
+        }
+        composable<PlanNavigateRoute> { e ->
+            PlanNavigateScreen(
+                onExit = { navController.popFrom(e) },
+                onArrived = { target -> navController.navigateFrom(e, target.toRoute()) }
             )
         }
         composable<PlanRoute> { e ->
@@ -408,6 +437,8 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                 onOpenPlan = { id -> navController.navigateOnResult(e, PlanRoute(id)) },
                 onInviteFriends = { navController.navigateFrom(e, CreateGroupRoute(it)) },
                 onMap = { navController.navigateFrom(e, PlanMapRoute(it)) },
+                onDirections = { planId, stopId -> navController.navigateFrom(e, PlanArriveRoute(planId, stopId)) },
+                onBookPlan = { navController.navigateFrom(e, PlanBookingRoute(it, book = true)) },
                 onArrived = { target ->
                     navController.navigateFrom(
                         e,
@@ -420,6 +451,15 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                         )
                     )
                 }
+            )
+        }
+        composable<PlanBookingRoute> { e ->
+            PlanBookingScreen(
+                PlanBookingNavigation(
+                    onBack = { navController.popFrom(e) },
+                    onPay = { navController.navigateFrom(e, PaymentRoute(it)) },
+                    onReservation = { navController.navigateFrom(e, ReservationRoute(it)) }
+                )
             )
         }
         composable<ArrivalRoute> { e ->
@@ -455,6 +495,7 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
             GroupChatScreen(
                 onBack = { navController.popFrom(e) },
                 onPlan = { navController.navigateFrom(e, PlanRoute(it)) },
+                onPlanBooking = { navController.navigateFrom(e, PlanBookingRoute(it)) },
                 onGone = { navController.popOnResult(e) },
                 onVaca = { navController.navigateFrom(e, VacaRoute(it)) },
                 onDetails = { navController.navigateFrom(e, GroupRoute(it)) }
@@ -814,3 +855,6 @@ private fun NavGraphBuilder.memoriesGraph(navController: NavHostController) {
         )
     }
 }
+
+/** «Llegué» de 18_Navegando abre la misma llegada que «Ya llegué» de 39_Plan. */
+private fun ArrivalTarget.toRoute() = ArrivalRoute(placeId, placeName, planId, nextName.orEmpty(), nextMinutes ?: 0)

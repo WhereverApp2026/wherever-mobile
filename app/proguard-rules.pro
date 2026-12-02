@@ -16,3 +16,9 @@
 # SQLCipher (constitución E-06): clases llamadas desde código nativo.
 -keep class net.zetetic.database.** { *; }
 -keep interface net.zetetic.database.** { *; }
+
+# Credential Manager (constitución E-09, specs/nv-70): el proveedor de Play Services se carga por reflexión.
+-if class androidx.credentials.CredentialManager
+-keep class androidx.credentials.playservices.** {
+  *;
+}

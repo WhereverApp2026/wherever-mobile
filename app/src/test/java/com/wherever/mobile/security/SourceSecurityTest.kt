@@ -3,6 +3,7 @@ package com.wherever.mobile.security
 import com.wherever.mobile.navigation.CheckEmailRoute
 import com.wherever.mobile.navigation.NewPasswordRoute
 import com.wherever.mobile.navigation.PaymentRoute
+import com.wherever.mobile.navigation.PlanBookingRoute
 import com.wherever.mobile.navigation.TastesRoute
 import java.io.File
 import java.lang.reflect.Modifier
@@ -109,5 +110,59 @@ class SourceSecurityTest {
             ),
             secretUsers
         )
+    }
+
+    @Test
+    fun `el id_token de Google no se guarda ni se registra y el ID de cliente sale de BuildConfig`() {
+        // specs/nv-70 §5: el token va del selector al ViewModel (en memoria) y de ahí a `POST /auth/google`.
+        val tokenUsers = sources.filter { Regex("""(?i)id_?token""").containsMatchIn(it.readText()) }
+        assertEquals(
+            listOf(
+                "AuthApi.kt",
+                "AuthRepository.kt",
+                "AuthRepositoryImpl.kt",
+                "GoogleCredentialPicker.kt",
+                "GooglePickerResult.kt",
+                // Solo pasa el resultado del selector al ViewModel (`pickGoogleIdToken`).
+                "GoogleSignIn.kt",
+                "GoogleSignInViewModel.kt"
+            ),
+            tokenUsers.map { it.name }.sorted()
+        )
+        assertEquals(
+            "Ningún archivo con el token escribe en logs, Room, preferencias ni el TokenStore",
+            emptyList<String>(),
+            offenders(
+                Regex(
+                    """\bLog\.|println\(|Timber|@Entity|@Dao|SharedPreferences|DataStore|""" +
+                        """tokenStore\.save\(.*idToken"""
+                ),
+                tokenUsers,
+                codeOnly = true
+            )
+        )
+        val viewModel = tokenUsers.single { it.name == "GoogleSignInViewModel.kt" }.readText()
+        assertTrue("El token es privado del ViewModel", viewModel.contains("private var idToken: String?"))
+        val state = viewModel.substringAfter("data class GoogleSignInUiState(")
+            .substringBefore("sealed interface GoogleSignInEvent")
+        assertTrue("El estado de la pantalla no lleva el token", !state.contains("idToken"))
+        // El ID de cliente web no se escribe en el repo: llega por `local.properties` o variable de entorno.
+        val config = listOf("build.gradle.kts", "../gradle.properties", "../local.properties.example").map(::File)
+        val clientId = Regex("""[0-9]+-[0-9a-z]{20,}\.apps\.googleusercontent\.com""")
+        assertEquals(emptyList<String>(), offenders(clientId, config))
+        assertEquals(emptyList<String>(), offenders(Regex("""\.apps\.googleusercontent\.com"""), sources))
+        val module = File("src/main/java/com/wherever/mobile/feature/auth/data/di/AuthModule.kt").readText()
+        assertTrue(module.contains("GoogleSignInConfig(BuildConfig.GOOGLE_WEB_CLIENT_ID)"))
+    }
+
+    @Test
+    fun `reservar el plan manda una llave nueva por intento y su ruta no lleva datos de reservas`() {
+        // specs/nv-69 §5: `Idempotency-Key` nuevo en cada intento; la ruta solo lleva el plan.
+        val fields = PlanBookingRoute::class.java.declaredFields
+            .filterNot { it.isSynthetic || Modifier.isStatic(it.modifiers) }
+        assertEquals(listOf("id", "book"), fields.map { it.name })
+        val viewModel = File("src/main/java/com/wherever/mobile/feature/plans/ui/PlanBookingViewModel.kt").readText()
+        assertTrue(viewModel.contains("bookings.book(planId, UUID.randomUUID().toString())"))
+        assertTrue(!viewModel.contains("private var key") && !viewModel.contains("idempotencyKey ="))
     }
 }

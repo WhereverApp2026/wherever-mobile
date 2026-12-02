@@ -402,17 +402,6 @@ class PlansViewModelsTest {
     }
 
     @Test
-    fun `como llegar manda la ubicacion del lugar a la app de mapas`() = runTest(mainDispatcher.dispatcher) {
-        val vm = detail()
-
-        vm.directions(vm.stops()[0])
-        advanceUntilIdle()
-
-        val event = vm.events.first() as PlanEvent.Directions
-        assertEquals("Café Andrade", event.name)
-    }
-
-    @Test
     fun `con 4 paradas no se agrega otra`() = runTest(mainDispatcher.dispatcher) {
         plans.plan = samplePlan().let { it.copy(stops = it.stops + sampleStop("s4", "n4", "2026-11-19T01:45:00Z")) }
         val vm = detail()
@@ -420,6 +409,17 @@ class PlansViewModelsTest {
         vm.openAddStop()
 
         assertNull(vm.state.value.addStop)
+    }
+
+    @Test
+    fun `reservar el plan solo aparece para el dueno`() = runTest(mainDispatcher.dispatcher) {
+        assertTrue(detail().state.value.canBookPlan)
+
+        plans.plan = samplePlan().copy(isOwner = false)
+        assertFalse(detail().state.value.canBookPlan)
+
+        plans.plan = samplePlan().copy(stops = emptyList())
+        assertFalse(detail().state.value.canBookPlan)
     }
 
     @Test
