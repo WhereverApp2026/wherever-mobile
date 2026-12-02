@@ -97,6 +97,13 @@ internal data object BusinessDataDestination
 @Serializable
 internal data object BusinessGalleryDestination
 
+/** 114 y 115 (specs/nv-85). 115 recibe las secciones que ya tiene el menú. */
+@Serializable
+internal data object BusinessMenuDestination
+
+@Serializable
+internal data class BusinessDishDestination(val sections: List<String> = emptyList())
+
 @Serializable
 internal data object BusinessPaymentsDestination
 
@@ -220,6 +227,7 @@ private fun BusinessShell(header: BusinessHeader, onExplore: () -> Unit, onLogge
                     navigation = ProfileNavigation(
                         onData = { navController.navigate(BusinessDataDestination) { launchSingleTop = true } },
                         onGallery = { navController.navigate(BusinessGalleryDestination) { launchSingleTop = true } },
+                        onMenu = { navController.navigate(BusinessMenuDestination) { launchSingleTop = true } },
                         onPayments = { navController.navigate(BusinessPaymentsDestination) { launchSingleTop = true } },
                         onCapacity = { navController.navigate(BusinessCapacityDestination) { launchSingleTop = true } },
                         onCounterQr = {
@@ -238,6 +246,20 @@ private fun BusinessShell(header: BusinessHeader, onExplore: () -> Unit, onLogge
             }
             composable<BusinessGalleryDestination> {
                 GalleryRoute(header.selectedId, onBack = { navController.popBackStack() })
+            }
+            composable<BusinessMenuDestination> {
+                BusinessMenuRoute(
+                    businessId = header.selectedId,
+                    onBack = { navController.popBackStack() },
+                    onAdd = { navController.navigate(BusinessDishDestination(it)) { launchSingleTop = true } }
+                )
+            }
+            composable<BusinessDishDestination> { backStack ->
+                DishFormRoute(
+                    businessId = header.selectedId,
+                    sections = backStack.toRoute<BusinessDishDestination>().sections,
+                    onBack = { navController.popBackStack() }
+                )
             }
             composable<BusinessPaymentsDestination> {
                 PaymentsRoute(
@@ -299,6 +321,8 @@ private fun NavDestination.isProfileTab(): Boolean = hasRoute<BusinessProfileDes
     hasRoute<BusinessDataDestination>() ||
     hasRoute<BusinessCounterQrDestination>() ||
     hasRoute<BusinessGalleryDestination>() ||
+    hasRoute<BusinessMenuDestination>() ||
+    hasRoute<BusinessDishDestination>() ||
     hasRoute<BusinessPaymentsDestination>() ||
     hasRoute<BusinessBankDestination>() ||
     hasRoute<BusinessTaxDestination>()

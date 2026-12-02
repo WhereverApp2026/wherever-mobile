@@ -163,7 +163,9 @@ class FakePlacesRepository :
     override suspend fun traffic(id: String): Result<Traffic> =
         Result.Success(Traffic(day = 3, hours = List(24) { it }, currentHour = 12, enough = true))
 
-    override suspend fun menu(id: String): Result<List<MenuSection>> = Result.Success(emptyList())
+    var menuResult: Result<List<MenuSection>> = Result.Success(emptyList())
+
+    override suspend fun menu(id: String): Result<List<MenuSection>> = menuResult
 
     override suspend fun reviews(placeId: String, query: ReviewQuery): Result<ReviewPage> {
         reviewQueries += query

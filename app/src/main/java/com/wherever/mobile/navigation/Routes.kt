@@ -275,6 +275,10 @@ data class ReviewFormRoute(
 @Serializable
 data class PlaceReviewsRoute(val placeId: String, val placeName: String = "")
 
+/** 112 y 113 (specs/nv-85). PlaceMenuViewModel lee `placeId` y `placeName`. */
+@Serializable
+data class PlaceMenuRoute(val placeId: String, val placeName: String = "")
+
 /** 73_Album, 74_RecPlan y 76_RecVacio (specs/nv-31). */
 @Serializable
 data object AlbumRoute

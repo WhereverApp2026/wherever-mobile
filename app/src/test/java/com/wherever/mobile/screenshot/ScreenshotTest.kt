@@ -32,7 +32,11 @@ import com.wherever.mobile.feature.business.ui.BusinessOperationPreview
 import com.wherever.mobile.feature.business.ui.BusinessPanelEmptyWeekPreview
 import com.wherever.mobile.feature.business.ui.BusinessPanelPreview
 import com.wherever.mobile.feature.business.ui.BusinessPanelTwoBusinessesPreview
+import com.wherever.mobile.feature.business.ui.BusinessMenuPreview
 import com.wherever.mobile.feature.business.ui.BusinessProfilePreview
+import com.wherever.mobile.feature.business.ui.DishFormPreview
+import com.wherever.mobile.feature.places.ui.DishDetailPreview
+import com.wherever.mobile.feature.places.ui.PlaceMenuPreview
 import com.wherever.mobile.feature.business.ui.BusinessRegisterPreview
 import com.wherever.mobile.feature.business.ui.BusinessReservationsEmptyPreview
 import com.wherever.mobile.feature.business.ui.BusinessReservationsPreview
@@ -315,6 +319,10 @@ class ScreenshotTest {
         "52_neg_resp" to { ReviewReplyPreview() },
         "neg_momentos" to { BusinessMomentsPreview() },
         "58_neg_perfil" to { BusinessProfilePreview() },
+        "112_menu_lugar" to { PlaceMenuPreview() },
+        "113_menu_producto" to { DishDetailPreview() },
+        "114_neg_menu" to { BusinessMenuPreview() },
+        "115_neg_producto" to { DishFormPreview() },
         "58_neg_perfil_eliminar" to { BusinessDeletePreview() },
         "neg_datos" to { BusinessDataPreview() },
         "87_neg_galeria" to { GalleryPreview() },

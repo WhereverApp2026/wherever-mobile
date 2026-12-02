@@ -382,6 +382,37 @@
     <string name="place_traffic_busiest">Más lleno cerca de las %1$d:00</string>
     <string name="place_traffic_a11y">Gráfica de afluencia. Más lleno cerca de las %1$d:00</string>
     <string name="place_menu">Menú</string>
+    <string name="place_see_menu">Ver menú completo</string>
+    <string name="menu_price">$%1$s</string>
+    <string name="menu_all">Todo</string>
+    <string name="menu_empty">Este lugar aún no publica su menú.</string>
+    <string name="menu_tag_spicy">Picante</string>
+    <string name="biz_menu_title">Mi menú</string>
+    <string name="biz_menu_add">Agregar producto</string>
+    <string name="biz_menu_empty">Aún no tienes productos. Agrega el primero para que se vea en tu ficha.</string>
+    <string name="biz_menu_not_public">Tu menú se verá aquí y en tu ficha cuando el negocio esté aprobado y activo.</string>
+    <string name="biz_menu_limit">Llegaste al máximo de 200 productos en tu menú.</string>
+    <plurals name="biz_menu_dishes">
+        <item quantity="one">%1$d producto</item>
+        <item quantity="many">%1$d productos</item>
+        <item quantity="other">%1$d productos</item>
+    </plurals>
+    <plurals name="biz_menu_sections">
+        <item quantity="one">%1$d sección</item>
+        <item quantity="many">%1$d secciones</item>
+        <item quantity="other">%1$d secciones</item>
+    </plurals>
+    <string name="biz_photo_in_review">Tu foto está en revisión. Guarda sin foto o elige otra.</string>
+    <string name="biz_photo_uploading">Subiendo foto…</string>
+    <string name="biz_photo_change">Cambiar foto</string>
+    <string name="dish_new_title">Nuevo producto</string>
+    <string name="dish_name">Nombre</string>
+    <string name="dish_description">Descripción</string>
+    <string name="dish_price">Precio</string>
+    <string name="dish_section">Sección</string>
+    <string name="dish_section_hint">Ej. Bebidas</string>
+    <string name="dish_tags">Etiquetas</string>
+    <string name="dish_save">Guardar producto</string>
     <string name="place_price">$%1$d</string>
     <string name="place_services">Servicios y accesibilidad</string>
     <string name="place_reviews">Reseñas</string>

@@ -133,9 +133,12 @@ data class TrafficDto(
 
 @Serializable
 data class MenuItemDto(
+    @SerialName("id") val id: String,
     @SerialName("nombre") val name: String = "",
     @SerialName("descripcion") val description: String? = null,
-    @SerialName("precio") val price: Double = 0.0
+    @SerialName("precio") val price: Double = 0.0,
+    @SerialName("etiquetas") val tags: List<String> = emptyList(),
+    @SerialName("foto_url") val photoUrl: String? = null
 )
 
 @Serializable

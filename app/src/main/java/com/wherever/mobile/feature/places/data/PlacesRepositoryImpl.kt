@@ -23,7 +23,6 @@ import com.wherever.mobile.feature.places.domain.ReviewQuery
 import com.wherever.mobile.feature.places.domain.ReviewsRepository
 import com.wherever.mobile.feature.places.domain.Traffic
 import javax.inject.Inject
-import kotlin.math.roundToInt
 
 private const val PAGE_SIZE = 20
 private const val SEARCH_LIMIT = 20
@@ -77,7 +76,16 @@ class PlacesRepositoryImpl @Inject constructor(private val api: PlacesApi) : Pla
         api.menu(id).sections.map { section ->
             MenuSection(
                 section.name,
-                section.items.map { MenuItem(it.name, it.description.orEmpty(), it.price.roundToInt()) }
+                section.items.map {
+                    MenuItem(
+                        id = it.id,
+                        name = it.name,
+                        description = it.description.orEmpty(),
+                        price = it.price,
+                        tags = it.tags,
+                        photoUrl = it.photoUrl?.takeIf(String::isNotBlank)
+                    )
+                }
             )
         }
     }
