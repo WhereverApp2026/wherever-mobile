@@ -1,7 +1,7 @@
 # NV-89 — Buscar por significado
 
 > Rector: `.specify/memory/constitution.md`. Plantilla: `.specify/templates/spec-template.md`. Arquitectura: `specs/nv-04/spec.md`.
-> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Alcance nuevo con diseño validado por Osmar (canvas «Wherever — Maqueta móvil», pantallas 112 a 122).** Frames: [120. Buscar por significado](https://claude.ai/artifact/So86VbAX195mM3roaK9WGA#artboard-BuscarSignificado). Rama `feat/nv-89-buscar-significado`. **Sin ejecutar.**
+> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Alcance nuevo con diseño validado por Osmar (canvas «Wherever — Maqueta móvil», pantallas 112 a 122).** Frames: [120. Buscar por significado](https://claude.ai/artifact/So86VbAX195mM3roaK9WGA#artboard-BuscarSignificado). Rama `feat/nv-89-buscar-significado`. **Implementada (2026-12-02); falta el teléfono.**
 
 ## 1. Objetivo
 
@@ -15,9 +15,9 @@ La app no usa `GET /lugares/semantica`. Osmar validó 120.
 
 ### Historias y criterios de aceptación
 
-- [ ] 120: caja de texto libre con chips «Por significado» y «Por nombre» (este usa la búsqueda normal de 19_Buscar).
-- [ ] Resultado: «N lugares parecidos a lo que describes» y tarjetas con nombre, giro, distancia y la descripción corta del lugar.
-- [ ] Si la API responde `fuente: reglas`, la app muestra su `aviso` y los resultados igual.
+- [x] 120: caja de texto libre con chips «Por significado» y «Por nombre» (este usa la búsqueda normal de 19_Buscar).
+- [x] Resultado: «N lugares parecidos a lo que describes» y tarjetas con nombre, giro, distancia y la descripción corta del lugar. **Hecho con `afinidad` en lugar de la descripción (D-89a).**
+- [x] Si la API responde `fuente: reglas`, la app muestra su `aviso` y los resultados igual.
 
 ### No-alcance
 
@@ -43,6 +43,10 @@ Fuente: `docs/endpoints.md` del backend; se copian a `docs/routes.md` al program
 - **Se adapta:** la API no da la razón de cada resultado (120: «Tranquilo, wifi y mesas con enchufe»), solo `afinidad`; en su lugar va la descripción corta del lugar.
 - **Se adapta:** la tarjeta semántica no trae `distancia_m`; la app la calcula con la ubicación del momento y, sin permiso, no la muestra.
 
+### Decisiones al implementar (2026-12-02)
+
+- **D-89a:** la tarjeta de la API no trae descripción ni razón; se muestra la `afinidad` como porcentaje. Pendiente de que Osmar lo confirme.
+
 ## 4. Modelo de datos
 
 DTO de resultado con `afinidad`. Sin Room.
@@ -58,6 +62,13 @@ El texto de búsqueda no se registra; la ubicación solo se usa en el teléfono 
 - Security: `ArchitectureTest` y `SourceSecurityTest`.
 - Teléfono: «algo tranquilo para cenar» en Tula.
 
+Archivos reales:
+
+- Unit: `SemanticSearchViewModelTest`.
+- Data: `SemanticSearchIntegrationTest`.
+- Capturas en `ScreenshotTest`.
+- Teléfono: **pendiente** (`docs/pruebas-telefono.md` #52).
+
 ## 7. Plan de entrega
 
 Un PR: "feat(nv-89): buscar por significado". Ver `plan.md`, `task.md` y `checklists/gates.md`.
@@ -67,4 +78,4 @@ Un PR: "feat(nv-89): buscar por significado". Ver `plan.md`, `task.md` y `checkl
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador (Osmar, 2026-12-02), sin ejecutar.
+**Estado:** Borrador con evidencia (2026-12-02): implementada; compuertas locales verdes. Faltan la prueba en teléfono, cotejar con el canvas y la revisión de Osmar.

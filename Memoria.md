@@ -628,3 +628,9 @@
 - A recordar: staging ya tiene `GOOGLE_CLIENT_ID` (un token falso da 401, no 503). El 422 de cuenta nueva es `codigo: validacion` con `mensaje: registro_incompleto`; la API rechaza campos de más (400), así que los opcionales van null y `explicitNulls = false` los omite.
 - A evitar: el heredoc con comillas simples en Bash falló con texto largo en español («unexpected EOF»); escribir el script a un archivo del scratchpad y correrlo con `python -I`.
 - A recordar: sin cliente OAuth Android (paquete + SHA-1) en Google Cloud, «Sign in with Google» abre el selector, pero al elegir la cuenta Play Services da `UNREGISTERED_ON_API_CONSOLE` y la app recibe una **cancelación** (sin error visible). Diagnóstico: `adb logcat -d -v time | grep Auth.Api.Credentials`. El JSON `client_secret_…` de tipo `installed` es del cliente **Android** (no sirve como ID web). En Google Cloud hay un cliente Android por paquete: `com.wherever.mobile` y `com.wherever.mobile.qa`, con la SHA-1 del `debug.keystore` de este equipo; otro equipo necesita registrar su propia SHA-1.
+
+## nv-89 buscar por significado (2026-12-02)
+- Estado: 120 con `GET /lugares/semantica`, entrada desde 19_Buscar y `notice` de la fuente por reglas. Falta el teléfono.
+- Decisión: D-89a, la tarjeta muestra afinidad. Porqué: la API no manda descripción ni la razón de cada resultado.
+- A evitar: dejar el aviso de la búsqueda anterior al empezar otra (`search()` limpia `notice`).
+- Compuertas: 1007 pruebas JVM, 0 fallos; cobertura 82,56 %; lint, ktlint y detekt sin errores. Sin cotejar con el canvas de diseño (respondió 403).
