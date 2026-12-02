@@ -7,8 +7,11 @@ import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.ui.UiText
 import com.wherever.mobile.core.ui.toUiText
+import com.wherever.mobile.feature.business.domain.BusinessCouponsRepository
 import com.wherever.mobile.feature.business.domain.BusinessHomeRepository
 import com.wherever.mobile.feature.business.domain.CONTACT_MAX
+import com.wherever.mobile.feature.business.domain.CouponRedemption
+import com.wherever.mobile.feature.business.domain.REDEMPTION_CODE_LENGTH
 import com.wherever.mobile.feature.business.domain.Reservation
 import com.wherever.mobile.feature.business.domain.ReservationCharge
 import com.wherever.mobile.feature.business.domain.ReservationStatus
@@ -37,7 +40,10 @@ data class CheckinUiState(
     val contactOpen: Boolean = false,
     val contactText: String = "",
     val sending: Boolean = false,
-    val message: UiText? = null
+    val message: UiText? = null,
+    /** Canje del cupón cuando el código no era de una reserva (specs/nv-72, D-72a). */
+    val redeeming: Boolean = false,
+    val redemption: CouponRedemption? = null
 ) {
     /**
      * Por qué la reserva encontrada no se puede confirmar; nulo si se puede. La API (`escanear`) solo acepta
@@ -45,7 +51,15 @@ data class CheckinUiState(
      */
     val blockedReason: Int? get() = reservation?.status?.let(::blockedReasonFor)
 
-    val canConfirm: Boolean get() = code.isNotBlank() && !confirming && !arrived && blockedReason == null
+    val canConfirm: Boolean
+        get() = code.isNotBlank() && !confirming && !arrived && blockedReason == null && !notFound && redemption == null
+
+    /**
+     * D-72a: los códigos de reserva y de cupón se parecen y `validar` canjea en el acto, así que el canje solo se
+     * ofrece cuando el código ya se buscó y no es de una reserva de hoy; lo confirma el dueño con su botón.
+     */
+    val canRedeemCoupon: Boolean
+        get() = notFound && code.length == REDEMPTION_CODE_LENGTH && !redeeming && redemption == null
 
     /** Contactar solo con la reserva encontrada (reemplaza a Reprogramar, que no existe en la API). */
     val canContact: Boolean get() = reservation != null
@@ -65,7 +79,10 @@ internal fun blockedReasonFor(status: ReservationStatus): Int? = when (status) {
 
 /** 50_NegCheckin: código escrito → `POST reservas/escanear` (specs/nv-35). El QR queda en D-35a. */
 @HiltViewModel
-class CheckinViewModel @Inject constructor(private val repository: BusinessHomeRepository) : ViewModel() {
+class CheckinViewModel @Inject constructor(
+    private val repository: BusinessHomeRepository,
+    private val coupons: BusinessCouponsRepository
+) : ViewModel() {
     private val _state = MutableStateFlow(CheckinUiState())
     val state: StateFlow<CheckinUiState> = _state.asStateFlow()
 
@@ -100,6 +117,20 @@ class CheckinViewModel @Inject constructor(private val repository: BusinessHomeR
                     if (match != null) loadCharge(id, match)
                 }
                 is Result.Failure -> _state.update { it.copy(searching = false, error = result.error.toUiText()) }
+            }
+        }
+    }
+
+    /** «Canjear como cupón» (specs/nv-72): `POST cupones/validar`; el código no se guarda ni se registra. */
+    fun redeemCoupon() {
+        val id = businessId ?: return
+        val current = _state.value
+        if (!current.canRedeemCoupon) return
+        _state.update { it.copy(redeeming = true, error = null) }
+        viewModelScope.launch {
+            when (val result = coupons.redeem(id, current.code)) {
+                is Result.Success -> _state.update { it.copy(redeeming = false, redemption = result.data) }
+                is Result.Failure -> _state.update { it.copy(redeeming = false, error = result.error.toUiText()) }
             }
         }
     }

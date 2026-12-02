@@ -71,7 +71,8 @@ fun CheckinRoute(businessId: String, code: String?, onBack: () -> Unit, viewMode
             onCloseContact = viewModel::closeContact,
             onContactText = viewModel::onContactText,
             onSendContact = viewModel::sendContact,
-            onMessageShown = viewModel::consumeMessage
+            onMessageShown = viewModel::consumeMessage,
+            onRedeemCoupon = viewModel::redeemCoupon
         )
     )
 }
@@ -85,7 +86,8 @@ internal data class CheckinActions(
     val onCloseContact: () -> Unit = {},
     val onContactText: (String) -> Unit = {},
     val onSendContact: () -> Unit = {},
-    val onMessageShown: () -> Unit = {}
+    val onMessageShown: () -> Unit = {},
+    val onRedeemCoupon: () -> Unit = {}
 )
 
 @Composable
@@ -135,15 +137,17 @@ internal fun CheckinContent(state: CheckinUiState, actions: CheckinActions) {
             tag = "checkin_code"
         )
         state.reservation?.let { ClientCard(state) }
-        if (state.notFound) {
+        if (state.notFound && state.redemption == null) {
             InfoBanner(stringResource(R.string.business_checkin_not_found), tag = "checkin_not_found")
         }
+        CouponRedeemSection(state, actions.onRedeemCoupon)
         state.error?.let { ErrorBanner(it.asString()) }
         val blocked = state.blockedReason
         if (blocked != null && !state.arrived) {
             // D-67a: la API no deja confirmar esta reserva; se dice por qué en lugar de esperar su 409.
             InfoBanner(stringResource(blocked), tag = "checkin_blocked")
-        } else {
+        } else if (!state.notFound) {
+            // La reseña verificada es de reservas; con un cupón no aplica (nv-72).
             InfoBanner(stringResource(R.string.business_checkin_notice), icon = Icons.Outlined.CheckCircle)
         }
     }
@@ -247,6 +251,18 @@ internal fun CheckinPreview() {
 @Composable
 internal fun CheckinUnpaidPreview() {
     WhereverTheme { CheckinContent(sampleCheckinUnpaidState(), CheckinActions()) }
+}
+
+@Preview(name = "Check-in: cupón canjeado")
+@Composable
+internal fun CheckinCouponPreview() {
+    WhereverTheme { CheckinContent(sampleCheckinCouponState(), CheckinActions()) }
+}
+
+@Preview(name = "Check-in: código que no es reserva")
+@Composable
+internal fun CheckinCouponOfferPreview() {
+    WhereverTheme { CheckinContent(CheckinUiState(code = "7KQ2MX", notFound = true), CheckinActions()) }
 }
 
 @Preview(name = "Check-in vacío")
