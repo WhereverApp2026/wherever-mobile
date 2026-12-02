@@ -595,6 +595,10 @@
 - A evitar: reemplazar la tarjeta con la respuesta de `escanear`, que no trae `cliente` (se perdía el nombre). Y numerar filas de `docs/pruebas-telefono.md` sin revisar `main`: otros PR usan los mismos números.
 - A recordar: el cable USB se desconecta seguido; la depuración inalámbrica (`adb mdns services` + `adb connect IP:puerto`) es más estable. La llave `pk_test` de Stripe va solo en `local.properties` (`STRIPE_PUBLISHABLE_KEY`).
 
+## Detalle de lugar 22/22: pago con Stripe en el teléfono (2026-12-02, Borre)
+- Estado: prueba #46 hecha con Stripe en modo de prueba (éxito, rechazo, hoja cerrada y apartado vencido con 410) y #36 (restablecer con código) también. `main` queda en 160/162 al fusionar; faltan 15_Llegar y 18_Navegando (PR #119).
+- A recordar: la PaymentSheet de Stripe avisa el rechazo dentro de la hoja y no la cierra; 36_PagoError solo aparece al cerrarla. El backend vence los apartados con un barrido cada 5 min, así que por unos minutos la reserva sigue «Apartada» aunque `pago` ya responda 410.
+
 ## nv-69 reservar todo un plan (2026-12-02)
 - Estado: `feat/nv-69-reservar-plan`. 39_Plan (y `Plan · Paseo familiar`) con «Reservar el plan» solo para el dueño → `PlanBookingRoute(id, book = true)`: `POST /planes/{id}/reservas` con `Idempotency-Key` y `{}`, y resumen por parada (reservada, apartada con «Pagar anticipo» → pasarela de nv-68, ya reservada, sin cupo, fuera de horario, no acepta reservas o no se pudo). 45_GrupoChat tiene «Reservar» en el plan fijado, que abre el mismo resumen sin reservar. Compuertas locales verdes. **Sin prueba en teléfono** (`docs/pruebas-telefono.md` #49): no había teléfono conectado y staging estaba fuera de horario. No cuenta en `docs/avance.md`.
 - Decisión: el dueño es quien recibe el plan sin `mi_permiso` (`Plan.isOwner`). Porqué: la API no manda el id del dueño; `mi_permiso` solo sale a los integrantes. La API también deja reservar a un integrante con `editar`, pero la spec lo limita al dueño.
