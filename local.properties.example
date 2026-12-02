@@ -6,3 +6,8 @@
 # Solo HTTPS y con barra final. Emulador contra backend local con certificado de desarrollo:
 # https://10.0.2.2:8443/api/v1/
 API_BASE_URL=https://example.invalid/api/v1/
+
+# Pago del anticipo (specs/nv-68): llave publicable de Stripe en modo de prueba. Se pide al equipo; no se sube.
+# Solo se acepta `pk_test_…`; vacía, la app compila y la pasarela dice que el pago no está disponible.
+# En la CI llega como variable de entorno WHEREVER_STRIPE_PUBLISHABLE_KEY.
+# STRIPE_PUBLISHABLE_KEY=
