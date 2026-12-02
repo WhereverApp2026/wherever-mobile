@@ -17,3 +17,11 @@ description = "Clave de objeto S3 de prueba en PhotoUploadIntegrationTest"
 condition = "AND"
 paths = ['''^(app/src/test/java/com/wherever/mobile/integration/PhotoUploadIntegrationTest\.kt|Memoria\.md)$''']
 regexes = ['''cuarentena/img1''']
+
+# Client secrets de Stripe inventados ("pi_123_secret_456", "pi_3Qx_secret_prueba") en las pruebas
+# del anticipo (nv-68). No son credenciales reales.
+[[allowlists]]
+description = "Client secret de Stripe de prueba en las pruebas de nv-68"
+condition = "AND"
+paths = ['''^app/src/test/java/com/wherever/mobile/(feature/reservations/ui/PaymentViewModelTest|integration/ReservationsIntegrationTest)\.kt$''']
+regexes = ['''pi_(123_secret_456|3Qx_secret_prueba)''']
