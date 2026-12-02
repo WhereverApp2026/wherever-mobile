@@ -564,13 +564,14 @@
 - A recordar: la historia se cierra sola a los pocos segundos; para tocar el corazón o el campo de respuesta, abrir y tocar por coordenadas enseguida (el foco del campo la pausa).
 
 ## Planes/IA 22/22: 15_Llegar y 18_Navegando (2026-12-02, Diego)
-- Estado: `feat/nv-30-rutas` con `GET /geo/ruta` (backend PR #171): 15 con pestañas A pie / Coche / Bus y pasos, 18 con instrucción siguiente, recálculo y llegada → `ArrivalRoute`. Probado en el emulador contra staging (`docs/pruebas-telefono.md` #49). 154/162 = 95,1 % con 38_CambiarHora (#117).
+- Estado: `feat/nv-30-rutas` con `GET /geo/ruta` (backend PR #171): 15 con pestañas A pie / Coche / Bus y pasos, 18 con instrucción siguiente, recálculo y llegada → `ArrivalRoute`. Probado en el emulador y en el Xiaomi 2207117BPG contra staging (`docs/pruebas-telefono.md` #49). 154/162 = 95,1 % con 38_CambiarHora (#117).
 - Decisión (D-30k): ubicación precisa solo al tocar «Iniciar ruta»; si se niega se navega con la aproximada y se avisa. Porqué: lo eligió Diego; la matriz de permisos sigue pidiendo la aproximada en todo lo demás.
 - Decisión: fuera del trazo (> 50 m) se recalcula como mucho cada 30 s. Porqué: la API deja 60 rutas por hora por persona.
 - A recordar: staging da `fuente: estimada` (sin llave de ORS): línea punteada, sin pasos. En el emulador recién encendido la red no da ubicación: `adb shell appops set 2000 android:mock_location allow` y `cmd location providers add-test-provider network` + `set-test-provider-location`; el GPS se mueve con `adb emu geo fix <lng> <lat>`.
 - A recordar: la aproximada de Android mueve el punto cientos de metros; para probar la llegada hace falta la precisa.
 - A evitar: navegar desde el callback de un permiso: `navigateFrom` lo ignora porque la pantalla aún no está al frente. Esperar con `lifecycle.withResumed` (`rememberStartNavigation`).
 - A evitar: dar por hecho un encuadre del mapa antes de tener ruta; marcarlo solo cuando de verdad encuadró (`DirectionsMap.frame`).
+- A recordar: en un teléfono real la llegada se prueba con el proveedor de prueba de adb (`appops set com.android.shell android:mock_location allow` y `cmd location providers add-test-provider gps|network|fused` + `set-test-provider-location`); al terminar, `remove-test-provider` y `mock_location deny`.
 
 ## nv-68 pago del anticipo (2026-12-01)
 - Estado: 35_Pasarela y 36_PagoError en `PaymentRoute(reservationId)` con la PaymentSheet de Stripe; Reservar abre la pasarela si la reserva quedó apartada con anticipo; 26_DetReserva con «Pagar anticipo» y «Anticipo pagado». Compuertas locales verdes. **Sin prueba en teléfono** (`docs/pruebas-telefono.md` #46): falta la llave `pk_test_` en `local.properties` y un negocio QA de staging con cobros de Stripe Connect activos. No cuenta en `docs/avance.md`.

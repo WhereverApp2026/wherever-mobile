@@ -77,7 +77,7 @@ Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código 
 - P3 · Variantes `ChatAmigo · *`, `GrupoChat · *` y `PerfilAmigo · *`: revisar contra Figma y probar.
 
 ### 3. Planes/IA (22/22)
-- ✅ nv-30: 15_Llegar y 18_Navegando con `GET /geo/ruta` (`feat/nv-30-rutas`, 2026-12-02, D-30k), probadas en el emulador contra staging (`docs/pruebas-telefono.md` #49).
+- ✅ nv-30: 15_Llegar y 18_Navegando con `GET /geo/ruta` (`feat/nv-30-rutas`, 2026-12-02, D-30k), probadas en el emulador y en el Xiaomi contra staging (`docs/pruebas-telefono.md` #49).
 - P2 · Pasos calle por calle: staging responde `fuente: estimada` porque falta la llave de ORS en el servidor (backend). Cuando la carguen, repetir #49 y revisar los íconos de maniobra.
 - P3 · Constitución E-04 dice «rutas paso a paso en la app de mapas del teléfono»: cambiarlo a `GET /geo/ruta` (propuesta en `docs/revision-jorge.md`).
 - ✅ 26_CheckinOk con el código del mostrador (2026-12-01, `docs/pruebas-telefono.md` #40).

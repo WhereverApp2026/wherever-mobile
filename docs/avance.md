@@ -26,7 +26,7 @@ Inicio/Feed (PR #115, 2026-12-02): 29_PlanAmigo, `PlanAmigo · *`, 14_MeApunto, 
 
 Cambio respecto al corte anterior (104): 25_MiCodigo (escanear), 42_Compartir, `ChatAmigo · *`, `GrupoChat · Familia Reséndiz`, `GrupoChat · Nosotros` y 47_PuntoMedio, probados contra staging el 2026-11-29 en el Samsung SM-A346M con QA A, QA B y QA C (`docs/pruebas-telefono.md` #1 y #31). En Social solo faltan `07_EncuentraAmigos` y su variante: buscar en contactos manda a staging los números reales de la agenda (#17).
 
-Planes/IA (110 → 114): 13_Mapa, 14_MapaFull, `Plan · *` (Paseo familiar) y `Vaca · todos pagaron` probados el 2026-11-29 (#32). Generando 4/4 probado el 2026-12-01 en el emulador con el GPS en Tula (#40). 26_CheckinOk probado el 2026-12-01 en el teléfono con el código del mostrador (#40); por ubicación no puede pasar con el permiso aproximado (Android da ~2 km y la API pide ≤ 100 m, D-30g). 15_Llegar y 18_Navegando el 2026-12-02 con `GET /geo/ruta` (backend PR #171), probadas en el emulador contra staging con el GPS en Tula (#49): Planes/IA 22/22.
+Planes/IA (110 → 114): 13_Mapa, 14_MapaFull, `Plan · *` (Paseo familiar) y `Vaca · todos pagaron` probados el 2026-11-29 (#32). Generando 4/4 probado el 2026-12-01 en el emulador con el GPS en Tula (#40). 26_CheckinOk probado el 2026-12-01 en el teléfono con el código del mostrador (#40); por ubicación no puede pasar con el permiso aproximado (Android da ~2 km y la API pide ≤ 100 m, D-30g). 15_Llegar y 18_Navegando el 2026-12-02 con `GET /geo/ruta` (backend PR #171), probadas en el emulador contra staging con el GPS en Tula y en el Xiaomi 2207117BPG con QA B (#49): Planes/IA 22/22.
 
 Detalle de lugar (151 → 152, 2026-12-02): 38_CambiarHora pasa a hoja con día, hora disponible, política y «Confirmar cambio» (`docs/pruebas-telefono.md` #45). Faltan 35_Pasarela y 36_PagoError (PR #114 de Osmar, con Stripe) y `DetReserva · *` (necesitan pagar el anticipo).
 
@@ -67,7 +67,7 @@ Negocios/Sello (0 → 22 en ramas sin integrar, 2026-11-30): probadas en el Sams
 | 2026-12-01 | 26_CheckinOk | Check-in con el código del mostrador en el teléfono (QA B en Cafe Prueba QA) | 146 | 90,1 % |
 | 2026-12-01 | `NegCheckin · Familia Ortega` (nv-66) | Anticipo de $30 por persona en 55_NegHoras; reserva de Borre para 2 con anticipo de $60; check-in «Pago pendiente · Anticipo por cobrar $60». Las otras 3 variantes («Pagado») se prueban con el pago de nv-68 | 153 | 94,4 % |
 | 2026-12-02 | Negocios completo (nv-67) | Borre paga el anticipo de $60 con Stripe (nv-68) y el dueño ve `NegCheckin · *` «Pagado · Anticipo cobrado» y confirma la llegada; las otras 3 variantes quedan probadas. Check-in sin pagar avisa en vez del 409 y 55 muestra las horas locales | 156 | 96,3 % |
-| 2026-12-02 | 15_Llegar y 18_Navegando | Ruta con `GET /geo/ruta` en el emulador contra staging (QA A, Tarde de tacos QA): pestañas, estimada punteada, precisa al iniciar, llegada y check-in por ubicación | 158 | 97,5 % |
+| 2026-12-02 | 15_Llegar y 18_Navegando | Ruta con `GET /geo/ruta` en el emulador (QA A) y en el Xiaomi (QA B) contra staging (Tarde de tacos QA): pestañas, estimada punteada, precisa al iniciar, llegada y check-in por ubicación | 158 | 97,5 % |
 
 ---
 
