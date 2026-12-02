@@ -544,3 +544,10 @@
 - Decisión: el check-in manda `precision_m` (D-30c); sin ella la API responde 422 «datos inválidos» a cualquier check-in por ubicación.
 - A recordar: con `ACCESS_COARSE_LOCATION` el punto llega movido con radio de ~2 km y la API pide ≤ 100 m (D-30g): por ubicación no pasa; probar 26_CheckinOk con el código del mostrador.
 - A evitar: diagnosticar un 422 solo con el mensaje de la pantalla; repetir el cuerpo contra staging muestra el `campo` que falla.
+
+## Specs nv-68 a nv-91 de las rutas sin usar (2026-12-02, Osmar)
+- Estado: 24 specs en borrador, sin ejecutar: 17 con frame en Figma (nv-68 a nv-84), 6 de alcance nuevo y 1 mixta (nv-85 a nv-91). Índice en `docs/pendientes.md`.
+- Decisión: una spec por área (PR = 1 slice), numeradas desde nv-68 porque nv-66 es el PR #110 y nv-67 la tiene apartada Borre (check-in 409 y horas en UTC).
+- A recordar: el 405 de `GET /usuarios/yo/privacidad` que salió en la comparación no está en la app (solo usa `PATCH`, que existe); nv-71 lo confirma en el teléfono antes de tocar código.
+- A evitar: contar una ruta sin usar como pantalla faltante; las de alcance nuevo no suben el avance de 162.
+

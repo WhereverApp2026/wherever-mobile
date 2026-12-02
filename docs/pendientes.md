@@ -1,12 +1,43 @@
 # Pendientes — Wherever Móvil
 
-> Actualizado: 2026-11-29. Una rama y un PR por spec. Pruebas que esperan el teléfono: `docs/pruebas-telefono.md`.
+> Actualizado: 2026-12-02. Una rama y un PR por spec. Pruebas que esperan el teléfono: `docs/pruebas-telefono.md`.
 > Métrica: pantallas que funcionan de verdad / 162 frames de la maqueta (detalle y registro de cortes en `docs/avance.md`).
 > Una pantalla cuenta si tiene código, llama a la API real, maneja carga, error y vacío, tiene pruebas y se probó en el teléfono.
 
 ## % real
 
 **145 de 162 = 89,5 %** con la API real (2026-12-01, Generando 4/4). Tabla por área en `docs/avance.md`.
+
+## Specs de lo que la API tiene y la app no usa (2026-12-02, sin ejecutar)
+
+Salen de comparar las 287 rutas del backend con las que llama la app: 71 le tocan a la app. Todas en borrador, revisor Osmar. **Figma** = la pantalla está en la maqueta (cuenta para las 162 o las completa); **Nuevo** = sin frame, alcance extra que Jorge debe diseñar o aprobar. Orden sugerido: nv-68 (pago) → nv-70 y nv-71 → nv-69 → el resto de Figma → Nuevo. nv-91 espera la decisión D-91a (administración en la app o en web).
+
+| Spec | Qué | Origen | Frames |
+|---|---|---|---|
+| [nv-68](../specs/nv-68/spec.md) | Pagar el anticipo de una reserva | Figma | 35_Pasarela, 36_PagoError, `DetReserva · *` y las 3 variantes «Pagado» de `NegCheckin · *` |
+| [nv-69](../specs/nv-69/spec.md) | Reservar todo un plan | Figma | 39_Plan (CTA de reservar), `Plan · Paseo familiar` y 45_GrupoChat (tarjeta de reserva) |
+| [nv-70](../specs/nv-70/spec.md) | Entrar con Google | Figma | 03_Login y 05_Registro (botón «Continuar con Google») |
+| [nv-71](../specs/nv-71/spec.md) | Correcciones: rutas de comerciante y check-in desde la reserva | Figma | 26_DetReserva y 33_Detalle (acción «Registrar llegada»); 48_NegPanel (solo comerciante) |
+| [nv-72](../specs/nv-72/spec.md) | Negocio: canjear cupones en el mostrador, estadísticas y borrar | Figma | 50_NegCheckin (código), 53_NegCupones (activos, programados y terminados) y 56_NegStats |
+| [nv-73](../specs/nv-73/spec.md) | Negocio: cupo por hora, cobros, documentos e insignia del Sello | Figma | 55_NegHoras (cupo por día), 57_NegCobros, 58_NegPerfil (estado de documentos) y 51_NegResenas (Sello) |
+| [nv-74](../specs/nv-74/spec.md) | Planes de amigos: lista, me gusta, comentarios y salir de «me apunto» | Figma | 11_InicioAmigos (plan de amigos), 39_Plan (comentarios), 29_PlanAmigo, `PlanAmigo · Domingo de jardín` y 14_MeApunto |
+| [nv-75](../specs/nv-75/spec.md) | Invitar a un plan, abrir un plan compartido y unirse por enlace | Figma | InvitarPlan, 42_Compartir y 45_GrupoChat |
+| [nv-76](../specs/nv-76/spec.md) | Votaciones: crear y «Falta tu voto» | Figma | 48_Votar, 11_InicioAmigos (votación) y 45_GrupoChat |
+| [nv-77](../specs/nv-77/spec.md) | Perfil de otra persona: momentos, planes, reseñas e insignias | Figma | 26_PerfilAmigo y sus variantes `PerfilAmigo · *` |
+| [nv-78](../specs/nv-78/spec.md) | Lugar: amigos que fueron y galería de postales | Figma | 33_Detalle (amigos) y `Detalle · *` |
+| [nv-79](../specs/nv-79/spec.md) | Cupones del cliente: guardar, quitar y cupones cerca | Figma | 29_Cupones, 47_DetCupon y 31_Filtros (filtro de cupón) |
+| [nv-80](../specs/nv-80/spec.md) | Datos personales: cambiar el teléfono | Figma | 84_DatosPers (teléfono) |
+| [nv-81](../specs/nv-81/spec.md) | Sin conexión: paquete del plan y sincronización | Figma | 89_SinConexion (datos guardados y reintento) |
+| [nv-82](../specs/nv-82/spec.md) | Vaca: mis deudas y editar o borrar gastos | Figma | 28_Vaca (deudas), `Vaca · *` y 45_AgregarGasto |
+| [nv-83](../specs/nv-83/spec.md) | Recuerdo del plan y editar o borrar momentos y postales | Figma | 73_Album, 74_RecPlan y 75_PostalVer (eliminar) |
+| [nv-84](../specs/nv-84/spec.md) | Búsqueda: autocompletar, conteo de filtros, recientes y buscar en favoritos | Figma | 19_Buscar, 31_Filtros («Ver N lugares») y 35_Favoritos |
+| [nv-85](../specs/nv-85/spec.md) | Menú del negocio | Nuevo | Ninguno |
+| [nv-86](../specs/nv-86/spec.md) | Eventos: crear, editar, cancelar y detalle | Nuevo | Ninguno |
+| [nv-87](../specs/nv-87/spec.md) | Mensajes directos: lista de conversaciones, borrar y reaccionar | Mixto | ChatAmigo (Figma) y 44_MisGrupos («mensajes recientes»); borrar y reaccionar no tienen frame |
+| [nv-88](../specs/nv-88/spec.md) | Grupos: borrar grupo, permisos, sorpresa y mensajes del chat | Nuevo | Ninguno; se apoya en 46_Grupo y 45_GrupoChat |
+| [nv-89](../specs/nv-89/spec.md) | Búsqueda por significado, recomendaciones y clima | Nuevo | Ninguno propio; se muestra dentro de 19_Buscar y 10_Inicio |
+| [nv-90](../specs/nv-90/spec.md) | Dispositivos: avisos por canal y quitar un teléfono | Nuevo | Ninguno; se agrega a 85_Ajustes |
+| [nv-91](../specs/nv-91/spec.md) | Administración de la plataforma (decidir dónde vive) | Nuevo | Ninguno |
 
 ## Lo que falta, por área (2026-11-25, para repartir)
 
