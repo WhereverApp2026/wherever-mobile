@@ -546,8 +546,9 @@
 - A evitar: diagnosticar un 422 solo con el mensaje de la pantalla; repetir el cuerpo contra staging muestra el `campo` que falla.
 
 ## Specs nv-68 a nv-91 de las rutas sin usar (2026-12-02, Osmar)
-- Estado: 24 specs en borrador, sin ejecutar: 17 con frame en Figma (nv-68 a nv-84), 6 de alcance nuevo y 1 mixta (nv-85 a nv-91). Índice en `docs/pendientes.md`.
+- Estado: 24 specs en borrador, sin ejecutar: 17 con frame en Figma (nv-68 a nv-84), 5 con diseño validado por Osmar (nv-85, nv-86, nv-88, nv-89 y nv-90), 1 mixta (nv-87) y nv-91 sin diseño. Índice en `docs/pendientes.md`.
+- Decisión: Osmar (jefe del proyecto) valida el diseño del alcance nuevo en el canvas «Wherever — Maqueta móvil» (pantallas 112 a 122); ya no espera a Jorge. Porqué: lo indicó Osmar el 2026-12-02.
 - Decisión: una spec por área (PR = 1 slice), numeradas desde nv-68 porque nv-66 es el PR #110 y nv-67 la tiene apartada Borre (check-in 409 y horas en UTC).
+- A recordar: el diseño validado pide cosas que la API no tiene (tamaños y extras del menú, platillo del día, cupo de eventos, «Responder» un mensaje, resumen semanal, quitar el teléfono). Cada spec las lista en «Brechas entre el diseño y la API»; se deciden con el backend antes de programar.
 - A recordar: el 405 de `GET /usuarios/yo/privacidad` que salió en la comparación no está en la app (solo usa `PATCH`, que existe); nv-71 lo confirma en el teléfono antes de tocar código.
 - A evitar: contar una ruta sin usar como pantalla faltante; las de alcance nuevo no suben el avance de 162.
-
