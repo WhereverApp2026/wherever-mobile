@@ -1,3 +1,16 @@
+# Revisión — 2026-12-02: nv-67 Check-in con anticipo sin pagar y horas de Horas y cupo (Borre)
+
+> Rama `fix/nv-67-checkin-anticipo-horas` (lleva nv-66, #110). Frames: `50_NegCheckin` (`120:7307`), `NegCheckin · *` (`349:788`, `349:862`, `349:936`, `349:1010`) y `55_NegHoras` (`120:1852`). Revisor: Osmar. Con esto Negocios queda en 27/27 (probado en teléfono, `docs/pruebas-telefono.md` #48).
+
+## Decisión para Jorge
+- **D-67a** «Confirmar llegada» solo se activa con una reserva `confirmada`, que es lo único que acepta `escanear`. Con el anticipo sin pagar, la tarjeta muestra «El anticipo aún no está pagado. La reserva se confirma cuando tu cliente pague.» en lugar del aviso de reseña, y el botón queda desactivado. Figma no dibuja ese estado (`NegCheckin · Familia Ortega` tiene el botón activo). Captura: `50_neg_checkin_por_pagar`.
+
+## Decisiones tomadas sin preguntarte
+- **D-67b** Los turnos de 55 se muestran en la hora de la Ciudad de México, como el resto del modo negocio. La API los manda en UTC.
+- Tras confirmar la llegada se conserva el nombre del cliente: `escanear` responde la reserva sin `cliente`.
+
+---
+
 # Revisión — 2026-11-30: nv-66 Anticipo por persona en Horas y cupo (Borre)
 
 > Rama `feat/nv-66-anticipo-horas` (sale de `main`). Frames: `55_NegHoras` (`120:1852`), con la tarjeta de anticipo de `45_NegOper` (`120:7195`). Revisor: Osmar.

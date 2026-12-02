@@ -588,3 +588,9 @@
 - Decisión: D-66a (el anticipo se edita en 55, fuera de Figma), D-66b (solo por persona, pasos de $10) y D-66c (la app en centavos; la API en pesos).
 - A evitar: suponer centavos en todo el dinero de la API. `anticipo.valor` de `reservas-config` va en **pesos** (`CalcularAnticipo` multiplica × 100), aunque `monto_centavos` de la reserva sí va en centavos. Antes de mandar un monto, lee cómo lo usa el backend; la primera prueba cobró $3,000 por persona.
 - A recordar: `escanear` responde 409 `codigo_ya_usado` a toda reserva no `confirmada` (también la `bloqueada` sin pagar); la app lo dice como «Este código ya se usó». Se arregla en nv-67, junto con las horas en UTC de 55.
+
+## Negocios 27/27: pago del anticipo y check-in «Pagado» (2026-12-02, Borre)
+- Estado: nv-67 probado en el teléfono contra staging junto con nv-66 y el pago de nv-68 (#114). Borre paga $60 con Stripe → el dueño ve «Pagado · Anticipo cobrado» y confirma la llegada; 55 muestra las horas locales y abre con el anticipo guardado (backend nv-96 resolvió #164 en staging). Negocios 27/27, 156/162 al fusionar #110 y nv-67.
+- Decisión: D-67a (solo se confirma una reserva `confirmada`; el resto se explica en la pantalla) y D-67b (horas en `BUSINESS_ZONE`). nv-67 va apilado sobre nv-66 porque sus documentos de avance son acumulativos.
+- A evitar: reemplazar la tarjeta con la respuesta de `escanear`, que no trae `cliente` (se perdía el nombre). Y numerar filas de `docs/pruebas-telefono.md` sin revisar `main`: otros PR usan los mismos números.
+- A recordar: el cable USB se desconecta seguido; la depuración inalámbrica (`adb mdns services` + `adb connect IP:puerto`) es más estable. La llave `pk_test` de Stripe va solo en `local.properties` (`STRIPE_PUBLISHABLE_KEY`).

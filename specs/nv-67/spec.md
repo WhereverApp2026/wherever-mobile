@@ -1,7 +1,7 @@
 # NV-67 — Check-in con anticipo sin pagar y horas locales en Horas y cupo
 
 > Rector: `.specify/memory/constitution.md`. Plantilla: `.specify/templates/spec-template.md`. Arquitectura: `specs/nv-04/spec.md`.
-> Sale de la prueba de nv-66 en el Samsung SM-A315G contra staging (2026-12-01, `docs/pruebas-telefono.md` #44). Rama `fix/nv-67-checkin-anticipo-horas`, desde `main`. Toca `nv-35` (50_NegCheckin) y `nv-37` (55_NegHoras).
+> Sale de la prueba de nv-66 en el Samsung SM-A315G contra staging (2026-12-01, `docs/pruebas-telefono.md` #44). Rama `fix/nv-67-checkin-anticipo-horas`, desde `main` y con nv-66 (#110) adentro. Toca `nv-35` (50_NegCheckin) y `nv-37` (55_NegHoras).
 
 ## 1. Objetivo
 
@@ -18,13 +18,13 @@ Que el dueño entienda por qué no puede confirmar la llegada de una reserva con
 
 ### Historias y criterios de aceptación
 
-- [ ] `ReservationStatus` conoce `bloqueada` y `expirada`; la agenda (49_NegReservas) y la pastilla de estado las muestran con su nombre («Por pagar», «Expirada»).
-- [ ] En 50_NegCheckin, «Confirmar llegada» solo se activa con una reserva `confirmada` (D-67a).
-- [ ] Con una reserva `bloqueada`, se ve el aviso «El anticipo aún no está pagado. La reserva se confirma cuando tu cliente pague.» y el botón queda desactivado.
-- [ ] Con una reserva `pendiente`, el aviso dice que primero hay que confirmarla en Reservas; con `expirada` o `cancelada`, que ya no está vigente.
-- [ ] Si la API responde 409 de todos modos, se vuelve a leer la reserva y el aviso sale de su estado; «Este código ya se usó» solo con `asistio` o si no se encuentra la reserva.
-- [ ] Al confirmar la llegada se conserva el nombre del cliente: `escanear` responde la reserva sin `cliente` (visto en el teléfono el 2026-12-02).
-- [ ] 55_NegHoras muestra cada turno como `HH:mm` en la hora de la Ciudad de México (D-67b); si `hora` no es un instante válido, se muestra como llega.
+- [x] `ReservationStatus` conoce `bloqueada` y `expirada`; la agenda (49_NegReservas) y la pastilla de estado las muestran con su nombre («Por pagar», «Expirada»).
+- [x] En 50_NegCheckin, «Confirmar llegada» solo se activa con una reserva `confirmada` (D-67a).
+- [x] Con una reserva `bloqueada`, se ve el aviso «El anticipo aún no está pagado. La reserva se confirma cuando tu cliente pague.» y el botón queda desactivado.
+- [x] Con una reserva `pendiente`, el aviso dice que primero hay que confirmarla en Reservas; con `expirada` o `cancelada`, que ya no está vigente.
+- [x] Si la API responde 409 de todos modos, se vuelve a leer la reserva y el aviso sale de su estado; «Este código ya se usó» solo con `asistio` o si no se encuentra la reserva.
+- [x] Al confirmar la llegada se conserva el nombre del cliente: `escanear` responde la reserva sin `cliente` (visto en el teléfono el 2026-12-02).
+- [x] 55_NegHoras muestra cada turno como `HH:mm` en la hora de la Ciudad de México (D-67b); si `hora` no es un instante válido, se muestra como llega.
 
 ### Decisiones
 
@@ -60,15 +60,15 @@ Sin datos nuevos. Nada nuevo en los logs.
 - Unit: `ReservationStatus.fromApi` lee `bloqueada` y `expirada` (en `CheckinViewModelTest`).
 - Capturas: `50_neg_checkin_por_pagar` (las de 55 ya usan `HH:mm`).
 - Security y Arquitectura: `SourceSecurityTest` y `ArchitectureTest` verdes.
-- Prueba en teléfono: anticipo de $30 en Café Prueba QA; Borre reserva; el check-in muestra el aviso con el botón desactivado; 55 muestra los turnos como «18:00».
+- Prueba en teléfono (hecha 2026-12-02, `docs/pruebas-telefono.md` #48): con el pago de nv-68, Borre paga $60 y el check-in sale «Pagado · Anticipo cobrado» con el botón activo, confirma y queda «Llegó» con el nombre del cliente; 55 muestra los turnos de 08:00 a 20:00. El aviso de anticipo sin pagar se vio en la captura `50_neg_checkin_por_pagar` (la regla la cubre `CheckinViewModelTest`).
 
 ## 7. Plan de entrega
 
-Un PR contra `main`: "fix(nv-67): check-in con anticipo sin pagar y horas locales en Horas y cupo". Ver `plan.md`, `task.md` y `checklists/gates.md`.
+Un PR contra `main`, después de #110 (lleva sus commits): "fix(nv-67): check-in con anticipo sin pagar y horas locales en Horas y cupo". Ver `plan.md`, `task.md` y `checklists/gates.md`.
 
 ## Aprobación
 - [ ] Revisor: Osmar — fecha:
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador (Borre, 2026-12-01).
+**Estado:** Borrador con evidencia (Borre, 2026-12-02): compuertas locales y prueba en teléfono; falta la firma de Osmar.
