@@ -36,6 +36,7 @@ import com.wherever.mobile.feature.checkin.ui.ArrivalNavigation
 import com.wherever.mobile.feature.checkin.ui.ArrivalRoute as ArrivalScreen
 import com.wherever.mobile.feature.coupons.ui.CouponDetailRoute as CouponDetailScreen
 import com.wherever.mobile.feature.coupons.ui.CouponsRoute as CouponsScreen
+import com.wherever.mobile.feature.directchat.ui.ConversationsTab
 import com.wherever.mobile.feature.directchat.ui.DirectChatRoute as DirectChatScreen
 import com.wherever.mobile.feature.feed.ui.FriendPlanNavigation
 import com.wherever.mobile.feature.feed.ui.FriendPlanRoute as FriendPlanScreen
@@ -508,7 +509,10 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                 onBack = { navController.popFrom(e) },
                 onGroup = { navController.navigateFrom(e, GroupChatRoute(it)) },
                 // Un grupo nace de un plan (POST /grupos con plan_id): se elige el plan en Planes.
-                onNewGroup = { navController.openTab(e, MainTab.PLANS) }
+                onNewGroup = { navController.openTab(e, MainTab.PLANS) },
+                messages = {
+                    ConversationsTab(onOpen = { id, name -> navController.navigateFrom(e, DirectChatRoute(id, name)) })
+                }
             )
         }
         composable<GroupChatRoute> { e ->

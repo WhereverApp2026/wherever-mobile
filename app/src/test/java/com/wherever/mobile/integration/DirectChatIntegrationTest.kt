@@ -98,6 +98,42 @@ class DirectChatIntegrationTest {
     }
 
     @Test
+    fun `lista con no leidos, reaccionar, quitar la reaccion y borrar`() = runTest {
+        server.reply(
+            200,
+            """{"items":[{"id":"c1","otro":{"id":"u2","nombre":"QA B"},"ultimo_mensaje":{"texto":"Hola",""" +
+                """"eliminado":false,"creado_en":"2026-11-24T15:00:00Z"},"no_leidos":3},""" +
+                """{"id":"c2","otro":null,"ultimo_mensaje":{"texto":"","eliminado":true,""" +
+                """"creado_en":"2026-11-23T15:00:00Z"},"no_leidos":0}]}"""
+        )
+        val message = """{"id":"m1","autor_id":"u2","texto":"Hola","adjunto":null,"reacciones":""" +
+            """[{"emoji":"👍","total":2,"mia":true}],"eliminado":false,"creado_en":"2026-11-24T15:00:00Z"}"""
+        server.reply(200, message)
+        server.reply(200, message.replace("""{"emoji":"👍","total":2,"mia":true}""", ""))
+        server.reply(204)
+
+        val list = (repository.conversations() as Result.Success).data
+        val reacted = (repository.react("c1", "m1", "👍") as Result.Success).data
+        val removed = (repository.react("c1", "m1", null) as Result.Success).data
+        assertTrue(repository.deleteMessage("c1", "m1") is Result.Success)
+
+        assertEquals(3, list.first().unread)
+        assertNull(list.last().conversation.otherId)
+        assertTrue(list.last().lastDeleted)
+        assertEquals(2, reacted.reactions.single().total)
+        assertTrue(removed.reactions.isEmpty())
+        assertEquals("/api/v1/conversaciones", server.takeRequest().url.encodedPath)
+        val put = server.takeRequest()
+        assertEquals("PUT", put.method)
+        assertEquals("/api/v1/conversaciones/c1/mensajes/m1/reacciones", put.url.encodedPath)
+        assertEquals("""{"emoji":"👍"}""", put.body?.utf8())
+        assertEquals("""{"emoji":null}""", server.takeRequest().body?.utf8())
+        val delete = server.takeRequest()
+        assertEquals("DELETE", delete.method)
+        assertEquals("/api/v1/conversaciones/c1/mensajes/m1", delete.url.encodedPath)
+    }
+
+    @Test
     fun `sin amistad aceptada la API da 404`() = runTest {
         server.reply(404, ApiDoc.error(404, "persona no encontrada"))
         val result = repository.open("u9")

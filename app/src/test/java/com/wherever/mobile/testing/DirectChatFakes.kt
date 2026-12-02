@@ -1,8 +1,10 @@
 package com.wherever.mobile.testing
 
+import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.PageResult
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.feature.directchat.domain.Conversation
+import com.wherever.mobile.feature.directchat.domain.ConversationSummary
 import com.wherever.mobile.feature.directchat.domain.DirectAttachment
 import com.wherever.mobile.feature.directchat.domain.DirectChatRepository
 import com.wherever.mobile.feature.directchat.domain.DirectMessage
@@ -43,6 +45,22 @@ class FakeDirectChatRepository : DirectChatRepository {
         calls += "send:$conversationId:$text:${planId.orEmpty()}" + (momentId?.let { ":momento:$it" } ?: "")
         return sendResult?.invoke(text, clientId)
             ?: Result.Success(sampleDirect("s${calls.size}", "yo", "2026-11-24T18:00:00Z").copy(text = text))
+    }
+
+    var conversationsResult: Result<List<ConversationSummary>> = Result.Success(emptyList())
+    var reactResult: Result<DirectMessage> = Result.Failure(AppError.NotFound())
+    var deleteResult: Result<Unit> = Result.Success(Unit)
+
+    override suspend fun conversations(): Result<List<ConversationSummary>> = conversationsResult
+
+    override suspend fun react(conversationId: String, messageId: String, emoji: String?): Result<DirectMessage> {
+        calls += "react:$messageId:$emoji"
+        return reactResult
+    }
+
+    override suspend fun deleteMessage(conversationId: String, messageId: String): Result<Unit> {
+        calls += "delete:$messageId"
+        return deleteResult
     }
 
     override suspend fun markRead(conversationId: String): Result<Unit> {

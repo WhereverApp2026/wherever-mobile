@@ -4,19 +4,40 @@ import com.wherever.mobile.core.common.PageResult
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.network.safeApiCall
 import com.wherever.mobile.feature.directchat.domain.Conversation
+import com.wherever.mobile.feature.directchat.domain.ConversationSummary
 import com.wherever.mobile.feature.directchat.domain.DirectAttachment
 import com.wherever.mobile.feature.directchat.domain.DirectChatRepository
 import com.wherever.mobile.feature.directchat.domain.DirectMessage
 import com.wherever.mobile.feature.directchat.domain.PlanInvite
+import com.wherever.mobile.feature.groups.data.ReactionDto
+import com.wherever.mobile.feature.groups.data.reactionBody
+import com.wherever.mobile.feature.groups.data.toDomain
 import com.wherever.mobile.feature.groups.domain.MessageStatus
 import javax.inject.Inject
 
 /** Sin Room a propósito: el chat 1 a 1 se lee con red (specs/nv-25, D43). */
 class DirectChatRepositoryImpl @Inject constructor(private val api: DirectChatApi) : DirectChatRepository {
     override suspend fun open(userId: String): Result<Conversation> = safeApiCall {
-        val dto = api.open(OpenConversationDto(userId))
-        Conversation(dto.id, dto.other?.id, dto.other?.name, dto.other?.photoUrl?.takeIf(String::isNotBlank))
+        api.open(OpenConversationDto(userId)).toDomain()
     }
+
+    override suspend fun conversations(): Result<List<ConversationSummary>> = safeApiCall {
+        api.list().items.map { dto ->
+            ConversationSummary(
+                conversation = dto.toDomain(),
+                lastText = dto.lastMessage?.takeUnless { it.deleted }?.text.orEmpty(),
+                lastDeleted = dto.lastMessage?.deleted == true,
+                lastAt = dto.lastMessage?.createdAt.orEmpty(),
+                unread = dto.unread
+            )
+        }
+    }
+
+    override suspend fun react(conversationId: String, messageId: String, emoji: String?): Result<DirectMessage> =
+        safeApiCall { api.react(conversationId, messageId, reactionBody(emoji)).toDomain() }
+
+    override suspend fun deleteMessage(conversationId: String, messageId: String): Result<Unit> =
+        safeApiCall { api.deleteMessage(conversationId, messageId) }
 
     override suspend fun messages(conversationId: String, cursor: String?): Result<PageResult<DirectMessage>> =
         safeApiCall {
@@ -43,6 +64,9 @@ class DirectChatRepositoryImpl @Inject constructor(private val api: DirectChatAp
     override suspend fun markRead(conversationId: String): Result<Unit> = safeApiCall { api.markRead(conversationId) }
 }
 
+private fun ConversationDto.toDomain() =
+    Conversation(id, other?.id, other?.name, other?.photoUrl?.takeIf(String::isNotBlank))
+
 internal fun DirectMessageDto.toDomain() = DirectMessage(
     id = id,
     clientId = null,
@@ -53,7 +77,8 @@ internal fun DirectMessageDto.toDomain() = DirectMessage(
     },
     deleted = deleted,
     sentAt = createdAt,
-    status = MessageStatus.SENT
+    status = MessageStatus.SENT,
+    reactions = reactions.map(ReactionDto::toDomain)
 )
 
 private fun String?.toInvite(): PlanInvite? = when (this) {

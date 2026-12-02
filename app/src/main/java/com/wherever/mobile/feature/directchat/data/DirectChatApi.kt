@@ -1,10 +1,14 @@
 package com.wherever.mobile.feature.directchat.data
 
+import com.wherever.mobile.feature.groups.data.ReactionDto
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
+import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -19,7 +23,22 @@ data class DirectPersonDto(
 )
 
 @Serializable
-data class ConversationDto(@SerialName("id") val id: String, @SerialName("otro") val other: DirectPersonDto? = null)
+data class ConversationDto(
+    @SerialName("id") val id: String,
+    @SerialName("otro") val other: DirectPersonDto? = null,
+    @SerialName("ultimo_mensaje") val lastMessage: LastDirectMessageDto? = null,
+    @SerialName("no_leidos") val unread: Int = 0
+)
+
+@Serializable
+data class LastDirectMessageDto(
+    @SerialName("texto") val text: String = "",
+    @SerialName("eliminado") val deleted: Boolean = false,
+    @SerialName("creado_en") val createdAt: String = ""
+)
+
+@Serializable
+data class ConversationListDto(@SerialName("items") val items: List<ConversationDto> = emptyList())
 
 @Serializable
 data class AttachmentDto(
@@ -36,7 +55,8 @@ data class DirectMessageDto(
     @SerialName("texto") val text: String = "",
     @SerialName("adjunto") val attachment: AttachmentDto? = null,
     @SerialName("eliminado") val deleted: Boolean = false,
-    @SerialName("creado_en") val createdAt: String
+    @SerialName("creado_en") val createdAt: String,
+    @SerialName("reacciones") val reactions: List<ReactionDto> = emptyList()
 )
 
 @Serializable
@@ -70,6 +90,16 @@ interface DirectChatApi {
 
     @POST("conversaciones/{id}/mensajes")
     suspend fun send(@Path("id") id: String, @Body body: DirectSendDto): DirectMessageDto
+
+    /** Con al menos un mensaje, la más reciente primero (hasta 100). */
+    @GET("conversaciones")
+    suspend fun list(): ConversationListDto
+
+    @PUT("conversaciones/{id}/mensajes/{mid}/reacciones")
+    suspend fun react(@Path("id") id: String, @Path("mid") messageId: String, @Body body: JsonObject): DirectMessageDto
+
+    @DELETE("conversaciones/{id}/mensajes/{mid}")
+    suspend fun deleteMessage(@Path("id") id: String, @Path("mid") messageId: String)
 
     @POST("conversaciones/{id}/leido")
     suspend fun markRead(@Path("id") id: String)

@@ -290,4 +290,27 @@ class GroupsIntegrationTest {
         assertEquals(false, closed.applied)
         assertTrue((late as Result.Failure).error is AppError.Conflict)
     }
+
+    @Test
+    fun `reaccionar y borrar un mensaje del grupo no deja su texto en Room`() = runTest {
+        server.reply(200, """{"items":[${message("m1", "2026-11-20T11:00:00Z")}],"siguiente_cursor":null}""")
+        repository.refreshMessages("g1")
+        server.takeRequest()
+        server.reply(
+            200,
+            message("m1", "2026-11-20T11:00:00Z")
+                .replace("\"reacciones\":[]", "\"reacciones\":[{\"emoji\":\"🎉\",\"total\":1,\"mia\":true}]")
+        )
+        assertTrue(repository.react("g1", "m1", "🎉") is Result.Success)
+        assertEquals("🎉", repository.observeMessages("g1").first().single().reactions.single().emoji)
+        assertEquals("/api/v1/grupos/g1/mensajes/m1/reacciones", server.takeRequest().url.encodedPath)
+
+        server.reply(204, "")
+        assertTrue(repository.deleteMessage("g1", "m1") is Result.Success)
+        assertEquals("/api/v1/grupos/g1/mensajes/m1", server.takeRequest().url.encodedPath)
+        val row = repository.observeMessages("g1").first().single()
+        assertTrue(row.deleted)
+        assertEquals("", row.text)
+        assertTrue(row.reactions.isEmpty())
+    }
 }

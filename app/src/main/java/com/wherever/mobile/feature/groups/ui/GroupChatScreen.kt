@@ -25,7 +25,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -98,7 +100,9 @@ fun GroupChatRoute(
             onOlder = viewModel::loadOlder,
             onDraft = viewModel::onDraft,
             onSend = viewModel::send,
-            onResend = viewModel::retry
+            onResend = viewModel::retry,
+            onReact = viewModel::react,
+            onDelete = viewModel::deleteMessage
         )
     )
 }
@@ -116,7 +120,10 @@ data class GroupChatActions(
     val onOlder: () -> Unit = {},
     val onDraft: (String) -> Unit = {},
     val onSend: () -> Unit = {},
-    val onResend: (ChatMessage) -> Unit = {}
+    val onResend: (ChatMessage) -> Unit = {},
+    /** 118 «Opciones de un mensaje» (specs/nv-87). */
+    val onReact: (ChatMessage, String) -> Unit = { _, _ -> },
+    val onDelete: (ChatMessage) -> Unit = {}
 )
 
 @Composable
@@ -243,6 +250,7 @@ private fun PinnedPlan(plan: Plan, actions: GroupChatActions) {
 @Composable
 private fun MessageList(state: GroupChatUiState, actions: GroupChatActions, zone: ZoneId) {
     val listState = rememberLazyListState()
+    var optionsFor by remember { mutableStateOf<ChatMessage?>(null) }
     // Lista invertida: el índice 0 es el más nuevo; al acercarse al final se piden los más viejos.
     val nearTop by remember {
         derivedStateOf {
@@ -266,8 +274,16 @@ private fun MessageList(state: GroupChatUiState, actions: GroupChatActions, zone
     ) {
         items(state.messages, key = ChatMessage::id) { message ->
             val mine = message.authorId == null && !message.system || message.authorId == state.myId
-            MessageBubble(message, mine, zone, actions.onResend)
+            MessageBubble(message, mine, zone, actions.onResend, onOptions = { optionsFor = message })
         }
+    }
+    optionsFor?.let { message ->
+        MessageOptionsSheet(
+            MessageOptionsTarget(message.text, message.authorId == state.myId, message.reactions),
+            onReact = { actions.onReact(message, it) },
+            onDelete = { actions.onDelete(message) },
+            onDismiss = { optionsFor = null }
+        )
     }
 }
 
@@ -277,7 +293,13 @@ private const val OLDER_THRESHOLD = 3
 private const val FOLLOW_NEWEST_THRESHOLD = 1
 
 @Composable
-private fun MessageBubble(message: ChatMessage, mine: Boolean, zone: ZoneId, onResend: (ChatMessage) -> Unit) {
+private fun MessageBubble(
+    message: ChatMessage,
+    mine: Boolean,
+    zone: ZoneId,
+    onResend: (ChatMessage) -> Unit,
+    onOptions: () -> Unit
+) {
     if (message.system) {
         Text(
             message.text,
@@ -302,7 +324,9 @@ private fun MessageBubble(message: ChatMessage, mine: Boolean, zone: ZoneId, onR
                 shape = MaterialTheme.shapes.large,
                 color = if (mine) RouteBlue else MaterialTheme.colorScheme.surface,
                 contentColor = if (mine) Color.White else MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.widthIn(max = BubbleMaxWidth)
+                modifier = Modifier
+                    .widthIn(max = BubbleMaxWidth)
+                    .messageOptions(onOptions.takeIf { message.status == MessageStatus.SENT && !message.deleted })
             ) {
                 Column(modifier = Modifier.padding(horizontal = Spacing.L, vertical = Spacing.M)) {
                     if (!mine && message.authorName != null) {
@@ -318,6 +342,7 @@ private fun MessageBubble(message: ChatMessage, mine: Boolean, zone: ZoneId, onR
                     )
                 }
             }
+            ReactionsRow(message.reactions)
             MessageMeta(message, zone, onResend)
         }
     }

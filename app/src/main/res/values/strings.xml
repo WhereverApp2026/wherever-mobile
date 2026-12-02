@@ -838,6 +838,18 @@
     <string name="channels_phone_remove">Quitar mi teléfono</string>
     <string name="channels_phone_remove_title">¿Quitar tu teléfono?</string>
     <string name="channels_phone_remove_body">Tus amigos ya no podrán encontrarte por tu número. Puedes volver a activarlo en Privacidad.</string>
+    <string name="groups_tab_groups">Grupos</string>
+    <string name="groups_tab_messages">Mensajes</string>
+    <string name="conversations_empty">Aún no tienes mensajes. Escríbele a un amigo desde su perfil.</string>
+    <plurals name="conversations_unread">
+        <item quantity="one">%1$d nuevo</item>
+        <item quantity="many">%1$d nuevos</item>
+        <item quantity="other">%1$d nuevos</item>
+    </plurals>
+    <string name="message_options_open">Opciones del mensaje</string>
+    <string name="message_options_react">Reaccionar con %1$s</string>
+    <string name="message_options_copy">Copiar texto</string>
+    <string name="message_options_delete">Borrar mensaje</string>
     <string name="search_by_name">Por nombre</string>
     <string name="search_by_meaning">Por significado</string>
     <string name="semantic_title">Buscar</string>

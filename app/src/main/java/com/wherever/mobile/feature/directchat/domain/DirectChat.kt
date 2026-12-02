@@ -3,6 +3,7 @@ package com.wherever.mobile.feature.directchat.domain
 import com.wherever.mobile.core.common.PageResult
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.feature.groups.domain.MessageStatus
+import com.wherever.mobile.feature.groups.domain.Reaction
 
 /** Estado de la invitación de un plan compartido en el chat: el de quien lo recibió en el grupo del plan. */
 enum class PlanInvite { SENT, ACCEPTED }
@@ -28,7 +29,18 @@ data class DirectMessage(
     val attachment: DirectAttachment?,
     val deleted: Boolean,
     val sentAt: String,
-    val status: MessageStatus
+    val status: MessageStatus,
+    val reactions: List<Reaction> = emptyList()
+)
+
+/** Fila de «Mensajes» en 44_MisGrupos (nv-87). */
+data class ConversationSummary(
+    val conversation: Conversation,
+    /** Vacío si el último mensaje se borró o solo llevaba un adjunto. */
+    val lastText: String,
+    val lastDeleted: Boolean,
+    val lastAt: String,
+    val unread: Int
 )
 
 /** Conversación con un amigo; `otherId` falta si su cuenta ya no está activa. */
@@ -55,4 +67,13 @@ interface DirectChatRepository {
     ): Result<DirectMessage>
 
     suspend fun markRead(conversationId: String): Result<Unit>
+
+    /** Mis conversaciones con mensajes, la más reciente primero (nv-87). */
+    suspend fun conversations(): Result<List<ConversationSummary>>
+
+    /** 118 (nv-87): mi reacción al mensaje; `null` la quita. */
+    suspend fun react(conversationId: String, messageId: String, emoji: String?): Result<DirectMessage>
+
+    /** 118 (nv-87): borra un mensaje propio; el de la otra persona da 404. */
+    suspend fun deleteMessage(conversationId: String, messageId: String): Result<Unit>
 }

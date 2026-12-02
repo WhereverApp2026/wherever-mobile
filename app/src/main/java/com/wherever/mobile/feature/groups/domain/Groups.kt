@@ -74,7 +74,8 @@ data class ChatMessage(
     val text: String,
     val deleted: Boolean,
     val sentAt: String,
-    val status: MessageStatus
+    val status: MessageStatus,
+    val reactions: List<Reaction> = emptyList()
 )
 
 /** Grupos y chat del grupo (backend nv-37, nv-57). Room guarda los mensajes para leerlos sin red. */
@@ -100,6 +101,12 @@ interface GroupsRepository {
     suspend fun send(groupId: String, text: String): Result<Unit>
 
     suspend fun retry(groupId: String, clientId: String): Result<Unit>
+
+    /** 118 (nv-87): mi reacción al mensaje; `null` la quita. */
+    suspend fun react(groupId: String, messageId: String, emoji: String?): Result<Unit>
+
+    /** 118 (nv-87): borra un mensaje propio; su texto no queda ni en el servidor ni en Room. */
+    suspend fun deleteMessage(groupId: String, messageId: String): Result<Unit>
 }
 
 /** Integrantes del grupo: crear, invitar, renombrar, salir y sacar (backend nv-37, nv-69). */

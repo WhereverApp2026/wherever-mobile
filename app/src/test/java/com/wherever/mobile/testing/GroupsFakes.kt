@@ -158,6 +158,16 @@ class FakeGroupsRepository :
         return sendResult
     }
 
+    override suspend fun react(groupId: String, messageId: String, emoji: String?): Result<Unit> {
+        calls += "react:$messageId:$emoji"
+        return actionResult
+    }
+
+    override suspend fun deleteMessage(groupId: String, messageId: String): Result<Unit> {
+        calls += "deleteMessage:$messageId"
+        return actionResult
+    }
+
     override suspend fun retry(groupId: String, clientId: String): Result<Unit> {
         retried += clientId
         return sendResult
@@ -182,6 +192,10 @@ class FakeGroupMessageDao : GroupMessageDao {
 
     override suspend fun upsert(messages: List<GroupMessageEntity>) {
         rows.value = rows.value + messages.associateBy { it.id }
+    }
+
+    override suspend fun markDeleted(id: String) {
+        rows.value = rows.value.mapValues { (key, row) -> if (key == id) row.copy(text = "", deleted = true) else row }
     }
 
     override suspend fun delete(id: String) {

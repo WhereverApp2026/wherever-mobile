@@ -21,6 +21,9 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
@@ -42,6 +45,7 @@ import com.wherever.mobile.core.designsystem.Ink
 import com.wherever.mobile.core.designsystem.ListSkeleton
 import com.wherever.mobile.core.designsystem.MintTint
 import com.wherever.mobile.core.designsystem.ScreenPadding
+import com.wherever.mobile.core.designsystem.SegmentedControl
 import com.wherever.mobile.core.designsystem.Sizes
 import com.wherever.mobile.core.designsystem.Spacing
 import com.wherever.mobile.core.designsystem.StatusPill
@@ -65,6 +69,8 @@ fun MyGroupsRoute(
     onBack: () -> Unit,
     onGroup: (String) -> Unit,
     onNewGroup: () -> Unit,
+    /** Pestaña «Mensajes» (specs/nv-87): la arma `feature/directchat`. */
+    messages: @Composable () -> Unit,
     viewModel: MyGroupsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -88,7 +94,8 @@ fun MyGroupsRoute(
             onRetry = viewModel::load,
             onMore = viewModel::loadMore,
             onRespond = viewModel::respond
-        )
+        ),
+        messages = messages
     )
 }
 
@@ -104,7 +111,13 @@ data class MyGroupsActions(
 )
 
 @Composable
-fun MyGroupsContent(state: MyGroupsUiState, now: Instant, actions: MyGroupsActions) {
+fun MyGroupsContent(
+    state: MyGroupsUiState,
+    now: Instant,
+    actions: MyGroupsActions,
+    messages: @Composable () -> Unit = {}
+) {
+    var tab by rememberSaveable { mutableIntStateOf(0) }
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -114,6 +127,16 @@ fun MyGroupsContent(state: MyGroupsUiState, now: Instant, actions: MyGroupsActio
         verticalArrangement = Arrangement.spacedBy(Spacing.L)
     ) {
         TopTitleRow(stringResource(R.string.groups_title), actions.onBack)
+        SegmentedControl(
+            options = listOf(stringResource(R.string.groups_tab_groups), stringResource(R.string.groups_tab_messages)),
+            selectedIndex = tab,
+            onSelect = { tab = it },
+            modifier = Modifier.testTag("groups_tabs")
+        )
+        if (tab == 1) {
+            messages()
+            return@Column
+        }
         state.message?.let { InfoBanner(it.asString(), icon = Icons.Outlined.Check, tag = "groups_message") }
         state.error?.let { ErrorBanner(it.asString()) }
         when {

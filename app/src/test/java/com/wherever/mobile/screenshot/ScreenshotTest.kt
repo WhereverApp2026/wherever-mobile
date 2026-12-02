@@ -62,6 +62,7 @@ import com.wherever.mobile.feature.coupons.ui.CouponDetailPreview
 import com.wherever.mobile.feature.coupons.ui.WalletCouponsEmptyPreview
 import com.wherever.mobile.feature.coupons.ui.WalletCouponsPreview
 import com.wherever.mobile.feature.coupons.ui.WalletCouponsUsedPreview
+import com.wherever.mobile.feature.directchat.ui.ConversationsPreview
 import com.wherever.mobile.feature.directchat.ui.DirectChatJoinedPreview
 import com.wherever.mobile.feature.directchat.ui.DirectChatPreview
 import com.wherever.mobile.feature.feed.ui.FriendPlanPreview
@@ -214,6 +215,7 @@ class ScreenshotTest {
         "45_grupo_chat" to { GroupChatPreview() },
         "46_grupo" to { GroupDetailPreview() },
         "119_administrar_grupo" to { GroupAdminPreview() },
+        "44_mensajes" to { ConversationsPreview() },
         "47_punto_medio" to { MeetingPointPreview() },
         "47_punto_medio_faltan" to { MeetingPointNeedLocationsPreview() },
         "32_exp_mapa_tarjeta" to { PlaceMapCardPreview() },
