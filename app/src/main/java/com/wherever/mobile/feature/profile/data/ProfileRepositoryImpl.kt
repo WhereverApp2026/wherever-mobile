@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 
 private const val CITY_SUGGESTIONS = 8
 
@@ -41,7 +42,10 @@ class ProfileRepositoryImpl @Inject constructor(
                     levelNumber = dto.levelNumber,
                     plans = dto.counters?.plans,
                     friends = dto.counters?.friends,
-                    reviews = dto.counters?.reviews
+                    reviews = dto.counters?.reviews,
+                    social = dto.preferences.notifications.social,
+                    planReminders = dto.preferences.notifications.planReminders,
+                    emailPromotions = dto.privacy.emailPromotions
                 )
             }
         }
@@ -85,11 +89,17 @@ class ProfileRepositoryImpl @Inject constructor(
     }.applied { saved -> copy(tastes = saved.toEntity()) }
 
     override suspend fun updatePreferences(patch: PreferencesPatch): Result<Unit> = safeApiCall {
-        api.patchPreferences(patch.toDto())
+        api.patchPreferences(patch.toDto()).also { saved ->
+            extras.update {
+                it?.copy(social = saved.notifications.social, planReminders = saved.notifications.planReminders)
+            }
+        }
     }.applied { saved -> copy(preferences = saved.toEntity()) }
 
     override suspend fun updatePrivacy(patch: PrivacyPatch): Result<Unit> = safeApiCall {
-        api.patchPrivacy(patch.toDto())
+        api.patchPrivacy(patch.toDto()).also { saved ->
+            extras.update { it?.copy(emailPromotions = saved.emailPromotions) }
+        }
     }.applied { saved -> copy(privacy = saved.toEntity()) }
 
     override suspend fun searchCities(query: String): Result<List<CitySuggestion>> = safeApiCall {

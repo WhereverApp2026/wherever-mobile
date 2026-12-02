@@ -56,6 +56,10 @@ data object SessionsRoute
 @Serializable
 data object PrivacyRoute
 
+/** 121 «Avisos por canal y teléfono», desde 85_Ajustes (specs/nv-90). */
+@Serializable
+data object NotificationChannelsRoute
+
 @Serializable
 data object ChangePasswordRoute
 

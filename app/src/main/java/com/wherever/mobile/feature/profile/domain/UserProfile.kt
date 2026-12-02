@@ -70,6 +70,9 @@ data class PreferencesPatch(
     val groups: Boolean? = null,
     val reviews: Boolean? = null,
     val promotions: Boolean? = null,
+    /** 121 (nv-90): me gusta, comentarios y momentos; y hora de salir de un plan. */
+    val social: Boolean? = null,
+    val planReminders: Boolean? = null,
     /** Horario silencioso "HH:MM"; desde = hasta lo apaga (backend `inQuietHours`). */
     val quietHours: QuietHours? = null
 )
@@ -91,5 +94,7 @@ data class PrivacyPatch(
     val usageData: Boolean? = null,
     val searchableByPhone: Boolean? = null,
     val sensitiveData: Boolean? = null,
-    val searchableByUser: Boolean? = null
+    val searchableByUser: Boolean? = null,
+    /** 121 (nv-90): cupones de negocios aliados por correo. */
+    val emailPromotions: Boolean? = null
 )

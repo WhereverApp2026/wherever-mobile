@@ -135,6 +135,7 @@ import com.wherever.mobile.feature.reviews.ui.ReviewFormPreview
 import com.wherever.mobile.feature.reviews.ui.ReviewPublishedPreview
 import com.wherever.mobile.feature.search.ui.SemanticSearchPreview
 import com.wherever.mobile.feature.settings.ui.DeleteAccountPreview
+import com.wherever.mobile.feature.settings.ui.NotificationChannelsPreview
 import com.wherever.mobile.feature.settings.ui.PrivacyPreview
 import com.wherever.mobile.feature.settings.ui.SettingsPreview
 import com.wherever.mobile.feature.status.ui.MaintenancePreview
@@ -198,6 +199,7 @@ class ScreenshotTest {
         "82_editar_perfil" to { ProfileEditorPreview() },
         "85_ajustes" to { SettingsPreview() },
         "28_priv_social" to { PrivacyPreview() },
+        "121_avisos_canal" to { NotificationChannelsPreview() },
         "eliminar_cuenta" to { DeleteAccountPreview() },
         "10_inicio" to { HomePreview() },
         "11_inicio_amigos" to { FriendsFeedPreview() },

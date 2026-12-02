@@ -106,6 +106,7 @@ import com.wherever.mobile.feature.search.ui.SemanticSearchActions
 import com.wherever.mobile.feature.search.ui.SemanticSearchRoute as SemanticSearchScreen
 import com.wherever.mobile.feature.settings.ui.DeleteAccountRoute as DeleteAccountScreen
 import com.wherever.mobile.feature.settings.ui.DeletionPendingRoute as DeletionPendingScreen
+import com.wherever.mobile.feature.settings.ui.NotificationChannelsRoute as NotificationChannelsScreen
 import com.wherever.mobile.feature.settings.ui.PrivacyRoute as PrivacyScreen
 import com.wherever.mobile.feature.settings.ui.SessionsRoute as SessionsScreen
 import com.wherever.mobile.feature.settings.ui.SettingsNavigation
@@ -704,7 +705,7 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                     onPrivacy = { navController.navigateFrom(e, PrivacyRoute) },
                     onRegisterBusiness = { navController.navigateFrom(e, BusinessOnboardingRoute) },
                     onHelp = { navController.navigateFrom(e, HelpRoute) },
-
+                    onChannels = { navController.navigateFrom(e, NotificationChannelsRoute) },
                     onBusinessMode = { navController.navigateFrom(e, BusinessHomeRoute) },
                     onLoggedOut = { navController.navigateOnResult(e, LoginRoute) { clearStack(navController) } }
                 )
@@ -738,6 +739,9 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                 onBack = { navController.popFrom(e) },
                 onAllClosed = { navController.navigateOnResult(e, LoginRoute) { clearStack(navController) } }
             )
+        }
+        composable<NotificationChannelsRoute> { e ->
+            NotificationChannelsScreen(onBack = { navController.popFrom(e) })
         }
         composable<PrivacyRoute> { e ->
             PrivacyScreen(
