@@ -76,6 +76,8 @@ import com.wherever.mobile.feature.places.ui.SealRoute as SealScreen
 import com.wherever.mobile.feature.plans.ui.CreatePlanRoute as CreatePlanScreen
 import com.wherever.mobile.feature.plans.ui.ManualPlanRoute as ManualPlanScreen
 import com.wherever.mobile.feature.plans.ui.MyPlansRoute as MyPlansScreen
+import com.wherever.mobile.feature.plans.ui.PlanBookingNavigation
+import com.wherever.mobile.feature.plans.ui.PlanBookingRoute as PlanBookingScreen
 import com.wherever.mobile.feature.plans.ui.PlanDetailRoute as PlanDetailScreen
 import com.wherever.mobile.feature.plans.ui.PlanMapRoute as PlanMapScreen
 import com.wherever.mobile.feature.profile.ui.BadgesRoute as BadgesScreen
@@ -408,6 +410,7 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                 onOpenPlan = { id -> navController.navigateOnResult(e, PlanRoute(id)) },
                 onInviteFriends = { navController.navigateFrom(e, CreateGroupRoute(it)) },
                 onMap = { navController.navigateFrom(e, PlanMapRoute(it)) },
+                onBookPlan = { navController.navigateFrom(e, PlanBookingRoute(it, book = true)) },
                 onArrived = { target ->
                     navController.navigateFrom(
                         e,
@@ -420,6 +423,15 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                         )
                     )
                 }
+            )
+        }
+        composable<PlanBookingRoute> { e ->
+            PlanBookingScreen(
+                PlanBookingNavigation(
+                    onBack = { navController.popFrom(e) },
+                    onPay = { navController.navigateFrom(e, PaymentRoute(it)) },
+                    onReservation = { navController.navigateFrom(e, ReservationRoute(it)) }
+                )
             )
         }
         composable<ArrivalRoute> { e ->
@@ -455,6 +467,7 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
             GroupChatScreen(
                 onBack = { navController.popFrom(e) },
                 onPlan = { navController.navigateFrom(e, PlanRoute(it)) },
+                onPlanBooking = { navController.navigateFrom(e, PlanBookingRoute(it)) },
                 onGone = { navController.popOnResult(e) },
                 onVaca = { navController.navigateFrom(e, VacaRoute(it)) },
                 onDetails = { navController.navigateFrom(e, GroupRoute(it)) }

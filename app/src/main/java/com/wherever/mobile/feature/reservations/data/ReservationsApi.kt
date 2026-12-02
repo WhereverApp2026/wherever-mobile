@@ -46,6 +46,9 @@ data class ReservationDto(
     @SerialName("id") val id: String,
     @SerialName("codigo") val code: String = "",
     @SerialName("negocio_id") val placeId: String,
+    /** Solo en las reservas que salieron de un plan (nv-69). */
+    @SerialName("plan_id") val planId: String? = null,
+    @SerialName("parada_id") val stopId: String? = null,
     @SerialName("fecha_hora") val dateTime: String,
     @SerialName("personas") val people: Int,
     @SerialName("nota") val note: String? = null,
