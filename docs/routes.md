@@ -31,6 +31,7 @@
 | `CreateMomentRoute(postcardId)` | Nuevo momento: Foto, Plan (pronto) y Reseña (70_CrearPub) | ninguno | release | nv-31 |
 | `NewPasswordRoute(email)` | Nueva contraseña con el código del correo (desde 03_Recuperar) | ninguno | release | nv-08, nv-58 |
 | `SearchRoute(query)` | Buscar: lugares, personas y planes; recientes, ideas y sin resultados | ninguno | release | nv-19 |
+| `SemanticSearchRoute(query)` | 120 Buscar por significado: frase libre con `GET /lugares/semantica`, «Por nombre» vuelve a 19_Buscar | ninguno | release | nv-89 |
 | `FavoritesRoute` | Mis favoritos | ninguno | release | nv-47 |
 | `BadgesRoute` | Insignias: nivel, puntos, ganadas y por desbloquear | ninguno | release | nv-14 |
 | `CreatePlanRoute(phrase)` | Crear plan con IA: IAPalabra, 17_AjustaPlan y Generando 1/4 a 4/4; luego el plan propuesto (Guardar u Otra idea) | ubicación aproximada (obligatoria para generar) | release | nv-48, nv-23 |
@@ -103,5 +104,15 @@ Copiados de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-01).
 | GET | `/api/v1/pagos/{id}/estado` → `{estado, reserva_estado}`; si sigue abierto más de 30 s consulta a Stripe una vez (vuelta de 3D Secure) sin volver a cobrar; ajeno = 404 | JWT consumidor dueño | global | 200/401/403/404 | nv-60 (J5 P-23) |
 
 Uso en la app: un `Idempotency-Key` nuevo por intento («Pagar» y «Reintentar»); el estado se consulta cada 2 s, hasta 10 veces, después de cerrar la hoja con éxito. `estado` ∈ `requiere_pago`, `procesando`, `aprobado`, `rechazado`, `reembolsado_parcial`, `reembolsado` (`internal/pagos/model.go`); la reserva apartada es `bloqueada`.
+
+## Contrato de Buscar por significado (nv-89)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-02).
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| GET | `/api/v1/lugares/semantica` con `?q=&limite=` → `{fuente, aviso?, items[tarjeta de GET /lugares sin distancia_m, con afinidad?]}`; `q` de 2 a 200 caracteres; `limite` 10 por defecto y 30 máx.; solo aprobados, del más cercano en significado (`fuente: semantica`, `afinidad` 0–1); IA de embeddings apagada, sin cupo, caída o sin vectores = motor de reglas con las palabras de `q` (`fuente: reglas`, con aviso, sin `afinidad`); vector de la frase 24 h en caché por huella; `Cache-Control: no-store` | opcional | semantica | 200/422/429 | nv-51 (A2) |
+
+Uso en la app: busca al confirmar (teclado o chip «Por significado»), no con cada tecla; `limite` 10; con `fuente: reglas` muestra el `aviso` y los resultados; la distancia se calcula con la ubicación del momento (sin permiso no se muestra).
 
 Convención: rutas tipadas (`@Serializable`, en `navigation/Routes.kt`), sin parámetros sensibles (nunca tokens ni códigos). `email` en `CheckEmailRoute` y `NewPasswordRoute` es un dato personal: vive solo en la pila de navegación y se muestra enmascarado.

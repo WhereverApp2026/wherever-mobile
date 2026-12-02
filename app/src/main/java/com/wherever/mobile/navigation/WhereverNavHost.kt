@@ -95,6 +95,8 @@ import com.wherever.mobile.feature.reviews.ui.ReviewFormNavigation
 import com.wherever.mobile.feature.reviews.ui.ReviewFormRoute as ReviewFormScreen
 import com.wherever.mobile.feature.search.ui.SearchActions
 import com.wherever.mobile.feature.search.ui.SearchRoute as SearchScreen
+import com.wherever.mobile.feature.search.ui.SemanticSearchActions
+import com.wherever.mobile.feature.search.ui.SemanticSearchRoute as SemanticSearchScreen
 import com.wherever.mobile.feature.settings.ui.DeleteAccountRoute as DeleteAccountScreen
 import com.wherever.mobile.feature.settings.ui.DeletionPendingRoute as DeletionPendingScreen
 import com.wherever.mobile.feature.settings.ui.PrivacyRoute as PrivacyScreen
@@ -269,7 +271,22 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                     onPerson = { navController.navigateFrom(e, PersonRoute(it)) },
                     onPlan = { navController.navigateFrom(e, PlanRoute(it)) },
                     onAskAi = { navController.navigateFrom(e, CreatePlanRoute(phrase = it)) },
-                    onExplore = { navController.navigateFrom(e, ExploreRoute()) }
+                    onExplore = { navController.navigateFrom(e, ExploreRoute()) },
+                    onSemantic = { navController.navigateFrom(e, SemanticSearchRoute(it)) }
+                )
+            )
+        }
+        composable<SemanticSearchRoute> { e ->
+            SemanticSearchScreen(
+                SemanticSearchActions(
+                    onBack = { navController.popFrom(e) },
+                    onPlace = { navController.navigateFrom(e, PlaceRoute(it, origin = "busqueda")) },
+                    // 19_Buscar con el texto de aquí, en lugar del 19_Buscar de donde se llegó.
+                    onByName = {
+                        navController.navigateFrom(e, SearchRoute(it)) {
+                            popUpTo<SearchRoute> { inclusive = true }
+                        }
+                    }
                 )
             )
         }

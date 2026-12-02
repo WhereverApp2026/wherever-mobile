@@ -814,6 +814,23 @@
     <string name="search_people_hint">Busca por nombre de usuario (3 o más letras, sin espacios) o por teléfono con lada.</string>
     <string name="search_ask_ai">Pedirle a la IA algo parecido</string>
     <string name="search_maybe">Quizá te sirva: explorar lugares</string>
+    <string name="search_by_name">Por nombre</string>
+    <string name="search_by_meaning">Por significado</string>
+    <string name="semantic_title">Buscar</string>
+    <string name="semantic_subtitle">Cuéntanos qué te late, no el nombre</string>
+    <string name="semantic_field">Describe lo que buscas</string>
+    <string name="semantic_placeholder">Un lugar tranquilo para trabajar con buen café y enchufes</string>
+    <string name="semantic_by_meaning">Por significado</string>
+    <string name="semantic_by_name">Por nombre</string>
+    <string name="semantic_hint">Describe el ambiente, la comida o el plan y toca buscar en el teclado: te mostramos los lugares que más se parecen.</string>
+    <plurals name="semantic_count">
+        <item quantity="one">%1$d lugar parecido a lo que describes</item>
+        <item quantity="many">%1$d lugares parecidos a lo que describes</item>
+        <item quantity="other">%1$d lugares parecidos a lo que describes</item>
+    </plurals>
+    <string name="semantic_affinity">Se parece en un %1$d %% a lo que describes</string>
+    <string name="semantic_empty">No encontramos lugares parecidos</string>
+    <string name="semantic_empty_hint">Prueba con otras palabras: el ambiente, la comida o con quién vas.</string>
     <string name="in_app_push_open">Ver</string>
     <string name="in_app_push_later">Más tarde</string>
     <string name="notification_accept">Aceptar</string>

@@ -94,6 +94,10 @@ data object FavoritesRoute
 @Serializable
 data class SearchRoute(val query: String = "")
 
+/** 120 «Buscar por significado» (nv-89). `query` la lee SemanticSearchViewModel de SavedStateHandle. */
+@Serializable
+data class SemanticSearchRoute(val query: String = "")
+
 /** `phrase` la lee CreatePlanViewModel de SavedStateHandle por su nombre. */
 @Serializable
 data class CreatePlanRoute(val phrase: String = "")

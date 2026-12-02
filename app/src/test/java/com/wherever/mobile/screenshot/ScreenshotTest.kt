@@ -126,6 +126,7 @@ import com.wherever.mobile.feature.reviews.ui.PlaceReviewsPreview
 import com.wherever.mobile.feature.reviews.ui.ReviewDetailPreview
 import com.wherever.mobile.feature.reviews.ui.ReviewFormPreview
 import com.wherever.mobile.feature.reviews.ui.ReviewPublishedPreview
+import com.wherever.mobile.feature.search.ui.SemanticSearchPreview
 import com.wherever.mobile.feature.settings.ui.DeleteAccountPreview
 import com.wherever.mobile.feature.settings.ui.PrivacyPreview
 import com.wherever.mobile.feature.settings.ui.SettingsPreview
@@ -303,7 +304,8 @@ class ScreenshotTest {
         "38_cambiar_hora" to { ChangeTimeSheetPreview() },
         "57_neg_cobros" to { PaymentsPreview() },
         "89_neg_banco" to { BankAccountPreview() },
-        "90_neg_fiscal" to { TaxDataPreview() }
+        "90_neg_fiscal" to { TaxDataPreview() },
+        "120_buscar_significado" to { SemanticSearchPreview() }
     )
 
     @Test
