@@ -3,10 +3,12 @@ package com.wherever.mobile.feature.plans.data.di
 import com.wherever.mobile.feature.plans.data.DirectionsApi
 import com.wherever.mobile.feature.plans.data.DirectionsRepositoryImpl
 import com.wherever.mobile.feature.plans.data.PlanAssistantRepositoryImpl
+import com.wherever.mobile.feature.plans.data.PlanBookingRepositoryImpl
 import com.wherever.mobile.feature.plans.data.PlansApi
 import com.wherever.mobile.feature.plans.data.PlansRepositoryImpl
 import com.wherever.mobile.feature.plans.domain.DirectionsRepository
 import com.wherever.mobile.feature.plans.domain.PlanAssistantRepository
+import com.wherever.mobile.feature.plans.domain.PlanBookingRepository
 import com.wherever.mobile.feature.plans.domain.PlansRepository
 import dagger.Binds
 import dagger.Module
@@ -29,6 +31,11 @@ abstract class PlansModule {
     @Binds
     @Singleton
     abstract fun bindPlans(impl: PlansRepositoryImpl): PlansRepository
+
+    /** Singleton: recuerda el último resultado de «Reservar el plan» para el resumen (nv-69). */
+    @Binds
+    @Singleton
+    abstract fun bindBooking(impl: PlanBookingRepositoryImpl): PlanBookingRepository
 
     companion object {
         @Provides

@@ -412,6 +412,17 @@ class PlansViewModelsTest {
     }
 
     @Test
+    fun `reservar el plan solo aparece para el dueno`() = runTest(mainDispatcher.dispatcher) {
+        assertTrue(detail().state.value.canBookPlan)
+
+        plans.plan = samplePlan().copy(isOwner = false)
+        assertFalse(detail().state.value.canBookPlan)
+
+        plans.plan = samplePlan().copy(stops = emptyList())
+        assertFalse(detail().state.value.canBookPlan)
+    }
+
+    @Test
     fun `un 403 al editar un plan ajeno no cambia el plan en pantalla`() = runTest(mainDispatcher.dispatcher) {
         val vm = detail()
         val before = vm.state.value.plan

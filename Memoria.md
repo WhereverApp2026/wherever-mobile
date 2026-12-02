@@ -564,7 +564,7 @@
 - A recordar: la historia se cierra sola a los pocos segundos; para tocar el corazón o el campo de respuesta, abrir y tocar por coordenadas enseguida (el foco del campo la pausa).
 
 ## Planes/IA 22/22: 15_Llegar y 18_Navegando (2026-12-02, Diego)
-- Estado: `feat/nv-30-rutas` con `GET /geo/ruta` (backend PR #171): 15 con pestañas A pie / Coche / Bus y pasos, 18 con instrucción siguiente, recálculo y llegada → `ArrivalRoute`. Probado en el emulador contra staging (`docs/pruebas-telefono.md` #49). 154/162 = 95,1 % con 38_CambiarHora (#117).
+- Estado: `feat/nv-30-rutas` con `GET /geo/ruta` (backend PR #171): 15 con pestañas A pie / Coche / Bus y pasos, 18 con instrucción siguiente, recálculo y llegada → `ArrivalRoute`. Probado en el emulador contra staging (`docs/pruebas-telefono.md` #50). 162/162 = 100 % al fusionar con `main` (nv-69 #120 y Detalle de lugar #123).
 - Decisión (D-30k): ubicación precisa solo al tocar «Iniciar ruta»; si se niega se navega con la aproximada y se avisa. Porqué: lo eligió Diego; la matriz de permisos sigue pidiendo la aproximada en todo lo demás.
 - Decisión: fuera del trazo (> 50 m) se recalcula como mucho cada 30 s. Porqué: la API deja 60 rutas por hora por persona.
 - A recordar: staging da `fuente: estimada` (sin llave de ORS): línea punteada, sin pasos. En el emulador recién encendido la red no da ubicación: `adb shell appops set 2000 android:mock_location allow` y `cmd location providers add-test-provider network` + `set-test-provider-location`; el GPS se mueve con `adb emu geo fix <lng> <lat>`.
@@ -603,3 +603,18 @@
 - Decisión: D-67a (solo se confirma una reserva `confirmada`; el resto se explica en la pantalla) y D-67b (horas en `BUSINESS_ZONE`). nv-67 va apilado sobre nv-66 porque sus documentos de avance son acumulativos.
 - A evitar: reemplazar la tarjeta con la respuesta de `escanear`, que no trae `cliente` (se perdía el nombre). Y numerar filas de `docs/pruebas-telefono.md` sin revisar `main`: otros PR usan los mismos números.
 - A recordar: el cable USB se desconecta seguido; la depuración inalámbrica (`adb mdns services` + `adb connect IP:puerto`) es más estable. La llave `pk_test` de Stripe va solo en `local.properties` (`STRIPE_PUBLISHABLE_KEY`).
+
+## Detalle de lugar 22/22: pago con Stripe en el teléfono (2026-12-02, Borre)
+- Estado: prueba #46 hecha con Stripe en modo de prueba (éxito, rechazo, hoja cerrada y apartado vencido con 410) y #36 (restablecer con código) también. `main` queda en 160/162 al fusionar; con 15_Llegar y 18_Navegando (PR #119) queda en 162/162.
+- A recordar: la PaymentSheet de Stripe avisa el rechazo dentro de la hoja y no la cierra; 36_PagoError solo aparece al cerrarla. El backend vence los apartados con un barrido cada 5 min, así que por unos minutos la reserva sigue «Apartada» aunque `pago` ya responda 410.
+
+## nv-69 reservar todo un plan (2026-12-02)
+- Estado: `feat/nv-69-reservar-plan`. 39_Plan (y `Plan · Paseo familiar`) con «Reservar el plan» solo para el dueño → `PlanBookingRoute(id, book = true)`: `POST /planes/{id}/reservas` con `Idempotency-Key` y `{}`, y resumen por parada (reservada, apartada con «Pagar anticipo» → pasarela de nv-68, ya reservada, sin cupo, fuera de horario, no acepta reservas o no se pudo). 45_GrupoChat tiene «Reservar» en el plan fijado, que abre el mismo resumen sin reservar. Compuertas locales verdes. **Sin prueba en teléfono** (`docs/pruebas-telefono.md` #49): no había teléfono conectado y staging estaba fuera de horario. No cuenta en `docs/avance.md`.
+- Decisión: el dueño es quien recibe el plan sin `mi_permiso` (`Plan.isOwner`). Porqué: la API no manda el id del dueño; `mi_permiso` solo sale a los integrantes. La API también deja reservar a un integrante con `editar`, pero la spec lo limita al dueño.
+- Decisión: el resultado se recuerda en memoria (repositorio singleton) y se pone al día con `GET /reservas?cuando=proximas`, cuyas reservas traen `plan_id` y `parada_id`. Porqué: la API no guarda el resultado de reservar el plan, y volver a mandar el `POST` para ver el resumen reservaría de verdad.
+- Decisión: una parada `ya_reservada` conserva la reserva conocida de un intento anterior. Porqué: la API la manda sin `reserva`, y sin ella se perdía «Pagar anticipo» tras un reintento con llave nueva.
+- Decisión: al abrir con `book = true` no se reserva si ya hay resumen; se muestra y se ofrece «Reservar lo que falta». Porqué: no repetir el `POST` al volver a la pantalla.
+- A evitar: grabar las capturas de Roborazzi con `-Proborazzi.record=true` y subirlas todas: en Windows cambian casi todas por el suavizado del texto. Regresar con `git checkout` las que no tocó el cambio y correr `ScreenshotTest` sin grabar.
+- A recordar: el JDK 17 de este equipo está en `D:\Android\jdk-17` (`JAVA_HOME` no está definido); el worktree necesita su propio `local.properties` con `sdk.dir`.
+- A evitar (CI de #120): detekt solo corre en la CI y pide que el archivo se llame como su única declaración pública (`MatchingDeclarationName`) y no deja variables de bucle sin usar. Antes de subir, correr `./gradlew :app:detekt` con el JDK 17 de `D:\Android\jdk-17`.
+- A recordar: `BusinessProfileRepositoryImplTest` («perfil junta míos y panel») falló una vez en local y pasó al repetirlo; es inestable, no es de nv-69.

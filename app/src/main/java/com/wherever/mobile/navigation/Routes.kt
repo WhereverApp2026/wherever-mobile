@@ -128,6 +128,10 @@ data class PlanArriveRoute(val id: String, val stopId: String)
 @Serializable
 data class PlanNavigateRoute(val id: String, val stopId: String, val mode: String = "")
 
+/** Reservar todo el plan y su resumen (specs/nv-69). PlanBookingViewModel lee `id` y `book` (reservar al abrir). */
+@Serializable
+data class PlanBookingRoute(val id: String, val book: Boolean = false)
+
 @Serializable
 data object MyPlansRoute
 

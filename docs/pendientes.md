@@ -21,7 +21,7 @@ Orden sugerido: nv-68 (pago) → nv-70 y nv-71 → nv-69 → el resto de Figma �
 | Spec | Qué | Origen |
 |---|---|---|
 | [nv-68](../specs/nv-68/spec.md) | Pagar el anticipo de una reserva | Figma |
-| [nv-69](../specs/nv-69/spec.md) | Reservar todo un plan | Figma |
+| [nv-69](../specs/nv-69/spec.md) | Reservar todo un plan (implementada en `feat/nv-69-reservar-plan`; falta el teléfono, `docs/pruebas-telefono.md` #49) | Figma |
 | [nv-70](../specs/nv-70/spec.md) | Entrar con Google | Figma |
 | [nv-71](../specs/nv-71/spec.md) | Correcciones: rutas de comerciante y check-in desde la reserva | Figma |
 | [nv-72](../specs/nv-72/spec.md) | Negocio: canjear cupones en el mostrador, estadísticas y borrar | Figma |
@@ -77,7 +77,7 @@ Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código 
 - P3 · Variantes `ChatAmigo · *`, `GrupoChat · *` y `PerfilAmigo · *`: revisar contra Figma y probar.
 
 ### 3. Planes/IA (22/22)
-- ✅ nv-30: 15_Llegar y 18_Navegando con `GET /geo/ruta` (`feat/nv-30-rutas`, 2026-12-02, D-30k), probadas en el emulador contra staging (`docs/pruebas-telefono.md` #49).
+- ✅ nv-30: 15_Llegar y 18_Navegando con `GET /geo/ruta` (`feat/nv-30-rutas`, 2026-12-02, D-30k), probadas en el emulador contra staging (`docs/pruebas-telefono.md` #50).
 - P2 · Pasos calle por calle: staging responde `fuente: estimada` porque falta la llave de ORS en el servidor (backend). Cuando la carguen, repetir #49 y revisar los íconos de maniobra.
 - P3 · Constitución E-04 dice «rutas paso a paso en la app de mapas del teléfono»: cambiarlo a `GET /geo/ruta` (propuesta en `docs/revision-jorge.md`).
 - ✅ 26_CheckinOk con el código del mostrador (2026-12-01, `docs/pruebas-telefono.md` #40).
@@ -88,11 +88,13 @@ Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código 
 - ✅ nv-23: `Generando` 4/4 probado en el emulador con el GPS en Tula (2026-12-01, `docs/pruebas-telefono.md` #40).
 - P3 · nv-28 sin red: etiqueta de estado y planes en Room (`nv-56`).
 
-### 4. Detalle de lugar (18/22)
-- P1 · nv-27 pago: 35_Pasarela y 36_PagoError con Stripe en el PR #114 (nv-68, Osmar): falta su CI en verde (traer `main` con el arreglo de gitleaks, #116) y probar con la llave `pk_test_` en el teléfono.
+### 4. Detalle de lugar (22/22)
+- ✅ nv-68 pago (PR #114): 35_Pasarela, 36_PagoError y `DetReserva · *` probados en el teléfono el 2026-12-02 con Stripe en modo de prueba (`docs/pruebas-telefono.md` #46).
+- P3 · nv-68: entre la hora límite del apartado y el barrido del backend (cada 5 min) la reserva sigue «Apartada» con «Pagar anticipo»; al tocarlo sale bien «Tu lugar ya no está apartado» (410). Se podría ocultar el botón con `bloqueo_expira_en`.
+- P3 · nv-68: una tarjeta rechazada se avisa dentro de la PaymentSheet (que sigue abierta); 36_PagoError solo sale al cerrar la hoja, con el texto de «Cerraste el pago». Es como funciona Stripe; revisar con Jorge si el frame pide otra cosa.
 - ✅ nv-27: 27_Cancelar probada contra staging (2026-11-29, `docs/pruebas-telefono.md` #33).
 - ✅ nv-27: 38_CambiarHora como hoja del frame (día, hora disponible, política, «Confirmar cambio»), probada en el Xiaomi (#45).
-- P2 · nv-27: variantes `DetReserva · *`: hoy toda reserva en staging pide anticipo y queda «Apartada»; se prueban al poder pagar con #114.
+- ✅ nv-27: variantes `DetReserva · *` («Apartada» y «Anticipo pagado») probadas con el pago (#46).
 - ✅ nv-21: `Detalle · *` con reserva probada contra staging (#33).
 - ✅ nv-21 D-21a (`feat/portada-mapa`, 2026-11-26): sin foto, la tarjeta y la ficha muestran el mapa de OSM de la ubicación real. Staging no tiene fotos de negocios (`foto_portada` vacía, `fotos: []`); las sube el dueño desde 87_NegGaleria (cuenta Prueba QA para Cafe Madero).
 
@@ -108,7 +110,7 @@ Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código 
 
 ### 6b. Cuenta y acceso: códigos de 6 dígitos (nv-58)
 - ✅ Código integrado (PR #84, 2026-11-30): Verificar correo y Nueva contraseña mandan el código de 6 dígitos que piden nv-91 y nv-94 del backend.
-- P0 · Probar en el teléfono contra staging: `docs/pruebas-telefono.md` #36 (restablecer) y #37 (verificar).
+- ✅ Probados en el teléfono contra staging: #36 (restablecer, 2026-12-02, Borre) y #37 (verificar, 2026-11-30).
 
 ### 7. Técnico (no suma frames)
 - Subir a SDK 37 + AGP 9.1 para poder integrar AGP 9.5.2 (#65), coil 3.6.3 (#63) y los PR #8–#12.

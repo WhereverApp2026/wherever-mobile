@@ -38,6 +38,7 @@
 | `PlanMapRoute(id, full)` | 13_Mapa (paradas numeradas y traslados reales; Cómo llegar a la primera → 15_Llegar) y 14_MapaFull (`full = true`: totales, Ver pasos → 15_Llegar e Iniciar ruta → 18_Navegando) | ninguno | release | nv-30 |
 | `PlanArriveRoute(id, stopId)` | 15_Llegar: ruta desde mi ubicación a una parada (`GET /geo/ruta`), pestañas A pie / Coche / Bus, hora de llegada, pasos e Iniciar ruta | ubicación aproximada (precisa al tocar Iniciar ruta) | release | nv-30 |
 | `PlanNavigateRoute(id, stopId, mode)` | 18_Navegando: instrucción siguiente, Luego, recentrar, ver toda la ruta, recalcula al salirse del trazo y «Llegué» → `ArrivalRoute` | ubicación precisa, pedida al tocar Iniciar ruta; sin ella, aproximada | release | nv-30 |
+| `PlanBookingRoute(id, book)` | Reserva del plan: «Reservar el plan» de 39_Plan (`book = true`, solo el dueño) y «Reservar» de 45_GrupoChat; resumen por parada (reservada, apartada con «Pagar anticipo» → `PaymentRoute`, ya reservada, sin cupo, fuera de horario, no acepta reservas o no se pudo) | ninguno | release | nv-69 |
 | `ManualPlanRoute` | CrearPlan: plan a mano (desde 17_AjustaPlan y la hoja 15_Crear) | ninguno | release | nv-24 |
 | `ArrivalRoute(placeId, placeName, planId, nextName, nextMinutes)` | «Ya llegué»: check-in por ubicación o código del mostrador y 26_CheckinOk | ubicación aproximada o cámara, al tocar | release | nv-30 |
 | `NotificationsRoute` | Avisos: lista, filtros, marcar leídas y borrar | ninguno | release | nv-52 |
@@ -105,5 +106,15 @@ Copiados de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-01).
 | GET | `/api/v1/pagos/{id}/estado` → `{estado, reserva_estado}`; si sigue abierto más de 30 s consulta a Stripe una vez (vuelta de 3D Secure) sin volver a cobrar; ajeno = 404 | JWT consumidor dueño | global | 200/401/403/404 | nv-60 (J5 P-23) |
 
 Uso en la app: un `Idempotency-Key` nuevo por intento («Pagar» y «Reintentar»); el estado se consulta cada 2 s, hasta 10 veces, después de cerrar la hoja con éxito. `estado` ∈ `requiere_pago`, `procesando`, `aprobado`, `rechazado`, `reembolsado_parcial`, `reembolsado` (`internal/pagos/model.go`); la reserva apartada es `bloqueada`.
+
+## Contrato de reservar todo un plan (nv-69)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-02). Si cambia allá, se actualiza aquí y en `specs/nv-69`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| POST | `/api/v1/planes/{id}/reservas` con `Idempotency-Key` (UUID) y `{personas? (1–20, por omisión las del plan), nota? (≤ 140)}` → 200 `{resultados[{parada_id, negocio_id, estado, reserva?, motivo?}], anticipo_total (centavos por pagar), requieren_pago (cuántas)}`; reserva cada parada con las reglas de `POST /reservas` (candado, cupo por hora, apartado y anticipo) en el turno que contiene su llegada; `estado`: `reservada`, `pendiente` (espera el pago del anticipo, que se paga aparte con `POST /reservas/{id}/pago`), `no_acepta_reservas` (o negocio no visible, `motivo: negocio_no_disponible`), `sin_cupo`, `ya_reservada` (la parada tiene una reserva activa del plan, de cualquier integrante; sin `reserva`), `fuera_de_horario` o `no_reservada` (`motivo`: p. ej. `demasiados_apartados`, `anticipo_no_disponible`); éxito parcial; llave por parada `idem:reserva:{usuario}:{llave}:{parada_id}`: el reintento con la misma llave devuelve las mismas reservas; llave en curso = 409; sin llave = 400; correo sin verificar = 403; integrante con `ver` = 403; ajeno o borrado = 404; todas las paradas pasadas = 422; la política `reservas` cuenta una por parada que se intenta (si no alcanza, 429 sin reservar nada); Redis caído = 503 (el reintento recupera lo hecho) | JWT consumidor, dueño o integrante con `editar` | reservas 10/h por usuario, una por parada | 200/400/401/403/404/409/422/429/503 | nv-89 (J5/A4) |
+
+Uso en la app: solo el dueño ve «Reservar el plan» (el plan sin `mi_permiso`; aunque la API también deja a un integrante con `editar`, la spec lo limita al dueño); cuerpo `{}` para usar las personas del plan; un `Idempotency-Key` nuevo por intento («Reservar el plan», «Reintentar» y «Reservar lo que falta»). La API no guarda el resultado: el resumen recuerda el último en memoria y lo pone al día con `GET /api/v1/reservas?cuando=proximas` (las reservas traen `plan_id` y `parada_id`). Cada anticipo se paga aparte con la pasarela de nv-68.
 
 Convención: rutas tipadas (`@Serializable`, en `navigation/Routes.kt`), sin parámetros sensibles (nunca tokens ni códigos). `email` en `CheckEmailRoute` y `NewPasswordRoute` es un dato personal: vive solo en la pila de navegación y se muestra enmascarado.
