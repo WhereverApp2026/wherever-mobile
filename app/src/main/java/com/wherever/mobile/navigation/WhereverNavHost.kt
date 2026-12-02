@@ -83,6 +83,7 @@ import com.wherever.mobile.feature.profile.ui.ProfileEditorRoute as ProfileEdito
 import com.wherever.mobile.feature.profile.ui.ProfileNavigation
 import com.wherever.mobile.feature.profile.ui.ProfileRoute as ProfileScreen
 import com.wherever.mobile.feature.reservations.ui.MyReservationsRoute as MyReservationsScreen
+import com.wherever.mobile.feature.reservations.ui.PaymentRoute as PaymentScreen
 import com.wherever.mobile.feature.reservations.ui.ReservationRoute as ReservationScreen
 import com.wherever.mobile.feature.reservations.ui.ReserveRoute as ReserveScreen
 import com.wherever.mobile.feature.reviews.domain.PendingReview
@@ -335,15 +336,36 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
         composable<ReserveRoute> { e ->
             ReserveScreen(
                 onBack = { navController.popFrom(e) },
-                // La confirmación reemplaza a Reservar: regresar vuelve a la ficha, no al formulario.
-                onCreated = { id ->
-                    navController.navigateOnResult(e, ReservationRoute(id)) {
+                // La confirmación (o la pasarela, con anticipo) reemplaza a Reservar: regresar vuelve a la ficha.
+                onCreated = { id, pay ->
+                    navController.navigateOnResult(e, if (pay) PaymentRoute(id) else ReservationRoute(id)) {
                         popUpTo<ReserveRoute> { inclusive = true }
                     }
                 }
             )
         }
-        composable<ReservationRoute> { e -> ReservationScreen(onBack = { navController.popFrom(e) }) }
+        composable<ReservationRoute> { e ->
+            ReservationScreen(
+                onBack = { navController.popFrom(e) },
+                onPay = { navController.navigateFrom(e, PaymentRoute(it)) }
+            )
+        }
+        composable<PaymentRoute> { e ->
+            PaymentScreen(
+                onBack = { navController.popFrom(e) },
+                // 23_Confirmacion: el detalle nuevo reemplaza a la pasarela y al detalle viejo, si se vino de él.
+                onOpenReservation = { id ->
+                    val fromDetail = navController.previousBackStackEntry?.destination?.hasRoute<ReservationRoute>()
+                    navController.navigateOnResult(e, ReservationRoute(id)) {
+                        if (fromDetail == true) {
+                            popUpTo<ReservationRoute> { inclusive = true }
+                        } else {
+                            popUpTo<PaymentRoute> { inclusive = true }
+                        }
+                    }
+                }
+            )
+        }
         composable<MyReservationsRoute> { e ->
             MyReservationsScreen(
                 onBack = { navController.popFrom(e) },

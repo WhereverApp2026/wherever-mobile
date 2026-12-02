@@ -41,6 +41,7 @@
 | `NotificationsRoute` | Avisos: lista, filtros, marcar leídas y borrar | ninguno | release | nv-52 |
 | `ReserveRoute(placeId, placeName)` | Reservar: día, personas, turno, nota y resumen | ninguno | release | nv-54 |
 | `ReservationRoute(id)` | Reserva: código, detalle, calendario, cambiar hora y cancelar | ninguno | release | nv-54 |
+| `PaymentRoute(reservationId)` | 35_Pasarela (total, negocio, fecha, aviso de seguridad y PaymentSheet de Stripe) y 36_PagoError (Intentar con otra tarjeta, Volver a mi reservación) en la misma ruta; al confirmar abre `ReservationRoute` (23_Confirmacion) | ninguno | release | nv-68 |
 | `MyReservationsRoute` | Mis reservas: próximas y pasadas | ninguno | release | nv-54 |
 | `FriendsRoute` | Amigos: lista, solicitudes recibidas y enviadas | ninguno | release | nv-53 |
 | `MyGroupsRoute` | Mis grupos: grupos por actividad, aceptar o rechazar la invitación | ninguno | release | nv-25 |
@@ -91,5 +92,16 @@
 | `DeleteAccountRoute` | Eliminar cuenta | ninguno | release | nv-15 |
 | `DeletionPendingRoute` | Eliminación pendiente | ninguno | release | nv-15 |
 | `debug/conexion` | Estado de conexión con la API (`/health`, `/ready`). Sin implementar | ninguno | solo debug | nv-01 |
+
+## Contratos del pago del anticipo (nv-68)
+
+Copiados de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-01). Si cambian allá, se actualizan aquí y en `specs/nv-68`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| POST | `/api/v1/reservas/{id}/pago` con `Idempotency-Key` (UUID) y cuerpo vacío o `{}` (campo desconocido, p. ej. `numero` o `cvc` = 400) → `{pago_id, client_secret, monto_centavos, moneda: mxn}` para la PaymentSheet; el monto sale de la reserva; reutiliza el PaymentIntent abierto o rechazado de la reserva; la misma llave = el mismo pago; apartado vencido = 410 `apartado_vencido`; otro estado = 409 `estado_no_permite`; ya pagada = 409 `ya_pagada`; sin llave de Stripe o sin cobros activos = 503 `pagos_no_disponibles`; `idem:pago:{usuario}:{llave}`; Redis caído = 503; no se comprime | JWT consumidor dueño de la reserva | pagos 10/h por usuario | 200/400/401/403/404/409/410/429/503 | nv-60 (J5 P-22) |
+| GET | `/api/v1/pagos/{id}/estado` → `{estado, reserva_estado}`; si sigue abierto más de 30 s consulta a Stripe una vez (vuelta de 3D Secure) sin volver a cobrar; ajeno = 404 | JWT consumidor dueño | global | 200/401/403/404 | nv-60 (J5 P-23) |
+
+Uso en la app: un `Idempotency-Key` nuevo por intento («Pagar» y «Reintentar»); el estado se consulta cada 2 s, hasta 10 veces, después de cerrar la hoja con éxito. `estado` ∈ `requiere_pago`, `procesando`, `aprobado`, `rechazado`, `reembolsado_parcial`, `reembolsado` (`internal/pagos/model.go`); la reserva apartada es `bloqueada`.
 
 Convención: rutas tipadas (`@Serializable`, en `navigation/Routes.kt`), sin parámetros sensibles (nunca tokens ni códigos). `email` en `CheckEmailRoute` y `NewPasswordRoute` es un dato personal: vive solo en la pila de navegación y se muestra enmascarado.
