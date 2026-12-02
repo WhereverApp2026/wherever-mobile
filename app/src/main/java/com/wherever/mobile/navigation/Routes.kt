@@ -145,6 +145,10 @@ data class ReserveRoute(val placeId: String, val placeName: String = "")
 @Serializable
 data class ReservationRoute(val id: String)
 
+/** 35_Pasarela y 36_PagoError (nv-68). Solo el id: el `client_secret` nunca viaja en una ruta. */
+@Serializable
+data class PaymentRoute(val reservationId: String)
+
 @Serializable
 data object MyReservationsRoute
 

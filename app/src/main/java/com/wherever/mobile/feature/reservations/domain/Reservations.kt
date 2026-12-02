@@ -44,6 +44,21 @@ data class Reservation(
     val messages: List<ReservationMessage> = emptyList()
 )
 
+/** Con anticipo y ya cobrado: la reserva salió de «apartada» por el pago (nv-68). */
+val Reservation.depositPaid: Boolean
+    get() = depositCents > 0 && status in PAID_STATUSES
+
+private val PAID_STATUSES = setOf(
+    ReservationStatus.PENDING,
+    ReservationStatus.CONFIRMED,
+    ReservationStatus.ATTENDED,
+    ReservationStatus.NO_SHOW
+)
+
+/** Apartada con anticipo por pagar: muestra «Pagar anticipo» (nv-68). */
+val Reservation.awaitingDeposit: Boolean
+    get() = depositCents > 0 && status == ReservationStatus.HELD
+
 data class ReservationPage(val items: List<Reservation>, val nextCursor: String?)
 
 data class RefundQuote(val cents: Long, val percent: Int)
@@ -73,4 +88,10 @@ interface ReservationsRepository {
 
     /** `PATCH` con `If-Match` de [Reservation.version]; versión vieja = 409. */
     suspend fun changeTime(reservation: Reservation, dateTime: String): Result<Reservation>
+
+    /** `POST /reservas/{id}/pago` (nv-68): misma llave = mismo pago; cada intento nuevo lleva otra. */
+    suspend fun startPayment(reservationId: String, idempotencyKey: String): Result<DepositPayment>
+
+    /** `GET /pagos/{id}/estado` (nv-68). */
+    suspend fun paymentStatus(paymentId: String): Result<PaymentStatus>
 }

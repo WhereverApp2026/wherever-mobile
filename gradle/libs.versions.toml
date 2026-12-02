@@ -40,6 +40,8 @@ biometric = "1.1.0"
 sqlcipher = "4.6.1"
 # Mapa con OpenStreetMap (excepción E-04 de la constitución, D25).
 osmdroid = "6.1.20"
+# PaymentSheet de Stripe para el anticipo (excepción E-08 de la constitución, specs/nv-68 §5).
+stripePaymentsheet = "23.26.0"
 # SBOM CycloneDX del APK (excepción de stack en specs/nv-39 §2.7): solo genera un JSON en el build.
 cyclonedx = "3.5.1"
 
@@ -83,6 +85,7 @@ zxing-android-embedded = { module = "com.journeyapps:zxing-android-embedded", ve
 androidx-biometric = { module = "androidx.biometric:biometric", version.ref = "biometric" }
 sqlcipher-android = { module = "net.zetetic:sqlcipher-android", version.ref = "sqlcipher" }
 osmdroid-android = { module = "org.osmdroid:osmdroid-android", version.ref = "osmdroid" }
+stripe-paymentsheet = { module = "com.stripe:paymentsheet", version.ref = "stripePaymentsheet" }
 junit = { module = "junit:junit", version.ref = "junit" }
 mockk = { module = "io.mockk:mockk", version.ref = "mockk" }
 turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
