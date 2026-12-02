@@ -86,7 +86,28 @@ data class RefundDto(
     @SerialName("porcentaje") val percent: Int = 0
 )
 
-/** wherever-backend `docs/endpoints.md`, nv-59 (J5). */
+/** Cuerpo de `POST /reservas/{id}/pago`: siempre `{}`; la API rechaza cualquier campo (400). */
+@Serializable
+class StartPaymentDto
+
+/** Lleva el `client_secret`: no se registra ni se guarda (specs/nv-68 §5). */
+@Serializable
+data class PaymentIntentDto(
+    @SerialName("pago_id") val paymentId: String,
+    @SerialName("client_secret") val clientSecret: String,
+    @SerialName("monto_centavos") val amountCents: Long = 0,
+    @SerialName("moneda") val currency: String = ""
+) {
+    override fun toString(): String = "PaymentIntentDto(paymentId=$paymentId, amountCents=$amountCents)"
+}
+
+@Serializable
+data class PaymentStatusDto(
+    @SerialName("estado") val state: String,
+    @SerialName("reserva_estado") val reservationState: String = ""
+)
+
+/** wherever-backend `docs/endpoints.md`, nv-59 y nv-60 (J5). */
 interface ReservationsApi {
     @GET("lugares/{id}/disponibilidad")
     suspend fun availability(
@@ -120,4 +141,14 @@ interface ReservationsApi {
         @Header("If-Match") ifMatch: String,
         @Body body: ChangeReservationDto
     ): ReservationDto
+
+    @POST("reservas/{id}/pago")
+    suspend fun startPayment(
+        @Path("id") id: String,
+        @Header("Idempotency-Key") key: String,
+        @Body body: StartPaymentDto
+    ): PaymentIntentDto
+
+    @GET("pagos/{id}/estado")
+    suspend fun paymentStatus(@Path("id") id: String): PaymentStatusDto
 }

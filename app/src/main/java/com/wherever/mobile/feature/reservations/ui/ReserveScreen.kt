@@ -37,10 +37,14 @@ import java.util.Locale
 
 /** 55_Reservar (US-075, US-082). */
 @Composable
-fun ReserveRoute(onBack: () -> Unit, onCreated: (String) -> Unit, viewModel: ReserveViewModel = hiltViewModel()) {
+fun ReserveRoute(
+    onBack: () -> Unit,
+    onCreated: (id: String, pay: Boolean) -> Unit,
+    viewModel: ReserveViewModel = hiltViewModel()
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val zone = remember { ZoneId.systemDefault() }
-    LaunchedEffect(viewModel) { viewModel.created.collect(onCreated) }
+    LaunchedEffect(viewModel) { viewModel.created.collect { onCreated(it.id, it.needsPayment) } }
     FormScreen(
         footer = {
             WhereverPrimaryButton(

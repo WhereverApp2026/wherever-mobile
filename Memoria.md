@@ -563,6 +563,14 @@
 - A recordar: en el Xiaomi, `INSTALL_FAILED_USER_RESTRICTED` = «Instalar vía USB» apagado en Opciones de desarrollador. La `.qa` de otro equipo tiene otra firma: desinstalarla antes. El init script `.qa` debe desactivar `processDebugGoogleServices` (sin cliente `.qa` en `google-services.json`).
 - A recordar: la historia se cierra sola a los pocos segundos; para tocar el corazón o el campo de respuesta, abrir y tocar por coordenadas enseguida (el foco del campo la pausa).
 
+## nv-68 pago del anticipo (2026-12-01)
+- Estado: 35_Pasarela y 36_PagoError en `PaymentRoute(reservationId)` con la PaymentSheet de Stripe; Reservar abre la pasarela si la reserva quedó apartada con anticipo; 26_DetReserva con «Pagar anticipo» y «Anticipo pagado». Compuertas locales verdes. **Sin prueba en teléfono** (`docs/pruebas-telefono.md` #46): falta la llave `pk_test_` en `local.properties` y un negocio QA de staging con cobros de Stripe Connect activos. No cuenta en `docs/avance.md`.
+- Decisión: Stripe `com.stripe:paymentsheet` 23.26.0 como excepción E-08 (MIT), pendiente de firma de Osmar. Porqué: la tarjeta la captura el SDK y la app queda en PCI SAQ A; `paymentsheet` en vez de `stripe-android` para no traer Financial Connections ni Identity. Se eligió una versión de tres semanas, no la 24.0.0 del día anterior.
+- Decisión: `STRIPE_PUBLISHABLE_KEY` de `local.properties` o `WHEREVER_STRIPE_PUBLISHABLE_KEY`; el build falla con cualquier valor que no sea `pk_test_…`, y vacía la pasarela dice que el pago no está disponible. Porqué: la CI compila sin llave y `pk_live` necesita su propia revisión.
+- Decisión: un `Idempotency-Key` nuevo por intento («Pagar» y «Reintentar»); tras cerrar la hoja con éxito, `GET /pagos/{id}/estado` cada 2 s hasta 10 veces y luego «Tu pago se está procesando». Un 409 se resuelve leyendo la reserva (`ya_pagada` vs. `estado_no_permite`), sin tocar `AppError` (spec D-68a…f).
+- A recordar: en el backend la reserva apartada es `bloqueada` y los estados del pago son `requiere_pago`, `procesando`, `aprobado`, `rechazado`, `reembolsado_parcial`, `reembolsado` (`internal/pagos/model.go`). `ReservaResponse` no trae el pago: «Anticipo pagado» se deduce del estado de la reserva.
+- A evitar: el `client_secret` en el estado de la pantalla, en una ruta o en un `toString()`: va solo en el evento que abre la hoja y `SourceSecurityTest` lista los archivos que lo leen.
+
 ## 38_CambiarHora (2026-12-02, Jorge)
 - Estado: `feat/nv-27-cambiar-hora`: hoja con día, turnos reales sin la hora actual, política y «Confirmar cambio». Probada en el Xiaomi contra staging (#45) sin confirmar. 152/162 = 93,8 % al fusionar.
 - A recordar: en staging, Cafe Madero y Cafe Prueba QA piden anticipo: toda reserva nueva queda «Apartada» (`puede_cambiar: false`) hasta pagar. Sin la llave `pk_test_` de Stripe (la tiene Osmar, #114) no se puede probar cambio, `DetReserva · *` ni `NegCheckin · *` con anticipo.

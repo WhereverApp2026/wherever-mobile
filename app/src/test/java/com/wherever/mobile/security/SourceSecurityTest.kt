@@ -2,8 +2,10 @@ package com.wherever.mobile.security
 
 import com.wherever.mobile.navigation.CheckEmailRoute
 import com.wherever.mobile.navigation.NewPasswordRoute
+import com.wherever.mobile.navigation.PaymentRoute
 import com.wherever.mobile.navigation.TastesRoute
 import java.io.File
+import java.lang.reflect.Modifier
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -29,6 +31,7 @@ class SourceSecurityTest {
     fun `sin llaves ni credenciales en el codigo`() {
         val secret = Regex(
             """AIza[0-9A-Za-z_\-]{30,}|ghp_[0-9A-Za-z]{30,}|AKIA[0-9A-Z]{16}|-----BEGIN [A-Z ]*PRIVATE KEY|""" +
+                """(pk|sk|rk)_(test|live)_[0-9A-Za-z]{10,}|whsec_[0-9A-Za-z]{10,}|""" +
                 """(?i)(password|api_?key|secret)\s*=\s*"[^"]{6,}""""
         )
         assertEquals(emptyList<String>(), offenders(secret))
@@ -79,5 +82,32 @@ class SourceSecurityTest {
         assertEquals(emptyList<String>(), routeFields.filter { sensitive.containsMatchIn(it) && it != "companion" })
         val routes = File("src/main/java/com/wherever/mobile/navigation/Routes.kt").readText()
         assertTrue("Ninguna ruta declara un token", !Regex("(?i)val \\w*(token|password)").containsMatchIn(routes))
+    }
+
+    @Test
+    fun `la llave de Stripe sale de BuildConfig, solo de prueba, y el client_secret no viaja en la ruta`() {
+        // specs/nv-68 §5: ninguna llave de Stripe escrita en el repo; `pk_live` queda fuera hasta su revisión.
+        val config = listOf("build.gradle.kts", "../gradle.properties", "../local.properties.example").map(::File)
+        val stripeKey = Regex("""(pk|sk|rk)_(test|live)_[0-9A-Za-z]{10,}""")
+        assertEquals(emptyList<String>(), offenders(stripeKey, config))
+        val gradle = File("build.gradle.kts").readText()
+        assertTrue("Solo se aceptan llaves pk_test_", gradle.contains("Regex(\"pk_test_[0-9A-Za-z]+\")"))
+        val module = File("src/main/java/com/wherever/mobile/feature/reservations/data/di/ReservationsModule.kt")
+        assertTrue(module.readText().contains("PaymentsConfig(BuildConfig.STRIPE_PUBLISHABLE_KEY)"))
+        val fields = PaymentRoute::class.java.declaredFields
+            .filterNot { it.isSynthetic || Modifier.isStatic(it.modifiers) }
+        assertEquals(listOf("reservationId"), fields.map { it.name })
+        // El `client_secret` solo se lee en la capa de datos y en la pasarela; nunca en Room ni en preferencias.
+        val secretUsers = sources.filter { it.readText().contains("clientSecret") }.map { it.name }.sorted()
+        assertEquals(
+            listOf(
+                "PaymentScreen.kt",
+                "PaymentViewModel.kt",
+                "Payments.kt",
+                "ReservationsApi.kt",
+                "ReservationsRepositoryImpl.kt"
+            ),
+            secretUsers
+        )
     }
 }

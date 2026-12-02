@@ -7,7 +7,9 @@ import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.ui.UiText
 import com.wherever.mobile.feature.reservations.domain.CancellationPolicy
+import com.wherever.mobile.feature.reservations.domain.DepositPayment
 import com.wherever.mobile.feature.reservations.domain.NewReservation
+import com.wherever.mobile.feature.reservations.domain.PaymentStatus
 import com.wherever.mobile.feature.reservations.domain.RefundQuote
 import com.wherever.mobile.feature.reservations.domain.Reservation
 import com.wherever.mobile.feature.reservations.domain.ReservationPage
@@ -40,7 +42,8 @@ private fun reservation(
     id: String = "r1",
     status: ReservationStatus = ReservationStatus.CONFIRMED,
     dateTime: String = SLOT_19.time,
-    version: Int = 1
+    version: Int = 1,
+    depositCents: Long = 0
 ) = Reservation(
     id = id,
     code = "K7M2P9",
@@ -50,7 +53,7 @@ private fun reservation(
     note = null,
     status = status,
     holdExpiresAt = null,
-    depositCents = 0,
+    depositCents = depositCents,
     policy = CancellationPolicy("flexible", 24, 100, 50),
     refundCents = 0,
     canChange = true,
@@ -98,6 +101,11 @@ private class FakeReservationsRepository : ReservationsRepository {
         calls += "change:${reservation.version}:$dateTime"
         return changeResult
     }
+
+    override suspend fun startPayment(reservationId: String, idempotencyKey: String): Result<DepositPayment> =
+        Result.Failure(AppError.Unknown())
+
+    override suspend fun paymentStatus(paymentId: String): Result<PaymentStatus> = Result.Failure(AppError.Unknown())
 }
 
 /** nv-54: reservar, confirmación, cambiar hora, cancelar con reembolso y Mis reservas. */
@@ -163,13 +171,26 @@ class ReservationsViewModelsTest {
 
         vm.created.test {
             vm.submit()
-            assertEquals("r1", awaitItem())
+            assertEquals(CreatedReservation("r1", needsPayment = false), awaitItem())
         }
         val sent = repository.created.single()
         assertEquals(SLOT_20.time, sent.dateTime)
         assertEquals(2, sent.people)
         assertEquals(NOTE_MAX, sent.note?.length)
         assertTrue(sent.idempotencyKey.isNotBlank())
+    }
+
+    @Test
+    fun `apartada con anticipo abre la pasarela`() = runTest(mainDispatcher.dispatcher) {
+        repository.createResult = Result.Success(reservation(status = ReservationStatus.HELD, depositCents = 7_400))
+        val vm = reserve()
+        advanceUntilIdle()
+        vm.onSlot(SLOT_19)
+
+        vm.created.test {
+            vm.submit()
+            assertEquals(CreatedReservation("r1", needsPayment = true), awaitItem())
+        }
     }
 
     @Test
