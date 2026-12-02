@@ -539,8 +539,23 @@
 - A recordar: QA C tiene el número ficticio +52 55 0000 0101 y `buscable_por_telefono` activo para esta prueba. QA Perm está en eliminación: no sirve para pruebas nuevas.
 - A evitar: escribir con `adb shell input text` de un jalón en el emulador recién arrancado: pierde letras. Escribir en partes y revisar con `uiautomator dump`.
 
+## Planes/IA: Generando 4/4 y check-in (2026-12-01, Diego)
+- Estado: Generando 4/4 probado en el emulador (GPS en Tula) → Planes/IA 19/22, 145/162 (89,5 %). 26_CheckinOk sigue abierto; 15_Llegar y 18_Navegando esperan D25.
+- Decisión: el check-in manda `precision_m` (D-30c); sin ella la API responde 422 «datos inválidos» a cualquier check-in por ubicación.
+- A recordar: con `ACCESS_COARSE_LOCATION` el punto llega movido con radio de ~2 km y la API pide ≤ 100 m (D-30g): por ubicación no pasa; probar 26_CheckinOk con el código del mostrador.
+- A evitar: diagnosticar un 422 solo con el mensaje de la pantalla; repetir el cuerpo contra staging muestra el `campo` que falla.
+
+## Specs nv-68 a nv-91 de las rutas sin usar (2026-12-02, Osmar)
+- Estado: 24 specs en borrador, sin ejecutar: 17 con frame en Figma (nv-68 a nv-84), 5 con diseño validado por Osmar (nv-85, nv-86, nv-88, nv-89 y nv-90), 1 mixta (nv-87) y nv-91 sin diseño. Índice en `docs/pendientes.md`.
+- Decisión: Osmar (jefe del proyecto) valida el diseño del alcance nuevo en el canvas «Wherever — Maqueta móvil» (pantallas 112 a 122); ya no espera a Jorge. Porqué: lo indicó Osmar el 2026-12-02.
+- Decisión: una spec por área (PR = 1 slice), numeradas desde nv-68 porque nv-66 es el PR #110 y nv-67 la tiene apartada Borre (check-in 409 y horas en UTC).
+- Decisión: lo que el diseño validado pide y la API no tiene queda fuera (tamaños y extras del menú, platillo del día, «Agregar a mi plan», cupo de eventos, «Responder», resumen semanal); no se pide al backend. Porqué: lo decidió Osmar el 2026-12-02. Lo que tiene equivalente en la API se adapta (quitar teléfono = `buscable_por_telefono`, fin del evento = inicio + 2 h). Cada spec lo lista en «Diferencias con el diseño».
+- A recordar: el 405 de `GET /usuarios/yo/privacidad` que salió en la comparación no está en la app (solo usa `PATCH`, que existe); nv-71 lo confirma en el teléfono antes de tocar código.
+- A evitar: contar una ruta sin usar como pantalla faltante; las de alcance nuevo no suben el avance de 162.
+- 26_CheckinOk (2026-12-01): hecho en el teléfono con el código del mostrador → Planes/IA 20/22, 146/162 (90,1 %). Para repetirlo: el dueño del negocio saca el contenido con `GET /negocios/{id}/qr`, se dibuja con ZXing `core` (ya en la caché de Gradle) y otra cuenta lo escanea; un check-in válido por día y negocio.
+
 ## Inicio/Feed 15/15 (2026-12-01, Jorge)
-- Estado: `feat/nv-17-inicio-completo` con planes de amigos (`GET /planes/amigos`), 29_PlanAmigo, 14_MeApunto, `Historia · *` (corazón, responder con `momento_id`, Hacer mi versión) y 15_Crear. Probado en el Xiaomi contra staging (`docs/pruebas-telefono.md` #44). 149/162 = 92,0 % al fusionar.
+- Estado: `feat/nv-17-inicio-completo` con planes de amigos (`GET /planes/amigos`), 29_PlanAmigo, 14_MeApunto, `Historia · *` (corazón, responder con `momento_id`, Hacer mi versión) y 15_Crear. Probado en el Xiaomi contra staging (`docs/pruebas-telefono.md` #44). 151/162 = 93,2 % al fusionar.
 - Decisión: los planes de amigos salen de `GET /planes/amigos` y no del `plan_id` del momento. Porqué: staging ocultaba `plan_id` a quien no es autor (#34); ya lo manda, pero el endpoint de planes trae paradas, costo y `yo.apuntado` en una sola llamada.
 - Decisión: probar con una cuenta nueva (QA D, amiga de QA B) cuando falta la contraseña de QA A: la de `qa_accounts.json` dejó de servir (401) tras la rotación del 2026-12-01.
 - A evitar: dos botones lado a lado con `weight(1f)` en el visor o en tarjetas: en 1080 px «Hacer mi versión» se corta. Apilarlos a lo ancho.

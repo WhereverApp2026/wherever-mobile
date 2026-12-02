@@ -22,6 +22,7 @@ class CheckinRepositoryImpl @Inject constructor(private val api: CheckinApi) : C
                     method = method.apiValue,
                     lat = point?.lat.takeIf { code == null },
                     lng = point?.lng.takeIf { code == null },
+                    accuracyM = point?.accuracyM.takeIf { code == null },
                     code = code,
                     planId = planId?.takeIf { it.isNotBlank() }
                 )
