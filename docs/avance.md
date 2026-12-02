@@ -22,6 +22,8 @@
 | Otros | nv-16, nv-29 | 6 | 0 | 0 | 6 | 100 % |
 | **Total** | | **152** | **0** | **10** | **162** | **93,8 %** |
 
+Auth/Onboarding (nv-70, 2026-12-02): «Continuar con Google» de 03_Login y 05_Registro deja de decir «llega pronto» y entra con Google contra staging (`docs/pruebas-telefono.md` #47). No suma frames: las dos pantallas ya contaban.
+
 Inicio/Feed (PR #115, 2026-12-02): 29_PlanAmigo, `PlanAmigo · *`, 14_MeApunto, 15_Crear y `Historia · *` probados en el Xiaomi contra staging con QA D y QA B (`docs/pruebas-telefono.md` #44). Inicio/Feed 15/15.
 
 Cambio respecto al corte anterior (104): 25_MiCodigo (escanear), 42_Compartir, `ChatAmigo · *`, `GrupoChat · Familia Reséndiz`, `GrupoChat · Nosotros` y 47_PuntoMedio, probados contra staging el 2026-11-29 en el Samsung SM-A346M con QA A, QA B y QA C (`docs/pruebas-telefono.md` #1 y #31). En Social solo faltan `07_EncuentraAmigos` y su variante: buscar en contactos manda a staging los números reales de la agenda (#17).

@@ -1,7 +1,7 @@
 # NV-70 — Entrar con Google
 
 > Rector: `.specify/memory/constitution.md`. Plantilla: `.specify/templates/spec-template.md`. Arquitectura: `specs/nv-04/spec.md`.
-> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Figma (Boceto 2).** Frames: 03_Login y 05_Registro (botón «Continuar con Google»). Rama `feat/nv-70-google`. **Implementada el 2026-12-02; falta la prueba en teléfono y la firma.**
+> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Figma (Boceto 2).** Frames: 03_Login y 05_Registro (botón «Continuar con Google»). Rama `feat/nv-70-google`. **Implementada y probada en teléfono el 2026-12-02; falta la firma.**
 
 ## 1. Objetivo
 
@@ -64,7 +64,7 @@ El `id_token` no se registra ni se guarda; el ID de cliente web sale de `BuildCo
 - Data: `AuthRepositoryImplTest` con MockWebServer para `auth/google` (cuerpo exacto; 200, 201, 401, 409, 422 y 503).
 - Security: `SourceSecurityTest` (dónde aparece el `id_token`, sin logs ni almacenamiento; ID de cliente solo desde `BuildConfig`) y `ArchitectureTest`; el token no aparece en logs.
 - UI: `GoogleSignInBlockTest` (botón, error y hoja de registro).
-- Teléfono: entrar con una cuenta de Google de prueba en staging. Pendiente: `docs/pruebas-telefono.md` #47.
+- Teléfono: entrar con una cuenta de Google de prueba en staging. Hecho el 2026-12-02 (`docs/pruebas-telefono.md` #47): cancelar, cuenta nueva (422 → hoja → 201 → Gustos), menor de edad bloqueado y cuenta existente (200 directo). Sin probar: 409.
 
 ## 7. Plan de entrega
 
@@ -75,4 +75,4 @@ Un PR: "feat(nv-70): entrar con Google". Ver `plan.md`, `task.md` y `checklists/
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador con evidencia (2026-12-02): implementada en `feat/nv-70-google`, compuertas locales verdes, sin prueba en teléfono (faltan el ID de cliente web y registrar la SHA-1; `docs/pruebas-telefono.md` #47). Falta la firma de Osmar (spec y E-09).
+**Estado:** Borrador con evidencia (2026-12-02): implementada en `feat/nv-70-google`, compuertas locales verdes y probada en el Xiaomi contra staging (`docs/pruebas-telefono.md` #47). Falta la firma de Osmar (spec y E-09).
