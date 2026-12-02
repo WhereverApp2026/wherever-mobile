@@ -538,3 +538,9 @@
 - Decisión: probar «Buscar en mis contactos» solo en el emulador con contactos ficticios (`content insert` en `com.android.contacts`), nunca en un teléfono con agenda real: la app manda todos los números a staging.
 - A recordar: QA C tiene el número ficticio +52 55 0000 0101 y `buscable_por_telefono` activo para esta prueba. QA Perm está en eliminación: no sirve para pruebas nuevas.
 - A evitar: escribir con `adb shell input text` de un jalón en el emulador recién arrancado: pierde letras. Escribir en partes y revisar con `uiautomator dump`.
+
+## Planes/IA: Generando 4/4 y check-in (2026-12-01, Diego)
+- Estado: Generando 4/4 probado en el emulador (GPS en Tula) → Planes/IA 19/22, 145/162 (89,5 %). 26_CheckinOk sigue abierto; 15_Llegar y 18_Navegando esperan D25.
+- Decisión: el check-in manda `precision_m` (D-30c); sin ella la API responde 422 «datos inválidos» a cualquier check-in por ubicación.
+- A recordar: con `ACCESS_COARSE_LOCATION` el punto llega movido con radio de ~2 km y la API pide ≤ 100 m (D-30g): por ubicación no pasa; probar 26_CheckinOk con el código del mostrador.
+- A evitar: diagnosticar un 422 solo con el mensaje de la pantalla; repetir el cuerpo contra staging muestra el `campo` que falla.

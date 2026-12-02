@@ -6,7 +6,7 @@
 
 ## % real
 
-**144 de 162 = 88,9 %** con la API real (2026-12-01, Negocios integrado en #107). Tabla por área en `docs/avance.md`.
+**145 de 162 = 89,5 %** con la API real (2026-12-01, Generando 4/4). Tabla por área en `docs/avance.md`.
 
 ## Lo que falta, por área (2026-11-25, para repartir)
 
@@ -38,11 +38,12 @@ Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código 
 - ✅ 07_EncuentraAmigos y su variante «solicitud enviada» probadas en el emulador con una agenda de prueba (2026-12-01, `docs/pruebas-telefono.md` #17).
 - P3 · Variantes `ChatAmigo · *`, `GrupoChat · *` y `PerfilAmigo · *`: revisar contra Figma y probar.
 
-### 3. Planes/IA (18/22)
+### 3. Planes/IA (19/22)
 - P1 · nv-30: 13_Mapa y 14_MapaFull hechos con osmdroid (`feat/nv-30-mapas`, 2026-11-26), probados en teléfono con un plan de QA B. 15_Llegar y 18_Navegando esperan un proveedor de rutas (instrucciones calle por calle y tiempos por modo; OSRM o GraphHopper con excepción de stack): decisión de Jorge (D-30f).
-- P1 · Probar 26_CheckinOk en el teléfono con un check-in real dentro de un plan.
+- P1 · 26_CheckinOk: probar con el código del mostrador (QR) dentro de un plan. Por ubicación no puede pasar: con el permiso aproximado Android da ~2 km y la API pide `precision_m` ≤ 100 (D-30g, decisión del equipo: ubicación precisa solo en la llegada o más radio en la API).
+- P3 · Generando: el resultado muestra el chip «Sin_dato» (valor crudo de `compania`); falta traducirlo u ocultarlo.
 - ✅ nv-26: `Vaca · todos pagaron` probada contra staging (2026-11-29, `docs/pruebas-telefono.md` #32). 13_Mapa, 14_MapaFull y `Plan · *` también.
-- P2 · nv-23: probar `Generando` 4/4 en el teléfono **cerca de Tula** (o con negocios de staging cerca del teléfono): la API ya genera (200, fuente `ia`), pero lejos de Tula responde «No encontramos un plan».
+- ✅ nv-23: `Generando` 4/4 probado en el emulador con el GPS en Tula (2026-12-01, `docs/pruebas-telefono.md` #40).
 - P3 · nv-28 sin red: etiqueta de estado y planes en Room (`nv-56`).
 
 ### 4. Detalle de lugar (17/22)
