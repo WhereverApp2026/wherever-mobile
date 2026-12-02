@@ -21,11 +21,41 @@ data class Moment(
 
 data class MomentPage(val items: List<Moment>, val nextCursor: String?)
 
-/** Feed de amigos de Inicio (specs/nv-17): `GET /momentos/feed`, `GET /momentos/{id}` y "Me apunto" a un plan. */
+/** Quien publicó un plan de amigos: aquí la API sí manda el nombre. */
+data class FriendPlanAuthor(val id: String, val name: String?, val username: String?, val photoUrl: String?)
+
+/** Parada de un plan de amigos: hora y lugar (el lugar puede faltar si ya no es público). */
+data class FriendPlanStop(val time: String, val placeId: String?, val placeName: String?)
+
+/**
+ * Plan `amigos` o `publico` de una amistad (backend nv-84, `GET /planes/amigos`): la publicación de plan de
+ * 11_InicioAmigos y las tarjetas de «Planes de tus amigos» de 10_Inicio. Abre 29_PlanAmigo.
+ */
+data class FriendPlanPost(
+    val id: String,
+    val name: String,
+    val date: String,
+    val author: FriendPlanAuthor,
+    val stops: List<FriendPlanStop>,
+    /** Pesos por persona, como `costo_por_persona` del plan. */
+    val costPerPerson: Int,
+    val joinedTotal: Int,
+    val joinedFriends: List<FriendPlanAuthor>,
+    val likes: Int,
+    val comments: Int,
+    val joinedByMe: Boolean
+)
+
+data class FriendPlanPage(val items: List<FriendPlanPost>, val nextCursor: String?)
+
+/** Feed de amigos de Inicio (specs/nv-17): momentos, planes de amigos y "Me apunto" a un plan. */
 interface FeedRepository {
     suspend fun feed(cursor: String?): Result<MomentPage>
 
     suspend fun moment(id: String): Result<Moment>
+
+    /** `GET /planes/amigos`: planes de amistades de hoy a 30 días, del más cercano al más lejano. */
+    suspend fun friendPlans(cursor: String? = null): Result<FriendPlanPage>
 
     /** `POST /planes/{id}/me-apunto`: entra confirmado al grupo del plan público de un amigo. */
     suspend fun joinPlan(planId: String): Result<Unit>

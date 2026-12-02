@@ -11,7 +11,7 @@
 | Área | Specs (frames) | Hechas | En ramas sin integrar | Faltantes | Total | % |
 |---|---|---|---|---|---|---|
 | Auth/Onboarding | nv-06 a nv-11 | 9 | 0 | 0 | 9 | 100 % |
-| Inicio/Feed | nv-17 | 10 | 0 | 5 | 15 | 67 % |
+| Inicio/Feed | nv-17 | 10 | 5 | 0 | 15 | 67 % (100 % al integrar) |
 | Explorar/Mapa | nv-19, nv-21 (30, 31, 32), nv-22 | 9 | 0 | 0 | 9 | 100 % |
 | Detalle de lugar | nv-21 (33_Detalle y variantes), nv-27, nv-32 | 17 | 0 | 5 | 22 | 77 % |
 | Social | nv-20, nv-25, nv-31 | 40 | 0 | 0 | 40 | 100 % |
@@ -20,7 +20,9 @@
 | Notificaciones | nv-18 | 4 | 0 | 0 | 4 | 100 % |
 | Negocios/Sello | nv-34 a nv-38, 34_Sello | 23 | 0 | 4 | 27 | 85 % |
 | Otros | nv-16, nv-29 | 6 | 0 | 0 | 6 | 100 % |
-| **Total** | | **144** | **0** | **18** | **162** | **88,9 %** |
+| **Total** | | **144** | **5** | **13** | **162** | **88,9 %** (149 = 92,0 % al integrar) |
+
+Inicio/Feed (rama `feat/nv-17-inicio-completo`, 2026-12-01): 29_PlanAmigo, `PlanAmigo · *`, 14_MeApunto, 15_Crear y `Historia · *` probados en el Xiaomi contra staging con QA D y QA B (`docs/pruebas-telefono.md` #44). Cuentan al fusionar el PR: 149/162 = 92,0 %.
 
 Cambio respecto al corte anterior (104): 25_MiCodigo (escanear), 42_Compartir, `ChatAmigo · *`, `GrupoChat · Familia Reséndiz`, `GrupoChat · Nosotros` y 47_PuntoMedio, probados contra staging el 2026-11-29 en el Samsung SM-A346M con QA A, QA B y QA C (`docs/pruebas-telefono.md` #1 y #31). En Social solo faltan `07_EncuentraAmigos` y su variante: buscar en contactos manda a staging los números reales de la agenda (#17).
 

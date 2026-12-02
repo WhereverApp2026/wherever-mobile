@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Send
@@ -24,8 +25,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.Dp
 
@@ -78,6 +81,46 @@ fun MessageComposer(
         }
     }
 }
+
+/**
+ * Campo píldora sobre una foto oscura (responder en 16_Historia): borde y texto blancos, enviar desde el
+ * teclado y aviso de foco para pausar lo que avanza solo.
+ */
+@Composable
+fun OverlayMessageField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    onSend: () -> Unit,
+    onFocusChange: (Boolean) -> Unit,
+    placeholder: String,
+    modifier: Modifier = Modifier
+) {
+    OutlinedTextField(
+        value = value,
+        onValueChange = onValueChange,
+        placeholder = { Text(placeholder, maxLines = 1) },
+        singleLine = true,
+        shape = CircleShape,
+        keyboardOptions = KeyboardOptions(
+            capitalization = KeyboardCapitalization.Sentences,
+            imeAction = ImeAction.Send
+        ),
+        keyboardActions = KeyboardActions(onSend = { onSend() }),
+        colors = OutlinedTextFieldDefaults.colors(
+            focusedTextColor = Color.White,
+            unfocusedTextColor = Color.White,
+            focusedBorderColor = Color.White,
+            unfocusedBorderColor = Color.White.copy(alpha = OVERLAY_BORDER_ALPHA),
+            focusedPlaceholderColor = Color.White.copy(alpha = OVERLAY_PLACEHOLDER_ALPHA),
+            unfocusedPlaceholderColor = Color.White.copy(alpha = OVERLAY_PLACEHOLDER_ALPHA),
+            cursorColor = Color.White
+        ),
+        modifier = modifier.onFocusChanged { onFocusChange(it.isFocused) }
+    )
+}
+
+private const val OVERLAY_BORDER_ALPHA = 0.5f
+private const val OVERLAY_PLACEHOLDER_ALPHA = 0.8f
 
 /** Avatares encimados (iniciales o foto) de 44_MisGrupos y la cabecera del chat. */
 @Composable
