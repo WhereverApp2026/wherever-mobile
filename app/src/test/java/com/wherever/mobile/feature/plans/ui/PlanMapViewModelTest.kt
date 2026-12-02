@@ -1,14 +1,11 @@
 package com.wherever.mobile.feature.plans.ui
 
 import androidx.lifecycle.SavedStateHandle
-import app.cash.turbine.test
 import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.Result
-import com.wherever.mobile.feature.plans.domain.Mobility
 import com.wherever.mobile.feature.plans.domain.Transfer
 import com.wherever.mobile.feature.plans.domain.into
 import com.wherever.mobile.feature.plans.domain.routeTotals
-import com.wherever.mobile.feature.plans.domain.routeUrl
 import com.wherever.mobile.testing.FakePlacesRepository
 import com.wherever.mobile.testing.FakePlansRepository
 import com.wherever.mobile.testing.MainDispatcherRule
@@ -17,7 +14,6 @@ import com.wherever.mobile.testing.samplePlan
 import com.wherever.mobile.testing.sampleStop
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
-import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
@@ -26,7 +22,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-/** nv-30: 13_Mapa y 14_MapaFull con traslados reales y la app de mapas del teléfono (D-30f a D-30j). */
+/** nv-30: 13_Mapa y 14_MapaFull con traslados reales; Cómo llegar e Iniciar ruta llevan a 15 y 18 (D-30f a D-30k). */
 @OptIn(ExperimentalCoroutinesApi::class)
 class PlanMapViewModelTest {
     @get:Rule
@@ -51,17 +47,6 @@ class PlanMapViewModelTest {
         assertNull(routeTotals(listOf(sampleStop("x", "n", "sin fecha")), emptyList()).spanMinutes)
         assertEquals(8, transfers.into("s2")?.minutes)
         assertNull(transfers.into("s1"))
-    }
-
-    @Test
-    fun `la URL de Iniciar ruta lleva destino, paradas intermedias y el modo de la movilidad`() {
-        val viewModel = create()
-        val url = routeUrl(viewModel.state.value.points, Mobility.CAR)!!
-
-        assertTrue(url.startsWith("https://www.google.com/maps/dir/?api=1&destination="))
-        assertTrue(url.contains("&waypoints="))
-        assertTrue(url.endsWith("&travelmode=driving"))
-        assertNull(routeUrl(emptyList(), Mobility.WALK))
     }
 
     @Test
@@ -102,27 +87,14 @@ class PlanMapViewModelTest {
     }
 
     @Test
-    fun `Como llegar abre la primera parada y Iniciar ruta todas`() = runTest(mainDispatcher.dispatcher) {
+    fun `Como llegar, Ver pasos e Iniciar ruta van a la primera parada con coordenadas`() {
         val viewModel = create(full = true)
         assertTrue(viewModel.state.value.full)
+        assertEquals("s1", viewModel.state.value.firstStopId)
 
-        viewModel.events.test {
-            viewModel.directionsToFirst()
-            val directions = awaitItem() as PlanMapEvent.Directions
-            assertEquals("Lugar n1", directions.name)
+        places.detailResult = Result.Failure(AppError.Network)
+        viewModel.load()
 
-            viewModel.startRoute()
-            val route = awaitItem() as PlanMapEvent.StartRoute
-            assertTrue(route.url.endsWith("&travelmode=walking"))
-        }
-    }
-
-    @Test
-    fun `sin app de mapas avisa`() {
-        val viewModel = create()
-
-        viewModel.noMapsApp()
-
-        assertNotNull(viewModel.state.value.message)
+        assertNull(viewModel.state.value.firstStopId)
     }
 }

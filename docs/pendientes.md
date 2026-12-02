@@ -6,7 +6,7 @@
 
 ## % real
 
-**152 de 162 = 93,8 %** con la API real (2026-12-02, 38_CambiarHora). Tabla por área en `docs/avance.md`.
+**162 de 162 = 100 %** con la API real (2026-12-02, 15_Llegar y 18_Navegando con #119, tras el pago de Stripe probado en #123). Tabla por área en `docs/avance.md`.
 
 ## Specs de lo que la API tiene y la app no usa (2026-12-02, sin ejecutar)
 
@@ -76,11 +76,13 @@ Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código 
 - ✅ 07_EncuentraAmigos y su variante «solicitud enviada» probadas en el emulador con una agenda de prueba (2026-12-01, `docs/pruebas-telefono.md` #17).
 - P3 · Variantes `ChatAmigo · *`, `GrupoChat · *` y `PerfilAmigo · *`: revisar contra Figma y probar.
 
-### 3. Planes/IA (20/22)
-- P1 · nv-30: 13_Mapa y 14_MapaFull hechos con osmdroid (`feat/nv-30-mapas`, 2026-11-26), probados en teléfono con un plan de QA B. 15_Llegar y 18_Navegando esperan un proveedor de rutas (instrucciones calle por calle y tiempos por modo; OSRM o GraphHopper con excepción de stack): decisión de Jorge (D-30f).
+### 3. Planes/IA (22/22)
+- ✅ nv-30: 15_Llegar y 18_Navegando con `GET /geo/ruta` (`feat/nv-30-rutas`, 2026-12-02, D-30k), probadas en el emulador y en el Xiaomi contra staging (`docs/pruebas-telefono.md` #50).
+- P2 · Pasos calle por calle: staging responde `fuente: estimada` porque falta la llave de ORS en el servidor (backend). Cuando la carguen, repetir #50 y revisar los íconos de maniobra.
+- P3 · Constitución E-04 dice «rutas paso a paso en la app de mapas del teléfono»: cambiarlo a `GET /geo/ruta` (propuesta en `docs/revision-jorge.md`).
 - ✅ 26_CheckinOk con el código del mostrador (2026-12-01, `docs/pruebas-telefono.md` #40).
 - P3 · 39_Plan: tras un check-in válido la parada sigue mostrando «Ya llegué»; marcarla como visitada si la API lo da.
-- P2 · Check-in por ubicación: no puede pasar: con el permiso aproximado Android da ~2 km y la API pide `precision_m` ≤ 100 (D-30g, decisión del equipo: ubicación precisa solo en la llegada o más radio en la API).
+- P2 · Check-in por ubicación desde «Ya llegué» de 39_Plan: con solo la aproximada no pasa (~2 km contra ≤ 100 m, D-30g). Desde 18_Navegando con la precisa sí pasa (probado el 2026-12-02, #50).
 - P3 · Generando: el resultado muestra el chip «Sin_dato» (valor crudo de `compania`); falta traducirlo u ocultarlo.
 - ✅ nv-26: `Vaca · todos pagaron` probada contra staging (2026-11-29, `docs/pruebas-telefono.md` #32). 13_Mapa, 14_MapaFull y `Plan · *` también.
 - ✅ nv-23: `Generando` 4/4 probado en el emulador con el GPS en Tula (2026-12-01, `docs/pruebas-telefono.md` #40).

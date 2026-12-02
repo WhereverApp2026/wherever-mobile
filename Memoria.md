@@ -563,6 +563,16 @@
 - A recordar: en el Xiaomi, `INSTALL_FAILED_USER_RESTRICTED` = «Instalar vía USB» apagado en Opciones de desarrollador. La `.qa` de otro equipo tiene otra firma: desinstalarla antes. El init script `.qa` debe desactivar `processDebugGoogleServices` (sin cliente `.qa` en `google-services.json`).
 - A recordar: la historia se cierra sola a los pocos segundos; para tocar el corazón o el campo de respuesta, abrir y tocar por coordenadas enseguida (el foco del campo la pausa).
 
+## Planes/IA 22/22: 15_Llegar y 18_Navegando (2026-12-02, Diego)
+- Estado: `feat/nv-30-rutas` con `GET /geo/ruta` (backend PR #171): 15 con pestañas A pie / Coche / Bus y pasos, 18 con instrucción siguiente, recálculo y llegada → `ArrivalRoute`. Probado en el emulador y en el Xiaomi 2207117BPG contra staging (`docs/pruebas-telefono.md` #50). 162/162 = 100 % al fusionar con `main` (nv-69 #120 y Detalle de lugar #123).
+- Decisión (D-30k): ubicación precisa solo al tocar «Iniciar ruta»; si se niega se navega con la aproximada y se avisa. Porqué: lo eligió Diego; la matriz de permisos sigue pidiendo la aproximada en todo lo demás.
+- Decisión: fuera del trazo (> 50 m) se recalcula como mucho cada 30 s. Porqué: la API deja 60 rutas por hora por persona.
+- A recordar: staging da `fuente: estimada` (sin llave de ORS): línea punteada, sin pasos. En el emulador recién encendido la red no da ubicación: `adb shell appops set 2000 android:mock_location allow` y `cmd location providers add-test-provider network` + `set-test-provider-location`; el GPS se mueve con `adb emu geo fix <lng> <lat>`.
+- A recordar: la aproximada de Android mueve el punto cientos de metros; para probar la llegada hace falta la precisa.
+- A evitar: navegar desde el callback de un permiso: `navigateFrom` lo ignora porque la pantalla aún no está al frente. Esperar con `lifecycle.withResumed` (`rememberStartNavigation`).
+- A evitar: dar por hecho un encuadre del mapa antes de tener ruta; marcarlo solo cuando de verdad encuadró (`DirectionsMap.frame`).
+- A recordar: en un teléfono real la llegada se prueba con el proveedor de prueba de adb (`appops set com.android.shell android:mock_location allow` y `cmd location providers add-test-provider gps|network|fused` + `set-test-provider-location`); al terminar, `remove-test-provider` y `mock_location deny`.
+
 ## nv-68 pago del anticipo (2026-12-01)
 - Estado: 35_Pasarela y 36_PagoError en `PaymentRoute(reservationId)` con la PaymentSheet de Stripe; Reservar abre la pasarela si la reserva quedó apartada con anticipo; 26_DetReserva con «Pagar anticipo» y «Anticipo pagado». Compuertas locales verdes. **Sin prueba en teléfono** (`docs/pruebas-telefono.md` #46): falta la llave `pk_test_` en `local.properties` y un negocio QA de staging con cobros de Stripe Connect activos. No cuenta en `docs/avance.md`.
 - Decisión: Stripe `com.stripe:paymentsheet` 23.26.0 como excepción E-08 (MIT), pendiente de firma de Osmar. Porqué: la tarjeta la captura el SDK y la app queda en PCI SAQ A; `paymentsheet` en vez de `stripe-android` para no traer Financial Connections ni Identity. Se eligió una versión de tres semanas, no la 24.0.0 del día anterior.
@@ -596,7 +606,7 @@
 - A recordar: el cable USB se desconecta seguido; la depuración inalámbrica (`adb mdns services` + `adb connect IP:puerto`) es más estable. La llave `pk_test` de Stripe va solo en `local.properties` (`STRIPE_PUBLISHABLE_KEY`).
 
 ## Detalle de lugar 22/22: pago con Stripe en el teléfono (2026-12-02, Borre)
-- Estado: prueba #46 hecha con Stripe en modo de prueba (éxito, rechazo, hoja cerrada y apartado vencido con 410) y #36 (restablecer con código) también. `main` queda en 160/162 al fusionar; faltan 15_Llegar y 18_Navegando (PR #119).
+- Estado: prueba #46 hecha con Stripe en modo de prueba (éxito, rechazo, hoja cerrada y apartado vencido con 410) y #36 (restablecer con código) también. `main` queda en 160/162 al fusionar; con 15_Llegar y 18_Navegando (PR #119) queda en 162/162.
 - A recordar: la PaymentSheet de Stripe avisa el rechazo dentro de la hoja y no la cierra; 36_PagoError solo aparece al cerrarla. El backend vence los apartados con un barrido cada 5 min, así que por unos minutos la reserva sigue «Apartada» aunque `pago` ya responda 410.
 
 ## nv-69 reservar todo un plan (2026-12-02)

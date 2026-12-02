@@ -3,10 +3,8 @@
 
 package com.wherever.mobile.feature.plans.ui
 
-import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.res.Configuration
-import android.net.Uri
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -49,7 +47,6 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.tooling.preview.Preview
-import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wherever.mobile.R
@@ -109,6 +106,8 @@ fun PlanDetailRoute(
     onArrived: (ArrivalTarget) -> Unit = {},
     onInviteFriends: (String) -> Unit = {},
     onMap: (String) -> Unit = {},
+    /** «Cómo llegar» de una parada: 15_Llegar con el id del plan y de la parada (nv-30, D-30k). */
+    onDirections: (planId: String, stopId: String) -> Unit = { _, _ -> },
     onBookPlan: (String) -> Unit = {},
     viewModel: PlanDetailViewModel = hiltViewModel()
 ) {
@@ -124,14 +123,6 @@ fun PlanDetailRoute(
                 }
                 is PlanEvent.Open -> onOpenPlan(event.planId)
                 PlanEvent.Deleted -> onBack()
-                is PlanEvent.Directions -> {
-                    val geo = "geo:${event.lat},${event.lng}?q=${event.lat},${event.lng}(${Uri.encode(event.name)})"
-                    try {
-                        context.startActivity(Intent(Intent.ACTION_VIEW, geo.toUri()))
-                    } catch (_: ActivityNotFoundException) {
-                        viewModel.noMapsApp()
-                    }
-                }
             }
         }
     }
@@ -162,7 +153,7 @@ fun PlanDetailRoute(
         onAddQuery = viewModel::onAddQuery,
         onAddSuggestion = viewModel::addSuggestion,
         onAddPlace = viewModel::addPlace,
-        onDirections = viewModel::directions,
+        onDirections = { stop -> state.plan?.id?.let { onDirections(it, stop.id) } },
         onArrived = { stop ->
             val plan = state.plan
             val ordered = plan?.stops?.sortedBy { it.arrives }.orEmpty()

@@ -1,6 +1,8 @@
 package com.wherever.mobile.core.location
 
 import javax.inject.Qualifier
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 /**
  * Coordenadas sin dependencias de Android, para que `domain` las use. [accuracyM] es el radio de precisión en
@@ -13,6 +15,12 @@ interface LocationProvider {
     fun hasPermission(): Boolean
 
     suspend fun current(): GeoPoint?
+
+    /** Ubicación precisa concedida (`ACCESS_FINE_LOCATION`): solo se pide al iniciar una ruta (nv-30, D-30k). */
+    fun hasPrecisePermission(): Boolean = false
+
+    /** Posiciones mientras se navega (18_Navegando). Sin permiso no emite; se detiene al dejar de recolectar. */
+    fun updates(): Flow<GeoPoint> = emptyFlow()
 }
 
 /** Cuántas veces se negó el permiso y si la persona eligió "Ahora no" (US-004, US-009). Sin datos personales. */
