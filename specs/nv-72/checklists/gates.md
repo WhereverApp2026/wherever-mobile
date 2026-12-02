@@ -6,6 +6,7 @@
 - [x] Unitarias, Data, Security y Arquitectura verdes (1009 pruebas, 0 fallos)
 - [x] Cobertura ≥45% (`koverVerify`: 82,45 % de líneas)
 - [x] Sin secretos ni datos personales en logs (el código de canje no se registra: prueba en `BusinessCouponsRepositoryImplTest`)
-- [ ] Probado en teléfono
+- [x] UI instrumentada en teléfono: `CouponsContentTest` y `BusinessHomeContentTest` 6/6 verdes en el Samsung SM-A315G (Android 12), 2026-12-02
+- [ ] Probado en teléfono a mano contra staging (spec §6: canje, código repetido, hoja de 53 y borrar)
 - [x] `Memoria.md` actualizada
 - [ ] Aprobación: Revisor Osmar — fecha:
