@@ -676,3 +676,33 @@
 - Decisión: D-89a, la tarjeta muestra afinidad. Porqué: la API no manda descripción ni la razón de cada resultado.
 - A evitar: dejar el aviso de la búsqueda anterior al empezar otra (`search()` limpia `notice`).
 - Compuertas: 1007 pruebas JVM, 0 fallos; cobertura 82,56 %; lint, ktlint y detekt sin errores. Sin cotejar con el canvas de diseño (respondió 403).
+
+## nv-88 administrar grupo (2026-12-02)
+- Estado: 119 para el organizador, con `DELETE /grupos/{id}` e `If-Match`. Al eliminar se borran los mensajes del grupo en Room. Falta el teléfono.
+- Decisión: 119 reutiliza `GroupDetailViewModel`. Porqué: renombrar y quitar ya vivían ahí.
+- A recordar: el 409 de saldos trae un mensaje que empieza con `saldos_pendientes`; se compara con `startsWith`.
+- Compuertas: 1081 pruebas JVM (sin capturas): 1080 verdes y una corregida después; ktlint y detekt sin errores; cobertura, lint e instrumentadas en la CI del PR. Sin cotejar con el canvas de diseño (respondió 403).
+
+## nv-90 avisos por canal y teléfono (2026-12-02)
+- Estado: 121 con las preferencias de la cuenta; los valores nuevos viven en memoria (`ProfileExtras`), sin tocar Room. Falta el teléfono.
+- Decisión: «Teléfono registrado» depende de `buscable_por_telefono`. Porqué: la API solo guarda el HMAC y no informa si existe.
+- Compuertas: 1081 pruebas JVM (sin capturas): 1080 verdes y una corregida después; ktlint y detekt sin errores; cobertura, lint e instrumentadas en la CI del PR. Sin cotejar con el canvas de diseño (respondió 403).
+
+## nv-87 opciones de un mensaje (2026-12-02)
+- Estado: hoja 118 en los dos chats. Falta el teléfono.
+- Decisión: el mensaje de grupo borrado se queda en Room sin su texto. Porqué: la lista sigue mostrando «mensaje borrado» sin red y no guarda lo borrado.
+- A evitar: un DTO para quitar la reacción. `ApiJson` usa `explicitNulls = false` y omitiría `emoji: null`; el cuerpo se arma con `buildJsonObject`.
+- Compuertas: 1081 pruebas JVM (sin capturas): 1080 verdes y una corregida después; ktlint y detekt sin errores; cobertura, lint e instrumentadas en la CI del PR. Sin cotejar con el canvas de diseño (respondió 403).
+
+## nv-85 menú del negocio (2026-12-02)
+- Estado: 112, 113, 114 (solo lectura) y 115 (solo alta). 122, editar, apagar y borrar esperan al backend (D-85a). Falta el teléfono.
+- Decisión: 114 lee el menú público. Porqué: el dueño no tiene una lectura propia en la API.
+- Decisión: el precio del menú pasa de entero a decimal. Porqué: la ficha redondeaba los centavos.
+- A recordar: `imagen_id` solo acepta imágenes publicadas; una en revisión da 422.
+- Compuertas: 1081 pruebas JVM (sin capturas): 1080 verdes y una corregida después; ktlint y detekt sin errores; cobertura, lint e instrumentadas en la CI del PR. Sin cotejar con el canvas de diseño (respondió 403).
+
+## nv-86 eventos del negocio (2026-12-02)
+- Estado: detalle desde Inicio, 116 con los próximos publicados y 117 (crear, editar, cancelar y borrar). Borradores y pasados esperan al backend (D-86a). Falta el teléfono.
+- Decisión: 117 limita la fecha a 30 días y no guarda borradores. Porqué: `GET /eventos` no los listaría y el dueño los perdería.
+- A recordar: sin la guardia de IA, la API deja todo evento `en_revision`; 116 lo avisa al volver.
+- Compuertas: 1081 pruebas JVM (sin capturas): 1080 verdes y una corregida después; ktlint y detekt sin errores; cobertura, lint e instrumentadas en la CI del PR. Sin cotejar con el canvas de diseño (respondió 403).

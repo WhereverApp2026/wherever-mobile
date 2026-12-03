@@ -1,7 +1,7 @@
 # NV-88 — Administrar grupo
 
 > Rector: `.specify/memory/constitution.md`. Plantilla: `.specify/templates/spec-template.md`. Arquitectura: `specs/nv-04/spec.md`.
-> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Alcance nuevo con diseño validado por Osmar (canvas «Wherever — Maqueta móvil», pantallas 112 a 122).** Frames: [119. Administrar grupo](https://claude.ai/artifact/So86VbAX195mM3roaK9WGA#artboard-GrupoAdmin). Rama `feat/nv-88-grupos-administrar`. **Sin ejecutar.**
+> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Alcance nuevo con diseño validado por Osmar (canvas «Wherever — Maqueta móvil», pantallas 112 a 122).** Frames: [119. Administrar grupo](https://claude.ai/artifact/So86VbAX195mM3roaK9WGA#artboard-GrupoAdmin). Rama `feat/nv-88-grupos-administrar`. **Implementada (2026-12-02); falta el teléfono.**
 
 ## 1. Objetivo
 
@@ -15,10 +15,10 @@ La app no renombra, no quita integrantes ni borra el grupo. Osmar validó 119 (�
 
 ### Historias y criterios de aceptación
 
-- [ ] Desde 46_Grupo, el organizador abre 119: nombre del grupo editable (`PATCH /grupos/{id}` con `If-Match`).
-- [ ] Lista de integrantes con su rol; «Quitar» a uno pide confirmación (`DELETE .../integrantes/{usuario_id}`).
-- [ ] «Agregar» invita amigos (`POST /planes/{id}/invitaciones`, nv-75).
-- [ ] «Salir del grupo» para quien no organiza (`DELETE .../integrantes/yo`) y «Eliminar grupo» para el organizador (`DELETE /grupos/{id}` con `If-Match`); con saldos de la Vaca sin liquidar la API responde 409 `saldos_pendientes` y la app lo explica.
+- [x] Desde 46_Grupo, el organizador abre 119: nombre del grupo editable (`PATCH /grupos/{id}` con `If-Match`).
+- [x] Lista de integrantes con su rol; «Quitar» a uno pide confirmación (`DELETE .../integrantes/{usuario_id}`).
+- [x] «Agregar» invita amigos (`POST /planes/{id}/invitaciones`, nv-75).
+- [x] «Salir del grupo» para quien no organiza (`DELETE .../integrantes/yo`) y «Eliminar grupo» para el organizador (`DELETE /grupos/{id}` con `If-Match`); con saldos de la Vaca sin liquidar la API responde 409 `saldos_pendientes` y la app lo explica.
 
 ### No-alcance
 
@@ -45,6 +45,11 @@ Fuente: `docs/endpoints.md` del backend; se copian a `docs/routes.md` al program
 - **Fuera:** permisos `ver`/`editar` y plan sorpresa. La API los tiene, pero 119 no los muestra.
 - **Se adapta:** 119 muestra «Salir del grupo» al organizador y la API se lo prohíbe (422); el organizador solo ve «Eliminar grupo».
 
+### Decisiones al implementar (2026-12-02)
+
+- «Agregar» usa la invitación que ya existe (`CreateGroupRoute` en modo invitar); nv-75 la amplía.
+- «Salir del grupo» sigue en 46_Grupo para quien no organiza.
+
 ## 4. Modelo de datos
 
 Se reutiliza `GroupDto`. Sin Room.
@@ -60,6 +65,13 @@ Solo el organizador ve 119; la API responde 403 a los demás.
 - Security: `ArchitectureTest` y `SourceSecurityTest`; un integrante no llega a 119.
 - Teléfono: grupo de QA A, B y C.
 
+Archivos reales:
+
+- Unit: `GroupFlowsViewModelsTest` (eliminar, saldos pendientes y conflicto).
+- Data: `GroupsIntegrationTest`.
+- Capturas en `ScreenshotTest`.
+- Teléfono: **pendiente** (`docs/pruebas-telefono.md` #56).
+
 ## 7. Plan de entrega
 
 Un PR: "feat(nv-88): administrar grupo". Ver `plan.md`, `task.md` y `checklists/gates.md`.
@@ -69,4 +81,4 @@ Un PR: "feat(nv-88): administrar grupo". Ver `plan.md`, `task.md` y `checklists/
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador (Osmar, 2026-12-02), sin ejecutar.
+**Estado:** Borrador con evidencia (2026-12-02): implementada; pruebas JVM, ktlint y detekt verdes en local; lo demás, en la CI del PR. Faltan la prueba en teléfono, cotejar con el canvas y la revisión de Osmar.

@@ -96,6 +96,14 @@
 | `HelpRoute` | Ayuda: preguntas frecuentes, contacto y reportar un problema | ninguno | release | nv-33 |
 | `MyDataRoute` | Mis datos: descargar copia y borrar historial | ninguno | release | nv-51 |
 | `DeleteAccountRoute` | Eliminar cuenta: se borra al momento (204 → Bienvenida); con reservaciones próximas en un negocio propio (409 `reservas_futuras`) ofrece ir al negocio | ninguno | release | nv-15, nv-92 |
+| `GroupAdminRoute(id)` | 119 Administrar grupo: nombre, integrantes, «Agregar» y «Eliminar grupo»; solo el organizador | ninguno | release | nv-88 |
+| `NotificationChannelsRoute` | 121 Avisos por canal: push de planes y amigos, recordatorios, promociones por correo y «Quitar mi teléfono» | ninguno | release | nv-90 |
+| `PlaceMenuRoute(placeId, placeName)` | 112 Menú del lugar con chips por sección y 113 Detalle de producto, desde 33_Detalle | ninguno | release | nv-85 |
+| `BusinessMenuDestination` (interna) | 114 Mi menú, desde 58_NegPerfil | ninguno | release | nv-85 |
+| `BusinessDishDestination(sections)` (interna) | 115 Nuevo producto (foto con Photo Picker) | ninguno | release | nv-85 |
+| `EventRoute(id)` | Detalle de un evento de Inicio y «Ver el lugar» | ninguno | release | nv-86 |
+| `BusinessEventsDestination` (interna) | 116 Eventos (próximos publicados), desde 58_NegPerfil | ninguno | release | nv-86 |
+| `BusinessEventFormDestination(eventId)` (interna) | 117 Nuevo evento; con `eventId` edita, cancela y borra | ninguno | release | nv-86 |
 | `debug/conexion` | Estado de conexión con la API (`/health`, `/ready`). Sin implementar | ninguno | solo debug | nv-01 |
 
 ## Contratos del pago del anticipo (nv-68)
@@ -162,3 +170,51 @@ Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-02). 
 Uso en la app: «Mensajes» lista las conversaciones y el botón de Inicio suma `no_leidos`; los dos se piden al volver a primer plano, sin sondeo. Con una cuenta borrada (`otro` sin `id`, nombre «Usuario de Wherever») o `otro: null` («Cuenta eliminada») la fila lleva avatar genérico, sin vista previa, y no abre nada (ChatAmigo se abre por persona con `POST /conversaciones`). Un mensaje borrado se ve como «Mensaje eliminado».
 
 Convención: rutas tipadas (`@Serializable`, en `navigation/Routes.kt`), sin parámetros sensibles (nunca tokens ni códigos). `email` en `CheckEmailRoute` y `NewPasswordRoute` es un dato personal: vive solo en la pila de navegación y se muestra enmascarado.
+
+## Contrato de administrar grupo (nv-88)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-02). Si cambia allá, se actualiza aquí y en `specs/nv-88`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| DELETE | `/api/v1/grupos/{id}` con `If-Match` → disuelve el grupo (borrado lógico) y su enlace; los integrantes dejan de ver el plan (404), que sigue siendo del dueño; saldos de La Vaca sin liquidar = 409 `saldos_pendientes` | JWT, organizador (integrante = 403) | global | 204/400/401/403/404/409 | nv-69 (J3) |
+
+## Contrato de avisos por canal y teléfono (nv-90)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-02). Si cambia allá, se actualiza aquí y en `specs/nv-90`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| PATCH | `/api/v1/usuarios/yo/preferencias` → parcial `{movilidad_default, tema, unidades, horario_silencioso{desde, hasta}, notificaciones{reservas, cupones, grupos, resenas, promociones, social, recordatorios_plan}}`; `reservas: false` = 422; `social` (me gusta, comentarios, «útil» y momentos) y `recordatorios_plan` (hora de salir) ausentes = encendidos; un tipo apagado no se guarda ni se envía (nv-86) | JWT, dueño | global | 200/400/401/422 | nv-05 (A1), nv-86 |
+| PATCH | `/api/v1/usuarios/yo/privacidad` → parcial `{ubicacion, aprendizaje_personalizado, estado_animo, datos_sensibles, datos_uso, buscable_por_telefono, buscable_por_usuario, promociones_correo, version_terminos}`; `buscable_por_usuario` (nv-34) nace encendido; acepta `social{actividad (amigos por omisión, todos, nadie), compartir_resenas, compartir_planes, compartir_postales, en_sugerencias, solicitudes (cualquiera por omisión, codigo)}` parcial; ausentes = valores por omisión; la respuesta trae `social` completo (nv-82) | JWT, dueño | global | 200/400/401/422 | nv-05 (A1), nv-34 (J2), nv-82 |
+
+## Contrato de opciones de un mensaje (nv-87)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-02). Si cambia allá, se actualiza aquí y en `specs/nv-87`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| PUT | `/api/v1/conversaciones/{id}/mensajes/{mid}/reacciones` con `{emoji}` (lista fija de nv-57; `null` la quita) → mensaje | JWT, participante con amistad aceptada, cuenta activa | global | 200/400/401/403/404/422 | nv-87 (J2) |
+| DELETE | `/api/v1/conversaciones/{id}/mensajes/{mid}` → vacía texto, adjunto y reacciones (no guarda lo borrado); repetir = 204; mensaje de la otra persona = 404; vacía la vista previa si era ese | JWT, autor, cuenta activa | global | 204/401/403/404 | nv-87 (J2) |
+| PUT | `/api/v1/grupos/{id}/mensajes/{mid}/reacciones` con `{emoji}` (uno de 👍 ❤️ 😂 😮 😢 🎉; `null` la quita) → mensaje; una por persona y mensaje, se reemplaza; mensaje borrado, del sistema o de otro grupo = 404 | JWT, integrante confirmado, cuenta activa | global | 200/400/401/403/404/422 | nv-57 (J3) |
+| DELETE | `/api/v1/grupos/{id}/mensajes/{mid}` → vacía texto y reacciones y pone `eliminado_en` (no se guarda lo borrado); repetir = 204; mensaje de otra persona = 404; limpia `ultimo_mensaje` si era ese | JWT, autor, cuenta activa | global | 204/401/403/404 | nv-57 (J3) |
+
+## Contrato de menú del negocio (nv-85)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-02). Si cambia allá, se actualiza aquí y en `specs/nv-85`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| GET | `/api/v1/lugares/{id}/menu` con `?q=&seccion=` → `{secciones[{nombre, platillos[{id, nombre, descripcion, precio, etiquetas, foto_url}]}]}` en el orden del dueño; solo negocios `aprobado` (404); oculta `disponible=false`; `q` de 2 a 60 usa `ix_menu_texto` (español, sin acentos); sin paginar | no | global | 200/404/422 | nv-56 (A5 §2) |
+| POST | `/api/v1/negocios/{id}/menu` con `{seccion (≤ 30), nombre (≤ 60), descripcion? (≤ 140), precio (pesos, 0–100 000), etiquetas? (vegetariano, picante, sin_gluten), imagen_id? (publicada por nv-45 de la persona), disponible? (true), orden?}` → 201 `{id, seccion, nombre, descripcion, precio, etiquetas, foto_url, disponible, orden, version, actualizado_en}`; hasta 200 platillos (409 `limite_menu`) | JWT dueño | global | 201/401/403/404/409/422/503 | nv-56 (A5 §2) |
+
+## Contrato de eventos del negocio (nv-86)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-02). Si cambia allá, se actualiza aquí y en `specs/nv-86`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| GET | `/api/v1/eventos/{id}` → evento con `ETag`; borrador, cancelado o en revisión solo para quien puede editarlo (sesión opcional); para los demás e id mal formado = 404 | no (sesión opcional) | global | 200/404/429 | nv-65 (A2) |
+| POST | `/api/v1/eventos` con `{titulo, tipo, descripcion?, negocio_id?, ubicacion{lat, lng}, direccion, inicio, fin, precio, foto_url?, estado?}` → 201 con `Location` y `ETag`; comerciante: `negocio_id` propio, aprobado, sin pausa ni baja (si no, 403); administrador: `negocio_id` opcional; `fin > inicio`, inicio desde hace 1 h hasta 180 días, hasta 30 días de duración; `foto_url` solo de `IMAGENES_URL`; texto rechazado por moderación = 422, dudoso = `en_revision` y a la cola; con la guardia de IA el modelo modera el texto (sin ella, todo va a revisión) | JWT, administrador o comerciante | 10 por día por usuario | 201/400/401/403/422/429 | nv-65, nv-101 (A2) |
+| PATCH | `/api/v1/eventos/{id}` con `If-Match` y cuerpo parcial (sin `negocio_id`) → evento; `estado: cancelado` cancela y un cancelado no se reabre (409); sin `If-Match` = 400; versión vieja = 409 | JWT, quien lo creó, dueño del negocio o administrador (otro = 403) | global | 200/400/401/403/404/409/422/429 | nv-65 (A2) |
+| DELETE | `/api/v1/eventos/{id}` con `If-Match` → borrado físico; sin `If-Match` = 400; versión vieja = 409 | JWT, quien lo creó, dueño del negocio o administrador (otro = 403) | global | 204/400/401/403/404/409/429 | nv-65 (A2) |
