@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName") // Pantalla y sus acciones.
+
 package com.wherever.mobile.feature.business.ui
 
 import android.content.res.Configuration

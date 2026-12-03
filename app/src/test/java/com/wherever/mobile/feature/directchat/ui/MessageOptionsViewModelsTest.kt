@@ -4,8 +4,6 @@ import androidx.lifecycle.SavedStateHandle
 import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.PageResult
 import com.wherever.mobile.core.common.Result
-import com.wherever.mobile.feature.directchat.domain.Conversation
-import com.wherever.mobile.feature.directchat.domain.ConversationSummary
 import com.wherever.mobile.feature.groups.domain.Reaction
 import com.wherever.mobile.feature.groups.ui.GroupChatViewModel
 import com.wherever.mobile.testing.FakeDirectChatRepository

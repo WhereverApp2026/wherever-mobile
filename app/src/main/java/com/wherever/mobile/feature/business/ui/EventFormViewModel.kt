@@ -171,6 +171,7 @@ class EventFormViewModel @Inject constructor(
         }
     }
 
+    @Suppress("ReturnCount") // Dos salidas tempranas: sin perfil y sin ubicación.
     private suspend fun create(businessId: String, form: EventFormUiState, startsAt: Instant): Result<EventDetail> {
         val profile = when (val result = profiles.profile(businessId)) {
             is Result.Failure -> return result

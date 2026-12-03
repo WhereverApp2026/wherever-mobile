@@ -37,8 +37,8 @@ import com.wherever.mobile.feature.checkin.ui.ArrivalRoute as ArrivalScreen
 import com.wherever.mobile.feature.coupons.ui.CouponDetailRoute as CouponDetailScreen
 import com.wherever.mobile.feature.coupons.ui.CouponsRoute as CouponsScreen
 import com.wherever.mobile.feature.directchat.ui.DirectChatRoute as DirectChatScreen
-import com.wherever.mobile.feature.events.ui.EventDetailRoute as EventDetailScreen
 import com.wherever.mobile.feature.directchat.ui.MessagesRoute as MessagesScreen
+import com.wherever.mobile.feature.events.ui.EventDetailRoute as EventDetailScreen
 import com.wherever.mobile.feature.feed.ui.FriendPlanNavigation
 import com.wherever.mobile.feature.feed.ui.FriendPlanRoute as FriendPlanScreen
 import com.wherever.mobile.feature.feed.ui.MomentDetailRoute

@@ -124,7 +124,7 @@ internal fun EventDetailPreview() {
     WhereverTheme {
         EventDetailContent(
             EventDetailUiState(loading = false, event = sampleEvent()),
-            ZoneOffset.ofHours(-6),
+            ZoneOffset.UTC,
             onBack = {},
             onRetry = {},
             onPlace = {}

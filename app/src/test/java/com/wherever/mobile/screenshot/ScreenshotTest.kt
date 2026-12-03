@@ -70,9 +70,9 @@ import com.wherever.mobile.feature.coupons.ui.WalletCouponsPreview
 import com.wherever.mobile.feature.coupons.ui.WalletCouponsUsedPreview
 import com.wherever.mobile.feature.directchat.ui.DirectChatJoinedPreview
 import com.wherever.mobile.feature.directchat.ui.DirectChatPreview
-import com.wherever.mobile.feature.events.ui.EventDetailPreview
 import com.wherever.mobile.feature.directchat.ui.MessagesEmptyPreview
 import com.wherever.mobile.feature.directchat.ui.MessagesPreview
+import com.wherever.mobile.feature.events.ui.EventDetailPreview
 import com.wherever.mobile.feature.feed.ui.FriendPlanPreview
 import com.wherever.mobile.feature.feed.ui.FriendsFeedEmptyPreview
 import com.wherever.mobile.feature.feed.ui.FriendsFeedPreview

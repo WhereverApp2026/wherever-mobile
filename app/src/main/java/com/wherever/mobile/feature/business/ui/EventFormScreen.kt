@@ -1,3 +1,5 @@
+@file:Suppress("MatchingDeclarationName") // Pantalla y sus acciones.
+
 package com.wherever.mobile.feature.business.ui
 
 import android.content.res.Configuration
@@ -80,6 +82,7 @@ internal fun EventFormRoute(
 
 private enum class EventConfirm { CANCEL, DELETE }
 
+@Suppress("CyclomaticComplexMethod") // Estados de la pantalla y textos de crear o editar.
 @Composable
 internal fun EventFormContent(
     state: EventFormUiState,
