@@ -28,7 +28,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -61,6 +63,10 @@ import com.wherever.mobile.feature.directchat.domain.DirectAttachment
 import com.wherever.mobile.feature.directchat.domain.DirectMessage
 import com.wherever.mobile.feature.directchat.domain.PlanInvite
 import com.wherever.mobile.feature.groups.domain.MessageStatus
+import com.wherever.mobile.feature.groups.ui.MessageOptionsSheet
+import com.wherever.mobile.feature.groups.ui.MessageOptionsTarget
+import com.wherever.mobile.feature.groups.ui.ReactionsRow
+import com.wherever.mobile.feature.groups.ui.messageOptions
 import com.wherever.mobile.feature.profile.ui.ProfileAvatar
 import java.time.Instant
 import java.time.ZoneId
@@ -95,7 +101,9 @@ fun DirectChatRoute(
             onOlder = viewModel::loadOlder,
             onDraft = viewModel::onDraft,
             onSend = viewModel::send,
-            onResend = viewModel::retry
+            onResend = viewModel::retry,
+            onReact = viewModel::react,
+            onDelete = viewModel::deleteMessage
         )
     )
 }
@@ -110,7 +118,10 @@ data class DirectChatActions(
     val onDraft: (String) -> Unit = {},
     val onSend: () -> Unit = {},
     /** `null` con la conversación cerrada: un mensaje fallido no se reintenta (specs/nv-92 D-92e). */
-    val onResend: ((DirectMessage) -> Unit)? = {}
+    val onResend: ((DirectMessage) -> Unit)? = {},
+    /** 118 «Opciones de un mensaje» (specs/nv-87). */
+    val onReact: (DirectMessage, String) -> Unit = { _, _ -> },
+    val onDelete: (DirectMessage) -> Unit = {}
 )
 
 @Composable
@@ -199,6 +210,7 @@ private fun Header(state: DirectChatUiState, onBack: () -> Unit) {
 @Composable
 private fun MessageList(state: DirectChatUiState, actions: DirectChatActions, zone: ZoneId) {
     val listState = rememberLazyListState()
+    var optionsFor by remember { mutableStateOf<DirectMessage?>(null) }
     // Lista invertida: el índice 0 es el más nuevo; al acercarse al final se piden los más viejos.
     val nearTop by remember {
         derivedStateOf {
@@ -223,8 +235,16 @@ private fun MessageList(state: DirectChatUiState, actions: DirectChatActions, zo
         modifier = Modifier.fillMaxSize().padding(horizontal = ScreenPadding).testTag("direct_messages")
     ) {
         items(state.messages, key = DirectMessage::id) { message ->
-            Bubble(message, state.isMine(message), otherName, zone, bubbleActions)
+            Bubble(message, state.isMine(message), otherName, zone, bubbleActions, onOptions = { optionsFor = message })
         }
+    }
+    optionsFor?.let { message ->
+        MessageOptionsSheet(
+            MessageOptionsTarget(message.text, state.canDelete(message), message.reactions),
+            onReact = { actions.onReact(message, it) },
+            onDelete = { actions.onDelete(message) },
+            onDismiss = { optionsFor = null }
+        )
     }
 }
 
@@ -234,7 +254,14 @@ private const val OLDER_THRESHOLD = 3
 private const val FOLLOW_NEWEST_THRESHOLD = 1
 
 @Composable
-private fun Bubble(message: DirectMessage, mine: Boolean, otherName: String, zone: ZoneId, actions: DirectChatActions) {
+private fun Bubble(
+    message: DirectMessage,
+    mine: Boolean,
+    otherName: String,
+    zone: ZoneId,
+    actions: DirectChatActions,
+    onOptions: () -> Unit
+) {
     Column(
         horizontalAlignment = if (mine) Alignment.End else Alignment.Start,
         modifier = Modifier.fillMaxWidth().testTag("direct_message_${message.id}")
@@ -243,7 +270,9 @@ private fun Bubble(message: DirectMessage, mine: Boolean, otherName: String, zon
             shape = MaterialTheme.shapes.large,
             color = if (mine) RouteBlue else MaterialTheme.colorScheme.surface,
             contentColor = if (mine) Color.White else MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.widthIn(max = BubbleMaxWidth)
+            modifier = Modifier
+                .widthIn(max = BubbleMaxWidth)
+                .messageOptions(onOptions.takeIf { message.status == MessageStatus.SENT && !message.deleted })
         ) {
             Column(
                 modifier = Modifier.padding(horizontal = Spacing.L, vertical = Spacing.M),
@@ -258,6 +287,7 @@ private fun Bubble(message: DirectMessage, mine: Boolean, otherName: String, zon
                 }
             }
         }
+        ReactionsRow(message.reactions)
         Meta(message, zone, actions.onResend)
     }
 }

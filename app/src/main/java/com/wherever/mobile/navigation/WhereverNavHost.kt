@@ -38,6 +38,7 @@ import com.wherever.mobile.feature.coupons.ui.CouponDetailRoute as CouponDetailS
 import com.wherever.mobile.feature.coupons.ui.CouponsRoute as CouponsScreen
 import com.wherever.mobile.feature.directchat.ui.DirectChatRoute as DirectChatScreen
 import com.wherever.mobile.feature.directchat.ui.MessagesRoute as MessagesScreen
+import com.wherever.mobile.feature.events.ui.EventDetailRoute as EventDetailScreen
 import com.wherever.mobile.feature.feed.ui.FriendPlanNavigation
 import com.wherever.mobile.feature.feed.ui.FriendPlanRoute as FriendPlanScreen
 import com.wherever.mobile.feature.feed.ui.MomentDetailRoute
@@ -50,6 +51,8 @@ import com.wherever.mobile.feature.friends.ui.FriendsRoute as FriendsScreen
 import com.wherever.mobile.feature.friends.ui.MyCodeRoute as MyCodeScreen
 import com.wherever.mobile.feature.friends.ui.PersonRoute as PersonScreen
 import com.wherever.mobile.feature.groups.ui.CreateGroupRoute as CreateGroupScreen
+import com.wherever.mobile.feature.groups.ui.GroupAdminNavigation
+import com.wherever.mobile.feature.groups.ui.GroupAdminRoute as GroupAdminScreen
 import com.wherever.mobile.feature.groups.ui.GroupChatRoute as GroupChatScreen
 import com.wherever.mobile.feature.groups.ui.GroupDetailNavigation
 import com.wherever.mobile.feature.groups.ui.GroupDetailRoute as GroupDetailScreen
@@ -73,6 +76,7 @@ import com.wherever.mobile.feature.places.ui.ExploreMapRoute as ExploreMapScreen
 import com.wherever.mobile.feature.places.ui.ExploreRoute as ExploreScreen
 import com.wherever.mobile.feature.places.ui.FavoritesRoute as FavoritesScreen
 import com.wherever.mobile.feature.places.ui.PlaceDetailRoute as PlaceDetailScreen
+import com.wherever.mobile.feature.places.ui.PlaceMenuRoute as PlaceMenuScreen
 import com.wherever.mobile.feature.places.ui.SealRoute as SealScreen
 import com.wherever.mobile.feature.plans.ui.ArrivalTarget
 import com.wherever.mobile.feature.plans.ui.CreatePlanRoute as CreatePlanScreen
@@ -103,7 +107,10 @@ import com.wherever.mobile.feature.reviews.ui.ReviewFormNavigation
 import com.wherever.mobile.feature.reviews.ui.ReviewFormRoute as ReviewFormScreen
 import com.wherever.mobile.feature.search.ui.SearchActions
 import com.wherever.mobile.feature.search.ui.SearchRoute as SearchScreen
+import com.wherever.mobile.feature.search.ui.SemanticSearchActions
+import com.wherever.mobile.feature.search.ui.SemanticSearchRoute as SemanticSearchScreen
 import com.wherever.mobile.feature.settings.ui.DeleteAccountRoute as DeleteAccountScreen
+import com.wherever.mobile.feature.settings.ui.NotificationChannelsRoute as NotificationChannelsScreen
 import com.wherever.mobile.feature.settings.ui.PrivacyRoute as PrivacyScreen
 import com.wherever.mobile.feature.settings.ui.SessionsRoute as SessionsScreen
 import com.wherever.mobile.feature.settings.ui.SettingsNavigation
@@ -235,9 +242,16 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                     onPerson = { navController.navigateFrom(e, PersonRoute(it)) },
                     onAddFriends = { navController.navigateFrom(e, AddFriendRoute) },
                     onStory = { navController.navigateFrom(e, StoryRoute(it)) },
+                    onEvent = { navController.navigateFrom(e, EventRoute(it)) },
                     onJoinFriendPlan = { navController.navigateFrom(e, FriendPlanRoute(it, join = true)) },
                     onMessages = { navController.navigateFrom(e, MessagesRoute) }
                 )
+            )
+        }
+        composable<EventRoute> { e ->
+            EventDetailScreen(
+                onBack = { navController.popFrom(e) },
+                onPlace = { navController.navigateFrom(e, PlaceRoute(it, origin = "inicio")) }
             )
         }
         composable<StoryRoute> { e ->
@@ -276,7 +290,22 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                     onPerson = { navController.navigateFrom(e, PersonRoute(it)) },
                     onPlan = { navController.navigateFrom(e, PlanRoute(it)) },
                     onAskAi = { navController.navigateFrom(e, CreatePlanRoute(phrase = it)) },
-                    onExplore = { navController.navigateFrom(e, ExploreRoute()) }
+                    onExplore = { navController.navigateFrom(e, ExploreRoute()) },
+                    onSemantic = { navController.navigateFrom(e, SemanticSearchRoute(it)) }
+                )
+            )
+        }
+        composable<SemanticSearchRoute> { e ->
+            SemanticSearchScreen(
+                SemanticSearchActions(
+                    onBack = { navController.popFrom(e) },
+                    onPlace = { navController.navigateFrom(e, PlaceRoute(it, origin = "busqueda")) },
+                    // 19_Buscar con el texto de aquí, en lugar del 19_Buscar de donde se llegó.
+                    onByName = {
+                        navController.navigateFrom(e, SearchRoute(it)) {
+                            popUpTo<SearchRoute> { inclusive = true }
+                        }
+                    }
                 )
             )
         }
@@ -303,9 +332,11 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                 onReserve = { id, name -> navController.navigateFrom(e, ReserveRoute(id, name)) },
                 onReviews = { id, name -> navController.navigateFrom(e, PlaceReviewsRoute(id, name)) },
                 onSeal = { navController.navigateFrom(e, SealRoute) },
+                onMenu = { id, name -> navController.navigateFrom(e, PlaceMenuRoute(id, name)) },
                 onArrive = { id, name -> navController.navigateFrom(e, ArrivalRoute(id, name)) }
             )
         }
+        composable<PlaceMenuRoute> { e -> PlaceMenuScreen(onBack = { navController.popFrom(e) }) }
         composable<SealRoute> { e ->
             SealScreen(
                 onBack = { navController.popFrom(e) },
@@ -522,6 +553,16 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                     onVaca = { navController.navigateFrom(e, VacaRoute(it)) },
                     onMeetingPoint = { navController.navigateFrom(e, MeetingPointRoute(it)) },
                     onInvite = { plan, group -> navController.navigateFrom(e, CreateGroupRoute(plan, group)) },
+                    onAdmin = { navController.navigateFrom(e, GroupAdminRoute(it)) },
+                    onGone = { navController.leaveGroup(e) }
+                )
+            )
+        }
+        composable<GroupAdminRoute> { e ->
+            GroupAdminScreen(
+                GroupAdminNavigation(
+                    onBack = { navController.popFrom(e) },
+                    onInvite = { plan, group -> navController.navigateFrom(e, CreateGroupRoute(plan, group)) },
                     onGone = { navController.leaveGroup(e) }
                 )
             )
@@ -701,7 +742,7 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                     onPrivacy = { navController.navigateFrom(e, PrivacyRoute) },
                     onRegisterBusiness = { navController.navigateFrom(e, BusinessOnboardingRoute) },
                     onHelp = { navController.navigateFrom(e, HelpRoute) },
-
+                    onChannels = { navController.navigateFrom(e, NotificationChannelsRoute) },
                     onBusinessMode = { navController.navigateFrom(e, BusinessHomeRoute) },
                     onLoggedOut = { navController.navigateOnResult(e, LoginRoute) { clearStack(navController) } }
                 )
@@ -735,6 +776,9 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                 onBack = { navController.popFrom(e) },
                 onAllClosed = { navController.navigateOnResult(e, LoginRoute) { clearStack(navController) } }
             )
+        }
+        composable<NotificationChannelsRoute> { e ->
+            NotificationChannelsScreen(onBack = { navController.popFrom(e) })
         }
         composable<PrivacyRoute> { e ->
             PrivacyScreen(

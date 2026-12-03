@@ -63,6 +63,8 @@ data class GroupDetailNavigation(
     val onMeetingPoint: (String) -> Unit = {},
     /** 43_CrearGrupo en modo invitar: plan y grupo. */
     val onInvite: (planId: String, groupId: String) -> Unit = { _, _ -> },
+    /** 119 «Administrar grupo», solo el organizador (nv-88). */
+    val onAdmin: (String) -> Unit = {},
     val onGone: () -> Unit = {}
 )
 
@@ -192,6 +194,13 @@ internal fun GroupDetailContent(
                     value = group.meetingPoint?.name,
                     tag = "group_meeting_point"
                 )
+                if (group.iAmOrganizer) {
+                    NavRow(
+                        title = stringResource(R.string.group_admin_title),
+                        onClick = { navigation.onAdmin(group.id) },
+                        tag = "group_admin"
+                    )
+                }
             }
         }
         Text(
@@ -275,7 +284,7 @@ private fun PlanCard(plan: Plan, onPlan: (String) -> Unit) {
 }
 
 @Composable
-private fun MemberRow(member: GroupMember, canRemove: Boolean, onRemove: (GroupMember) -> Unit) {
+internal fun MemberRow(member: GroupMember, canRemove: Boolean, onRemove: (GroupMember) -> Unit) {
     SurfaceCard(modifier = Modifier.testTag("member_${member.userId}")) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

@@ -4,6 +4,10 @@ package com.wherever.mobile.feature.business.ui
 internal data class ProfileNavigation(
     val onData: () -> Unit = {},
     val onGallery: () -> Unit = {},
+    /** 114 «Mi menú» (specs/nv-85). */
+    val onMenu: () -> Unit = {},
+    /** 116 «Eventos» (specs/nv-86). */
+    val onEvents: () -> Unit = {},
     val onPayments: () -> Unit = {},
     val onCapacity: () -> Unit = {},
     val onCounterQr: () -> Unit = {},

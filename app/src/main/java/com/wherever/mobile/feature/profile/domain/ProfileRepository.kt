@@ -5,7 +5,7 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 
 /**
- * Lo de 81_Perfil que no se guarda en Room (bio, número de nivel y contadores de nv-81): se lee con
+ * Lo del perfil que no se guarda en Room (bio, nivel, contadores de nv-81 y avisos de nv-90): se lee con
  * `GET /usuarios/yo` y vive en memoria. Así no se cambia el esquema que `nv-56` usará en la versión 6.
  */
 data class ProfileExtras(
@@ -13,7 +13,11 @@ data class ProfileExtras(
     val levelNumber: Int?,
     val plans: Int?,
     val friends: Int?,
-    val reviews: Int?
+    val reviews: Int?,
+    /** 121 «Avisos por canal» (nv-90): lo que las preferencias de Room aún no guardan. */
+    val social: Boolean = true,
+    val planReminders: Boolean = true,
+    val emailPromotions: Boolean = false
 )
 
 interface ProfileRepository {

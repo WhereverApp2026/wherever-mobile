@@ -97,6 +97,23 @@ internal data object BusinessDataDestination
 @Serializable
 internal data object BusinessGalleryDestination
 
+/** 114 y 115 (specs/nv-85). 115 recibe las secciones que ya tiene el menú. */
+@Serializable
+internal data object BusinessMenuDestination
+
+@Serializable
+internal data class BusinessDishDestination(val sections: List<String> = emptyList())
+
+/** 116 y 117 (specs/nv-86). */
+@Serializable
+internal data object BusinessEventsDestination
+
+@Serializable
+internal data class BusinessEventFormDestination(val eventId: String? = null)
+
+/** 117 deja aquí si lo guardado quedó en revisión; 116 lo lee al volver. */
+private const val EVENT_REVIEW_KEY = "biz_event_in_review"
+
 @Serializable
 internal data object BusinessPaymentsDestination
 
@@ -220,6 +237,8 @@ private fun BusinessShell(header: BusinessHeader, onExplore: () -> Unit, onLogge
                     navigation = ProfileNavigation(
                         onData = { navController.navigate(BusinessDataDestination) { launchSingleTop = true } },
                         onGallery = { navController.navigate(BusinessGalleryDestination) { launchSingleTop = true } },
+                        onEvents = { navController.navigate(BusinessEventsDestination) { launchSingleTop = true } },
+                        onMenu = { navController.navigate(BusinessMenuDestination) { launchSingleTop = true } },
                         onPayments = { navController.navigate(BusinessPaymentsDestination) { launchSingleTop = true } },
                         onCapacity = { navController.navigate(BusinessCapacityDestination) { launchSingleTop = true } },
                         onCounterQr = {
@@ -238,6 +257,41 @@ private fun BusinessShell(header: BusinessHeader, onExplore: () -> Unit, onLogge
             }
             composable<BusinessGalleryDestination> {
                 GalleryRoute(header.selectedId, onBack = { navController.popBackStack() })
+            }
+            composable<BusinessMenuDestination> {
+                BusinessMenuRoute(
+                    businessId = header.selectedId,
+                    onBack = { navController.popBackStack() },
+                    onAdd = { navController.navigate(BusinessDishDestination(it)) { launchSingleTop = true } }
+                )
+            }
+            composable<BusinessDishDestination> { backStack ->
+                DishFormRoute(
+                    businessId = header.selectedId,
+                    sections = backStack.toRoute<BusinessDishDestination>().sections,
+                    onBack = { navController.popBackStack() }
+                )
+            }
+            composable<BusinessEventsDestination> { backStack ->
+                val inReview by backStack.savedStateHandle.getStateFlow(EVENT_REVIEW_KEY, false)
+                    .collectAsStateWithLifecycle()
+                BusinessEventsRoute(
+                    businessId = header.selectedId,
+                    inReview = inReview,
+                    onBack = { navController.popBackStack() },
+                    onEvent = { navController.navigate(BusinessEventFormDestination(it)) { launchSingleTop = true } }
+                )
+            }
+            composable<BusinessEventFormDestination> { backStack ->
+                EventFormRoute(
+                    businessId = header.selectedId,
+                    eventId = backStack.toRoute<BusinessEventFormDestination>().eventId,
+                    onBack = { navController.popBackStack() },
+                    onDone = { inReview ->
+                        navController.previousBackStackEntry?.savedStateHandle?.set(EVENT_REVIEW_KEY, inReview)
+                        navController.popBackStack()
+                    }
+                )
             }
             composable<BusinessPaymentsDestination> {
                 PaymentsRoute(
@@ -299,6 +353,10 @@ private fun NavDestination.isProfileTab(): Boolean = hasRoute<BusinessProfileDes
     hasRoute<BusinessDataDestination>() ||
     hasRoute<BusinessCounterQrDestination>() ||
     hasRoute<BusinessGalleryDestination>() ||
+    hasRoute<BusinessEventsDestination>() ||
+    hasRoute<BusinessEventFormDestination>() ||
+    hasRoute<BusinessMenuDestination>() ||
+    hasRoute<BusinessDishDestination>() ||
     hasRoute<BusinessPaymentsDestination>() ||
     hasRoute<BusinessBankDestination>() ||
     hasRoute<BusinessTaxDestination>()

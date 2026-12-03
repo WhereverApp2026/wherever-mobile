@@ -140,6 +140,22 @@ class ProfileIntegrationTest {
     }
 
     @Test
+    fun `avisos por canal mandan social, grupos, recordatorios y promociones por correo`() = runTest {
+        cachedProfile()
+        server.reply(422, ApiDoc.error(422, "datos inválidos", emptyMap()))
+        server.reply(422, ApiDoc.error(422, "datos inválidos", emptyMap()))
+
+        repository.updatePreferences(PreferencesPatch(groups = false, social = false, planReminders = true))
+        repository.updatePrivacy(PrivacyPatch(emailPromotions = true))
+
+        assertEquals(
+            """{"notificaciones":{"grupos":false,"social":false,"recordatorios_plan":true}}""",
+            server.takeRequest().body?.utf8()
+        )
+        assertEquals("""{"promociones_correo":true}""", server.takeRequest().body?.utf8())
+    }
+
+    @Test
     fun `privacidad 200 de la doc se guarda`() = runTest {
         cachedProfile()
         server.reply(200, ApiDoc.response("PATCH /api/v1/usuarios/yo/privacidad", 200))

@@ -126,7 +126,7 @@ internal fun Menu(sections: List<MenuSection>) {
                             )
                         }
                     }
-                    Text(stringResource(R.string.place_price, item.price), fontWeight = FontWeight.Bold)
+                    Text(menuPrice(item.price), fontWeight = FontWeight.Bold)
                 }
             }
         }
@@ -143,7 +143,8 @@ internal fun Features(place: PlaceDetail) {
 }
 
 @Composable
-private fun featureLabel(key: String): String = when (key) {
+internal fun featureLabel(key: String): String = when (key) {
+    "picante" -> stringResource(R.string.menu_tag_spicy)
     "silla_ruedas" -> stringResource(R.string.feature_wheelchair)
     "apto_ninos" -> stringResource(R.string.feature_kids)
     "pet_friendly" -> stringResource(R.string.feature_pets)

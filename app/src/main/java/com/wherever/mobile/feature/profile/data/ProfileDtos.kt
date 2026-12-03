@@ -31,7 +31,10 @@ data class NotificationsDto(
     @SerialName("cupones") val coupons: Boolean = true,
     @SerialName("grupos") val groups: Boolean = true,
     @SerialName("resenas") val reviews: Boolean = true,
-    @SerialName("promociones") val promotions: Boolean = false
+    @SerialName("promociones") val promotions: Boolean = false,
+    /** Backend nv-86: ausentes = encendidos. */
+    @SerialName("social") val social: Boolean = true,
+    @SerialName("recordatorios_plan") val planReminders: Boolean = true
 )
 
 @Serializable
@@ -51,7 +54,8 @@ data class PrivacyDto(
     @SerialName("datos_uso") val usageData: Boolean = false,
     @SerialName("buscable_por_telefono") val searchableByPhone: Boolean = false,
     @SerialName("datos_sensibles") val sensitiveData: Boolean = false,
-    @SerialName("buscable_por_usuario") val searchableByUser: Boolean = true
+    @SerialName("buscable_por_usuario") val searchableByUser: Boolean = true,
+    @SerialName("promociones_correo") val emailPromotions: Boolean = false
 )
 
 @Serializable
@@ -103,7 +107,9 @@ data class NotificationsPatchDto(
     @SerialName("cupones") val coupons: Boolean? = null,
     @SerialName("grupos") val groups: Boolean? = null,
     @SerialName("resenas") val reviews: Boolean? = null,
-    @SerialName("promociones") val promotions: Boolean? = null
+    @SerialName("promociones") val promotions: Boolean? = null,
+    @SerialName("social") val social: Boolean? = null,
+    @SerialName("recordatorios_plan") val planReminders: Boolean? = null
 )
 
 @Serializable
@@ -122,7 +128,8 @@ data class PrivacyPatchDto(
     @SerialName("datos_uso") val usageData: Boolean? = null,
     @SerialName("buscable_por_telefono") val searchableByPhone: Boolean? = null,
     @SerialName("datos_sensibles") val sensitiveData: Boolean? = null,
-    @SerialName("buscable_por_usuario") val searchableByUser: Boolean? = null
+    @SerialName("buscable_por_usuario") val searchableByUser: Boolean? = null,
+    @SerialName("promociones_correo") val emailPromotions: Boolean? = null
 )
 
 @Serializable

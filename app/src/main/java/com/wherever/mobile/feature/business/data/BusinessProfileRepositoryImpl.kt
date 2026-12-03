@@ -3,6 +3,7 @@ package com.wherever.mobile.feature.business.data
 import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.PageResult
 import com.wherever.mobile.core.common.Result
+import com.wherever.mobile.core.location.GeoPoint
 import com.wherever.mobile.core.network.safeApiCall
 import com.wherever.mobile.feature.business.domain.Balance
 import com.wherever.mobile.feature.business.domain.BusinessDataChange
@@ -154,7 +155,9 @@ class BusinessProfileRepositoryImpl @Inject constructor(private val api: Busines
             photos = photos.toPhotos(),
             acceptsReservations = reservationsConfig?.get("acepta_reservas")?.jsonPrimitive?.booleanOrNull,
             paymentsState = payments?.state,
-            version = version
+            version = version,
+            // GeoJSON: longitud y latitud, en ese orden.
+            location = point?.coordinates?.takeIf { it.size == 2 }?.let { (lng, lat) -> GeoPoint(lat, lng) }
         )
     }
 }

@@ -9,7 +9,7 @@
 - [x] 3. `GeocoderAddressLookup`: municipio solo de `subAdminArea`, colonia de `locality` si falta (D-98e)
 - [x] 4. ViewModel y pantalla: permisos juntos, ±m, aviso con «Abrir ajustes», «Estoy en mi negocio» reemplaza la dirección (D-98f)
 - [x] 5. `docs/permissions-matrix.md`
-- [x] 6. Compuertas (verdes el 2026-12-03) y prueba en teléfono (#58)
+- [x] 6. Compuertas (verdes el 2026-12-03) y prueba en teléfono (#64)
 - [x] 7. `Memoria.md`
 
 ## T2 — Pruebas

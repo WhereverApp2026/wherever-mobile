@@ -45,6 +45,11 @@ class GroupMembersRepositoryImpl @Inject constructor(private val api: GroupsApi,
         api.removeMember(groupId, userId)
     }
 
+    override suspend fun delete(group: Group): Result<Unit> = safeApiCall {
+        api.delete(group.id, "\"${group.version}\"")
+        dao.clearGroup(group.id)
+    }
+
     /** La API no busca grupos por plan: se recorren mis grupos, más recientes primero. */
     private suspend fun findGroupOfPlan(planId: String): GroupDto? {
         var cursor: String? = null

@@ -7,6 +7,6 @@
 - [x] Cobertura ≥45% (`koverVerifyDebug`; `check_coverage.sh` en CI: sin Python en este equipo)
 - [x] Sin secretos ni datos personales en logs (coordenadas fuera de logs y de la pantalla)
 - [x] `docs/permissions-matrix.md` actualizada
-- [x] Probado en teléfono (`docs/pruebas-telefono.md` #58)
+- [x] Probado en teléfono (`docs/pruebas-telefono.md` #64)
 - [x] `Memoria.md` actualizada
 - [ ] Aprobación: Revisor Osmar — fecha:

@@ -66,7 +66,9 @@ data class SettingsNavigation(
     val onRegisterBusiness: () -> Unit,
     val onHelp: () -> Unit,
     val onBusinessMode: () -> Unit,
-    val onLoggedOut: () -> Unit
+    val onLoggedOut: () -> Unit,
+    /** 121 «Avisos por canal y teléfono» (nv-90). */
+    val onChannels: () -> Unit = {}
 )
 
 /** 85_Ajustes */
@@ -188,6 +190,7 @@ private fun SettingsContent(
             )
             Toggles(profile, state.saving, actions)
             QuietHoursRow(profile, enabled = !state.saving, onSelect = actions.onQuietHours)
+            NavRow(stringResource(R.string.channels_title), navigation.onChannels, tag = "settings_channels")
         }
         SectionLabel(stringResource(R.string.settings_section_theme))
         SegmentedControl(

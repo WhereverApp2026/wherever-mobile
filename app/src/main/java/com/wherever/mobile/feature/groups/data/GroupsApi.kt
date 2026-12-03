@@ -2,6 +2,7 @@ package com.wherever.mobile.feature.groups.data
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.JsonObject
 import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
@@ -88,7 +89,8 @@ data class MessageDto(
     @SerialName("texto") val text: String = "",
     @SerialName("eliminado") val deleted: Boolean = false,
     @SerialName("creado_en") val createdAt: String,
-    @SerialName("id_cliente") val clientId: String? = null
+    @SerialName("id_cliente") val clientId: String? = null,
+    @SerialName("reacciones") val reactions: List<ReactionDto> = emptyList()
 )
 
 @Serializable
@@ -145,6 +147,7 @@ data class VoteListDto(@SerialName("items") val items: List<VoteDto> = emptyList
 data class CastVoteDto(@SerialName("negocio_id") val placeId: String)
 
 /** wherever-backend `docs/endpoints.md`: grupos (nv-37, nv-69), votaciones (nv-39) y chat del grupo (nv-57). */
+@Suppress("TooManyFunctions") // Una función por ruta de la API de grupos.
 interface GroupsApi {
     @GET("grupos")
     suspend fun list(@Query("cursor") cursor: String?, @Query("limite") limit: Int): GroupPageDto
@@ -174,6 +177,9 @@ interface GroupsApi {
         @Body body: RenameGroupDto
     ): GroupDto
 
+    @DELETE("grupos/{id}")
+    suspend fun delete(@Path("id") id: String, @Header("If-Match") ifMatch: String)
+
     @GET("grupos/{id}/votaciones")
     suspend fun votes(@Path("id") id: String): VoteListDto
 
@@ -193,6 +199,12 @@ interface GroupsApi {
 
     @POST("grupos/{id}/mensajes")
     suspend fun send(@Path("id") id: String, @Body body: SendMessageDto): MessageDto
+
+    @PUT("grupos/{id}/mensajes/{mid}/reacciones")
+    suspend fun react(@Path("id") id: String, @Path("mid") messageId: String, @Body body: JsonObject): MessageDto
+
+    @DELETE("grupos/{id}/mensajes/{mid}")
+    suspend fun deleteMessage(@Path("id") id: String, @Path("mid") messageId: String)
 
     companion object {
         const val PAGE_SIZE = 30
