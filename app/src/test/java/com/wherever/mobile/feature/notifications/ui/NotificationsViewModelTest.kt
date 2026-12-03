@@ -135,7 +135,7 @@ class NotificationsViewModelTest {
     }
 
     @Test
-    fun `tocar marca leida y abre el plan de la invitacion`() = runTest(mainDispatcher.dispatcher) {
+    fun `tocar marca leida y abre Mis grupos para responder la invitacion`() = runTest(mainDispatcher.dispatcher) {
         val invitation = notification("2", NotificationType.PLAN_INVITATION, ids = mapOf("plan_id" to "p1"))
         withFirstPage(invitation)
         val vm = NotificationsViewModel(repository, friends, clock)
@@ -144,7 +144,7 @@ class NotificationsViewModelTest {
         vm.open.test {
             vm.open(invitation)
             val destination = awaitItem()
-            assertEquals(PlanRoute("p1"), destination.route())
+            assertEquals(MyGroupsRoute, destination.route())
         }
         advanceUntilIdle()
         assertTrue(vm.state.value.items.single().read)
