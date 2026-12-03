@@ -4,7 +4,9 @@
 package com.wherever.mobile.feature.business.ui
 
 import android.Manifest
+import android.content.Intent
 import android.content.res.Configuration
+import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -29,6 +31,7 @@ import androidx.compose.material.icons.outlined.Add
 import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.LocationOn
+import androidx.compose.material.icons.outlined.Warning
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Switch
@@ -43,12 +46,14 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.core.net.toUri
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
@@ -101,6 +106,10 @@ private const val FIRST_VISIBLE_STEP = 2
 /** Tipos de documento que se pueden elegir. */
 private val DOCUMENT_MIME = arrayOf("image/jpeg", "image/png", "application/pdf")
 
+/** «Estoy en mi negocio» pide las dos: la precisa para el punto del local (nv-98, D-98a). */
+private val LOCATION_PERMISSIONS =
+    arrayOf(Manifest.permission.ACCESS_FINE_LOCATION, Manifest.permission.ACCESS_COARSE_LOCATION)
+
 /** A dónde va el alta al terminar o al salir. */
 data class OnboardingNavigation(val onExit: () -> Unit, val onPanel: () -> Unit)
 
@@ -113,8 +122,10 @@ fun BusinessOnboardingRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) { viewModel.exit.collect { navigation.onExit() } }
     BackHandler(enabled = state.step != OnboardingStep.DONE) { viewModel.back() }
+    // Precisa y aproximada juntas: en Android 12+ el dueño puede elegir «Aproximada» (nv-98, D-98a).
     val permission =
-        rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { viewModel.locate() }
+        rememberLauncherForActivityResult(ActivityResultContracts.RequestMultiplePermissions()) { viewModel.locate() }
+    val context = LocalContext.current
     val gallery = rememberLauncherForActivityResult(ActivityResultContracts.PickVisualMedia()) { uri ->
         uri?.let { viewModel.onPhotoPicked(it.toString()) }
     }
@@ -133,7 +144,12 @@ fun BusinessOnboardingRoute(
         onAiWords = viewModel::onAiWords,
         onSuggest = viewModel::suggestDescription,
         onAddress = viewModel::onAddress,
-        onLocate = { permission.launch(Manifest.permission.ACCESS_COARSE_LOCATION) },
+        onLocate = { permission.launch(LOCATION_PERMISSIONS) },
+        onOpenSettings = {
+            context.startActivity(
+                Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).setData("package:${context.packageName}".toUri())
+            )
+        },
         onSchedule = viewModel::onSchedule,
         onPriceLevel = viewModel::onPriceLevel,
         onAveragePrice = viewModel::onAveragePrice,
@@ -330,19 +346,14 @@ private fun LocationStep(state: OnboardingUiState, actions: OnboardingActions) {
     )
     SurfaceCard {
         Column(modifier = Modifier.padding(Spacing.L), verticalArrangement = Arrangement.spacedBy(Spacing.M)) {
-            val point = state.point
             Text(
-                if (point == null) {
-                    stringResource(R.string.business_locate_hint)
-                } else {
-                    stringResource(R.string.business_located, "%.5f".format(point.lat), "%.5f".format(point.lng))
-                },
+                locationStatus(state.point),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.testTag("business_location_status")
             )
             WhereverOutlinedButton(
-                text = stringResource(R.string.business_locate),
+                text = stringResource(if (state.locating) R.string.business_locating else R.string.business_locate),
                 onClick = actions.onLocate,
                 enabled = !state.locating,
                 icon = Icons.Outlined.LocationOn,
@@ -350,6 +361,43 @@ private fun LocationStep(state: OnboardingUiState, actions: OnboardingActions) {
                 tag = "business_locate"
             )
         }
+    }
+    LocationWarnings(state, actions)
+}
+
+/** Sin coordenadas en pantalla: solo qué tan precisa es (nv-98, D-98c). */
+@Composable
+private fun locationStatus(point: GeoPoint?): String {
+    val accuracy = point?.accuracyM
+    return when {
+        point == null -> stringResource(R.string.business_locate_hint)
+        accuracy == null -> stringResource(R.string.business_located_plain)
+        else -> stringResource(R.string.business_located, accuracy)
+    }
+}
+
+/** Ubicación aproximada (D-98d) y lejos de la dirección escrita (D-98g). Avisan; no bloquean «Continuar». */
+@Composable
+private fun LocationWarnings(state: OnboardingUiState, actions: OnboardingActions) {
+    if (state.point == null || state.locating) return
+    if (state.approximate) {
+        InfoBanner(
+            stringResource(R.string.business_location_approximate),
+            icon = Icons.Outlined.Warning,
+            tag = "business_location_approximate"
+        )
+        WhereverTextLink(
+            stringResource(R.string.location_open_settings),
+            actions.onOpenSettings,
+            Modifier.testTag("business_location_settings")
+        )
+    }
+    if (state.farFromAddress) {
+        InfoBanner(
+            stringResource(R.string.business_location_far),
+            icon = Icons.Outlined.Warning,
+            tag = "business_location_far"
+        )
     }
 }
 
@@ -717,7 +765,7 @@ private fun previewState(step: OnboardingStep) = OnboardingUiState(
     category = "cafeteria",
     description = "Cafetería de especialidad con café de olla y desayunos caseros.",
     address = Address("Av. Hidalgo 23", "", "Centro", "Tula de Allende", "Hidalgo", "42800"),
-    point = GeoPoint(PREVIEW_LAT, PREVIEW_LNG),
+    point = GeoPoint(PREVIEW_LAT, PREVIEW_LNG, PREVIEW_ACCURACY_M),
     priceLevel = 2,
     averagePrice = "180",
     services = setOf("terraza"),
@@ -726,6 +774,7 @@ private fun previewState(step: OnboardingStep) = OnboardingUiState(
 
 private const val PREVIEW_LAT = 20.0596
 private const val PREVIEW_LNG = -99.3431
+private const val PREVIEW_ACCURACY_M = 8
 
 @Preview
 @Preview(uiMode = Configuration.UI_MODE_NIGHT_YES)
@@ -772,6 +821,18 @@ internal fun BusinessMissingPreview() {
             previewState(OnboardingStep.VERIFY).copy(
                 missing = listOf(MissingItem("Faltan 2 fotos"), MissingItem("Falta el comprobante de domicilio"))
             ),
+            PREVIEW_ONBOARDING_ACTIONS
+        )
+    }
+}
+
+/** 44_NegUbic con ubicación aproximada y lejos de la dirección escrita (nv-98, D-98d y D-98g). */
+@Preview
+@Composable
+internal fun BusinessLocationApproximatePreview() {
+    WhereverTheme {
+        OnboardingContent(
+            previewState(OnboardingStep.LOCATION).copy(approximate = true, farFromAddress = true),
             PREVIEW_ONBOARDING_ACTIONS
         )
     }

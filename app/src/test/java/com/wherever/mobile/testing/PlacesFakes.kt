@@ -2,7 +2,9 @@ package com.wherever.mobile.testing
 
 import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.Result
+import com.wherever.mobile.core.location.FixSource
 import com.wherever.mobile.core.location.GeoPoint
+import com.wherever.mobile.core.location.LocationFix
 import com.wherever.mobile.core.location.LocationPermissionPreferences
 import com.wherever.mobile.core.location.LocationProvider
 import com.wherever.mobile.feature.home.domain.Company
@@ -47,6 +49,10 @@ class FakeLocationProvider(
     override fun hasPrecisePermission(): Boolean = precise && granted
 
     override fun updates(): Flow<GeoPoint> = if (granted) positions else emptyFlow()
+
+    /** Con la precisa cuenta como GPS; sin ella, como red (nv-98, D-98b). */
+    override suspend fun freshFix(): LocationFix? =
+        current()?.let { LocationFix(it, if (hasPrecisePermission()) FixSource.GPS else FixSource.NETWORK) }
 }
 
 class FakeLocationPermissionPreferences(

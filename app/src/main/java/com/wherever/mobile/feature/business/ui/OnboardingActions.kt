@@ -18,6 +18,7 @@ internal data class OnboardingActions(
     val onSuggest: () -> Unit = {},
     val onAddress: (Address) -> Unit = {},
     val onLocate: () -> Unit = {},
+    val onOpenSettings: () -> Unit = {},
     val onSchedule: (DaySchedule) -> Unit = {},
     val onPriceLevel: (Int) -> Unit = {},
     val onAveragePrice: (String) -> Unit = {},
