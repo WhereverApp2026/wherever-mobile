@@ -102,8 +102,30 @@ class BusinessOnboardingRepositoryImplTest {
             body["ubicacion"]!!.jsonObject["coordinates"]!!.jsonArray[0].jsonPrimitive.content.toDouble(),
             0.0
         )
-        assertEquals("42800", body["direccion"]!!.jsonObject["cp"]!!.jsonPrimitive.content)
+        val direccion = body["direccion"]!!.jsonObject
+        assertEquals("42800", direccion["cp"]!!.jsonPrimitive.content)
+        // nv-96: «Calle y número» se separa; la API exige `numero` de 1 a 80 caracteres.
+        assertEquals("Hidalgo", direccion["calle"]!!.jsonPrimitive.content)
+        assertEquals("23", direccion["numero"]!!.jsonPrimitive.content)
         assertEquals(4L, updated.data.version)
+    }
+
+    @Test
+    fun `al leer un alta la calle y el numero se juntan en un campo`() = runTest(dispatcher) {
+        respond(
+            200,
+            """{"items":[${businessJson(step = 2).replace(
+                "\"horarios\":[]",
+                "\"direccion\":{\"calle\":\"Hidalgo\",\"numero\":\"23\",\"colonia\":\"Centro\"," +
+                    "\"municipio\":\"Tula\",\"estado\":\"Hidalgo\",\"cp\":\"42800\"},\"horarios\":[]"
+            )}]}"""
+        )
+
+        val address = (repository.mine() as Result.Success).data.single().address
+
+        assertEquals("Hidalgo 23", address.street)
+        assertEquals("", address.number)
+        assertEquals("Tula", address.city)
     }
 
     @Test

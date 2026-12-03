@@ -20,6 +20,8 @@ import com.wherever.mobile.feature.business.domain.DaySchedule
 import com.wherever.mobile.feature.business.domain.DocumentType
 import com.wherever.mobile.feature.business.domain.Option
 import com.wherever.mobile.feature.business.domain.PhotoType
+import com.wherever.mobile.feature.business.domain.joinStreetNumber
+import com.wherever.mobile.feature.business.domain.splitStreetNumber
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.IOException
 import javax.inject.Inject
@@ -164,14 +166,18 @@ private fun extension(mime: String) = when (mime) {
     else -> "jpg"
 }
 
-private fun Address.toDto() = BizAddressDto(
-    street = street.trim(),
-    number = number.trim(),
-    neighborhood = neighborhood.trim(),
-    city = city.trim(),
-    state = state.trim(),
-    zip = zip.trim()
-)
+/** «Calle y número» se separa al guardar: la API exige `calle` y `numero` aparte (specs/nv-96, D-96a). */
+private fun Address.toDto(): BizAddressDto {
+    val (streetName, streetNumber) = splitStreetNumber(street) ?: (street.trim() to number.trim())
+    return BizAddressDto(
+        street = streetName,
+        number = streetNumber,
+        neighborhood = neighborhood.trim(),
+        city = city.trim(),
+        state = state.trim(),
+        zip = zip.trim()
+    )
+}
 
 /** GeoJSON: longitud primero. */
 private fun GeoPoint.toDto() = BizPointDto(type = "Point", coordinates = listOf(lng, lat))
@@ -187,7 +193,9 @@ internal fun BusinessDto.toDomain() = BusinessDraft(
     step = step,
     version = version,
     photos = photos.orEmpty().filter { it.url.isNotBlank() }.map { BusinessPhoto(it.id, it.url) },
-    address = address?.let { Address(it.street, it.number, it.neighborhood, it.city, it.state, it.zip) } ?: Address(),
+    address = address?.let {
+        Address(joinStreetNumber(it.street, it.number), "", it.neighborhood, it.city, it.state, it.zip)
+    } ?: Address(),
     schedules = schedules.orEmpty().map { DaySchedule(it.day, it.opens, it.closes, it.closed) },
     priceLevel = priceLevel ?: 0,
     averagePrice = averagePrice ?: 0,

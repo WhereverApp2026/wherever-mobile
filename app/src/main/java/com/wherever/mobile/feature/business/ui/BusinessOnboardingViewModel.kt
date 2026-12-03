@@ -1,5 +1,6 @@
 package com.wherever.mobile.feature.business.ui
 
+import androidx.annotation.StringRes
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wherever.mobile.R
@@ -10,6 +11,7 @@ import com.wherever.mobile.core.location.LocationProvider
 import com.wherever.mobile.core.ui.UiText
 import com.wherever.mobile.core.ui.toUiText
 import com.wherever.mobile.feature.business.domain.Address
+import com.wherever.mobile.feature.business.domain.AddressLookup
 import com.wherever.mobile.feature.business.domain.BusinessDraft
 import com.wherever.mobile.feature.business.domain.BusinessOnboardingRepository
 import com.wherever.mobile.feature.business.domain.BusinessState
@@ -23,6 +25,7 @@ import com.wherever.mobile.feature.business.domain.MIN_PHOTOS
 import com.wherever.mobile.feature.business.domain.NAME_MAX
 import com.wherever.mobile.feature.business.domain.PRICE_LEVELS
 import com.wherever.mobile.feature.business.domain.PhotoType
+import com.wherever.mobile.feature.business.domain.fillBlanks
 import com.wherever.mobile.feature.business.domain.isValidBusinessName
 import com.wherever.mobile.feature.business.domain.isValidClabe
 import com.wherever.mobile.feature.business.domain.isValidRange
@@ -45,6 +48,19 @@ enum class OnboardingStep { REGISTER, LOCATION, OPERATION, VERIFY, DONE }
 
 private const val STEP_OPERATION_DONE = 5
 private const val STEP_LOCATION_DONE = 2
+
+/** Un faltante del 422: el mensaje de la API y, si es de la dirección, la etiqueta de su campo (D-96b). */
+data class MissingItem(val message: String, @StringRes val field: Int? = null)
+
+/** `campo` de la API → etiqueta en 44_NegUbic. `calle` y `numero` van en «Calle y número». */
+private val ADDRESS_FIELDS = mapOf(
+    "calle" to R.string.business_street_label,
+    "numero" to R.string.business_street_label,
+    "colonia" to R.string.business_neighborhood_label,
+    "municipio" to R.string.business_city_label,
+    "estado_republica" to R.string.business_state_label,
+    "cp" to R.string.business_zip_label
+)
 
 /** Horario inicial: lunes a sábado de 9 a 20, domingo cerrado. Solo es el punto de partida del formulario. */
 private fun defaultWeek() = (0 until DAYS_IN_WEEK).map { day ->
@@ -76,8 +92,8 @@ data class OnboardingUiState(
     val uploadingDocument: DocumentType? = null,
     val clabe: String = "",
     val holder: String = "",
-    /** Lo que falta según el 422 de enviar-revision, tal cual lo manda la API. */
-    val missing: List<String> = emptyList(),
+    /** Lo que falta según el 422 del alta, con el campo de la pantalla cuando es de la dirección (nv-96). */
+    val missing: List<MissingItem> = emptyList(),
     val saving: Boolean = false,
     val error: UiText? = null,
     val message: UiText? = null
@@ -127,7 +143,8 @@ data class OnboardingUiState(
 class BusinessOnboardingViewModel @Inject constructor(
     private val repository: BusinessOnboardingRepository,
     private val photos: PhotoRepository,
-    private val location: LocationProvider
+    private val location: LocationProvider,
+    private val addresses: AddressLookup
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(OnboardingUiState())
     val state: StateFlow<OnboardingUiState> = mutableState.asStateFlow()
@@ -200,17 +217,27 @@ class BusinessOnboardingViewModel @Inject constructor(
 
     fun onAddress(address: Address) = mutableState.update { it.copy(address = address, error = null) }
 
-    /** «Estoy en mi negocio»: la ubicación del teléfono (permiso pedido en contexto por la pantalla). */
+    /**
+     * «Estoy en mi negocio»: la ubicación del teléfono (permiso pedido en contexto por la pantalla) y, si el
+     * `Geocoder` la reconoce, la dirección en los campos vacíos (specs/nv-96, D-96c).
+     */
     fun locate() {
         mutableState.update { it.copy(locating = true, error = null) }
         viewModelScope.launch {
             val point = location.current()
-            mutableState.update {
-                if (point == null) {
+            if (point == null) {
+                mutableState.update {
                     it.copy(locating = false, error = UiText.Res(R.string.business_location_unavailable))
-                } else {
-                    it.copy(locating = false, point = point)
                 }
+                return@launch
+            }
+            val found = addresses.addressAt(point)
+            mutableState.update {
+                it.copy(
+                    locating = false,
+                    point = point,
+                    address = if (found == null) it.address else it.address.fillBlanks(found)
+                )
             }
         }
     }
@@ -407,7 +434,9 @@ class BusinessOnboardingViewModel @Inject constructor(
 
     /** 422 de enviar-revision: la lista de faltantes tal cual. 409: la versión cambió, se recarga. */
     private fun fail(error: AppError, draft: BusinessDraft? = null) {
-        val missing = (error as? AppError.Validation)?.fields.orEmpty().map { it.message }
+        val missing = (error as? AppError.Validation)?.fields.orEmpty().map {
+            MissingItem(it.message, ADDRESS_FIELDS[it.field])
+        }
         mutableState.update {
             it.copy(
                 saving = false,

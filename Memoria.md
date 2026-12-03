@@ -643,3 +643,9 @@
 - A evitar: dar por obligatorio el `id` de una persona en un DTO de autor. El backend lo omite en cuentas borradas, y un campo obligatorio que falta tira la página entera (antes de nv-92, el chat de grupo no se leía).
 - A recordar: el 409 de la API es `{codigo: "conflicto", mensaje: "<código del módulo>"}`; el código específico (`reservas_futuras`) llega en `AppError.apiMessage`.
 - A recordar: `ApiDoc` lee los ejemplos de `docs/contexto_api_sprint1.md`; si el backend cambia un contrato, se actualiza ese documento junto con las pruebas Data.
+
+## nv-96 ubicación del alta: número, errores con campo y autollenado (2026-12-02, Borre)
+- Estado: `fix/nv-96-ubicacion-alta` implementada. 44_NegUbic siempre fallaba con «Datos inválidos»: la API exige `calle` y `numero` aparte (1 a 80 caracteres cada uno, `validateAddress` en `internal/negocios/import.go`) y la app mandaba «Calle y número» entero como `calle`. Ahora se separa al guardar (D-96a), el aviso dice el campo (D-96b) y «Estoy en mi negocio» llena los campos vacíos con `Geocoder` (D-96c). Verificado: `ktlintCheck`, `lintDebug`, `testDebugUnitTest` (1028, 0 fallos) y `koverVerifyDebug`. **Falta la prueba en teléfono.**
+- Decisión: un solo campo «Calle y número», como Figma; el número es el último bloque con dígitos o «S/N». Porqué: no cambia el diseño y cubre «Juárez 12», «#39», «No. 120» y «S/N».
+- A recordar: el 422 del alta trae `campos[{campo, mensaje}]`; `estado_republica` es el nombre del campo del estado en los errores (en el cuerpo es `estado`).
+- A evitar: `-Proborazzi.record=true` regraba todas las capturas que difieren por fuentes del equipo; restaurar con `git checkout` las que no son de la pantalla cambiada.

@@ -1004,6 +1004,7 @@
     <string name="business_location_title">¿Dónde te encuentran?</string>
     <string name="business_location_subtitle">Así calculamos la ruta y los tiempos de llegada.</string>
     <string name="business_street_label">Calle y número</string>
+    <string name="business_street_hint">Escribe el número al final: «Juárez 12» o «Juárez S/N».</string>
     <string name="business_neighborhood_label">Colonia</string>
     <string name="business_city_label">Municipio</string>
     <string name="business_zip_label">C.P.</string>
