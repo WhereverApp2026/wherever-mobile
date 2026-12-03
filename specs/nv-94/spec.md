@@ -107,4 +107,4 @@ Slice propio: rama `feat/nv-94-iniciar-plan`. Ver `plan.md`, `task.md` y `checkl
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador con evidencia (2026-12-02): decisiones D-94a a D-94d aprobadas por Osmar; implementada en `feat/nv-94-iniciar-plan` con compuertas locales. Falta la prueba en teléfono contra staging (`docs/pruebas-telefono.md` #52) y la firma de la spec.
+**Estado:** Borrador con evidencia (2026-12-02): decisiones D-94a a D-94d aprobadas por Osmar; implementada en `feat/nv-94-iniciar-plan` con compuertas locales. Falta la prueba en teléfono contra staging (`docs/pruebas-telefono.md` #53) y la firma de la spec.

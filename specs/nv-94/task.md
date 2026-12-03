@@ -11,7 +11,7 @@
 - [x] 6. Pantallas Compose sin lógica; textos en `strings.xml`; rutas en `docs/routes.md`
 - [x] 7. Pruebas de los tres tipos (T2)
 - [x] 8. Gates: cobertura ≥45% + `routes.md` vivo
-- [ ] 9. APK + verificación en teléfono contra staging (`docs/pruebas-telefono.md` #52)
+- [ ] 9. APK + verificación en teléfono contra staging (`docs/pruebas-telefono.md` #53)
 - [x] 10. Actualizar `Memoria.md` + `CHECKLIST_PR.md`
 
 ## T2 — Pruebas previstas

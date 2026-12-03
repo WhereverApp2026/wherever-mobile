@@ -25,9 +25,10 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
-enum class StartDestination { WELCOME, HOME, DELETION_PENDING }
+enum class StartDestination { WELCOME, HOME }
 
-enum class RootEvent { SESSION_EXPIRED, DELETION_PENDING }
+/** `ACCOUNT_DELETED`: el perfil llegó con `eliminar_en` (cuenta en borrado, specs/nv-92 D-92a). */
+enum class RootEvent { SESSION_EXPIRED, ACCOUNT_DELETED }
 
 private const val STOP_TIMEOUT_MILLIS = 5_000L
 
@@ -109,18 +110,24 @@ class MainViewModel @Inject constructor(
             mutableStart.value = StartDestination.WELCOME
             return
         }
+        // Una cuenta en borrado ya no se puede usar ni cancelar (backend nv-104): se cierra la sesión local.
+        if (profileRepository.observeProfile().firstOrNull()?.deleteAt != null) {
+            authRepository.clearLocalSession()
+            mutableStart.value = StartDestination.WELCOME
+            return
+        }
         // El token de FCM pudo cambiar con la app cerrada: se vuelve a mandar en cada arranque con sesión.
         deviceRegistration.registerInBackground()
-        val cached = profileRepository.observeProfile().firstOrNull()
-        mutableStart.value = if (cached?.deleteAt != null) StartDestination.DELETION_PENDING else StartDestination.HOME
+        mutableStart.value = StartDestination.HOME
         val refreshed = profileRepository.refresh()
-        if (cached?.deleteAt == null && (refreshed as? Result.Success)?.data?.deleteAt != null) {
-            eventChannel.send(RootEvent.DELETION_PENDING)
+        if ((refreshed as? Result.Success)?.data?.deleteAt != null) {
+            authRepository.clearLocalSession()
+            eventChannel.send(RootEvent.ACCOUNT_DELETED)
         }
     }
 
     /**
-     * Push tocado. Sin sesión, o con la cuenta por eliminarse, no navega: la app abre donde le toca
+     * Push tocado. Sin sesión, o con la cuenta en borrado, no navega: la app abre donde le toca
      * y el aviso sigue en la lista del servidor.
      */
     fun onPushOpened(data: Map<String, String?>) {

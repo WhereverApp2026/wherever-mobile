@@ -182,12 +182,12 @@ class ProfileRepositoryImplTest {
     }
 
     @Test
-    fun `eliminar cuenta manda la confirmacion en un DELETE con cuerpo`() = runTest {
-        respond(202, """{"eliminar_en":"2026-12-03T19:10:00Z"}""")
+    fun `eliminar cuenta manda la confirmacion en un DELETE con cuerpo y acepta 204 sin cuerpo`() = runTest {
+        server.enqueue(MockResponse.Builder().code(204).build())
 
         val result = repository.deleteAccount("ELIMINAR")
 
-        assertEquals(Result.Success("2026-12-03T19:10:00Z"), result)
+        assertEquals(Result.Success(Unit), result)
         val request = server.takeRequest()
         assertEquals("DELETE", request.method)
         assertEquals("""{"confirmacion":"ELIMINAR"}""", request.body?.utf8())

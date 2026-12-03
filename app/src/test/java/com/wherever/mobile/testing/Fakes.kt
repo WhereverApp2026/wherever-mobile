@@ -157,8 +157,7 @@ class FakeProfileRepository(initial: UserProfile? = null) : ProfileRepository {
     var preferencesResult: Result<Unit> = Result.Success(Unit)
     var privacyResult: Result<Unit> = Result.Success(Unit)
     var citiesResult: Result<List<CitySuggestion>> = Result.Success(emptyList())
-    var deleteResult: Result<String> = Result.Success("2026-12-03T19:10:00Z")
-    var cancelResult: Result<UserProfile> = Result.Success(sampleProfile())
+    var deleteResult: Result<Unit> = Result.Success(Unit)
 
     val savedTastes = mutableListOf<Tastes>()
     val preferencePatches = mutableListOf<PreferencesPatch>()
@@ -227,12 +226,10 @@ class FakeProfileRepository(initial: UserProfile? = null) : ProfileRepository {
         return citiesResult
     }
 
-    override suspend fun deleteAccount(confirmation: String): Result<String> {
+    override suspend fun deleteAccount(confirmation: String): Result<Unit> {
         deleteConfirmations += confirmation
         return deleteResult
     }
-
-    override suspend fun cancelDeletion(): Result<UserProfile> = cancelResult
 }
 
 class FakeAuthRepository : AuthRepository {

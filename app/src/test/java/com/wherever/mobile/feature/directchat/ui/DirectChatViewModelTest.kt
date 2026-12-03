@@ -6,6 +6,7 @@ import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.PageResult
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.ui.UiText
+import com.wherever.mobile.feature.directchat.domain.Conversation
 import com.wherever.mobile.feature.directchat.domain.DirectAttachment
 import com.wherever.mobile.feature.directchat.domain.PlanInvite
 import com.wherever.mobile.feature.groups.domain.MessageStatus
@@ -21,6 +22,7 @@ import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Rule
@@ -112,6 +114,54 @@ class DirectChatViewModelTest {
         advanceUntilIdle()
         assertEquals(MessageStatus.SENT, vm.state.value.messages.single().status)
         assertEquals(failed.clientId, clientIds.single())
+    }
+
+    @Test
+    fun `404 al enviar cierra la conversacion sin reintentos (cuenta borrada)`() = runTest {
+        var sends = 0
+        chats.sendResult = { _, _ ->
+            sends++
+            Result.Failure(AppError.NotFound())
+        }
+        val vm = viewModel()
+        advanceUntilIdle()
+        vm.onDraft("Hola")
+        vm.send()
+        advanceUntilIdle()
+
+        val failed = vm.state.value.messages.single()
+        assertEquals(MessageStatus.FAILED, failed.status)
+        assertTrue(vm.state.value.closed)
+        assertNull(vm.state.value.error)
+        assertFalse(vm.state.value.gone)
+
+        vm.retry(failed)
+        vm.onDraft("Otra vez")
+        vm.send()
+        advanceUntilIdle()
+        assertEquals(1, sends)
+        assertFalse(vm.state.value.canSend)
+    }
+
+    @Test
+    fun `sin id de la otra persona sus mensajes no se ven como mios`() = runTest {
+        chats.openResult = Result.Success(Conversation("c1", null, "Usuario de Wherever", null))
+        chats.pageResult = Result.Success(
+            PageResult(
+                listOf(
+                    sampleDirect("m2", "u2", "2026-11-24T18:01:00Z"),
+                    sampleDirect("m1", "yo", "2026-11-24T18:00:00Z")
+                ),
+                null
+            )
+        )
+        val vm = viewModel()
+        advanceUntilIdle()
+
+        val state = vm.state.value
+        assertEquals("Usuario de Wherever", state.title)
+        assertFalse(state.isMine(state.messages.first()))
+        assertTrue(state.isMine(state.messages.last()))
     }
 
     @Test

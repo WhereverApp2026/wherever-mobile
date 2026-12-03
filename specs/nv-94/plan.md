@@ -36,4 +36,4 @@
 ## 5. Verificación
 - `./gradlew assembleDebug ktlintCheck detekt lintDebug testDebugUnitTest koverVerifyDebug` (JDK 17).
 - `scripts/check_specs.sh`, `scripts/check_sdd.sh`, `scripts/critic-guardrails.sh`.
-- Teléfono contra staging: `docs/pruebas-telefono.md` #52.
+- Teléfono contra staging: `docs/pruebas-telefono.md` #53.

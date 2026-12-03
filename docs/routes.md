@@ -49,7 +49,7 @@
 | `MyReservationsRoute` | Mis reservas: próximas y pasadas | ninguno | release | nv-54 |
 | `FriendsRoute` | Amigos: lista, solicitudes recibidas y enviadas | ninguno | release | nv-53 |
 | `MyGroupsRoute` | Mis grupos: grupos por actividad, aceptar o rechazar la invitación | ninguno | release | nv-25 |
-| `GroupChatRoute(id)` | Chat del grupo con plan fijado, envío optimista y lectura sin red | ninguno | release | nv-25 |
+| `GroupChatRoute(id)` | Chat del grupo con plan fijado, envío optimista y lectura sin red; el autor de una cuenta borrada sale como «Usuario de Wherever» con avatar genérico | ninguno | release | nv-25, nv-92 |
 | `MeetingPointRoute(id)` | 47_PuntoMedio: compartir mi ubicación aproximada, puntos medios sugeridos en el mapa, fijar el punto y cuánto tarda cada quien | ubicación aproximada (en contexto, opcional) | release | nv-25 |
 | `ExploreMapRoute` | 32_ExpMapa: lugares en el mapa (osmdroid), Buscar en esta zona, filtros, Ver detalle y A mi plan | ubicación aproximada (opcional, solo para centrar) | release | nv-21 |
 | `StoryRoute(authorId)` | Visor de historias de amigos (24 h), con avance automático y «Ver publicación» | ninguno | release | nv-17 |
@@ -57,12 +57,12 @@
 | `VoteRoute(id)` | 48_Votar: votaciones del grupo, un voto por persona y cierre del organizador | ninguno | release | nv-25 |
 | `CreateGroupRoute(planId, groupId)` | 43_CrearGrupo: grupo del plan con hasta 11 amigos, o invitar a más (`groupId`) | ninguno | release | nv-25 |
 | `InvitePlanRoute(personId, personName, conversationId)` | InvitarPlan: invitar a un amigo a uno de mis próximos planes; desde ChatAmigo el plan queda compartido en el chat | ninguno | release | nv-25 |
-| `DirectChatRoute(personId, personName)` | ChatAmigo: chat 1 a 1 con un amigo, Invitar a un plan y tarjeta del plan con su invitación | ninguno | release | nv-25 |
+| `DirectChatRoute(personId, personName)` | ChatAmigo: chat 1 a 1 con un amigo, Invitar a un plan y tarjeta del plan con su invitación; si escribir da 404 (cuenta borrada) el campo se cambia por un aviso | ninguno | release | nv-25, nv-92 |
 | `VacaRoute(id)` | La Vaca virtual del grupo: total, quién pagó y quién debe a quién (28_Vaca y variantes) | ninguno | release | nv-26 |
 | `AddExpenseRoute(id, mode)` | Agregar gasto en partes iguales o personalizado (45_AgregarGasto) | ninguno | release | nv-26 |
 | `AddFriendRoute` | Agregar amigos: buscar, código, sugerencias y mi usuario | ninguno | release | nv-53 |
 | `MyCodeRoute(scan)` | Mi código: QR para que me agreguen y Escanear (cámara del lector ZXing) | cámara, solo al escanear y en contexto | release | nv-20 |
-| `PersonRoute(id)` | Perfil de otra persona con su acción | ninguno | release | nv-53 |
+| `PersonRoute(id)` | Perfil de otra persona con su acción; 404 = «Persona no encontrada» | ninguno | release | nv-53, nv-92 |
 | `MyPlansRoute` | Mis planes (próximos, guardados y pasados) | ninguno | release | nv-48 |
 | `ProfileRoute` | Perfil | ninguno | release | nv-14 |
 | `EditProfileRoute` | 84_DatosPers: nombre, correo, ciudad, foto y eliminar la cuenta | ninguno | release | nv-14 |
@@ -93,8 +93,7 @@
 | `FindFriendsRoute` | 07_EncuentraAmigos: amigos entre mis contactos (`POST /personas/contactos`) | ninguno | release | nv-20 |
 | `HelpRoute` | Ayuda: preguntas frecuentes, contacto y reportar un problema | ninguno | release | nv-33 |
 | `MyDataRoute` | Mis datos: descargar copia y borrar historial | ninguno | release | nv-51 |
-| `DeleteAccountRoute` | Eliminar cuenta | ninguno | release | nv-15 |
-| `DeletionPendingRoute` | Eliminación pendiente | ninguno | release | nv-15 |
+| `DeleteAccountRoute` | Eliminar cuenta: se borra al momento (204 → Bienvenida); con reservaciones próximas en un negocio propio (409 `reservas_futuras`) ofrece ir al negocio | ninguno | release | nv-15, nv-92 |
 | `debug/conexion` | Estado de conexión con la API (`/health`, `/ready`). Sin implementar | ninguno | solo debug | nv-01 |
 
 ## Contratos del pago del anticipo (nv-68)
