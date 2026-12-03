@@ -1,95 +1,70 @@
 name: ci-pr
 
-# Spec: specs/nv-39. Sin CD ni publicación (constitución §1 y §8).
-# Sin secretos: solo usa el GITHUB_TOKEN de solo lectura que da Actions.
+# Specs: specs/nv-39 (compuertas) y specs/nv-95 (jobs en paralelo). Sin CD ni publicación
+# (constitución §1 y §8). Sin secretos: solo el GITHUB_TOKEN de solo lectura que da Actions
+# (y los del keystore, si existen, para el release firmado).
+#
+# Una sola corrida por PR: `pull_request` para las ramas y `push` solo para `main`.
 on:
-  push:
   pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
 
+# Un push nuevo al PR cancela la corrida vieja; en main cada push termina su corrida.
 concurrency:
-  group: ci-pr-${{ github.ref }}
-  cancel-in-progress: true
+  group: ci-pr-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 env:
   GITLEAKS_VERSION: "8.28.0"
 
+# Orden de constitución §8: deps → build → lint → unit → data → security → ui → critic →
+# routes → sdd → coverage → delta-check → mutation → semgrep → deps-scan (→ sbom).
+# Desde nv-95 las compuertas corren en jobs paralelos (excepción documentada en
+# specs/nv-95 §2): cada job respeta el orden entre sus pasos, y `gates` las junta y
+# las reporta en el orden de §8. mutation (Pitest) no está configurado: specs/nv-39 §2.6.
+# CodeQL corre aparte en codeql.yml (necesita permiso security-events).
 jobs:
-  gates:
-    # Orden de constitución §8: deps → build → lint → unit → data → security →
-    # ui → critic → routes → sdd → coverage → delta-check → mutation → semgrep →
-    # deps-scan → sbom. mutation (Pitest) no está configurado: specs/nv-39 §2.6.
-    # CodeQL corre aparte en codeql.yml (necesita permiso security-events).
-    name: gates (constitución §8)
+  changes:
+    name: changes
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 5
+    outputs:
+      codigo: ${{ steps.decidir.outputs.codigo }}
     steps:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # Historia completa: la necesitan gitleaks y el delta de cobertura.
-          fetch-depth: 0
+          fetch-depth: 2
 
-      # JDK 17 para todo el build: detekt 1.23 no corre sobre JDK > 22.
-      - name: Java 17
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      # Sin android-actions/setup-android: el runner ya trae el SDK en
-      # $ANDROID_HOME y esa acción falla pidiendo el paquete `tools`.
-      - name: Plataforma android-36
+      # En un PR, HEAD es el merge con la base: HEAD^1 es la base y el diff es solo lo del PR.
+      # En main y a mano corre todo.
+      - name: ¿Toca código?
+        id: decidir
+        env:
+          EVENTO: ${{ github.event_name }}
         run: |
-          SDKMANAGER="$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | sort -V | tail -n 1 || true)"
-          if [ -z "$SDKMANAGER" ]; then SDKMANAGER="$(command -v sdkmanager || true)"; fi
-          if [ -z "$SDKMANAGER" ]; then
-            echo "sdkmanager no encontrado; AGP descargará el SDK que falte"
+          if [ "$EVENTO" = "pull_request" ]; then
+            git diff --name-only HEAD^1 HEAD | bash scripts/ci/cambios.sh | tee -a "$GITHUB_OUTPUT"
           else
-            yes | "$SDKMANAGER" --licenses >/dev/null || true
-            "$SDKMANAGER" "platforms;android-36"
+            echo "codigo=true" | tee -a "$GITHUB_OUTPUT"
           fi
 
-      - name: Gradle
-        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
-
-      - name: deps
-        run: |
-          mkdir -p build
-          ./gradlew :app:dependencies --configuration debugRuntimeClasspath | tee build/deps.txt
-
-      - name: build
-        run: ./gradlew assembleDebug
-
-      - name: APK de debug
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+  # Compuertas de texto, baratas: corren siempre, también en cambios solo de documentos.
+  guardrails:
+    name: "security · critic · routes · sdd"
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          name: wherever-debug-apk
-          path: app/build/outputs/apk/debug/*.apk
-          if-no-files-found: error
-          retention-days: 14
-
-      # Android Lint incluye la categoría Security (AllowBackup, cleartext,
-      # TrustAllX509TrustManager, HardcodedDebugMode…) con advertencias como error.
-      - name: lint
-        run: ./gradlew ktlintCheck detekt lintDebug
-
-      # Robolectric baja de Maven Central sus jars de Android (android-all-instrumented)
-      # a ~/.m2 en cada corrida; si la descarga falla, ScreenshotTest y PostcardExifSecurityTest
-      # caen con MavenArtifactFetcher (2026-11-28). Con la caché solo se bajan al cambiar versiones.
-      - name: Caché de Robolectric
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
-        with:
-          path: ~/.m2/repository/org/robolectric
-          key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
-          restore-keys: robolectric-${{ runner.os }}-
-
-      # Unit, Data (MockWebServer), Security (manifiesto, red, tokens) y
-      # Arquitectura viven en el mismo source set: specs/nv-39 §2.2.
-      - name: "unit · data · security"
-        run: ./gradlew testDebugUnitTest
+          # Historia completa: gitleaks revisa todos los commits.
+          fetch-depth: 0
 
       - name: "security · secretos (gitleaks)"
         run: |
@@ -100,34 +75,6 @@ jobs:
           (cd /tmp && grep " $tarball\$" gitleaks_checksums.txt | sha256sum -c -)
           tar -xzf "/tmp/$tarball" -C /tmp gitleaks
           /tmp/gitleaks git . --config .gitleaks.toml --redact --no-banner --exit-code 1
-
-      # El emulador necesita ~7,4 GB para userdata y el runner puede quedar justo. Solo quita SDK
-      # preinstalados que este job no usa; Java, Python y Android SDK se conservan.
-      - name: Liberar disco para el emulador
-        run: |
-          df -h /
-          sudo rm -rf /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/share/swift \
-            /usr/local/share/boost /opt/hostedtoolcache/CodeQL
-          df -h /
-
-      - name: KVM
-        run: |
-          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
-          sudo udevadm control --reload-rules
-          sudo udevadm trigger --name-match=kvm
-          ls -l /dev/kvm || echo "SIN /dev/kvm: sin aceleración de hardware en este runner"
-
-      # UI y Room real (instrumentadas). Sin servidor de staging: MockWebServer.
-      - name: "ui · data instrumentada"
-        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
-        with:
-          api-level: 35
-          arch: x86_64
-          target: google_apis
-          disable-animations: true
-          emulator-boot-timeout: 900
-          emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -camera-back none -gpu swiftshader_indirect
-          script: ./gradlew connectedDebugAndroidTest
 
       - name: critic
         run: bash scripts/critic-guardrails.sh
@@ -144,33 +91,34 @@ jobs:
       - name: sdd
         run: bash scripts/check_sdd.sh
 
-      # Umbral en app/build.gradle.kts (kover.reports.verify, 45 %).
-      - name: coverage
-        run: |
-          ./gradlew koverXmlReportDebug koverVerifyDebug
-          bash scripts/check_coverage.sh --min 45
+  build:
+    name: "deps · build · deps-scan · sbom"
+    needs: changes
+    if: needs.changes.outputs.codigo == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
 
-      - name: delta-check (advisory)
-        continue-on-error: true
-        run: |
-          python3 -m pip install --quiet defusedxml
-          python3 scripts/check_delta_coverage.py --min 80 --advisory
+      - name: Preparar Android
+        uses: ./.github/actions/preparar-android
 
-      - name: semgrep (reglas propias)
+      - name: deps
         run: |
-          python3 -m pip install --quiet semgrep
-          semgrep scan --config=.semgrep/semgrep.yaml --error
+          mkdir -p build
+          ./gradlew :app:dependencies --configuration debugRuntimeClasspath | tee build/deps.txt
 
-      # Bloqueante (constitución §6, 2026-11-23). Paquetes explícitos en vez de `--config=auto`
-      # (que exige mandar métricas): mismas reglas en local y en CI.
-      # Se excluye `exported_activity`: MainActivity es el launcher y la única exportada a propósito;
-      # lo vigila PlatformSecurityTest y sus enlaces se validan antes de navegar (SafeNavigation).
-      - name: semgrep (registry)
-        run: >-
-          semgrep scan --metrics=off --error
-          --config=p/kotlin --config=p/java --config=p/secrets --config=p/python
-          --config=p/github-actions --config=p/owasp-top-ten
-          --exclude-rule=java.android.security.exported_activity.exported_activity
+      - name: build
+        run: ./gradlew assembleDebug
+
+      - name: APK de debug
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: wherever-debug-apk
+          path: app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
+          retention-days: 14
 
       # Bloqueante (constitución §6): base pública OSV, sin clave; falla con hallazgos altos o críticos.
       - name: "deps-scan (OSV)"
@@ -219,25 +167,238 @@ jobs:
           if-no-files-found: error
           retention-days: 30
 
+  lint:
+    name: lint
+    needs: changes
+    if: needs.changes.outputs.codigo == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Preparar Android
+        uses: ./.github/actions/preparar-android
+
+      # Android Lint incluye la categoría Security (AllowBackup, cleartext,
+      # TrustAllX509TrustManager, HardcodedDebugMode…) con advertencias como error.
+      - name: lint
+        run: ./gradlew ktlintCheck detekt lintDebug
+
       - name: Reports
         if: always()
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: reports
+          name: reports-lint
           path: |
             app/build/reports/
-            app/build/test-results/
-            app/build/outputs/androidTest-results/
             build/reports/
-            build/deps.txt
           if-no-files-found: ignore
           retention-days: 14
 
-  # MAST con MobSF en su propio runner: dentro de gates, tras el emulador y Gradle, el runner
-  # cancelaba el análisis (APK más grande con Stripe) y tumbaba la compuerta. Advisory: no bloquea.
+  unit:
+    name: "unit · data · security · coverage"
+    needs: changes
+    if: needs.changes.outputs.codigo == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          # Historia completa: el delta de cobertura compara contra origin/main.
+          fetch-depth: 0
+
+      - name: Preparar Android
+        uses: ./.github/actions/preparar-android
+
+      # Robolectric baja de Maven Central sus jars de Android (android-all-instrumented)
+      # a ~/.m2 en cada corrida; si la descarga falla, ScreenshotTest y PostcardExifSecurityTest
+      # caen con MavenArtifactFetcher (2026-11-28). Con la caché solo se bajan al cambiar versiones.
+      - name: Caché de Robolectric
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: ~/.m2/repository/org/robolectric
+          key: robolectric-${{ runner.os }}-${{ hashFiles('gradle/libs.versions.toml') }}
+          restore-keys: robolectric-${{ runner.os }}-
+
+      # Unit, Data (MockWebServer), Security (manifiesto, red, tokens) y
+      # Arquitectura viven en el mismo source set: specs/nv-39 §2.2.
+      - name: "unit · data · security"
+        run: ./gradlew testDebugUnitTest
+
+      # Umbral en app/build.gradle.kts (kover.reports.verify, 45 %).
+      - name: coverage
+        run: |
+          ./gradlew koverXmlReportDebug koverVerifyDebug
+          bash scripts/check_coverage.sh --min 45
+
+      - name: delta-check (advisory)
+        continue-on-error: true
+        run: |
+          python3 -m pip install --quiet defusedxml
+          python3 scripts/check_delta_coverage.py --min 80 --advisory
+
+      - name: Reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports-unit
+          path: |
+            app/build/reports/
+            app/build/test-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  ui:
+    name: "ui · data instrumentada"
+    needs: changes
+    if: needs.changes.outputs.codigo == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      # El emulador necesita ~7,4 GB para userdata y el runner puede quedar justo. Solo quita SDK
+      # preinstalados que este job no usa; Java, Python y Android SDK se conservan.
+      - name: Liberar disco para el emulador
+        run: |
+          df -h /
+          sudo rm -rf /usr/share/dotnet /usr/local/.ghcup /opt/ghc /usr/share/swift \
+            /usr/local/share/boost /opt/hostedtoolcache/CodeQL
+          df -h /
+
+      - name: Preparar Android
+        uses: ./.github/actions/preparar-android
+
+      - name: KVM
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules
+          sudo udevadm trigger --name-match=kvm
+          ls -l /dev/kvm || echo "SIN /dev/kvm: sin aceleración de hardware en este runner"
+
+      # Se compilan el APK y el de pruebas antes de arrancar el emulador: así el emulador
+      # no espera a Gradle y el paso de UI solo instala y corre.
+      - name: Compilar APK de pruebas
+        run: ./gradlew assembleDebug assembleDebugAndroidTest
+
+      # UI y Room real (instrumentadas). Sin servidor de staging: MockWebServer.
+      - name: "ui · data instrumentada"
+        uses: reactivecircus/android-emulator-runner@a421e43855164a8197daf9d8d40fe71c6996bb0d # v2.38.0
+        with:
+          api-level: 35
+          arch: x86_64
+          target: google_apis
+          disable-animations: true
+          emulator-boot-timeout: 900
+          emulator-options: -no-window -no-snapshot -noaudio -no-boot-anim -camera-back none -gpu swiftshader_indirect
+          script: ./gradlew connectedDebugAndroidTest
+
+      - name: Reports
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: reports-ui
+          path: |
+            app/build/reports/androidTests/
+            app/build/outputs/androidTest-results/
+          if-no-files-found: ignore
+          retention-days: 14
+
+  semgrep:
+    name: semgrep
+    needs: changes
+    if: needs.changes.outputs.codigo == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: semgrep (reglas propias)
+        run: |
+          python3 -m pip install --quiet semgrep
+          semgrep scan --config=.semgrep/semgrep.yaml --error
+
+      # Bloqueante (constitución §6, 2026-11-23). Paquetes explícitos en vez de `--config=auto`
+      # (que exige mandar métricas): mismas reglas en local y en CI.
+      # Se excluye `exported_activity`: MainActivity es el launcher y la única exportada a propósito;
+      # lo vigila PlatformSecurityTest y sus enlaces se validan antes de navegar (SafeNavigation).
+      - name: semgrep (registry)
+        run: >-
+          semgrep scan --metrics=off --error
+          --config=p/kotlin --config=p/java --config=p/secrets --config=p/python
+          --config=p/github-actions --config=p/owasp-top-ten
+          --exclude-rule=java.android.security.exported_activity.exported_activity
+
+  # Check requerido por el ruleset de main: el nombre no cambia. Junta todas las compuertas;
+  # falla si alguna falló o se canceló. En un cambio solo de documentos los jobs pesados se
+  # omiten (`skipped`) y `gates` pasa con las compuertas de texto.
+  gates:
+    name: gates (constitución §8)
+    needs: [changes, guardrails, build, lint, unit, ui, semgrep]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Resultado de las compuertas
+        env:
+          CODIGO: ${{ needs.changes.outputs.codigo }}
+          R_CHANGES: ${{ needs.changes.result }}
+          R_GUARDRAILS: ${{ needs.guardrails.result }}
+          R_BUILD: ${{ needs.build.result }}
+          R_LINT: ${{ needs.lint.result }}
+          R_UNIT: ${{ needs.unit.result }}
+          R_UI: ${{ needs.ui.result }}
+          R_SEMGREP: ${{ needs.semgrep.result }}
+        run: |
+          fallo=0
+          {
+            echo "### Compuertas (orden de constitución §8)"
+            echo ""
+            echo "| Compuerta | Job | Resultado |"
+            echo "|---|---|---|"
+          } >> "$GITHUB_STEP_SUMMARY"
+          # $1 compuerta, $2 job, $3 resultado, $4 «si» si es obligatoria aun con solo documentos
+          revisar() {
+            local estado="$3"
+            if [ "$estado" = "success" ]; then
+              :
+            elif [ "$estado" = "skipped" ] && [ "$4" = "no" ] && [ "$CODIGO" = "false" ]; then
+              estado="skipped (solo documentos)"
+            else
+              fallo=1
+            fi
+            echo "| $1 | $2 | $estado |" >> "$GITHUB_STEP_SUMMARY"
+          }
+          revisar "changes" "changes" "$R_CHANGES" si
+          revisar "deps · build" "build" "$R_BUILD" no
+          revisar "lint" "lint" "$R_LINT" no
+          revisar "unit · data · security" "unit" "$R_UNIT" no
+          revisar "security · secretos" "guardrails" "$R_GUARDRAILS" si
+          revisar "ui · data instrumentada" "ui" "$R_UI" no
+          revisar "critic · routes · strings · specs · sdd" "guardrails" "$R_GUARDRAILS" si
+          revisar "coverage · delta-check" "unit" "$R_UNIT" no
+          revisar "semgrep" "semgrep" "$R_SEMGREP" no
+          revisar "deps-scan · sbom" "build" "$R_BUILD" no
+          if [ "$CODIGO" != "true" ] && [ "$CODIGO" != "false" ]; then
+            echo "changes no decidió si el cambio toca código" | tee -a "$GITHUB_STEP_SUMMARY"
+            fallo=1
+          fi
+          if [ "$fallo" -ne 0 ]; then
+            echo "Al menos una compuerta falló, se canceló o no corrió."
+            exit 1
+          fi
+          echo "Todas las compuertas en verde."
+
+  # MAST con MobSF en su propio runner. Advisory: no bloquea. Solo en main (y a mano) para no
+  # competir por runners con las compuertas de los PR (specs/nv-95 §2).
   mast:
     name: "mast (MobSF, advisory)"
-    needs: gates
+    needs: build
+    if: github.event_name != 'pull_request'
     runs-on: ubuntu-latest
     timeout-minutes: 30
     continue-on-error: true
@@ -254,7 +415,8 @@ jobs:
       - name: MobSF
         run: |
           mkdir -p build/reports/mobsf
-          bash scripts/mobsf_scan.sh app/build/outputs/apk/debug/app-debug.apk build/reports/mobsf/report.json             | tee -a "$GITHUB_STEP_SUMMARY"
+          bash scripts/mobsf_scan.sh app/build/outputs/apk/debug/app-debug.apk build/reports/mobsf/report.json \
+            | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Reporte de MobSF
         if: always()

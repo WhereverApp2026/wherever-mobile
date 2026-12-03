@@ -72,4 +72,4 @@ Un PR: "fix(nv-96): alta del negocio: número de la dirección, errores con su c
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador con evidencia (Borre, 2026-12-02): compuertas locales (1028 pruebas JVM, 0 fallos; capturas `44_neg_ubic_*` regrabadas) y prueba en el Samsung (`docs/pruebas-telefono.md` #53); falta la firma de Osmar.
+**Estado:** Borrador con evidencia (Borre, 2026-12-02): compuertas locales (1028 pruebas JVM, 0 fallos; capturas `44_neg_ubic_*` regrabadas) y prueba en el Samsung (`docs/pruebas-telefono.md` #56); falta la firma de Osmar.

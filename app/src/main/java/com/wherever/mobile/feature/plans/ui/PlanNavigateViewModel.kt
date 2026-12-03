@@ -4,7 +4,9 @@ import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.wherever.mobile.R
+import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.Result
+import com.wherever.mobile.core.common.map
 import com.wherever.mobile.core.location.GeoPoint
 import com.wherever.mobile.core.location.LocationProvider
 import com.wherever.mobile.core.ui.UiText
@@ -32,9 +34,17 @@ import kotlinx.coroutines.launch
 private const val RECALC_SECONDS = 30L
 private val RECALC_GAP: Duration = Duration.ofSeconds(RECALC_SECONDS)
 
+/**
+ * La llegada (nv-30) lo deja en el `SavedStateHandle` de 18_Navegando al tocar «Ir a la siguiente parada»; en
+ * modo plan la navegación pasa sola al tramo siguiente (specs/nv-94, D-94d).
+ */
+const val TRIP_ADVANCE_KEY = "trip_advance"
+
 data class PlanNavigateUiState(
     val phase: RoutePhase = RoutePhase.LOADING,
     val target: RouteTarget? = null,
+    /** Modo plan (specs/nv-94): todas las paradas en orden; vacío al ir a una sola parada (nv-30). */
+    val stops: List<RouteTarget> = emptyList(),
     val mode: TravelMode = TravelMode.WALK,
     val route: Directions? = null,
     val position: GeoPoint? = null,
@@ -48,11 +58,19 @@ data class PlanNavigateUiState(
     val recalculating: Boolean = false,
     val precise: Boolean = false,
     val error: UiText? = null
-)
+) {
+    val trip: Boolean get() = stops.isNotEmpty()
+
+    /** Número de la parada actual dentro del plan (1…[stops].size). */
+    val stopNumber: Int get() = target?.number ?: 0
+
+    val hasNext: Boolean get() = trip && stops.lastOrNull()?.number != target?.number
+}
 
 /**
  * 18_Navegando (specs/nv-30, D-30k): sigue la ubicación, calcula el paso siguiente y pide otra ruta al salirse
- * del trazo. Lee `id`, `stopId` y `mode`. La ubicación no se guarda ni se registra.
+ * del trazo. Lee `id`, `stopId`, `mode` y `trip`; con `trip` recorre todas las paradas desde `stopId`
+ * (specs/nv-94). La ubicación no se guarda ni se registra.
  */
 @HiltViewModel
 class PlanNavigateViewModel @Inject constructor(
@@ -61,10 +79,11 @@ class PlanNavigateViewModel @Inject constructor(
     private val directions: DirectionsRepository,
     private val location: LocationProvider,
     private val clock: Clock,
-    savedStateHandle: SavedStateHandle
+    private val savedStateHandle: SavedStateHandle
 ) : ViewModel() {
     private val planId: String = checkNotNull(savedStateHandle["id"])
     private val stopId: String = checkNotNull(savedStateHandle["stopId"])
+    private val tripMode: Boolean = savedStateHandle.get<Boolean>("trip") ?: false
     private val mutableState = MutableStateFlow(
         PlanNavigateUiState(mode = TravelMode.from(savedStateHandle.get<String>("mode")))
     )
@@ -72,22 +91,71 @@ class PlanNavigateViewModel @Inject constructor(
     private var lastRequest: Instant? = null
     private var tracking: Job? = null
 
+    /** Parada cuya ruta ya se está pidiendo: cada posición nueva no dispara otra consulta (60 por hora). */
+    private var pending: RouteTarget? = null
+
     init {
         load()
+        if (tripMode) {
+            viewModelScope.launch {
+                savedStateHandle.getStateFlow(TRIP_ADVANCE_KEY, false).collect { advance ->
+                    if (advance) {
+                        savedStateHandle[TRIP_ADVANCE_KEY] = false
+                        nextStop()
+                    }
+                }
+            }
+        }
     }
 
     fun load() {
         mutableState.update { it.copy(phase = RoutePhase.LOADING, error = null) }
         viewModelScope.launch {
-            when (val result = loadRouteTarget(plans, places, planId, stopId)) {
+            when (val result = loadTargets()) {
                 is Result.Success -> {
-                    mutableState.update { it.copy(target = result.data, precise = location.hasPrecisePermission()) }
+                    val (stops, target) = result.data
+                    mutableState.update {
+                        it.copy(target = target, stops = stops, precise = location.hasPrecisePermission())
+                    }
                     track()
                 }
                 is Result.Failure ->
                     mutableState.update { it.copy(phase = RoutePhase.ERROR, error = result.error.toUiText()) }
             }
         }
+    }
+
+    /** (todas las paradas en modo plan, parada actual). Al reintentar se conserva la parada a la que se iba. */
+    private suspend fun loadTargets(): Result<Pair<List<RouteTarget>, RouteTarget>> {
+        if (!tripMode) return loadRouteTarget(plans, places, planId, stopId).map { emptyList<RouteTarget>() to it }
+        val current = state.value.target?.stopId ?: stopId
+        return when (val loaded = loadRouteTargets(plans, places, planId)) {
+            is Result.Failure -> loaded
+            is Result.Success -> {
+                val target = loaded.data.firstOrNull { it.stopId == current } ?: loaded.data.firstOrNull()
+                if (target == null) Result.Failure(AppError.NotFound()) else Result.Success(loaded.data to target)
+            }
+        }
+    }
+
+    /** «Siguiente parada» (D-94c) o vuelta de la llegada (D-94d): la ruta se pide desde donde está la persona. */
+    fun nextStop() {
+        val current = state.value
+        if (!current.hasNext) return
+        val next = current.stops.firstOrNull { it.number == current.stopNumber + 1 } ?: return
+        mutableState.update {
+            it.copy(
+                target = next,
+                route = null,
+                progress = null,
+                arrivesAt = null,
+                recalculating = false,
+                following = true,
+                phase = if (it.position == null) it.phase else RoutePhase.LOADING
+            )
+        }
+        lastRequest = null
+        state.value.position?.let { from -> viewModelScope.launch { request(from) } }
     }
 
     fun recenter() = mutableState.update { it.copy(following = true) }
@@ -134,10 +202,15 @@ class PlanNavigateViewModel @Inject constructor(
 
     private suspend fun request(from: GeoPoint) {
         val target = state.value.target ?: return
-        if (state.value.recalculating) return
+        if (pending == target) return
+        pending = target
         lastRequest = clock.instant()
         mutableState.update { it.copy(recalculating = it.route != null) }
-        when (val result = directions.route(from, target.point, state.value.mode)) {
+        val result = directions.route(from, target.point, state.value.mode)
+        if (pending == target) pending = null
+        // Mientras llegaba se pasó a otra parada: esta ruta ya no sirve.
+        if (state.value.target != target) return
+        when (result) {
             is Result.Success -> mutableState.update {
                 it.copy(
                     phase = RoutePhase.READY,

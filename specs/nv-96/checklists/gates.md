@@ -6,6 +6,6 @@
 - [x] Unitarias, Data, Security y Arquitectura verdes (1028, 0 fallos)
 - [x] Cobertura ≥45% (`koverVerifyDebug`)
 - [x] Sin secretos ni datos personales en logs (coordenadas fuera de logs)
-- [x] Probado en teléfono (`docs/pruebas-telefono.md` #53)
+- [x] Probado en teléfono (`docs/pruebas-telefono.md` #56)
 - [x] `Memoria.md` actualizada
 - [ ] Aprobación: Revisor Osmar — fecha:

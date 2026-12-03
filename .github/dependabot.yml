@@ -10,7 +10,10 @@ updates:
       default-days: 7
     open-pull-requests-limit: 5
   - package-ecosystem: github-actions
-    directory: /
+    # También la acción local de ci-pr.yml (specs/nv-95).
+    directories:
+      - /
+      - /.github/actions/preparar-android
     schedule:
       interval: weekly
     # Espera 7 días tras cada versión nueva antes de proponerla (versiones recién publicadas = más riesgo).

@@ -30,7 +30,9 @@ class HomeCoverTest {
                     unread = 0,
                     onSearch = { events += "search" },
                     onAiPlan = { events += "ai" },
-                    onNotifications = { events += "bell" }
+                    onNotifications = { events += "bell" },
+                    messagesUnread = 2,
+                    onMessages = { events += "messages" }
                 )
             }
         }
@@ -39,8 +41,9 @@ class HomeCoverTest {
         compose.onNodeWithTag("home_search").performClick()
         compose.onNodeWithTag("home_ai_plan").performClick()
         compose.onNodeWithTag("home_notifications").performClick()
+        compose.onNodeWithTag("home_messages").performClick()
 
-        assertEquals(listOf("search", "ai", "bell"), events)
+        assertEquals(listOf("search", "ai", "bell", "messages"), events)
     }
 
     @Test

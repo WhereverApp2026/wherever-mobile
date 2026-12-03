@@ -121,9 +121,16 @@ data class PlanMapRoute(val id: String, val full: Boolean = false)
 @Serializable
 data class PlanArriveRoute(val id: String, val stopId: String)
 
-/** 18_Navegando. PlanNavigateViewModel lee `id`, `stopId` y `mode` (`a_pie`, `auto`, `transporte_publico`). */
+/**
+ * 18_Navegando. PlanNavigateViewModel lee `id`, `stopId`, `mode` (`a_pie`, `auto`, `transporte_publico`) y `trip`
+ * (todo el plan desde `stopId`, specs/nv-94).
+ */
 @Serializable
-data class PlanNavigateRoute(val id: String, val stopId: String, val mode: String = "")
+data class PlanNavigateRoute(val id: String, val stopId: String, val mode: String = "", val trip: Boolean = false)
+
+/** «Tu recorrido»: iniciar el plan completo (specs/nv-94). PlanTripViewModel lee `id`. */
+@Serializable
+data class PlanTripRoute(val id: String)
 
 /** Reservar todo el plan y su resumen (specs/nv-69). PlanBookingViewModel lee `id` y `book` (reservar al abrir). */
 @Serializable
@@ -180,13 +187,20 @@ data class MeetingPointRoute(val id: String)
 @Serializable
 data class VoteRoute(val id: String)
 
-/** 43_CrearGrupo: con `groupId` invita a más amigos a ese grupo (specs/nv-25). */
+/**
+ * 43_CrearGrupo: con `groupId` invita a más amigos a ese grupo; sin `planId` («Nuevo grupo») primero se elige
+ * el plan; `fromPlan` = «Invitar amigos» de 39_Plan, sin nombre de grupo (specs/nv-25, D-25g y D-25h).
+ */
 @Serializable
-data class CreateGroupRoute(val planId: String, val groupId: String = "")
+data class CreateGroupRoute(val planId: String, val groupId: String = "", val fromPlan: Boolean = false)
 
 /** InvitarPlan a uno de mis planes; con `conversationId` el plan queda compartido en ChatAmigo (specs/nv-25). */
 @Serializable
 data class InvitePlanRoute(val personId: String, val personName: String = "", val conversationId: String = "")
+
+/** «Mensajes»: conversaciones con amigos, desde el botón de Inicio (specs/nv-93). */
+@Serializable
+data object MessagesRoute
 
 /** ChatAmigo: chat 1 a 1 con un amigo; DirectChatViewModel lee `personId` y `personName` (specs/nv-25). */
 @Serializable

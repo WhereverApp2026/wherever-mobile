@@ -23,6 +23,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.LifecycleResumeEffect
@@ -50,6 +51,8 @@ fun FriendsRoute(
     onAdd: () -> Unit,
     onPerson: (String) -> Unit,
     onGroups: () -> Unit,
+    /** Burbuja de cada amigo: ChatAmigo sin pasar por el perfil (specs/nv-93). */
+    onMessage: (id: String, name: String) -> Unit = { _, _ -> },
     viewModel: FriendsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -102,7 +105,13 @@ fun FriendsRoute(
                 modifier = Modifier.testTag("friends_list")
             ) {
                 items(state.visible, key = { it.id }) { friendship ->
-                    FriendshipRow(friendship, state.tab, friendship.id in state.busy, viewModel, onPerson)
+                    FriendshipRow(
+                        friendship,
+                        state.tab,
+                        friendship.id in state.busy,
+                        viewModel,
+                        FriendRowLinks(onPerson, onMessage)
+                    )
                 }
             }
         }
@@ -115,11 +124,21 @@ private fun FriendshipRow(
     tab: FriendshipList,
     busy: Boolean,
     viewModel: FriendsViewModel,
-    onPerson: (String) -> Unit
+    links: FriendRowLinks
 ) {
-    PersonRow(friendship.person, onClick = { onPerson(friendship.person.id) }) {
+    val person = friendship.person
+    PersonRow(person, onClick = { links.onPerson(person.id) }) {
         when (tab) {
-            FriendshipList.FRIENDS -> Unit
+            FriendshipList.FRIENDS -> WhereverIconButton(
+                onClick = { links.onMessage(person.id, person.name) },
+                modifier = Modifier.testTag("friends_message_${person.id}")
+            ) {
+                Icon(
+                    painterResource(R.drawable.ic_chat),
+                    contentDescription = stringResource(R.string.friends_send_message, person.name),
+                    tint = MaterialTheme.colorScheme.primary
+                )
+            }
             FriendshipList.RECEIVED -> {
                 WhereverIconButton(
                     onClick = { viewModel.reject(friendship) },
@@ -150,6 +169,8 @@ private fun FriendshipRow(
         }
     }
 }
+
+private data class FriendRowLinks(val onPerson: (String) -> Unit, val onMessage: (String, String) -> Unit)
 
 @Composable
 private fun EmptyFriends(tab: FriendshipList, onAdd: () -> Unit) {

@@ -644,8 +644,34 @@
 - A recordar: el 409 de la API es `{codigo: "conflicto", mensaje: "<código del módulo>"}`; el código específico (`reservas_futuras`) llega en `AppError.apiMessage`.
 - A recordar: `ApiDoc` lee los ejemplos de `docs/contexto_api_sprint1.md`; si el backend cambia un contrato, se actualiza ese documento junto con las pruebas Data.
 
+## nv-93 mensajes con amigos a un toque (2026-12-02)
+- Estado: `feat/nv-93-mensajes-acceso`. Botón de mensajes junto a la campana de 10_Inicio con la suma de `no_leidos` → «Mensajes» (`MessagesRoute`, `GET /conversaciones`) → ChatAmigo; burbuja «Enviar mensaje» en cada amigo de 24_Amigos. Antes el chat solo se abría desde el perfil (4 toques).
+- Decisión (Osmar, D-93a): el acceso va en Inicio y en Amigos, no como pestaña de 44_MisGrupos. Porqué: un toque desde que se abre la app y el número de no leídos a la vista. nv-87 se queda solo con las opciones de un mensaje (118).
+- Decisión: el contador sale de `GET /conversaciones` (no hay ruta de solo el número) y se pide al volver a Inicio, sin sondeo. Porqué: cuida la cuota del backend; hasta 100 conversaciones por respuesta.
+- Decisión: la conversación con `otro: null` no abre nada ni enseña su último mensaje. Porqué: ChatAmigo se abre por persona (`POST /conversaciones`) y sin `otherId` los mensajes de la otra persona se verían como míos (lo corrige nv-92 en el chat).
+- Decisión: con nv-92 fusionada, una cuenta borrada llega como `otro{nombre: "Usuario de Wherever"}` sin `id` ni foto; en «Mensajes» se ve con ese nombre, `GenericAvatar`, sin vista previa y sin abrir nada. Porqué: lo mismo que el chat y el perfil de nv-92.
+
+## nv-94 iniciar el plan completo (2026-12-02)
+- Estado: `feat/nv-94-iniciar-plan`. 39_Plan tiene «Iniciar plan» → «Tu recorrido» (`PlanTripRoute`): un mapa con todos los tramos (tú → 1 → 2 → …), total y por tramo, pestañas A pie / Coche / Bus y Empezar → 18_Navegando en modo plan (`PlanNavigateRoute(trip = true)`): «Parada N de M», «Siguiente parada» y, al llegar a la última, «Terminar plan». Decisiones D-94a a D-94d aprobadas por Osmar el 2026-12-02. **Sin prueba en teléfono** (`docs/pruebas-telefono.md` #53).
+- Decisión: los tramos se piden uno por par y a la vez (`DirectionsRepository.trip`). Porqué: `GET /geo/ruta` solo acepta `desde` y `hasta` (backend nv-102/nv-103); con 4 paradas como máximo son 4 consultas de las 60 por hora. Solo se pide el modo elegido; si un tramo falla, error y Reintentar (no se dibuja un recorrido a medias).
+- Decisión: el modo plan reusa 18_Navegando (`trip` en la ruta), no una pantalla nueva. 26_CheckinOk avisa con `TRIP_ADVANCE_KEY` en el `SavedStateHandle` de la entrada anterior al tocar «Ir a la siguiente parada»; volver sin registrar deja la misma parada. Porqué: la llegada de nv-30 se usa también desde 39_Plan, donde la llave no hace nada.
+- A recordar: 18 descarta la ruta que llega cuando ya se pasó a otra parada y no repite la consulta mientras una sigue en camino (`pending`).
+
+## nv-25 «Nuevo grupo» e «Invitar amigos» con grupo existente (2026-12-02, Diego)
+- Estado: `fix/nv-25-nuevo-grupo`. «Nuevo grupo» de 44_MisGrupos abre 43_CrearGrupo con el paso «¿Para qué plan es el grupo?»; 43 busca el grupo del plan antes de crear (D-25g). Probado en el Samsung SM-A346M con la cuenta de Diego (`docs/pruebas-telefono.md` #54).
+- Decisión: invitar al grupo que ya tiene el plan en lugar de crear otro. Porqué: la API deja un grupo por plan (409) y solo el dueño lo crea; antes «Invitar amigos» fallaba en cuanto el plan tenía grupo.
+- Decisión (D-25h): «Invitar amigos» de 39_Plan es invitar al plan (sin nombre de grupo) y sin amigos va directo a Agregar amigos. Porqué: lo pidió Diego al probarlo; «Nuevo grupo» con «¿Quién va?» confundía desde el plan.
+- A evitar: dejar un «mientras no exista X, lleva a Y» en la spec después de construir X: el atajo se quedó y «Nuevo grupo» parecía roto.
+
+## nv-95 CI del PR en paralelo (2026-12-02)
+- Estado: `ci/nv-95-ci-rapido`. `ci-pr.yml` pasa de un job en serie (~16–21 min, run 46999513388) a jobs paralelos `guardrails`, `build`, `lint`, `unit`, `ui` y `semgrep`, más el agregador `gates (constitución §8)` (check requerido, mismo nombre). Una corrida por PR (`pull_request` + `push` a `main`), caché de Gradle que solo escribe `main`, cambios solo de documentos sin jobs pesados y MobSF solo en `main`. Duración medida: en la descripción del PR.
+- Decisión: D-95b, el orden de §8 se respeta dentro de cada job y en el reporte de `gates`, no entre jobs. Porqué: lo que protege la constitución es que todas pasen antes de fusionar; en serie un PR esperaba ~18 min y se juntaban PR en ramas de integración solo por eso. Excepción pendiente de firma de Osmar.
+- Decisión: D-95e, MobSF advisory solo en `main` y a mano. Porqué: no bloqueaba nada y ocupaba un runner ~5 min en cada corrida.
+- A evitar: agregar un job bloqueante sin ponerlo en `needs` y en el reporte de `gates`: el PR pasaría sin esperarlo.
+- A evitar: renombrar el job `gates (constitución §8)`: el ruleset de `main` exige ese nombre exacto y el PR quedaría esperando un check que nunca llega.
+- A recordar: la caché de Gradle de un job nuevo se escribe en el primer `push` a `main`; antes de eso los PR solo leen las entradas comunes (dependencias, wrapper), así que la primera medición es en frío.
 ## nv-96 ubicación del alta: número, errores con campo y autollenado (2026-12-02, Borre)
-- Estado: `fix/nv-96-ubicacion-alta` implementada. 44_NegUbic siempre fallaba con «Datos inválidos»: la API exige `calle` y `numero` aparte (1 a 80 caracteres cada uno, `validateAddress` en `internal/negocios/import.go`) y la app mandaba «Calle y número» entero como `calle`. Ahora se separa al guardar (D-96a), el aviso dice el campo (D-96b) y «Estoy en mi negocio» llena los campos vacíos con `Geocoder` (D-96c). Verificado: `ktlintCheck`, `lintDebug`, `testDebugUnitTest` (1028, 0 fallos) y `koverVerifyDebug`. Probado en el Samsung el 2026-12-02 (#53): `alta/2` 200 tras volver a iniciar sesión.
+- Estado: `fix/nv-96-ubicacion-alta` implementada. 44_NegUbic siempre fallaba con «Datos inválidos»: la API exige `calle` y `numero` aparte (1 a 80 caracteres cada uno, `validateAddress` en `internal/negocios/import.go`) y la app mandaba «Calle y número» entero como `calle`. Ahora se separa al guardar (D-96a), el aviso dice el campo (D-96b) y «Estoy en mi negocio» llena los campos vacíos con `Geocoder` (D-96c). Verificado: `ktlintCheck`, `lintDebug`, `testDebugUnitTest` (1028, 0 fallos) y `koverVerifyDebug`. Probado en el Samsung el 2026-12-02 (#56): `alta/2` 200 tras volver a iniciar sesión.
 - Decisión: un solo campo «Calle y número», como Figma; el número es el último bloque con dígitos o «S/N». Porqué: no cambia el diseño y cubre «Juárez 12», «#39», «No. 120» y «S/N».
 - A recordar: el 422 del alta trae `campos[{campo, mensaje}]`; `estado_republica` es el nombre del campo del estado en los errores (en el cuerpo es `estado`).
 - A evitar: `-Proborazzi.record=true` regraba todas las capturas que difieren por fuentes del equipo; restaurar con `git checkout` las que no son de la pantalla cambiada.
