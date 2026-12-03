@@ -2,6 +2,11 @@ package com.wherever.mobile.feature.business.domain
 
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.location.GeoPoint
+import kotlin.math.asin
+import kotlin.math.cos
+import kotlin.math.pow
+import kotlin.math.sin
+import kotlin.math.sqrt
 
 /** Límites del alta (specs/nv-34). */
 const val NAME_MIN = 3
@@ -66,20 +71,40 @@ fun splitStreetNumber(text: String): Pair<String, String>? {
     return if (street.isEmpty()) null else street to number
 }
 
-/** Dirección aproximada de un punto para «Estoy en mi negocio» (specs/nv-96, D-96c). */
+/** Dirección de un punto y punto de una dirección para «Estoy en mi negocio» (specs/nv-96 D-96c, nv-98 D-98g). */
 interface AddressLookup {
     /** `null` si el teléfono no tiene el servicio o no hay resultado. */
     suspend fun addressAt(point: GeoPoint): Address?
+
+    /** Punto de la dirección escrita; `null` sin servicio o sin resultado. */
+    suspend fun pointOf(address: Address): GeoPoint? = null
 }
 
-/** Llena solo lo que el dueño dejó vacío: lo escrito no se toca (D-96c). */
-fun Address.fillBlanks(found: Address): Address = copy(
-    street = street.ifBlank { found.street },
-    neighborhood = neighborhood.ifBlank { found.neighborhood },
-    city = city.ifBlank { found.city },
-    state = state.ifBlank { found.state },
-    zip = zip.ifBlank { found.zip }
+/** Cada toque reemplaza la dirección; lo que el `Geocoder` no trae se conserva (specs/nv-98, D-98f). */
+fun Address.replaceWith(found: Address): Address = copy(
+    street = found.street.ifBlank { street },
+    number = if (found.street.isBlank()) number else "",
+    neighborhood = found.neighborhood.ifBlank { neighborhood },
+    city = found.city.ifBlank { city },
+    state = found.state.ifBlank { state },
+    zip = found.zip.ifBlank { zip }
 )
+
+/** Con calle y municipio escritos ya se puede buscar su punto (D-98g). */
+val Address.searchable: Boolean get() = street.isNotBlank() && city.isNotBlank()
+
+/** La ubicación tomada queda lejos de la dirección escrita: más de 1 km (D-98g). */
+const val FAR_FROM_ADDRESS_METERS = 1_000.0
+
+private const val EARTH_RADIUS_METERS = 6_371_000.0
+
+/** Distancia en metros sobre la esfera (haversine). */
+fun GeoPoint.metersTo(other: GeoPoint): Double {
+    val dLat = Math.toRadians(other.lat - lat)
+    val dLng = Math.toRadians(other.lng - lng)
+    val a = sin(dLat / 2).pow(2) + cos(Math.toRadians(lat)) * cos(Math.toRadians(other.lat)) * sin(dLng / 2).pow(2)
+    return 2 * EARTH_RADIUS_METERS * asin(sqrt(a))
+}
 
 /** Calle y número de la API en un solo texto para el campo de 44_NegUbic. */
 fun joinStreetNumber(street: String, number: String): String =

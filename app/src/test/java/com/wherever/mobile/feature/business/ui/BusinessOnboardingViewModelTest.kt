@@ -20,6 +20,7 @@ import com.wherever.mobile.testing.FakeBusinessOnboardingRepository
 import com.wherever.mobile.testing.FakeBusinessPhotoRepository
 import com.wherever.mobile.testing.FakeLocationProvider
 import com.wherever.mobile.testing.MainDispatcherRule
+import com.wherever.mobile.testing.TEST_POINT
 import com.wherever.mobile.testing.sampleBusinessDraft
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -42,8 +43,11 @@ class BusinessOnboardingViewModelTest {
         FakeBusinessPhotoRepository(Result.Success(UploadedImage("i1", ImageState.PUBLISHED, "u", "t")))
     private val location = FakeLocationProvider(granted = true)
     private var found: Address? = null
+    private var typedPoint: GeoPoint? = null
     private val addresses = object : AddressLookup {
         override suspend fun addressAt(point: GeoPoint): Address? = found
+
+        override suspend fun pointOf(address: Address): GeoPoint? = typedPoint
     }
 
     private fun create() = BusinessOnboardingViewModel(repository, photos, location, addresses)
@@ -242,26 +246,70 @@ class BusinessOnboardingViewModelTest {
     }
 
     @Test
-    fun `estoy en mi negocio llena solo los campos vacios`() = runTest {
+    fun `estoy en mi negocio reemplaza la direccion aunque este editada`() = runTest {
         found = Address(
             street = "Rio Guadalquivir 39",
             neighborhood = "Vista Hermosa",
             city = "Tepeji del Rio",
-            state = "Hidalgo",
-            zip = "42852"
+            state = "Hidalgo"
         )
         val viewModel = create()
         advanceUntilIdle()
-        viewModel.onAddress(Address(neighborhood = "La Romera"))
+        viewModel.onAddress(Address(neighborhood = "La Romera", zip = "42850"))
         viewModel.locate()
         advanceUntilIdle()
 
+        // nv-98, D-98f: todo se reemplaza; el C.P., que el Geocoder no trae, se conserva.
         val address = viewModel.state.value.address
         assertEquals("Rio Guadalquivir 39", address.street)
-        assertEquals("La Romera", address.neighborhood)
+        assertEquals("Vista Hermosa", address.neighborhood)
         assertEquals("Tepeji del Rio", address.city)
-        assertEquals("42852", address.zip)
+        assertEquals("42850", address.zip)
         assertNotNull(viewModel.state.value.point)
+    }
+
+    @Test
+    fun `gps con radio corto es precisa y la red es aproximada`() = runTest {
+        location.precise = true
+        location.point = GeoPoint(TEST_POINT.lat, TEST_POINT.lng, accuracyM = 12)
+        val viewModel = create()
+        advanceUntilIdle()
+        viewModel.locate()
+        advanceUntilIdle()
+        assertFalse(viewModel.state.value.approximate)
+
+        // nv-98, D-98b: la red no cuenta como precisa aunque diga ±12 m.
+        location.precise = false
+        viewModel.locate()
+        advanceUntilIdle()
+        assertTrue(viewModel.state.value.approximate)
+
+        location.precise = true
+        location.point = GeoPoint(TEST_POINT.lat, TEST_POINT.lng, accuracyM = 350)
+        viewModel.locate()
+        advanceUntilIdle()
+        assertTrue(viewModel.state.value.approximate)
+    }
+
+    @Test
+    fun `avisa si la ubicacion queda lejos de la direccion escrita`() = runTest {
+        val viewModel = create()
+        advanceUntilIdle()
+        viewModel.onAddress(Address(street = "Hidalgo 23", city = "Tula"))
+
+        // A unos 1.1 km: avisa (D-98g).
+        typedPoint = GeoPoint(TEST_POINT.lat + 0.01, TEST_POINT.lng)
+        viewModel.locate()
+        advanceUntilIdle()
+        assertTrue(viewModel.state.value.farFromAddress)
+
+        // Editar la dirección quita el aviso; a unos 110 m ya no avisa.
+        viewModel.onAddress(Address(street = "Hidalgo 23", city = "Tula"))
+        assertFalse(viewModel.state.value.farFromAddress)
+        typedPoint = GeoPoint(TEST_POINT.lat + 0.001, TEST_POINT.lng)
+        viewModel.locate()
+        advanceUntilIdle()
+        assertFalse(viewModel.state.value.farFromAddress)
     }
 
     @Test

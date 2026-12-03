@@ -20,15 +20,18 @@ import com.wherever.mobile.feature.business.domain.DAYS_IN_WEEK
 import com.wherever.mobile.feature.business.domain.DESCRIPTION_MAX
 import com.wherever.mobile.feature.business.domain.DaySchedule
 import com.wherever.mobile.feature.business.domain.DocumentType
+import com.wherever.mobile.feature.business.domain.FAR_FROM_ADDRESS_METERS
 import com.wherever.mobile.feature.business.domain.MAX_PHOTOS
 import com.wherever.mobile.feature.business.domain.MIN_PHOTOS
 import com.wherever.mobile.feature.business.domain.NAME_MAX
 import com.wherever.mobile.feature.business.domain.PRICE_LEVELS
 import com.wherever.mobile.feature.business.domain.PhotoType
-import com.wherever.mobile.feature.business.domain.fillBlanks
 import com.wherever.mobile.feature.business.domain.isValidBusinessName
 import com.wherever.mobile.feature.business.domain.isValidClabe
 import com.wherever.mobile.feature.business.domain.isValidRange
+import com.wherever.mobile.feature.business.domain.metersTo
+import com.wherever.mobile.feature.business.domain.replaceWith
+import com.wherever.mobile.feature.business.domain.searchable
 import com.wherever.mobile.feature.photos.domain.ImageState
 import com.wherever.mobile.feature.photos.domain.PhotoRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -80,6 +83,10 @@ data class OnboardingUiState(
     val address: Address = Address(),
     val point: GeoPoint? = null,
     val locating: Boolean = false,
+    /** La ubicación guardada no es de GPS o tiene radio mayor a 100 m: se avisa, no se bloquea (nv-98, D-98d). */
+    val approximate: Boolean = false,
+    /** La ubicación quedó a más de 1 km de la dirección que estaba escrita (nv-98, D-98g). */
+    val farFromAddress: Boolean = false,
     val schedules: List<DaySchedule> = defaultWeek(),
     val priceLevel: Int = 0,
     val averagePrice: String = "",
@@ -215,28 +222,35 @@ class BusinessOnboardingViewModel @Inject constructor(
 
     // --- 44_NegUbic ---
 
-    fun onAddress(address: Address) = mutableState.update { it.copy(address = address, error = null) }
+    fun onAddress(address: Address) =
+        mutableState.update { it.copy(address = address, farFromAddress = false, error = null) }
 
     /**
-     * «Estoy en mi negocio»: la ubicación del teléfono (permiso pedido en contexto por la pantalla) y, si el
-     * `Geocoder` la reconoce, la dirección en los campos vacíos (specs/nv-96, D-96c).
+     * «Estoy en mi negocio»: una posición nueva del teléfono (permisos pedidos en contexto por la pantalla). Se
+     * compara con la dirección escrita y, si el `Geocoder` reconoce el punto, la dirección se reemplaza
+     * (specs/nv-98, D-98b, D-98f y D-98g).
      */
     fun locate() {
         mutableState.update { it.copy(locating = true, error = null) }
         viewModelScope.launch {
-            val point = location.current()
-            if (point == null) {
+            val fix = location.freshFix()
+            if (fix == null) {
                 mutableState.update {
                     it.copy(locating = false, error = UiText.Res(R.string.business_location_unavailable))
                 }
                 return@launch
             }
-            val found = addresses.addressAt(point)
+            val typed = state.value.address
+            val far = typed.searchable &&
+                (addresses.pointOf(typed)?.let { it.metersTo(fix.point) > FAR_FROM_ADDRESS_METERS } ?: false)
+            val found = addresses.addressAt(fix.point)
             mutableState.update {
                 it.copy(
                     locating = false,
-                    point = point,
-                    address = if (found == null) it.address else it.address.fillBlanks(found)
+                    point = fix.point,
+                    approximate = !fix.isPrecise,
+                    farFromAddress = far,
+                    address = if (found == null) it.address else it.address.replaceWith(found)
                 )
             }
         }

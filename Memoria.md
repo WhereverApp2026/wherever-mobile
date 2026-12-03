@@ -730,3 +730,11 @@
 - A recordar: en la Wi-Fi de la prueba la conexión del teléfono con FCM se quedaba muda y la push esperaba a que se reconectara (de 1 a 11 minutos). Antes de buscar el fallo en la app, mirar `dumpsys activity service com.google.android.gms/.gcm.GcmService`.
 - A recordar: la variante `.qa` no está registrada en Firebase y no recibe push.
 - Pendiente del backend: no hay tipo de aviso para «lugar favorito abierto»; los mensajes se agrupan (uno cada 5 min por grupo y cada 10 min por chat directo).
+
+## nv-98 ubicación precisa y municipio en el alta (2026-12-03, Borre)
+- Estado: `fix/nv-98-ubicacion-precisa-alta`. «Estoy en mi negocio» pide precisa y aproximada, toma GPS reciente (≤2 min) o espera 20 s; si no, la red como aproximada con aviso. La tarjeta muestra ±m, no coordenadas. Cada toque reemplaza la dirección. Probado en el Samsung (`docs/pruebas-telefono.md` #64).
+- Decisión: D-98b, la red nunca cuenta como precisa. Porqué: en la prueba la red (Wi-Fi) decía ±17 m y estaba a más de 10 km del teléfono; el módem estaba mal ubicado en la base de Google.
+- Decisión: D-98e, municipio solo de `subAdminArea`; sin él, vacío. Porqué: en México `locality` es la localidad; Google devolvió «San Marcos» (localidad) sin municipio y Maps muestra lo mismo. Un campo vacío obliga a revisarlo.
+- Decisión: D-98f, reemplazar todo en cada toque (decidido por Borre). Lo que Google no trae se conserva.
+- A evitar: nombrar `Geocoder.GeocodeListener` en una lambda o tipo compartido: en Android 12 o anterior la clase no existe y la app se cierra (`IllegalAccessError`). Va solo dentro de una función `@RequiresApi(33)`. Las pruebas JVM no lo detectan: probar en un teléfono con Android < 13.
+- A recordar: `docs/pruebas-telefono.md` tenía dos filas #56 (nv-96 y nv-97); nv-97 pasó a #57.
