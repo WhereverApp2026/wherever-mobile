@@ -43,7 +43,9 @@ data class ReserveUiState(
     val slot: TimeSlot? = null,
     val note: String = "",
     val submitting: Boolean = false,
-    val error: UiText? = null
+    val error: UiText? = null,
+    /** 403 `correo_no_verificado` (specs/nv-97): se ofrece ir a 04_RevisaCorreo. */
+    val needsEmailVerification: Boolean = false
 ) {
     val canSubmit: Boolean
         get() = slot != null && !submitting
@@ -127,7 +129,7 @@ class ReserveViewModel @Inject constructor(
         val slot = current.slot ?: return
         if (current.submitting) return
         val key = idempotencyKey ?: UUID.randomUUID().toString().also { idempotencyKey = it }
-        mutableState.update { it.copy(submitting = true, error = null) }
+        mutableState.update { it.copy(submitting = true, error = null, needsEmailVerification = false) }
         viewModelScope.launch {
             val request = NewReservation(placeId, slot.time, current.people, current.note, key)
             when (val result = repository.create(request)) {
@@ -151,7 +153,11 @@ class ReserveViewModel @Inject constructor(
                 loadSlots()
             }
             is AppError.Forbidden -> mutableState.update {
-                it.copy(submitting = false, error = UiText.Res(R.string.reserve_verify_email))
+                it.copy(
+                    submitting = false,
+                    error = UiText.Res(R.string.reserve_verify_email),
+                    needsEmailVerification = true
+                )
             }
             else -> mutableState.update { it.copy(submitting = false, error = error.toUiText()) }
         }

@@ -4,6 +4,7 @@ import android.content.ActivityNotFoundException
 import android.content.Context
 import android.content.Intent
 import android.content.res.Configuration
+import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -49,10 +50,17 @@ import com.wherever.mobile.core.ui.UiText
 
 /** 04_RevisaCorreo (specs/nv-58): verificar el correo con el código de 6 dígitos. */
 @Composable
-fun CheckEmailRoute(onBack: () -> Unit, onVerified: () -> Unit, viewModel: CheckEmailViewModel = hiltViewModel()) {
+fun CheckEmailRoute(
+    onBack: () -> Unit,
+    onVerified: () -> Unit,
+    onLater: () -> Unit = onBack,
+    viewModel: CheckEmailViewModel = hiltViewModel()
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val context = LocalContext.current
     LaunchedEffect(viewModel) { viewModel.verified.collect { onVerified() } }
+    // Recién registrado, «atrás» equivale a «Hacerlo después»: no hay a dónde volver.
+    BackHandler(enabled = state.onboarding, onBack = onLater)
     CheckEmailContent(
         state,
         CheckEmailActions(
@@ -60,7 +68,8 @@ fun CheckEmailRoute(onBack: () -> Unit, onVerified: () -> Unit, viewModel: Check
             onVerify = viewModel::verify,
             onResend = viewModel::resend,
             onOpenMail = { openMailApp(context) },
-            onBack = onBack
+            onBack = onBack,
+            onLater = onLater
         )
     )
 }
@@ -82,7 +91,8 @@ internal data class CheckEmailActions(
     val onVerify: () -> Unit = {},
     val onResend: () -> Unit = {},
     val onOpenMail: () -> Unit = {},
-    val onBack: () -> Unit = {}
+    val onBack: () -> Unit = {},
+    val onLater: () -> Unit = {}
 )
 
 @Composable
@@ -109,9 +119,18 @@ internal fun CheckEmailContent(state: CheckEmailUiState, actions: CheckEmailActi
                 modifier = Modifier.testTag("check_email_resend"),
                 enabled = state.canResend
             )
+            if (state.onboarding) {
+                WhereverTextLink(
+                    text = stringResource(R.string.check_email_later),
+                    onClick = actions.onLater,
+                    modifier = Modifier.testTag("check_email_later"),
+                    enabled = !state.verifying
+                )
+            }
         }
     ) {
-        BackCircleButton(onClick = actions.onBack)
+        // Recién registrado no hay pantalla atrás: la sesión ya empezó (specs/nv-97).
+        if (!state.onboarding) BackCircleButton(onClick = actions.onBack)
         Spacer(Modifier.height(Spacing.L))
         Column(
             modifier = Modifier.fillMaxWidth(),

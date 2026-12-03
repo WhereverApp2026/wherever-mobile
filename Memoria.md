@@ -675,3 +675,10 @@
 - Decisión: el rol se lee del claim `roles` del access token (`TokenSessionRoles`), sin guardarlo aparte. Porqué: la spec pide decidir con el token; el backend ya firma `roles` (`middleware.Claims`) y la respuesta de login no se guardaba.
 - A recordar: `GET /reservas?cuando=proximas` solo trae las de hora futura (`fecha_hora >= ahora`); una de hoy que ya pasó de hora está en `pasadas`. Para «hoy» hay que mirar las dos.
 - A recordar: en este equipo (Windows) `hiltJavaCompileDebugUnitTest` falla desde #120 con «@HiltAndroidApp base class must extend Application». La CI (Linux) pasa. Solución local: `-I %USERPROFILE%\.gradle\hilt-no-aggregating.init.gradle` (desactiva `enableAggregatingTask`). No es el JDK ni la caché.
+
+## nv-97 verificar el correo al registrarse y cuenta borrada en los chats (2026-12-02)
+- Estado: `feat/nv-97-verificar-correo-cuenta-borrada`. 05_Registro con correo → 04_RevisaCorreo (`CheckEmailRoute(email, onboarding = true)`) → Gustos; «Verificar correo» en Datos personales y en Reservar con 403 `correo_no_verificado`. Chat de grupo: la primera página reemplaza lo enviado en Room. ChatAmigo: cuenta borrada con avatar genérico, campo cerrado y sus mensajes vaciados del lado de la otra persona. Compuertas locales verdes. **Sin pruebas nuevas ni reproducción en staging, por pedido de Osmar**; prueba en teléfono #56 abierta.
+- Decisión: D-97a, 04_RevisaCorreo entre Registro y Gustos con «Hacerlo después» (la maqueta va de 05 a Gustos y 04 no tiene esa salida). Porqué: el correo puede tardar y el backend solo exige verificar para reservar. Pendiente de validar con Osmar.
+- Decisión: D-97b, `GroupMessageDao.replaceSent` en el refresco. Porqué: la API no manda el id de una cuenta borrada y no hay forma de encontrar sus mensajes viejos en Room.
+- A evitar: tratar «sin `autor_id`» como mío en ChatAmigo. El backend (`PurgeAuthor`) vacía los mensajes de una cuenta borrada y les quita el autor; solo un pendiente o fallido local es mío sin autor.
+- A recordar: `WhereverNavHost` está en el límite de complejidad de detekt (15); un destino con lógica propia va en una función `NavGraphBuilder.x()` aparte.
