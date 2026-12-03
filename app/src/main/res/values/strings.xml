@@ -44,7 +44,7 @@
 
     <!-- Notificaciones push (specs/nv-46) -->
     <string name="notifications_channel_general">Avisos</string>
-    <string name="notifications_channel_general_description">Solicitudes de amistad, invitaciones a planes y votaciones.</string>
+    <string name="notifications_channel_general_description">Mensajes, amigos, planes, votaciones y reservas.</string>
     <string name="notifications_default_title">Wherever</string>
     <string name="notifications_default_body">Tienes un aviso nuevo.</string>
 
