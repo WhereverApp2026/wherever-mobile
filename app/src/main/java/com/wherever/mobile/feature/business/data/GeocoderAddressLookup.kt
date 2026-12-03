@@ -4,6 +4,7 @@ import android.content.Context
 import android.location.Address as AndroidAddress
 import android.location.Geocoder
 import android.os.Build
+import androidx.annotation.RequiresApi
 import com.wherever.mobile.core.common.DispatcherProvider
 import com.wherever.mobile.core.location.GeoPoint
 import com.wherever.mobile.feature.business.domain.Address
@@ -26,15 +27,13 @@ class GeocoderAddressLookup @Inject constructor(
     @ApplicationContext private val context: Context,
     private val dispatchers: DispatcherProvider
 ) : AddressLookup {
-    override suspend fun addressAt(point: GeoPoint): Address? = firstResult { geocoder, listener ->
-        if (listener == null) {
+    override suspend fun addressAt(point: GeoPoint): Address? = firstResult(
+        legacy = { geocoder ->
             @Suppress("DEPRECATION") // La versión con listener es de Android 13; minSdk es 26.
             geocoder.getFromLocation(point.lat, point.lng, 1)
-        } else {
-            geocoder.getFromLocation(point.lat, point.lng, 1, listener)
-            null
-        }
-    }?.let {
+        },
+        query = GeocodeQuery.At(point)
+    )?.let {
         addressFromParts(
             AddressParts(
                 street = it.thoroughfare,
@@ -49,46 +48,32 @@ class GeocoderAddressLookup @Inject constructor(
     }
 
     override suspend fun pointOf(address: Address): GeoPoint? {
-        val query = addressQuery(address)
-        return firstResult { geocoder, listener ->
-            if (listener == null) {
+        val name = addressQuery(address)
+        return firstResult(
+            legacy = { geocoder ->
                 @Suppress("DEPRECATION") // La versión con listener es de Android 13; minSdk es 26.
-                geocoder.getFromLocationName(query, 1)
-            } else {
-                geocoder.getFromLocationName(query, 1, listener)
-                null
-            }
-        }?.takeIf { it.hasLatitude() && it.hasLongitude() }?.let { GeoPoint(it.latitude, it.longitude) }
+                geocoder.getFromLocationName(name, 1)
+            },
+            query = GeocodeQuery.Named(name)
+        )?.takeIf { it.hasLatitude() && it.hasLongitude() }?.let { GeoPoint(it.latitude, it.longitude) }
     }
 
     /**
-     * Primer resultado del `Geocoder`. En Android 13+ [request] recibe un listener y responde por él; antes recibe
-     * `null` y devuelve la lista (llamada bloqueante, en el dispatcher de E/S).
+     * Primer resultado del `Geocoder`. En Android 13+ con listener ([geocodeAsync]); antes, la llamada bloqueante
+     * [legacy] en el dispatcher de E/S. Nada aquí nombra `Geocoder.GeocodeListener`: en Android 12 o anterior esa
+     * clase no existe y una lambda que la nombre cierra la app (prueba en teléfono de nv-98).
      */
-    private suspend fun firstResult(
-        request: (Geocoder, Geocoder.GeocodeListener?) -> List<AndroidAddress>?
-    ): AndroidAddress? {
+    private suspend fun firstResult(legacy: (Geocoder) -> List<AndroidAddress>?, query: GeocodeQuery): AndroidAddress? {
         if (!Geocoder.isPresent()) return null
         val geocoder = Geocoder(context, MEXICO)
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             suspendCancellableCoroutine { continuation ->
-                val listener = object : Geocoder.GeocodeListener {
-                    override fun onGeocode(addresses: MutableList<AndroidAddress>) {
-                        if (continuation.isActive) continuation.resume(addresses.firstOrNull())
-                    }
-
-                    override fun onError(errorMessage: String?) {
-                        if (continuation.isActive) continuation.resume(null)
-                    }
-                }
-                runCatching {
-                    request(geocoder, listener)
-                }.onFailure { if (continuation.isActive) continuation.resume(null) }
+                geocodeAsync(geocoder, query) { if (continuation.isActive) continuation.resume(it) }
             }
         } else {
             withContext(dispatchers.io) {
                 try {
-                    request(geocoder, null)?.firstOrNull()
+                    legacy(geocoder)?.firstOrNull()
                 } catch (_: IOException) {
                     null
                 } catch (_: IllegalArgumentException) {
@@ -101,6 +86,29 @@ class GeocoderAddressLookup @Inject constructor(
     private companion object {
         val MEXICO: Locale = Locale.forLanguageTag("es-MX")
     }
+}
+
+/** Qué se busca: la dirección de un punto o el punto de una dirección. */
+private sealed interface GeocodeQuery {
+    data class At(val point: GeoPoint) : GeocodeQuery
+
+    data class Named(val name: String) : GeocodeQuery
+}
+
+/** Solo Android 13+: aquí vive el único uso de `Geocoder.GeocodeListener`. */
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+private fun geocodeAsync(geocoder: Geocoder, query: GeocodeQuery, deliver: (AndroidAddress?) -> Unit) {
+    val listener = object : Geocoder.GeocodeListener {
+        override fun onGeocode(addresses: MutableList<AndroidAddress>) = deliver(addresses.firstOrNull())
+
+        override fun onError(errorMessage: String?) = deliver(null)
+    }
+    runCatching {
+        when (query) {
+            is GeocodeQuery.At -> geocoder.getFromLocation(query.point.lat, query.point.lng, 1, listener)
+            is GeocodeQuery.Named -> geocoder.getFromLocationName(query.name, 1, listener)
+        }
+    }.onFailure { deliver(null) }
 }
 
 /**
