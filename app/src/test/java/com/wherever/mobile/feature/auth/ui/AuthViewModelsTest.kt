@@ -9,6 +9,7 @@ import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.ui.UiText
 import com.wherever.mobile.feature.auth.domain.PostAuthDestination
 import com.wherever.mobile.testing.FakeAuthRepository
+import com.wherever.mobile.testing.FakeProfileRepository
 import com.wherever.mobile.testing.MainDispatcherRule
 import com.wherever.mobile.testing.TEST_PASSWORD
 import java.time.Clock
@@ -302,7 +303,8 @@ class AuthViewModelsTest {
 
     private fun checkEmail() = CheckEmailViewModel(
         SavedStateHandle(mapOf("email" to "osmar@correo.com")),
-        repository
+        repository,
+        FakeProfileRepository()
     )
 
     @Test

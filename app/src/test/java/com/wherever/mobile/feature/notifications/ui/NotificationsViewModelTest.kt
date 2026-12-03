@@ -10,9 +10,14 @@ import com.wherever.mobile.feature.notifications.domain.AppNotification
 import com.wherever.mobile.feature.notifications.domain.NotificationPage
 import com.wherever.mobile.feature.notifications.domain.NotificationType
 import com.wherever.mobile.feature.notifications.domain.NotificationsRepository
+import com.wherever.mobile.navigation.GroupChatRoute
+import com.wherever.mobile.navigation.MomentRoute
+import com.wherever.mobile.navigation.MyGroupsRoute
 import com.wherever.mobile.navigation.NotificationsRoute
 import com.wherever.mobile.navigation.PersonRoute
 import com.wherever.mobile.navigation.PlanRoute
+import com.wherever.mobile.navigation.ReservationRoute
+import com.wherever.mobile.navigation.VoteRoute
 import com.wherever.mobile.navigation.route
 import com.wherever.mobile.testing.MainDispatcherRule
 import java.time.Clock
@@ -130,7 +135,7 @@ class NotificationsViewModelTest {
     }
 
     @Test
-    fun `tocar marca leida y abre el plan de la invitacion`() = runTest(mainDispatcher.dispatcher) {
+    fun `tocar marca leida y abre Mis grupos para responder la invitacion`() = runTest(mainDispatcher.dispatcher) {
         val invitation = notification("2", NotificationType.PLAN_INVITATION, ids = mapOf("plan_id" to "p1"))
         withFirstPage(invitation)
         val vm = NotificationsViewModel(repository, friends, clock)
@@ -139,7 +144,7 @@ class NotificationsViewModelTest {
         vm.open.test {
             vm.open(invitation)
             val destination = awaitItem()
-            assertEquals(PlanRoute("p1"), destination.route())
+            assertEquals(MyGroupsRoute, destination.route())
         }
         advanceUntilIdle()
         assertTrue(vm.state.value.items.single().read)
@@ -233,11 +238,17 @@ class NotificationsViewModelTest {
     }
 
     @Test
-    fun `push social abre el perfil y el resto sin pantalla propia abre Avisos`() {
+    fun `cada push abre su pantalla y lo que no la tiene abre Avisos`() {
         assertEquals(PersonRoute("u1"), PushDestination.FriendRequest("u1").route())
         assertEquals(PersonRoute("u2"), PushDestination.FriendAccepted("u2").route())
-        assertEquals(NotificationsRoute, PushDestination.VoteOpened("g1", "v1").route())
-        assertEquals(NotificationsRoute, PushDestination.PlanInvitation("g1", null).route())
+        assertEquals(VoteRoute("g1"), PushDestination.VoteOpened("g1", "v1").route())
+        assertEquals(VoteRoute("g1"), PushDestination.VoteClosed("g1", "v1").route())
+        assertEquals(NotificationsRoute, PushDestination.VoteOpened(null, "v1").route())
+        assertEquals(MyGroupsRoute, PushDestination.PlanInvitation("g1", "p1").route())
+        assertEquals(GroupChatRoute("g1"), PushDestination.GroupChat("g1").route())
+        assertEquals(ReservationRoute("r1"), PushDestination.Reservation("r1").route())
+        assertEquals(MomentRoute("m1"), PushDestination.Moment("m1").route())
+        assertEquals(PlanRoute("p1"), PushDestination.Plan("p1").route())
         assertEquals(NotificationsRoute, PushDestination.Notifications.route())
     }
 

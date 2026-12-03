@@ -144,5 +144,6 @@ internal data class PersonalDataActions(
     val onCitySelect: (CitySuggestion) -> Unit = {},
     val onSave: () -> Unit = {},
     val onBack: () -> Unit = {},
-    val onDeleteAccount: () -> Unit = {}
+    val onDeleteAccount: () -> Unit = {},
+    val onVerifyEmail: () -> Unit = {}
 )

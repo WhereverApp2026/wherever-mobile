@@ -13,6 +13,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
@@ -38,6 +39,7 @@ import com.wherever.mobile.core.ui.SecureScreen
 fun EditProfileRoute(
     onBack: () -> Unit,
     onDeleteAccount: () -> Unit,
+    onVerifyEmail: (email: String) -> Unit = {},
     viewModel: EditProfileViewModel = hiltViewModel(),
     photoViewModel: ProfilePhotoViewModel = hiltViewModel()
 ) {
@@ -58,7 +60,8 @@ fun EditProfileRoute(
                     onCitySelect = viewModel::onCitySelect,
                     onSave = viewModel::save,
                     onBack = onBack,
-                    onDeleteAccount = onDeleteAccount
+                    onDeleteAccount = onDeleteAccount,
+                    onVerifyEmail = { onVerifyEmail(state.email) }
                 ),
                 avatar = {
                     EditableProfileAvatar(
@@ -124,6 +127,14 @@ internal fun EditProfileContent(
             },
             tag = "edit_profile_email"
         )
+        // Sin verificar: abre 04_RevisaCorreo con el código que ya se mandó (specs/nv-97).
+        if (!state.emailVerified && state.email.isNotBlank()) {
+            WhereverTextLink(
+                stringResource(R.string.verify_email_action),
+                actions.onVerifyEmail,
+                modifier = Modifier.testTag("edit_profile_verify_email")
+            )
+        }
         CityField(state.city, actions.onCityQuery, actions.onCitySelect, tag = "edit_profile_city")
         state.error?.let { ErrorBanner(it.asString()) }
         WhereverTextLink(

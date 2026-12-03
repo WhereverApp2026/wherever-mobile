@@ -56,6 +56,7 @@ class WhereverMessagingService : FirebaseMessagingService() {
             .setContentTitle(message.notification?.title ?: getString(R.string.notifications_default_title))
             .setContentText(message.notification?.body ?: getString(R.string.notifications_default_body))
             .setAutoCancel(true)
+            .setPriority(NotificationCompat.PRIORITY_HIGH)
             // 87_PushBloqueo: se ve en la pantalla de bloqueo sin el texto si el teléfono lo oculta.
             .setVisibility(NotificationCompat.VISIBILITY_PRIVATE)
             .setPublicVersion(

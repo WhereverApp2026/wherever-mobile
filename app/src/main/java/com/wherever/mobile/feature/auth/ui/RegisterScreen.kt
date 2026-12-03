@@ -59,18 +59,18 @@ import java.time.format.DateTimeFormatter
 internal val DISPLAY_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 private val PREVIEW_TODAY: LocalDate = LocalDate.parse("2026-11-12")
 
-/** 05_Registro */
+/** 05_Registro. [onRegistered] recibe el correo de la cuenta para 04_RevisaCorreo (specs/nv-97). */
 @Composable
 fun RegisterRoute(
     onBack: () -> Unit,
-    onRegistered: () -> Unit,
+    onRegistered: (email: String) -> Unit,
     onGoogleSignedIn: (PostAuthDestination) -> Unit,
     onHelp: () -> Unit,
     viewModel: RegisterViewModel = hiltViewModel()
 ) {
     SecureScreen()
     val state by viewModel.state.collectAsStateWithLifecycle()
-    LaunchedEffect(viewModel) { viewModel.registered.collect { onRegistered() } }
+    LaunchedEffect(viewModel) { viewModel.registered.collect { onRegistered(viewModel.state.value.email.trim()) } }
     RegisterContent(
         state = state,
         onNameChange = viewModel::onNameChange,

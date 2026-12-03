@@ -18,7 +18,7 @@ data object RecoverRoute
 
 /** 04_RevisaCorreo para verificar con código (nv-58). `email` lo lee CheckEmailViewModel de SavedStateHandle. */
 @Serializable
-data class CheckEmailRoute(val email: String)
+data class CheckEmailRoute(val email: String = "", val onboarding: Boolean = false)
 
 /** NuevaContrasena (nv-58): `email` lo lee NewPasswordViewModel; el código nunca va en la ruta. */
 @Serializable
