@@ -107,8 +107,14 @@ class AndroidLocationProvider @Inject constructor(@ApplicationContext private va
     private suspend fun gpsFix(lm: LocationManager): Location? {
         val gps = LocationManager.GPS_PROVIDER
         if (!runCatching { lm.isProviderEnabled(gps) }.getOrDefault(false)) return null
-        val last = runCatching { lm.getLastKnownLocation(gps) }.getOrNull()
-        if (last != null && last.ageMillis() <= FIX_MAX_AGE_MILLIS) return last
+        return runCatching { lm.getLastKnownLocation(gps) }.getOrNull()
+            ?.takeIf { it.ageMillis() <= FIX_MAX_AGE_MILLIS }
+            ?: newGpsFix(lm)
+    }
+
+    @SuppressLint("MissingPermission")
+    private suspend fun newGpsFix(lm: LocationManager): Location? {
+        val gps = LocationManager.GPS_PROVIDER
         return withTimeoutOrNull(GPS_TIMEOUT_MILLIS) {
             suspendCancellableCoroutine { continuation ->
                 val deliver: (Location?) -> Unit = { if (continuation.isActive) continuation.resume(it) }
