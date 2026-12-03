@@ -17,5 +17,8 @@ data class PlanNavigateActions(
     val onArrived: () -> Unit = {},
     val onRecenter: () -> Unit = {},
     val onOverview: () -> Unit = {},
-    val onRetry: () -> Unit = {}
+    val onRetry: () -> Unit = {},
+    /** Modo plan (specs/nv-94): saltar a la siguiente parada y, en la última, terminar el plan. */
+    val onNextStop: () -> Unit = {},
+    val onFinish: () -> Unit = {}
 )

@@ -124,9 +124,16 @@ data class PlanMapRoute(val id: String, val full: Boolean = false)
 @Serializable
 data class PlanArriveRoute(val id: String, val stopId: String)
 
-/** 18_Navegando. PlanNavigateViewModel lee `id`, `stopId` y `mode` (`a_pie`, `auto`, `transporte_publico`). */
+/**
+ * 18_Navegando. PlanNavigateViewModel lee `id`, `stopId`, `mode` (`a_pie`, `auto`, `transporte_publico`) y `trip`
+ * (todo el plan desde `stopId`, specs/nv-94).
+ */
 @Serializable
-data class PlanNavigateRoute(val id: String, val stopId: String, val mode: String = "")
+data class PlanNavigateRoute(val id: String, val stopId: String, val mode: String = "", val trip: Boolean = false)
+
+/** «Tu recorrido»: iniciar el plan completo (specs/nv-94). PlanTripViewModel lee `id`. */
+@Serializable
+data class PlanTripRoute(val id: String)
 
 /** Reservar todo el plan y su resumen (specs/nv-69). PlanBookingViewModel lee `id` y `book` (reservar al abrir). */
 @Serializable

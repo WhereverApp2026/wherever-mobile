@@ -1296,6 +1296,20 @@
     <string name="route_remaining">%1$s · Llegas a %2$s · %3$s</string>
     <string name="route_recalculating">Recalculando la ruta…</string>
     <string name="route_imprecise">Con tu ubicación aproximada la navegación avanza poco a poco. Puedes activar la precisa en los ajustes de la app.</string>
+    <!-- Iniciar el plan completo (specs/nv-94) -->
+    <string name="plan_start">Iniciar plan</string>
+    <string name="trip_title">Tu recorrido</string>
+    <string name="trip_total">%1$s de traslados · %2$s</string>
+    <string name="trip_stops">%1$d paradas</string>
+    <string name="trip_leg_from_you">Tú → %1$s</string>
+    <string name="trip_leg">%1$s → %2$s</string>
+    <string name="trip_leg_time">%1$s · %2$s</string>
+    <string name="trip_estimated">Algún tramo es aproximado: para ese modo no tenemos indicaciones calle por calle.</string>
+    <string name="trip_start">Empezar</string>
+    <string name="trip_stop_of">Parada %1$d de %2$d</string>
+    <string name="trip_next_stop">Siguiente parada</string>
+    <string name="trip_skip_stop">Saltar a la siguiente parada</string>
+    <string name="trip_finish">Terminar plan</string>
     <string name="arrival_title">¿Ya llegaste a %1$s?</string>
     <string name="arrival_permission">Para confirmar tu llegada usamos tu ubicación aproximada, solo en este momento. No la guardamos.</string>
     <string name="arrival_use_location">Usar mi ubicación</string>

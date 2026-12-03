@@ -635,3 +635,10 @@
 - A recordar: `validar` **canjea en el acto** (suma el uso); nunca llamarlo para probar un código. El backend manda el 409 de borrar con canjes como `codigo: conflicto` y `mensaje` que empieza con `con_canjes:` (`internal/cupones/service.go`), y el 409 de `validar` como `{valido: false, motivo}`, sin el error estándar.
 - A evitar: correr las compuertas de Gradle con Android Studio abierto en el mismo proyecto: dos veces se detuvo el daemon («stop command received») a mitad de la corrida.
 - A recordar: en el equipo de Borre el JDK 17 está en `C:\Users\alexa\.jdks\temurin-17.0.21`; con él corre detekt (`JAVA_HOME` solo para esa tarea; el resto va con el JBR de Android Studio).
+
+## nv-94 iniciar el plan completo (2026-12-02)
+- Estado: `feat/nv-94-iniciar-plan`. 39_Plan tiene «Iniciar plan» → «Tu recorrido» (`PlanTripRoute`): un mapa con todos los tramos (tú → 1 → 2 → …), total y por tramo, pestañas A pie / Coche / Bus y Empezar → 18_Navegando en modo plan (`PlanNavigateRoute(trip = true)`): «Parada N de M», «Siguiente parada» y, al llegar a la última, «Terminar plan». Decisiones D-94a a D-94d aprobadas por Osmar el 2026-12-02. **Sin prueba en teléfono** (`docs/pruebas-telefono.md` #52).
+- Decisión: los tramos se piden uno por par y a la vez (`DirectionsRepository.trip`). Porqué: `GET /geo/ruta` solo acepta `desde` y `hasta` (backend nv-102/nv-103); con 4 paradas como máximo son 4 consultas de las 60 por hora. Solo se pide el modo elegido; si un tramo falla, error y Reintentar (no se dibuja un recorrido a medias).
+- Decisión: el modo plan reusa 18_Navegando (`trip` en la ruta), no una pantalla nueva. 26_CheckinOk avisa con `TRIP_ADVANCE_KEY` en el `SavedStateHandle` de la entrada anterior al tocar «Ir a la siguiente parada»; volver sin registrar deja la misma parada. Porqué: la llegada de nv-30 se usa también desde 39_Plan, donde la llave no hace nada.
+- A recordar: 18 descarta la ruta que llega cuando ya se pasó a otra parada y no repite la consulta mientras una sigue en camino (`pending`).
+

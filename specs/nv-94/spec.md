@@ -13,16 +13,16 @@ Iniciar todo el plan de una vez desde 39_Plan: ver en un solo mapa la ruta encad
 
 **HU.** Como usuario quiero iniciar mi plan completo y ver toda la ruta junta.
 
-- [ ] 39_Plan muestra «Iniciar plan» cuando el plan tiene paradas.
-- [ ] «Tu recorrido» dibuja en un mapa los tramos encadenados desde mi ubicación, con pines numerados, el tiempo y la distancia total y los de cada tramo.
-- [ ] Puedo cambiar el modo (A pie, Coche, Bus) para todo el recorrido; empieza en la movilidad del plan (bici → a pie, como D-30k).
-- [ ] Un tramo `fuente: estimada` se dibuja punteado y se avisa «tiempo aproximado»; no se inventan pasos.
+- [x] 39_Plan muestra «Iniciar plan» cuando el plan tiene paradas.
+- [x] «Tu recorrido» dibuja en un mapa los tramos encadenados desde mi ubicación, con pines numerados, el tiempo y la distancia total y los de cada tramo.
+- [x] Puedo cambiar el modo (A pie, Coche, Bus) para todo el recorrido; empieza en la movilidad del plan (bici → a pie, como D-30k).
+- [x] Un tramo `fuente: estimada` se dibuja punteado y se avisa «tiempo aproximado»; no se inventan pasos.
 
 **HU.** Como usuario quiero que la navegación siga sola a la siguiente parada.
 
-- [ ] «Empezar» pide la ubicación precisa (solo en ese momento, como D-30k) y abre la navegación del tramo actual.
-- [ ] Al llegar a una parada (≤ 30 m) se ofrece «Registrar mi llegada» (ArrivalRoute de nv-30) y «Siguiente parada»; tras 26_CheckinOk, «Ir a la siguiente parada» vuelve a la navegación ya en el tramo siguiente.
-- [ ] En la última parada la navegación termina con «Terminar plan».
+- [x] «Empezar» pide la ubicación precisa (solo en ese momento, como D-30k) y abre la navegación del tramo actual.
+- [x] Al llegar a una parada (≤ 30 m) se ofrece «Registrar mi llegada» (ArrivalRoute de nv-30) y «Siguiente parada»; tras 26_CheckinOk, «Ir a la siguiente parada» vuelve a la navegación ya en el tramo siguiente.
+- [x] En la última parada la navegación termina con «Terminar plan».
 
 ### UI
 
@@ -30,7 +30,7 @@ Iniciar todo el plan de una vez desde 39_Plan: ver en un solo mapa la ruta encad
 |---|---|
 | `39_Plan` | Botón «Iniciar plan» bajo el resumen. |
 | `Tu recorrido` (nuevo, estilo 14_MapaFull) | Mapa con todos los tramos y pines numerados; total; lista de tramos («Tú → 1 · 12 min · 900 m»); pestañas de modo; «Empezar». |
-| `18_Navegando` (en modo plan) | Lo de nv-30 más «Parada N de M», y al llegar «Registrar mi llegada» / «Siguiente parada» o «Terminar plan». |
+| `18_Navegando` (en modo plan) | Lo de nv-30 más «Parada N de M» y «Saltar a la siguiente parada»; al llegar, «Llegué: registrar mi llegada» y «Siguiente parada», o «Terminar plan» en la última. |
 
 Colores y tipografía desde `core/designsystem`; textos en `strings.xml`; áreas táctiles de 48 dp.
 
@@ -47,7 +47,7 @@ Colores y tipografía desde `core/designsystem`; textos en `strings.xml`; áreas
 
 ### Dudas abiertas
 
-Ver §3, «Decisiones», pendientes de Osmar.
+Ninguna: D-94a a D-94d aprobadas por Osmar el 2026-12-02.
 
 ### No-alcance
 
@@ -68,13 +68,14 @@ Ver §3, «Decisiones», pendientes de Osmar.
 
 ### Navegación
 
-- `PlanRoute` → «Iniciar plan» → `PlanTripRoute(id)` (Tu recorrido) → «Empezar» → `PlanTripNavigateRoute(id, mode)`.
-- `PlanTripNavigateRoute` → al llegar → `ArrivalRoute` → «Ir a la siguiente parada» vuelve con `popFrom` y la navegación avanza.
-- Rutas nuevas en `docs/routes.md`.
+- `PlanRoute` → «Iniciar plan» → `PlanTripRoute(id)` (Tu recorrido) → «Empezar» → `PlanNavigateRoute(id, stopId = parada 1, mode, trip = true)`: el modo plan reusa 18_Navegando de nv-30 en lugar de una pantalla nueva.
+- 18 en modo plan → «Llegué: registrar mi llegada» → `ArrivalRoute` → «Ir a la siguiente parada» deja `TRIP_ADVANCE_KEY = true` en el `SavedStateHandle` de 18 y regresa; 18 pasa a la parada siguiente y pide la ruta desde donde está la persona. Regresar sin registrar deja la misma parada.
+- «Terminar plan» regresa a 39_Plan (saca también «Tu recorrido» de la pila).
+- Rutas en `docs/routes.md`.
 
-### Decisiones (propuestas, pendientes de Osmar)
+### Decisiones (aprobadas por Osmar el 2026-12-02)
 
-- **D-94a Tramos en paralelo.** `GET /geo/ruta` no acepta paradas intermedias: la app pide los tramos a la vez (como mucho 4, `PLAN_MAX_STOPS`) y los une en orden. Con 60 por hora por persona alcanzan de sobra; cada recálculo en la navegación pide solo el tramo actual.
+- **D-94a Tramos en paralelo.** `GET /geo/ruta` no acepta paradas intermedias: la app pide los tramos a la vez (como mucho 4, `PLAN_MAX_STOPS`) y los une en orden (`DirectionsRepository.trip`). Solo se pide el modo elegido; al volver a una pestaña ya pedida no se consulta otra vez. Con 60 por hora por persona alcanzan de sobra; en la navegación cada parada y cada recálculo piden solo el tramo actual. Si el backend llega a aceptar varias paradas en una consulta, `trip` es el único lugar que cambia.
 - **D-94b Entrada.** «Iniciar plan» es el botón principal bajo el resumen de 39_Plan; abre «Tu recorrido» antes de navegar, para ver todo junto y elegir el modo.
 - **D-94c Desde la parada 1.** El recorrido empieza en la parada 1; en la navegación, «Siguiente parada» permite saltar una.
 - **D-94d Llegada.** Al llegar no se abre el check-in solo: la persona elige «Registrar mi llegada» o «Siguiente parada».
@@ -91,10 +92,10 @@ Sin Room: el recorrido (tramos, parada actual) vive en memoria en el ViewModel. 
 
 ## 6. Tests / Gates
 
-- Unit: unir tramos (total, orden, estimada si alguno lo es), avance a la siguiente parada, estados del recorrido y de la navegación (`PlanTripTest`, `PlanTripViewModelsTest`).
-- Data: los tramos se piden en paralelo contra MockWebServer con el contrato de `GET /geo/ruta` y un fallo de un tramo da error (`PlanTripRepositoryTest`).
-- Security: la ubicación no sale en el log ni se guarda (`PlanTripSecurityTest`).
-- Capturas de «Tu recorrido» y de la navegación en modo plan.
+- Unit: unir tramos (total, orden, estimada si alguno lo es, un fallo = error), avance a la siguiente parada, vuelta de la llegada, última parada y estados del recorrido (`PlanTripTest`, `PlanTripViewModelsTest`).
+- Data: los tres tramos se piden a la vez contra MockWebServer con el contrato de `GET /geo/ruta` y se unen en orden; un 429 en un tramo es error (`PlanTripRepositoryTest`).
+- Security: ninguna coordenada del recorrido queda en el log (`PlanTripRepositoryTest`, «Security …»); el recorrido vive en memoria, sin Room ni preferencias.
+- Capturas: `tu_recorrido`, `tu_recorrido_estimado`, `18_navegando_plan`, `18_navegando_plan_llegada` y 39_Plan con «Iniciar plan».
 - Cobertura ≥ 45 % (`CHECKLIST_PR.md`).
 
 ## 7. Plan de entrega
@@ -106,4 +107,4 @@ Slice propio: rama `feat/nv-94-iniciar-plan`. Ver `plan.md`, `task.md` y `checkl
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador (2026-12-02), decisiones D-94a a D-94d pendientes de Osmar.
+**Estado:** Borrador con evidencia (2026-12-02): decisiones D-94a a D-94d aprobadas por Osmar; implementada en `feat/nv-94-iniciar-plan` con compuertas locales. Falta la prueba en teléfono contra staging (`docs/pruebas-telefono.md` #52) y la firma de la spec.
