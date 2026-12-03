@@ -42,7 +42,7 @@ class OnboardingContentTest {
             loading = false,
             step = OnboardingStep.VERIFY,
             catalog = catalog,
-            missing = listOf("Faltan 2 fotos", "Falta el comprobante de domicilio")
+            missing = listOf(MissingItem("Faltan 2 fotos"), MissingItem("Falta el comprobante de domicilio"))
         )
         compose.setContent { WhereverTheme { OnboardingContent(state, OnboardingActions()) } }
 

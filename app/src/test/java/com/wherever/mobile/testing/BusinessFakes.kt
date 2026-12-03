@@ -50,8 +50,13 @@ class FakeBusinessOnboardingRepository : BusinessOnboardingRepository {
         return Result.Success(sampleBusinessDraft().copy(name = name, category = category, description = description))
     }
 
-    override suspend fun saveLocation(draft: BusinessDraft, address: Address, point: GeoPoint) =
-        advance(draft, 2).also { calls += "alta2:v${draft.version}" }
+    /** Con valor, el paso 2 responde esto (nv-96: 422 de la dirección). */
+    var saveLocationResult: Result<BusinessDraft>? = null
+
+    override suspend fun saveLocation(draft: BusinessDraft, address: Address, point: GeoPoint): Result<BusinessDraft> {
+        calls += "alta2:v${draft.version}"
+        return saveLocationResult ?: advance(draft, 2)
+    }
 
     override suspend fun saveSchedules(draft: BusinessDraft, schedules: List<DaySchedule>) =
         advance(draft, 3).also { calls += "alta3:v${draft.version}" }
