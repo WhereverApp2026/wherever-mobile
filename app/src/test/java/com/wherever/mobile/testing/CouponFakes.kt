@@ -4,6 +4,9 @@ import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.feature.business.domain.BusinessCouponsRepository
 import com.wherever.mobile.feature.business.domain.CapacityConfig
 import com.wherever.mobile.feature.business.domain.Coupon
+import com.wherever.mobile.feature.business.domain.CouponDayStats
+import com.wherever.mobile.feature.business.domain.CouponRedemption
+import com.wherever.mobile.feature.business.domain.CouponStats
 import com.wherever.mobile.feature.business.domain.CouponStatus
 import com.wherever.mobile.feature.business.domain.CouponType
 import com.wherever.mobile.feature.business.domain.HourSlot
@@ -61,4 +64,27 @@ class FakeBusinessCouponsRepository : BusinessCouponsRepository {
         availabilityDates += date
         return Result.Success(listOf(HourSlot("12:00", true, 9), HourSlot("13:00", false, 0)))
     }
+
+    var redeemResult: Result<CouponRedemption> = Result.Success(CouponRedemption.Accepted(sampleCoupon("c1"), false))
+    var statsResult: Result<CouponStats> = Result.Success(sampleCouponStats())
+    var deleteResult: Result<Unit> = Result.Success(Unit)
+
+    override suspend fun redeem(businessId: String, code: String) = redeemResult.also { calls += "canjear $code" }
+
+    override suspend fun stats(businessId: String, couponId: String) = statsResult.also { calls += "stats $couponId" }
+
+    override suspend fun delete(businessId: String, coupon: Coupon): Result<Unit> {
+        calls += "borrar ${coupon.id}"
+        return deleteResult
+    }
 }
+
+fun sampleCouponStats() = CouponStats(
+    days = listOf(
+        CouponDayStats(LocalDate.of(2026, 12, 1), views = 12, saves = 3, redemptions = 2),
+        CouponDayStats(LocalDate.of(2026, 12, 2), views = 0, saves = 0, redemptions = 0)
+    ),
+    views = 12,
+    saves = 3,
+    redemptions = 2
+)

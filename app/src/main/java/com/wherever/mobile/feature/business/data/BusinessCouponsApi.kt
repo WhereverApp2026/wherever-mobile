@@ -3,7 +3,9 @@ package com.wherever.mobile.feature.business.data
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonObject
+import retrofit2.Response
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Header
 import retrofit2.http.PATCH
@@ -58,6 +60,33 @@ data class TitleRequestDto(
 @Serializable
 data class TitleDto(@SerialName("titulo") val title: String = "")
 
+/** Código que el cliente muestra en el mostrador (`POST cupones/validar`, specs/nv-72). */
+@Serializable
+data class ValidateCouponDto(@SerialName("codigo") val code: String)
+
+/** 200 (verde) o 409 (rojo con `motivo`): el 409 de `validar` no trae el error estándar. */
+@Serializable
+data class CouponValidationDto(
+    @SerialName("valido") val valid: Boolean = false,
+    @SerialName("cupon") val coupon: CouponDto? = null,
+    @SerialName("repetido") val repeated: Boolean = false,
+    @SerialName("motivo") val reason: String? = null
+)
+
+@Serializable
+data class CouponDayStatsDto(
+    @SerialName("dia") val day: String = "",
+    @SerialName("vistas") val views: Int = 0,
+    @SerialName("guardados") val saves: Int = 0,
+    @SerialName("canjes") val redemptions: Int = 0
+)
+
+@Serializable
+data class CouponStatsDto(
+    @SerialName("dias") val days: List<CouponDayStatsDto> = emptyList(),
+    @SerialName("totales") val totals: CouponDayStatsDto = CouponDayStatsDto()
+)
+
 /** Negocio de `GET /negocios/mios` con su configuración de reservas (se lee como objeto para no perder campos). */
 @Serializable
 data class BusinessConfigDto(
@@ -100,6 +129,20 @@ interface BusinessCouponsApi {
         @Header("If-Match") ifMatch: String,
         @Body body: CouponStatusDto
     ): CouponDto
+
+    /** Canjea en el acto: no se llama para «probar» un código (specs/nv-72, D-72a). */
+    @POST("negocios/{id}/cupones/validar")
+    suspend fun validate(@Path("id") id: String, @Body body: ValidateCouponDto): Response<CouponValidationDto>
+
+    @GET("negocios/{id}/cupones/{cid}/estadisticas")
+    suspend fun stats(@Path("id") id: String, @Path("cid") couponId: String): CouponStatsDto
+
+    @DELETE("negocios/{id}/cupones/{cid}")
+    suspend fun delete(
+        @Path("id") id: String,
+        @Path("cid") couponId: String,
+        @Header("If-Match") ifMatch: String
+    ): Response<Unit>
 
     @POST("negocios/{id}/cupones/sugerir-titulo")
     suspend fun suggestTitle(@Path("id") id: String, @Body body: TitleRequestDto): TitleDto

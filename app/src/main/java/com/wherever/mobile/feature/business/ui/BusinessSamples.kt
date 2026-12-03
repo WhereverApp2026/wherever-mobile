@@ -6,6 +6,10 @@ package com.wherever.mobile.feature.business.ui
 
 import com.wherever.mobile.feature.business.domain.BusinessPanel
 import com.wherever.mobile.feature.business.domain.BusinessStats
+import com.wherever.mobile.feature.business.domain.Coupon
+import com.wherever.mobile.feature.business.domain.CouponRedemption
+import com.wherever.mobile.feature.business.domain.CouponStatus
+import com.wherever.mobile.feature.business.domain.CouponType
 import com.wherever.mobile.feature.business.domain.DailyTip
 import com.wherever.mobile.feature.business.domain.Reservation
 import com.wherever.mobile.feature.business.domain.ReservationCharge
@@ -119,6 +123,16 @@ internal fun sampleCheckinUnpaidState(): CheckinUiState = CheckinUiState(
         5,
         ReservationStatus.BLOCKED,
         12_000
+    )
+)
+
+/** 50_NegCheckin con un cupón canjeado en el mostrador (specs/nv-72). */
+internal fun sampleCheckinCouponState(): CheckinUiState = CheckinUiState(
+    code = "7KQ2MX",
+    notFound = true,
+    redemption = CouponRedemption.Accepted(
+        Coupon("c2", "$50 de descuento", CouponType.AMOUNT, 5_000, "Mínimo $200", null, CouponStatus.ACTIVE, 0, 8, 2),
+        repeated = false
     )
 )
 

@@ -47,6 +47,7 @@ import com.wherever.mobile.R
 import com.wherever.mobile.core.designsystem.BackCircleButton
 import com.wherever.mobile.core.designsystem.ErrorBanner
 import com.wherever.mobile.core.designsystem.ErrorState
+import com.wherever.mobile.core.designsystem.InfoBanner
 import com.wherever.mobile.core.designsystem.ListSkeleton
 import com.wherever.mobile.core.designsystem.MessageComposer
 import com.wherever.mobile.core.designsystem.RouteBlue
@@ -115,7 +116,8 @@ data class DirectChatActions(
     val onOlder: () -> Unit = {},
     val onDraft: (String) -> Unit = {},
     val onSend: () -> Unit = {},
-    val onResend: (DirectMessage) -> Unit = {},
+    /** `null` con la conversación cerrada: un mensaje fallido no se reintenta (specs/nv-92 D-92e). */
+    val onResend: ((DirectMessage) -> Unit)? = {},
     /** 118 «Opciones de un mensaje» (specs/nv-87). */
     val onReact: (DirectMessage, String) -> Unit = { _, _ -> },
     val onDelete: (DirectMessage) -> Unit = {}
@@ -138,7 +140,7 @@ fun DirectChatContent(state: DirectChatUiState, actions: DirectChatActions, zone
             WhereverOutlinedButton(
                 text = stringResource(R.string.person_invite_plan),
                 onClick = actions.onInvitePlan,
-                enabled = state.conversation != null,
+                enabled = state.conversation != null && !state.closed,
                 icon = Icons.Outlined.DateRange,
                 tag = "direct_invite_plan"
             )
@@ -158,14 +160,25 @@ fun DirectChatContent(state: DirectChatUiState, actions: DirectChatActions, zone
                 else -> MessageList(state, actions, zone)
             }
         }
-        MessageComposer(
-            value = state.draft,
-            onValueChange = actions.onDraft,
-            onSend = actions.onSend,
-            placeholder = stringResource(R.string.groups_chat_hint),
-            sendDescription = stringResource(R.string.groups_chat_send),
-            canSend = state.canSend
-        )
+        if (state.closed) {
+            // La otra cuenta se borró o ya no está activa: el historial se lee, pero no se puede escribir.
+            InfoBanner(
+                text = stringResource(R.string.direct_chat_closed),
+                modifier = Modifier.padding(ScreenPadding),
+                container = MaterialTheme.colorScheme.surfaceVariant,
+                contentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                tag = "direct_closed"
+            )
+        } else {
+            MessageComposer(
+                value = state.draft,
+                onValueChange = actions.onDraft,
+                onSend = actions.onSend,
+                placeholder = stringResource(R.string.groups_chat_hint),
+                sendDescription = stringResource(R.string.groups_chat_send),
+                canSend = state.canSend
+            )
+        }
     }
 }
 
@@ -208,6 +221,7 @@ private fun MessageList(state: DirectChatUiState, actions: DirectChatActions, zo
         if (newest != null && following) listState.animateScrollToItem(0)
     }
     val otherName = state.title.substringBefore(' ')
+    val bubbleActions = if (state.closed) actions.copy(onResend = null) else actions
     LazyColumn(
         state = listState,
         reverseLayout = true,
@@ -216,7 +230,7 @@ private fun MessageList(state: DirectChatUiState, actions: DirectChatActions, zo
         modifier = Modifier.fillMaxSize().padding(horizontal = ScreenPadding).testTag("direct_messages")
     ) {
         items(state.messages, key = DirectMessage::id) { message ->
-            Bubble(message, state.isMine(message), otherName, zone, actions, onOptions = { optionsFor = message })
+            Bubble(message, state.isMine(message), otherName, zone, bubbleActions, onOptions = { optionsFor = message })
         }
     }
     optionsFor?.let { message ->
@@ -336,7 +350,7 @@ private fun inviteLine(invite: PlanInvite?, mine: Boolean, otherName: String): S
 private val BubbleMaxWidth = Sizes.QrCode
 
 @Composable
-private fun Meta(message: DirectMessage, zone: ZoneId, onResend: (DirectMessage) -> Unit) {
+private fun Meta(message: DirectMessage, zone: ZoneId, onResend: ((DirectMessage) -> Unit)?) {
     when (message.status) {
         MessageStatus.PENDING -> Text(
             stringResource(R.string.groups_chat_sending),
@@ -353,11 +367,13 @@ private fun Meta(message: DirectMessage, zone: ZoneId, onResend: (DirectMessage)
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.error
             )
-            WhereverTextLink(
-                stringResource(R.string.common_retry),
-                { onResend(message) },
-                modifier = Modifier.testTag("direct_retry")
-            )
+            if (onResend != null) {
+                WhereverTextLink(
+                    stringResource(R.string.common_retry),
+                    { onResend(message) },
+                    modifier = Modifier.testTag("direct_retry")
+                )
+            }
         }
         MessageStatus.SENT -> clock(message.sentAt, zone)?.let {
             Text(

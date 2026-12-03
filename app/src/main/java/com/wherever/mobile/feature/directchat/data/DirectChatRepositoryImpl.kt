@@ -8,6 +8,7 @@ import com.wherever.mobile.feature.directchat.domain.ConversationSummary
 import com.wherever.mobile.feature.directchat.domain.DirectAttachment
 import com.wherever.mobile.feature.directchat.domain.DirectChatRepository
 import com.wherever.mobile.feature.directchat.domain.DirectMessage
+import com.wherever.mobile.feature.directchat.domain.LastMessage
 import com.wherever.mobile.feature.directchat.domain.PlanInvite
 import com.wherever.mobile.feature.groups.data.ReactionDto
 import com.wherever.mobile.feature.groups.data.reactionBody
@@ -17,20 +18,12 @@ import javax.inject.Inject
 
 /** Sin Room a propósito: el chat 1 a 1 se lee con red (specs/nv-25, D43). */
 class DirectChatRepositoryImpl @Inject constructor(private val api: DirectChatApi) : DirectChatRepository {
-    override suspend fun open(userId: String): Result<Conversation> = safeApiCall {
-        api.open(OpenConversationDto(userId)).toDomain()
+    override suspend fun conversations(): Result<List<ConversationSummary>> = safeApiCall {
+        api.list().items.map { it.toSummary() }
     }
 
-    override suspend fun conversations(): Result<List<ConversationSummary>> = safeApiCall {
-        api.list().items.map { dto ->
-            ConversationSummary(
-                conversation = dto.toDomain(),
-                lastText = dto.lastMessage?.takeUnless { it.deleted }?.text.orEmpty(),
-                lastDeleted = dto.lastMessage?.deleted == true,
-                lastAt = dto.lastMessage?.createdAt.orEmpty(),
-                unread = dto.unread
-            )
-        }
+    override suspend fun open(userId: String): Result<Conversation> = safeApiCall {
+        api.open(OpenConversationDto(userId)).toDomain()
     }
 
     override suspend fun react(conversationId: String, messageId: String, emoji: String?): Result<DirectMessage> =
@@ -66,6 +59,26 @@ class DirectChatRepositoryImpl @Inject constructor(private val api: DirectChatAp
 
 private fun ConversationDto.toDomain() =
     Conversation(id, other?.id, other?.name, other?.photoUrl?.takeIf(String::isNotBlank))
+
+internal fun ConversationDto.toSummary(): ConversationSummary {
+    // Cuenta borrada (backend nv-104): llega sin `id` ni foto y con el nombre anónimo.
+    val personId = other?.id?.takeIf(String::isNotBlank)
+    return ConversationSummary(
+        id = id,
+        otherId = personId,
+        otherName = other?.name?.takeIf(String::isNotBlank),
+        otherPhoto = other?.photoUrl?.takeIf { personId != null && it.isNotBlank() },
+        last = lastMessage?.let {
+            LastMessage(
+                text = if (it.deleted) "" else it.text,
+                fromOther = personId != null && it.authorId == personId,
+                deleted = it.deleted,
+                sentAt = it.createdAt
+            )
+        },
+        unread = unread.coerceAtLeast(0)
+    )
+}
 
 internal fun DirectMessageDto.toDomain() = DirectMessage(
     id = id,

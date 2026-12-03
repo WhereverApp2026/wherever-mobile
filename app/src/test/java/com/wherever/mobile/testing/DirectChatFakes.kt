@@ -18,7 +18,13 @@ class FakeDirectChatRepository : DirectChatRepository {
     var pageResult: Result<PageResult<DirectMessage>> = Result.Success(PageResult(emptyList(), null))
     var newerResult: Result<List<DirectMessage>> = Result.Success(emptyList())
     var sendResult: ((text: String, clientId: String) -> Result<DirectMessage>)? = null
+    var conversationsResult: Result<List<ConversationSummary>> = Result.Success(emptyList())
     val calls = mutableListOf<String>()
+
+    override suspend fun conversations(): Result<List<ConversationSummary>> {
+        calls += "conversations"
+        return conversationsResult
+    }
 
     override suspend fun open(userId: String): Result<Conversation> {
         calls += "open:$userId"
@@ -47,11 +53,8 @@ class FakeDirectChatRepository : DirectChatRepository {
             ?: Result.Success(sampleDirect("s${calls.size}", "yo", "2026-11-24T18:00:00Z").copy(text = text))
     }
 
-    var conversationsResult: Result<List<ConversationSummary>> = Result.Success(emptyList())
     var reactResult: Result<DirectMessage> = Result.Failure(AppError.NotFound())
     var deleteResult: Result<Unit> = Result.Success(Unit)
-
-    override suspend fun conversations(): Result<List<ConversationSummary>> = conversationsResult
 
     override suspend fun react(conversationId: String, messageId: String, emoji: String?): Result<DirectMessage> {
         calls += "react:$messageId:$emoji"

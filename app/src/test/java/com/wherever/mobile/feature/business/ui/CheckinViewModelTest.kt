@@ -4,8 +4,11 @@ import com.wherever.mobile.R
 import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.ui.UiText
+import com.wherever.mobile.feature.business.domain.CouponRedemption
+import com.wherever.mobile.feature.business.domain.RedemptionRejection
 import com.wherever.mobile.feature.business.domain.ReservationCharge
 import com.wherever.mobile.feature.business.domain.ReservationStatus
+import com.wherever.mobile.testing.FakeBusinessCouponsRepository
 import com.wherever.mobile.testing.FakeBusinessHomeRepository
 import com.wherever.mobile.testing.MainDispatcherRule
 import com.wherever.mobile.testing.sampleBusinessReservation
@@ -27,7 +30,8 @@ class CheckinViewModelTest {
     val mainDispatcher = MainDispatcherRule()
 
     private val repository = FakeBusinessHomeRepository()
-    private val viewModel = CheckinViewModel(repository)
+    private val coupons = FakeBusinessCouponsRepository()
+    private val viewModel = CheckinViewModel(repository, coupons)
 
     @Test
     fun `sin codigo no se puede confirmar`() {
@@ -157,6 +161,66 @@ class CheckinViewModelTest {
         assertEquals(R.string.business_checkin_not_valid, state.blockedReason)
         assertNull(state.error)
         assertFalse(state.confirming)
+    }
+
+    /** nv-72 (D-72a): un código que no es de una reserva de hoy se puede canjear como cupón, solo con el botón. */
+    @Test
+    fun `un codigo que no es reserva ofrece canjear el cupon y lo canjea`() = runTest {
+        viewModel.start("n1", "7kq2mx")
+        advanceUntilIdle()
+        assertTrue(viewModel.state.value.notFound)
+        assertTrue(viewModel.state.value.canRedeemCoupon)
+        assertFalse(viewModel.state.value.canConfirm)
+        assertFalse(coupons.calls.any { it.startsWith("canjear") })
+
+        viewModel.redeemCoupon()
+        advanceUntilIdle()
+
+        val state = viewModel.state.value
+        assertEquals(listOf("canjear 7KQ2MX"), coupons.calls)
+        assertTrue(state.redemption is CouponRedemption.Accepted)
+        assertFalse(state.canRedeemCoupon)
+    }
+
+    @Test
+    fun `el rojo del canje guarda su motivo y cambiar el codigo lo limpia`() = runTest {
+        coupons.redeemResult = Result.Success(CouponRedemption.Rejected(RedemptionRejection.USED))
+        viewModel.start("n1", "7KQ2MX")
+        advanceUntilIdle()
+
+        viewModel.redeemCoupon()
+        advanceUntilIdle()
+        assertEquals(
+            RedemptionRejection.USED,
+            (viewModel.state.value.redemption as CouponRedemption.Rejected).reason
+        )
+
+        viewModel.onCode("7KQ2MY")
+        assertNull(viewModel.state.value.redemption)
+    }
+
+    @Test
+    fun `con una reserva encontrada o un codigo de otro largo no se ofrece el canje`() = runTest {
+        repository.reservationsResult = Result.Success(listOf(sampleBusinessReservation(code = "AXEL59")))
+        viewModel.start("n1", "AXEL59")
+        advanceUntilIdle()
+        assertFalse(viewModel.state.value.canRedeemCoupon)
+
+        viewModel.onCode("WH-4821")
+        viewModel.search()
+        advanceUntilIdle()
+        assertTrue(viewModel.state.value.notFound)
+        assertFalse(viewModel.state.value.canRedeemCoupon)
+        viewModel.redeemCoupon()
+        assertTrue(coupons.calls.isEmpty())
+    }
+
+    @Test
+    fun `cada motivo del rojo tiene su texto`() {
+        RedemptionRejection.entries.forEach { assertTrue(it.message() != 0) }
+        assertEquals(R.string.business_redeem_used, RedemptionRejection.USED.message())
+        assertEquals(RedemptionRejection.OUT_OF_HOURS, RedemptionRejection.from("fuera_de_horario"))
+        assertEquals(RedemptionRejection.OTHER, RedemptionRejection.from("nuevo_motivo"))
     }
 
     @Test

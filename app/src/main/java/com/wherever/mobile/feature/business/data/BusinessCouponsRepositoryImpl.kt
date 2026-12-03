@@ -2,15 +2,20 @@ package com.wherever.mobile.feature.business.data
 
 import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.Result
+import com.wherever.mobile.core.network.ApiJson
 import com.wherever.mobile.core.network.safeApiCall
 import com.wherever.mobile.feature.business.domain.BUSINESS_ZONE
 import com.wherever.mobile.feature.business.domain.BusinessCouponsRepository
 import com.wherever.mobile.feature.business.domain.CapacityConfig
 import com.wherever.mobile.feature.business.domain.Coupon
+import com.wherever.mobile.feature.business.domain.CouponDayStats
+import com.wherever.mobile.feature.business.domain.CouponRedemption
+import com.wherever.mobile.feature.business.domain.CouponStats
 import com.wherever.mobile.feature.business.domain.CouponStatus
 import com.wherever.mobile.feature.business.domain.CouponType
 import com.wherever.mobile.feature.business.domain.HourSlot
 import com.wherever.mobile.feature.business.domain.NewCoupon
+import com.wherever.mobile.feature.business.domain.RedemptionRejection
 import java.time.LocalDate
 import java.time.OffsetDateTime
 import java.time.format.DateTimeFormatter
@@ -24,9 +29,12 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
+import retrofit2.HttpException
 
 /** Cupones que se piden de una vez (la API pagina; un negocio no suele pasar de este número). */
 private const val COUPONS_LIMIT = 50
+
+private const val HTTP_CONFLICT = 409
 
 /** La ocupación por hora se mide para una persona: `lugares_libres` del turno. */
 private const val ONE_PERSON = 1
@@ -69,6 +77,42 @@ class BusinessCouponsRepositoryImpl @Inject constructor(private val api: Busines
     override suspend fun setActive(businessId: String, coupon: Coupon, active: Boolean): Result<Coupon> = safeApiCall {
         val status = if (active) CouponStatus.ACTIVE else CouponStatus.PAUSED
         api.setStatus(businessId, coupon.id, "\"${coupon.version}\"", CouponStatusDto(status.apiValue)).toDomain()
+    }
+
+    override suspend fun redeem(businessId: String, code: String): Result<CouponRedemption> = safeApiCall {
+        val response = api.validate(businessId, ValidateCouponDto(code.trim().uppercase()))
+        val body = when {
+            response.isSuccessful -> response.body()
+            // El rojo es un 409 con `{valido: false, motivo}`, no el error estándar.
+            response.code() == HTTP_CONFLICT -> response.errorBody()?.string()?.let {
+                runCatching { ApiJson.decodeFromString<CouponValidationDto>(it) }.getOrNull()
+            }
+            else -> null
+        } ?: throw HttpException(response)
+        if (body.valid) {
+            CouponRedemption.Accepted(body.coupon?.toDomain(), body.repeated)
+        } else {
+            CouponRedemption.Rejected(RedemptionRejection.from(body.reason))
+        }
+    }
+
+    override suspend fun stats(businessId: String, couponId: String): Result<CouponStats> = safeApiCall {
+        val stats = api.stats(businessId, couponId)
+        CouponStats(
+            days = stats.days.mapNotNull { day ->
+                runCatching { LocalDate.parse(day.day) }.getOrNull()?.let {
+                    CouponDayStats(it, day.views, day.saves, day.redemptions)
+                }
+            },
+            views = stats.totals.views,
+            saves = stats.totals.saves,
+            redemptions = stats.totals.redemptions
+        )
+    }
+
+    override suspend fun delete(businessId: String, coupon: Coupon): Result<Unit> = safeApiCall {
+        val response = api.delete(businessId, coupon.id, "\"${coupon.version}\"")
+        if (!response.isSuccessful) throw HttpException(response)
     }
 
     override suspend fun suggestTitle(

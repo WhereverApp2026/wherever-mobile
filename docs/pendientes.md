@@ -39,11 +39,13 @@ Orden sugerido: nv-68 (pago) → nv-70 y nv-71 → nv-69 → el resto de Figma �
 | [nv-84](../specs/nv-84/spec.md) | Búsqueda: autocompletar, conteo de filtros, recientes y buscar en favoritos | Figma |
 | [nv-85](../specs/nv-85/spec.md) | Menú del negocio | Diseño validado |
 | [nv-86](../specs/nv-86/spec.md) | Eventos del negocio: lista, crear y detalle | Diseño validado |
-| [nv-87](../specs/nv-87/spec.md) | Mensajes: lista de conversaciones y opciones de un mensaje | Mixto |
+| [nv-87](../specs/nv-87/spec.md) | Mensajes: opciones de un mensaje (la lista pasó a nv-93) | Diseño validado |
 | [nv-88](../specs/nv-88/spec.md) | Administrar grupo | Diseño validado |
-| [nv-89](../specs/nv-89/spec.md) | Buscar por significado (implementada en `feat/nv-89-buscar-significado`; falta el teléfono, `docs/pruebas-telefono.md` #52) | Diseño validado |
+| [nv-89](../specs/nv-89/spec.md) | Buscar por significado (implementada en `feat/nv-89-buscar-significado`; falta el teléfono, `docs/pruebas-telefono.md` #54) | Diseño validado |
 | [nv-90](../specs/nv-90/spec.md) | Avisos por canal y teléfono | Diseño validado |
 | [nv-91](../specs/nv-91/spec.md) | Administración de la plataforma (decidir dónde vive) | Nuevo |
+| [nv-92](../specs/nv-92/spec.md) | Cuenta borrada al momento y autores anónimos (backend nv-104; implementada en `feat/nv-92-cuenta-borrada`, falta el teléfono, `docs/pruebas-telefono.md` #52) | Cambio de contrato |
+| [nv-93](../specs/nv-93/spec.md) | Mensajes con amigos a un toque: botón en Inicio con no leídos, lista de conversaciones y burbuja en Amigos (implementada en `feat/nv-93-mensajes-acceso`) | Pedido de Osmar |
 
 ## Lo que falta, por área (2026-11-25, para repartir)
 
@@ -113,6 +115,7 @@ Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código 
 - ✅ Probados en el teléfono contra staging: #36 (restablecer, 2026-12-02, Borre) y #37 (verificar, 2026-11-30).
 
 ### 7. Técnico (no suma frames)
+- P2 · Actualizar `docs/evaluacion-profesor.md`: su tabla «Respuestas» es la línea base del 2026-11-20 (66 %, 91 endpoints, sin MCP). Cifras medidas el 2026-12-02 sobre `main` `0eed495` (CI `46919765712`): seguridad 22,5/25 = 90 % (`main` sin protección de rama, control 8 en 0); Mobile Top 10 9 cumplen y M7 parcial; 191 endpoints en 27 interfaces + S3; 955 pruebas JVM (~604 unitarias, 54 de seguridad en 16 clases, 278 de integración con MockWebServer, 15 de arquitectura, 4 de capturas con 394 PNG) y 80 instrumentadas en 33 clases; cobertura 82,5 %; 5 subagentes y 27 skills; MCP Figma (`.mcp.json`); 6 funciones de IA generativa (plan, otra idea, título de cupón, descripción del negocio, respuesta a reseña, consejo del día); push en 5 flujos; métodos de repositorio sin prueba de integración según Kover (alta del negocio, consejo, cobro, contactar, desbloquear, eventos, planes de amigos, contactos, categorías, recientes, menú, favoritos, editar perfil, agregar/cambiar parada, clonar y borrar plan, entre otros).
 - Subir a SDK 37 + AGP 9.1 para poder integrar AGP 9.5.2 (#65), coil 3.6.3 (#63) y los PR #8–#12.
 - Arreglar las 16 pruebas JVM que fallan por MockK (ByteBuddy no se adjunta a la JVM local).
 
@@ -200,7 +203,7 @@ Reparto anterior (tres personas, 2026-11-20), con lo que funciona por área:
 | 13 | `83_Insignias` | `BadgesScreen.kt` | **bloqueo backend** | `GET /usuarios/yo/insignias` no existe (404 en staging, no está en el backend); vista previa y captura |
 | 14 | `84_DatosPers` | unido a `EditProfileScreen.kt` (D09) | funciona | — |
 | 15 | `28_PrivSocial` | `PrivacyScreen.kt` | funciona | — (captura y prueba en teléfono 2026-11-20) |
-| 16 | `EliminarCuenta` | `DeleteAccountScreen.kt` | funciona | — (captura y prueba en teléfono 2026-11-20: ELIMINAR → Login) |
+| 16 | `EliminarCuenta` | `DeleteAccountScreen.kt` | funciona | — (captura y prueba en teléfono 2026-11-20: ELIMINAR → Login). nv-92: borrado al momento (204 → Bienvenida) y 409 `reservas_futuras`; sin «Eliminación pendiente» |
 | 17 | `89_SinConexion` | `feature/status/` (capa en `MainActivity`) | hecha (2026-11-20) | — (probada en teléfono; "Disponible sin internet" espera Room de planes/reservas) |
 
 Bugs conocidos del área: Bienvenida en horizontal (✅ nv-55); enlaces corridos (✅ nv-55); tema oscuro sin selección visible (✅ nv-55); Perfil cortado (✅ nv-55).

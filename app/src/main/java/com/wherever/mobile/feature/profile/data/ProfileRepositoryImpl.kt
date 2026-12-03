@@ -106,11 +106,9 @@ class ProfileRepositoryImpl @Inject constructor(
         api.autocompleteCities(query, CITY_SUGGESTIONS).map { it.toDomain() }
     }
 
-    override suspend fun deleteAccount(confirmation: String): Result<String> = safeApiCall {
-        api.deleteMe(DeleteAccountDto(confirmation)).deleteAt
+    override suspend fun deleteAccount(confirmation: String): Result<Unit> = safeApiCall {
+        api.deleteMe(DeleteAccountDto(confirmation))
     }
-
-    override suspend fun cancelDeletion(): Result<UserProfile> = store(safeApiCall { api.cancelDeletion() })
 
     private suspend fun store(result: Result<UserProfileDto>): Result<UserProfile> = result.map { dto ->
         val entity = dto.toEntity()

@@ -43,6 +43,8 @@ import com.wherever.mobile.feature.business.ui.BusinessStatsPreview
 import com.wherever.mobile.feature.business.ui.BusinessVerifyPreview
 import com.wherever.mobile.feature.business.ui.CapacityDepositPreview
 import com.wherever.mobile.feature.business.ui.CapacityPreview
+import com.wherever.mobile.feature.business.ui.CheckinCouponOfferPreview
+import com.wherever.mobile.feature.business.ui.CheckinCouponPreview
 import com.wherever.mobile.feature.business.ui.CheckinEmptyPreview
 import com.wherever.mobile.feature.business.ui.CheckinPreview
 import com.wherever.mobile.feature.business.ui.CheckinUnpaidPreview
@@ -66,10 +68,11 @@ import com.wherever.mobile.feature.coupons.ui.CouponDetailPreview
 import com.wherever.mobile.feature.coupons.ui.WalletCouponsEmptyPreview
 import com.wherever.mobile.feature.coupons.ui.WalletCouponsPreview
 import com.wherever.mobile.feature.coupons.ui.WalletCouponsUsedPreview
-import com.wherever.mobile.feature.directchat.ui.ConversationsPreview
 import com.wherever.mobile.feature.directchat.ui.DirectChatJoinedPreview
 import com.wherever.mobile.feature.directchat.ui.DirectChatPreview
 import com.wherever.mobile.feature.events.ui.EventDetailPreview
+import com.wherever.mobile.feature.directchat.ui.MessagesEmptyPreview
+import com.wherever.mobile.feature.directchat.ui.MessagesPreview
 import com.wherever.mobile.feature.feed.ui.FriendPlanPreview
 import com.wherever.mobile.feature.feed.ui.FriendsFeedEmptyPreview
 import com.wherever.mobile.feature.feed.ui.FriendsFeedPreview
@@ -126,7 +129,11 @@ import com.wherever.mobile.feature.plans.ui.PlanMapFullPreview
 import com.wherever.mobile.feature.plans.ui.PlanMapPreview
 import com.wherever.mobile.feature.plans.ui.PlanNavigateArrivedPreview
 import com.wherever.mobile.feature.plans.ui.PlanNavigatePreview
+import com.wherever.mobile.feature.plans.ui.PlanNavigateTripArrivedPreview
+import com.wherever.mobile.feature.plans.ui.PlanNavigateTripPreview
 import com.wherever.mobile.feature.plans.ui.PlanReadyPreview
+import com.wherever.mobile.feature.plans.ui.PlanTripEstimatedPreview
+import com.wherever.mobile.feature.plans.ui.PlanTripPreview
 import com.wherever.mobile.feature.plans.ui.PlanWordPreview
 import com.wherever.mobile.feature.profile.ui.BadgesPreview
 import com.wherever.mobile.feature.profile.ui.EditProfilePreview
@@ -222,7 +229,6 @@ class ScreenshotTest {
         "45_grupo_chat" to { GroupChatPreview() },
         "46_grupo" to { GroupDetailPreview() },
         "119_administrar_grupo" to { GroupAdminPreview() },
-        "44_mensajes" to { ConversationsPreview() },
         "47_punto_medio" to { MeetingPointPreview() },
         "47_punto_medio_faltan" to { MeetingPointNeedLocationsPreview() },
         "32_exp_mapa_tarjeta" to { PlaceMapCardPreview() },
@@ -237,6 +243,8 @@ class ScreenshotTest {
         "invitar_plan" to { InvitePlanPreview() },
         "chat_amigo" to { DirectChatPreview() },
         "chat_amigo_se_unio" to { DirectChatJoinedPreview() },
+        "mensajes" to { MessagesPreview() },
+        "mensajes_vacio" to { MessagesEmptyPreview() },
         "25_mi_codigo_escanear" to { MyCodeScanPreview() },
         "89_sin_conexion" to { OfflinePreview() },
         "89_sin_conexion_aviso" to { OfflineNoticePreview() },
@@ -286,6 +294,10 @@ class ScreenshotTest {
         "15_llegar_permiso" to { PlanArrivePermissionPreview() },
         "18_navegando" to { PlanNavigatePreview() },
         "18_navegando_llegada" to { PlanNavigateArrivedPreview() },
+        "tu_recorrido" to { PlanTripPreview() },
+        "tu_recorrido_estimado" to { PlanTripEstimatedPreview() },
+        "18_navegando_plan" to { PlanNavigateTripPreview() },
+        "18_navegando_plan_llegada" to { PlanNavigateTripArrivedPreview() },
         "generando_1" to { PlanGeneratingPreview() },
         "generando_3" to { PlanGeneratingStep3Preview() },
         "generando_4" to { PlanReadyPreview() },
@@ -311,6 +323,8 @@ class ScreenshotTest {
         "49_neg_reservas_vacio" to { BusinessReservationsEmptyPreview() },
         "50_neg_checkin" to { CheckinPreview() },
         "50_neg_checkin_vacio" to { CheckinEmptyPreview() },
+        "50_neg_checkin_cupon" to { CheckinCouponPreview() },
+        "50_neg_checkin_no_reserva" to { CheckinCouponOfferPreview() },
         "50_neg_checkin_por_pagar" to { CheckinUnpaidPreview() },
         "56_neg_stats" to { BusinessStatsPreview() },
         "53_neg_cupones" to { CouponsPreview() },

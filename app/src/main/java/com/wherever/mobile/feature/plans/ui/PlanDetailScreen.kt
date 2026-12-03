@@ -106,6 +106,7 @@ fun PlanDetailRoute(
     onArrived: (ArrivalTarget) -> Unit = {},
     onInviteFriends: (String) -> Unit = {},
     onMap: (String) -> Unit = {},
+    onStartPlan: (String) -> Unit = {},
     /** «Cómo llegar» de una parada: 15_Llegar con el id del plan y de la parada (nv-30, D-30k). */
     onDirections: (planId: String, stopId: String) -> Unit = { _, _ -> },
     onBookPlan: (String) -> Unit = {},
@@ -132,6 +133,7 @@ fun PlanDetailRoute(
         onShare = viewModel::share,
         onInviteFriends = { state.plan?.id?.let(onInviteFriends) },
         onMap = { state.plan?.id?.let(onMap) },
+        onStartPlan = { state.plan?.id?.let(onStartPlan) },
         onBookPlan = { state.plan?.id?.let(onBookPlan) },
         onRepeat = viewModel::repeatTomorrow,
         onRename = viewModel::startRename,
@@ -212,7 +214,7 @@ internal fun PlanDetailContent(
     if (plan != null) state.alternatives?.let { ChangeSheet(plan, it, actions, zone) }
 }
 
-/** 39_Plan. «Ver mapa» abre 13_Mapa (specs/nv-30, D-30j). */
+/** 39_Plan. «Iniciar plan» abre «Tu recorrido» (specs/nv-94); «Ver mapa» abre 13_Mapa (specs/nv-30, D-30j). */
 @Composable
 private fun PlanBody(
     plan: Plan,
@@ -248,6 +250,13 @@ private fun PlanBody(
         }
         PlanSummaryRow(plan.stops, plan.transfers, plan.costPerPerson)
         if (plan.stops.isNotEmpty()) {
+            // Todo el recorrido junto y la navegación parada por parada (specs/nv-94, D-94b).
+            WhereverPrimaryButton(
+                text = stringResource(R.string.plan_start),
+                onClick = actions.onStartPlan,
+                icon = ImageVector.vectorResource(R.drawable.ic_wh_navigation),
+                tag = "plan_start"
+            )
             WhereverTextLink(
                 stringResource(R.string.plan_map_open),
                 actions.onMap,
@@ -306,7 +315,7 @@ private fun PlanBody(
     }
 }
 
-/** «Cómo llegar» (app de mapas) y «Ya llegué» (check-in) bajo cada parada (specs/nv-30). */
+/** «Cómo llegar» (15_Llegar) y «Ya llegué» (check-in) bajo cada parada (specs/nv-30). */
 @Composable
 private fun StopLinks(stop: PlanStop, actions: PlanDetailActions) {
     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.S)) {

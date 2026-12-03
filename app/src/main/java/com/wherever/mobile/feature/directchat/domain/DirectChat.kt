@@ -33,21 +33,31 @@ data class DirectMessage(
     val reactions: List<Reaction> = emptyList()
 )
 
-/** Fila de «Mensajes» en 44_MisGrupos (nv-87). */
-data class ConversationSummary(
-    val conversation: Conversation,
-    /** Vacío si el último mensaje se borró o solo llevaba un adjunto. */
-    val lastText: String,
-    val lastDeleted: Boolean,
-    val lastAt: String,
-    val unread: Int
-)
-
-/** Conversación con un amigo; `otherId` falta si su cuenta ya no está activa. */
+/** Conversación con un amigo; `otherId` falta si su cuenta se borró o ya no está activa (backend nv-104). */
 data class Conversation(val id: String, val otherId: String?, val otherName: String?, val otherPhoto: String?)
+
+/** Último mensaje de una conversación; `fromOther` = lo escribió la otra persona. Borrado = sin texto. */
+data class LastMessage(val text: String, val fromOther: Boolean, val deleted: Boolean, val sentAt: String)
+
+/** Fila de «Mensajes» (specs/nv-93); `otherId` falta si la otra cuenta ya no está activa. */
+data class ConversationSummary(
+    val id: String,
+    val otherId: String?,
+    val otherName: String?,
+    val otherPhoto: String?,
+    val last: LastMessage?,
+    val unread: Int
+) {
+    /** Solo se abre con alguien activo: ChatAmigo se abre por persona. */
+    val canOpen: Boolean
+        get() = otherId != null
+}
 
 /** ChatAmigo: mensajes directos entre amigos (backend nv-87, `/conversaciones`). */
 interface DirectChatRepository {
+    /** «Mensajes»: conversaciones con al menos un mensaje, la más reciente primero. */
+    suspend fun conversations(): Result<List<ConversationSummary>>
+
     /** Trae o crea la conversación con un amigo (sin amistad aceptada: 404). */
     suspend fun open(userId: String): Result<Conversation>
 
@@ -67,9 +77,6 @@ interface DirectChatRepository {
     ): Result<DirectMessage>
 
     suspend fun markRead(conversationId: String): Result<Unit>
-
-    /** Mis conversaciones con mensajes, la más reciente primero (nv-87). */
-    suspend fun conversations(): Result<List<ConversationSummary>>
 
     /** 118 (nv-87): mi reacción al mensaje; `null` la quita. */
     suspend fun react(conversationId: String, messageId: String, emoji: String?): Result<DirectMessage>

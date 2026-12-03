@@ -3,7 +3,6 @@ package com.wherever.mobile.feature.friends.ui
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
-import com.wherever.mobile.R
 import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.common.map
@@ -36,7 +35,9 @@ data class PersonUiState(
     /** Bloqueada: la pantalla se cierra. */
     val blocked: Boolean = false,
     /** Hoja 27_AmigoOpc abierta. */
-    val options: Boolean = false
+    val options: Boolean = false,
+    /** 404: la cuenta se borró o nunca existió; reintentar no cambia nada (specs/nv-92 D-92f). */
+    val notFound: Boolean = false
 )
 
 /** Perfil de otra persona con la acción que toca según la relación (US-232, US-233, US-238). */
@@ -62,14 +63,11 @@ class PersonViewModel @Inject constructor(
                     mutableState.update { it.copy(loading = false, detail = result.data, friendshipId = friendshipId) }
                 }
                 is Result.Failure -> mutableState.update {
-                    it.copy(
-                        loading = false,
-                        loadError = if (result.error is AppError.NotFound) {
-                            UiText.Res(R.string.friends_person_not_found)
-                        } else {
-                            result.error.toUiText()
-                        }
-                    )
+                    if (result.error is AppError.NotFound) {
+                        it.copy(loading = false, detail = null, notFound = true, options = false, confirm = null)
+                    } else {
+                        it.copy(loading = false, loadError = result.error.toUiText())
+                    }
                 }
             }
         }

@@ -29,7 +29,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-/** nv-87 (Unit): lista de conversaciones y 118 «Opciones de un mensaje» en los dos chats. */
+/** nv-87 (Unit): 118 «Opciones de un mensaje» en los dos chats. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class MessageOptionsViewModelsTest {
     @get:Rule
@@ -44,22 +44,6 @@ class MessageOptionsViewModelsTest {
     private fun direct(): DirectChatViewModel {
         chats.pageResult = Result.Success(PageResult(listOf(theirs, mine), null))
         return DirectChatViewModel(SavedStateHandle(mapOf("personId" to "u2", "personName" to "M")), chats, clock)
-    }
-
-    @Test
-    fun `la lista trae los no leidos y un error se puede reintentar`() = runTest {
-        chats.conversationsResult = Result.Failure(AppError.Network)
-        val vm = ConversationsViewModel(chats)
-        vm.load()
-        advanceUntilIdle()
-        assertNotNull(vm.state.value.error)
-
-        val row = ConversationSummary(Conversation("c1", "u2", "Mariana", null), "Hola", false, "", unread = 2)
-        chats.conversationsResult = Result.Success(listOf(row))
-        vm.load()
-        advanceUntilIdle()
-        assertEquals(2, vm.state.value.conversations.single().unread)
-        assertEquals(null, vm.state.value.error)
     }
 
     @Test

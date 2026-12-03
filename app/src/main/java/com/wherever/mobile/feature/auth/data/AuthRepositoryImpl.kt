@@ -152,7 +152,6 @@ class AuthRepositoryImpl @Inject constructor(
     private suspend fun destinationFor(tokens: AuthTokensDto): PostAuthDestination {
         val profile = (profileRepository.refresh() as? Result.Success)?.data ?: return PostAuthDestination.HOME
         return when {
-            profile.deleteAt != null -> PostAuthDestination.DELETION_PENDING
             profile.tastes == null && !onboarding.isTastesSkipped(tokens.user.id) -> PostAuthDestination.TASTES
             else -> PostAuthDestination.HOME
         }

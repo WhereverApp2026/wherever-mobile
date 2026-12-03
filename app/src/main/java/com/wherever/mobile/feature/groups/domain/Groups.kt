@@ -76,7 +76,15 @@ data class ChatMessage(
     val sentAt: String,
     val status: MessageStatus,
     val reactions: List<Reaction> = emptyList()
-)
+) {
+    /** Autor con cuenta borrada: nombre genérico sin id (backend nv-104); los pendientes propios no traen nombre. */
+    val anonymous: Boolean
+        get() = !system && authorId == null && authorName != null
+
+    /** Propio: lo escribió esta cuenta o aún no llega al servidor (sin autor ni nombre). */
+    fun isMine(myId: String?): Boolean =
+        !system && (authorId == null && authorName == null || authorId != null && authorId == myId)
+}
 
 /** Grupos y chat del grupo (backend nv-37, nv-57). Room guarda los mensajes para leerlos sin red. */
 interface GroupsRepository {

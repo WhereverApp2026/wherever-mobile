@@ -1,6 +1,6 @@
 # NV-89 — Buscar por significado
 
-> Implementada el 2026-12-02; falta la prueba en teléfono (`docs/pruebas-telefono.md` #52). Plantilla: `.specify/templates/tasks-template.md`.
+> Implementada el 2026-12-02; falta la prueba en teléfono (`docs/pruebas-telefono.md` #54). Plantilla: `.specify/templates/tasks-template.md`.
 
 ## T1 — Slice liberable
 - [ ] 1. Spec aprobada por el revisor

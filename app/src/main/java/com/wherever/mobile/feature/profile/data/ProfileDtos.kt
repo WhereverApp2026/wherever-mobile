@@ -75,6 +75,7 @@ data class UserProfileDto(
     @SerialName("puntos") val points: Int = 0,
     @SerialName("nivel") val level: String = "",
     @SerialName("racha_semanas") val weekStreak: Int = 0,
+    /** Con valor, la cuenta está en borrado (backend nv-104): la app cierra la sesión (specs/nv-92 D-92a). */
     @SerialName("eliminar_en") val deleteAt: String? = null,
     @SerialName("version") val version: Long,
     /** nv-77: una línea de hasta 160 caracteres. */
@@ -133,6 +134,3 @@ data class PrivacyPatchDto(
 
 @Serializable
 data class DeleteAccountDto(@SerialName("confirmacion") val confirmation: String)
-
-@Serializable
-data class DeleteAccountResponseDto(@SerialName("eliminar_en") val deleteAt: String)
