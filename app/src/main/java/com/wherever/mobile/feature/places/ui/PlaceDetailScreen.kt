@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
@@ -137,6 +138,19 @@ fun PlaceDetailRoute(
     }
 }
 
+/** Con una reserva hoy aquí: check-in con el código del mostrador o la ubicación (nv-71, D-71c). */
+private fun LazyListScope.arriveItem(place: PlaceDetail, show: Boolean, onArrive: (String, String) -> Unit) {
+    if (!show) return
+    item {
+        WhereverPrimaryButton(
+            text = stringResource(R.string.arrival_register),
+            onClick = { onArrive(place.id, place.name) },
+            modifier = Modifier.padding(horizontal = ScreenPadding),
+            tag = "place_arrive"
+        )
+    }
+}
+
 /** Salidas de la ficha a otras pantallas. */
 private data class PlaceLinks(
     val onReserve: (id: String, name: String) -> Unit,
@@ -182,17 +196,7 @@ private fun PlaceContent(
         }
         item { Header(place, links.onSeal) }
         item { Actions(place, context) }
-        // Con una reserva hoy aquí: check-in con el código del mostrador o la ubicación (nv-71).
-        if (state.canArrive) {
-            item {
-                WhereverPrimaryButton(
-                    text = stringResource(R.string.arrival_register),
-                    onClick = { links.onArrive(place.id, place.name) },
-                    modifier = Modifier.padding(horizontal = ScreenPadding),
-                    tag = "place_arrive"
-                )
-            }
-        }
+        arriveItem(place, state.canArrive, links.onArrive)
         if (place.acceptsReservations) {
             item {
                 WhereverPrimaryButton(
