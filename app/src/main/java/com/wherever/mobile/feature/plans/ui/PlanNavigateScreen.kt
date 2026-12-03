@@ -6,6 +6,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -49,17 +50,20 @@ import com.wherever.mobile.core.designsystem.Radius
 import com.wherever.mobile.core.designsystem.RouteBlue
 import com.wherever.mobile.core.designsystem.Sizes
 import com.wherever.mobile.core.designsystem.Spacing
+import com.wherever.mobile.core.designsystem.WhereverOutlinedButton
 import com.wherever.mobile.core.designsystem.WhereverPrimaryButton
+import com.wherever.mobile.core.designsystem.WhereverTextLink
 import com.wherever.mobile.core.designsystem.WhereverTheme
 import com.wherever.mobile.core.ui.formatTime
 import com.wherever.mobile.feature.plans.domain.Maneuver
 import java.time.ZoneId
 
-/** 18_Navegando (specs/nv-30, D-30k). */
+/** 18_Navegando (specs/nv-30, D-30k); en modo plan recorre todas las paradas (specs/nv-94). */
 @Composable
 fun PlanNavigateRoute(
     onExit: () -> Unit,
     onArrived: (ArrivalTarget) -> Unit,
+    onFinish: () -> Unit = onExit,
     viewModel: PlanNavigateViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -71,7 +75,9 @@ fun PlanNavigateRoute(
             onArrived = { state.target?.arrival?.let(onArrived) },
             onRecenter = viewModel::recenter,
             onOverview = viewModel::showOverview,
-            onRetry = viewModel::load
+            onRetry = viewModel::load,
+            onNextStop = viewModel::nextStop,
+            onFinish = onFinish
         )
     ) {
         DirectionsMap(
@@ -82,7 +88,10 @@ fun PlanNavigateRoute(
                 destinationNumber = state.target?.number ?: 1,
                 user = state.position,
                 following = state.following,
-                overview = state.overview
+                overview = state.overview,
+                pins = state.stops.filter { it.number != state.stopNumber }.map {
+                    DirectionsMapPin(it.point, it.number)
+                }
             ),
             Modifier.fillMaxSize(),
             onMoved = viewModel::onMapMoved
@@ -121,6 +130,7 @@ internal fun PlanNavigateContent(
             verticalArrangement = Arrangement.spacedBy(Spacing.S),
             modifier = Modifier.statusBarsPadding().padding(Spacing.L).fillMaxWidth()
         ) {
+            if (state.trip) TripPill(state)
             InstructionCard(state)
             ThenPill(state)
             if (state.recalculating) {
@@ -323,6 +333,51 @@ private fun BottomBar(state: PlanNavigateUiState, zone: ZoneId, actions: PlanNav
                 tag = "route_arrived_button"
             )
         }
+        TripButtons(state, actions)
+    }
+}
+
+/** «Parada N de M» sobre la instrucción en modo plan (specs/nv-94). */
+@Composable
+private fun TripPill(state: PlanNavigateUiState) {
+    Text(
+        stringResource(R.string.trip_stop_of, state.stopNumber, state.stops.size),
+        style = MaterialTheme.typography.labelLarge,
+        color = Color.White,
+        modifier = Modifier
+            .clip(CircleShape)
+            .background(Ink)
+            .padding(horizontal = Spacing.M, vertical = Spacing.S)
+            .testTag("trip_stop_of")
+    )
+}
+
+/**
+ * Modo plan (D-94c, D-94d): «Siguiente parada» salta la actual, con o sin llegada registrada; en la última, al
+ * llegar, «Terminar plan».
+ */
+@Composable
+private fun ColumnScope.TripButtons(state: PlanNavigateUiState, actions: PlanNavigateActions) {
+    if (!state.trip) return
+    val arrived = state.progress?.arrived == true
+    when {
+        state.hasNext && arrived -> WhereverOutlinedButton(
+            stringResource(R.string.trip_next_stop),
+            actions.onNextStop,
+            Modifier.fillMaxWidth(),
+            tag = "trip_next_stop"
+        )
+        state.hasNext -> WhereverTextLink(
+            stringResource(R.string.trip_skip_stop),
+            actions.onNextStop,
+            Modifier.align(Alignment.CenterHorizontally).testTag("trip_next_stop")
+        )
+        arrived -> WhereverOutlinedButton(
+            stringResource(R.string.trip_finish),
+            actions.onFinish,
+            Modifier.fillMaxWidth(),
+            tag = "trip_finish"
+        )
     }
 }
 
@@ -341,6 +396,28 @@ internal fun PlanNavigateArrivedPreview() {
     WhereverTheme {
         PlanNavigateContent(
             previewNavigateState(arrived = true),
+            ZoneId.of("UTC"),
+            PlanNavigateActions()
+        ) { PreviewMapBackground() }
+    }
+}
+
+@Preview
+@Composable
+internal fun PlanNavigateTripPreview() {
+    WhereverTheme {
+        PlanNavigateContent(previewTripNavigateState(), ZoneId.of("UTC"), PlanNavigateActions()) {
+            PreviewMapBackground()
+        }
+    }
+}
+
+@Preview
+@Composable
+internal fun PlanNavigateTripArrivedPreview() {
+    WhereverTheme {
+        PlanNavigateContent(
+            previewTripNavigateState(arrived = true),
             ZoneId.of("UTC"),
             PlanNavigateActions()
         ) { PreviewMapBackground() }

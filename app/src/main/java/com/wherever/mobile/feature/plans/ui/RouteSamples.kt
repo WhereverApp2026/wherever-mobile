@@ -5,6 +5,7 @@ import com.wherever.mobile.feature.plans.domain.Directions
 import com.wherever.mobile.feature.plans.domain.Maneuver
 import com.wherever.mobile.feature.plans.domain.Mobility
 import com.wherever.mobile.feature.plans.domain.NavigationProgress
+import com.wherever.mobile.feature.plans.domain.PlanTrip
 import com.wherever.mobile.feature.plans.domain.RouteStep
 import com.wherever.mobile.feature.plans.domain.TravelMode
 
@@ -101,3 +102,51 @@ internal fun previewNavigateState(arrived: Boolean = false) = PlanNavigateUiStat
     following = arrived,
     precise = true
 )
+
+private const val PREVIEW_STOP1_MIN = 30
+private const val PREVIEW_STOP3_MIN = 15
+private const val PREVIEW_LEG_FACTOR = 2
+
+private val PREVIEW_STOPS = listOf(
+    PREVIEW_TARGET.copy(
+        name = "Café Raíz",
+        number = 1,
+        point = PREVIEW_CORNER,
+        stopId = "s1",
+        arrival = ArrivalTarget("p1", "Café Raíz", "plan1", "Jardín del Cerro", PREVIEW_STOP1_MIN)
+    ),
+    PREVIEW_TARGET.copy(stopId = "s2"),
+    PREVIEW_TARGET.copy(
+        name = "Fonda Doña Meche",
+        number = PREVIEW_NUMBER + 1,
+        point = GeoPoint(PREVIEW_LAT, PREVIEW_LNG + PREVIEW_STEP),
+        stopId = "s3",
+        arrival = ArrivalTarget("p3", "Fonda Doña Meche", "plan1", null, PREVIEW_STOP3_MIN)
+    )
+)
+
+/** «Tu recorrido» de la maqueta: tú → Café Raíz → Jardín del Cerro → Fonda Doña Meche (specs/nv-94). */
+internal fun previewTripState(estimated: Boolean = false): PlanTripUiState {
+    val walk = PREVIEW_WALK.copy(estimated = estimated, steps = if (estimated) emptyList() else PREVIEW_WALK.steps)
+    val trip = PlanTrip(
+        listOf(
+            walk.copy(meters = PREVIEW_LEG1_M, seconds = PREVIEW_LEG1_S, path = listOf(PREVIEW_START, PREVIEW_CORNER)),
+            walk.copy(path = listOf(PREVIEW_CORNER, PREVIEW_END)),
+            walk.copy(
+                meters = PREVIEW_METERS * PREVIEW_LEG_FACTOR,
+                seconds = PREVIEW_WALK_S * PREVIEW_LEG_FACTOR,
+                path = listOf(PREVIEW_END, PREVIEW_STOPS.last().point)
+            )
+        )
+    )
+    return PlanTripUiState(
+        phase = RoutePhase.READY,
+        stops = PREVIEW_STOPS,
+        origin = PREVIEW_START,
+        trips = mapOf(TravelMode.WALK to trip)
+    )
+}
+
+/** 18_Navegando en modo plan, en la parada 2 de 3 (specs/nv-94). */
+internal fun previewTripNavigateState(arrived: Boolean = false) =
+    previewNavigateState(arrived).copy(target = PREVIEW_STOPS[1], stops = PREVIEW_STOPS)

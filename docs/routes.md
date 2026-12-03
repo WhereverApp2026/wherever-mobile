@@ -37,7 +37,8 @@
 | `PlanRoute(id)` | Plan: 39_Plan con resumen y paradas, hoja 40_Cambiar y 41_AgregarParada | ninguno | release | nv-48, nv-24 |
 | `PlanMapRoute(id, full)` | 13_Mapa (paradas numeradas y traslados reales; Cómo llegar a la primera → 15_Llegar) y 14_MapaFull (`full = true`: totales, Ver pasos → 15_Llegar e Iniciar ruta → 18_Navegando) | ninguno | release | nv-30 |
 | `PlanArriveRoute(id, stopId)` | 15_Llegar: ruta desde mi ubicación a una parada (`GET /geo/ruta`), pestañas A pie / Coche / Bus, hora de llegada, pasos e Iniciar ruta | ubicación aproximada (precisa al tocar Iniciar ruta) | release | nv-30 |
-| `PlanNavigateRoute(id, stopId, mode)` | 18_Navegando: instrucción siguiente, Luego, recentrar, ver toda la ruta, recalcula al salirse del trazo y «Llegué» → `ArrivalRoute` | ubicación precisa, pedida al tocar Iniciar ruta; sin ella, aproximada | release | nv-30 |
+| `PlanNavigateRoute(id, stopId, mode, trip)` | 18_Navegando: instrucción siguiente, Luego, recentrar, ver toda la ruta, recalcula al salirse del trazo y «Llegué» → `ArrivalRoute`. Con `trip = true` (modo plan, nv-94): «Parada N de M», todas las paradas desde `stopId`, «Siguiente parada», vuelta de 26_CheckinOk al tramo siguiente y «Terminar plan» → 39_Plan | ubicación precisa, pedida al tocar Iniciar ruta o Empezar; sin ella, aproximada | release | nv-30, nv-94 |
+| `PlanTripRoute(id)` | Tu recorrido: «Iniciar plan» de 39_Plan; todos los tramos (tú → 1 → 2 → …) con `GET /geo/ruta` uno por par, total y por tramo, pestañas A pie / Coche / Bus y Empezar → `PlanNavigateRoute(trip = true)` | ubicación aproximada (precisa al tocar Empezar) | release | nv-94 |
 | `PlanBookingRoute(id, book)` | Reserva del plan: «Reservar el plan» de 39_Plan (`book = true`, solo el dueño) y «Reservar» de 45_GrupoChat; resumen por parada (reservada, apartada con «Pagar anticipo» → `PaymentRoute`, ya reservada, sin cupo, fuera de horario, no acepta reservas o no se pudo) | ninguno | release | nv-69 |
 | `ManualPlanRoute` | CrearPlan: plan a mano (desde 17_AjustaPlan y la hoja 15_Crear) | ninguno | release | nv-24 |
 | `ArrivalRoute(placeId, placeName, planId, nextName, nextMinutes)` | «Ya llegué»: check-in por ubicación o código del mostrador y 26_CheckinOk | ubicación aproximada o cámara, al tocar | release | nv-30 |
@@ -48,7 +49,7 @@
 | `MyReservationsRoute` | Mis reservas: próximas y pasadas | ninguno | release | nv-54 |
 | `FriendsRoute` | Amigos: lista, solicitudes recibidas y enviadas | ninguno | release | nv-53 |
 | `MyGroupsRoute` | Mis grupos: grupos por actividad, aceptar o rechazar la invitación | ninguno | release | nv-25 |
-| `GroupChatRoute(id)` | Chat del grupo con plan fijado, envío optimista y lectura sin red | ninguno | release | nv-25 |
+| `GroupChatRoute(id)` | Chat del grupo con plan fijado, envío optimista y lectura sin red; el autor de una cuenta borrada sale como «Usuario de Wherever» con avatar genérico | ninguno | release | nv-25, nv-92 |
 | `MeetingPointRoute(id)` | 47_PuntoMedio: compartir mi ubicación aproximada, puntos medios sugeridos en el mapa, fijar el punto y cuánto tarda cada quien | ubicación aproximada (en contexto, opcional) | release | nv-25 |
 | `ExploreMapRoute` | 32_ExpMapa: lugares en el mapa (osmdroid), Buscar en esta zona, filtros, Ver detalle y A mi plan | ubicación aproximada (opcional, solo para centrar) | release | nv-21 |
 | `StoryRoute(authorId)` | Visor de historias de amigos (24 h), con avance automático y «Ver publicación» | ninguno | release | nv-17 |
@@ -56,12 +57,13 @@
 | `VoteRoute(id)` | 48_Votar: votaciones del grupo, un voto por persona y cierre del organizador | ninguno | release | nv-25 |
 | `CreateGroupRoute(planId, groupId, fromPlan)` | 43_CrearGrupo: grupo del plan con hasta 11 amigos, o invitar a más (`groupId`). Sin `planId` («Nuevo grupo» de 44_MisGrupos) primero se elige el plan; si el plan ya tiene grupo invita a ese o lleva al grupo (D-25g). `fromPlan` = «Invitar amigos» de 39_Plan: invitar al plan sin nombre de grupo; sin amigos va a `AddFriendRoute` (D-25h) | ninguno | release | nv-25 |
 | `InvitePlanRoute(personId, personName, conversationId)` | InvitarPlan: invitar a un amigo a uno de mis próximos planes; desde ChatAmigo el plan queda compartido en el chat | ninguno | release | nv-25 |
-| `DirectChatRoute(personId, personName)` | ChatAmigo: chat 1 a 1 con un amigo, Invitar a un plan y tarjeta del plan con su invitación | ninguno | release | nv-25 |
+| `DirectChatRoute(personId, personName)` | ChatAmigo: chat 1 a 1 con un amigo, Invitar a un plan y tarjeta del plan con su invitación; si escribir da 404 (cuenta borrada) el campo se cambia por un aviso | ninguno | release | nv-25, nv-92 |
+| `MessagesRoute` | Mensajes: conversaciones con amigos (vista previa y no leídos), desde el botón junto a la campana de Inicio; 24_Amigos abre ChatAmigo con la burbuja de cada amigo | ninguno | release | nv-93 |
 | `VacaRoute(id)` | La Vaca virtual del grupo: total, quién pagó y quién debe a quién (28_Vaca y variantes) | ninguno | release | nv-26 |
 | `AddExpenseRoute(id, mode)` | Agregar gasto en partes iguales o personalizado (45_AgregarGasto) | ninguno | release | nv-26 |
 | `AddFriendRoute` | Agregar amigos: buscar, código, sugerencias y mi usuario | ninguno | release | nv-53 |
 | `MyCodeRoute(scan)` | Mi código: QR para que me agreguen y Escanear (cámara del lector ZXing) | cámara, solo al escanear y en contexto | release | nv-20 |
-| `PersonRoute(id)` | Perfil de otra persona con su acción | ninguno | release | nv-53 |
+| `PersonRoute(id)` | Perfil de otra persona con su acción; 404 = «Persona no encontrada» | ninguno | release | nv-53, nv-92 |
 | `MyPlansRoute` | Mis planes (próximos, guardados y pasados) | ninguno | release | nv-48 |
 | `ProfileRoute` | Perfil | ninguno | release | nv-14 |
 | `EditProfileRoute` | 84_DatosPers: nombre, correo, ciudad, foto y eliminar la cuenta | ninguno | release | nv-14 |
@@ -92,8 +94,7 @@
 | `FindFriendsRoute` | 07_EncuentraAmigos: amigos entre mis contactos (`POST /personas/contactos`) | ninguno | release | nv-20 |
 | `HelpRoute` | Ayuda: preguntas frecuentes, contacto y reportar un problema | ninguno | release | nv-33 |
 | `MyDataRoute` | Mis datos: descargar copia y borrar historial | ninguno | release | nv-51 |
-| `DeleteAccountRoute` | Eliminar cuenta | ninguno | release | nv-15 |
-| `DeletionPendingRoute` | Eliminación pendiente | ninguno | release | nv-15 |
+| `DeleteAccountRoute` | Eliminar cuenta: se borra al momento (204 → Bienvenida); con reservaciones próximas en un negocio propio (409 `reservas_futuras`) ofrece ir al negocio | ninguno | release | nv-15, nv-92 |
 | `debug/conexion` | Estado de conexión con la API (`/health`, `/ready`). Sin implementar | ninguno | solo debug | nv-01 |
 
 ## Contratos del pago del anticipo (nv-68)
@@ -138,5 +139,15 @@ Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-02). 
 | POST | `/api/v1/auth/google` → `{id_token, dispositivo{modelo, sistema, app_version}, fecha_nacimiento?, acepta_terminos?, version_terminos?, promociones_correo?}` → tokens (misma respuesta de login). Valida el `id_token` con las llaves de Google (`aud` = `GOOGLE_CLIENT_ID`, `iss`, `exp`, `email_verified`); cualquier falla = 401 igual. Entra por `google_id`; si no, vincula la cuenta del mismo correo (sin verificar: borra `password_hash` y cierra sus sesiones); correo ya vinculado a otro `google_id` = 409 `cuenta_vinculada`. Sin cuenta: crea solo con fecha (18+), términos aceptados y versión (201); si faltan, 422 `registro_incompleto` con los faltantes en `campos[]` y no guarda nada (D-1 camino B). Campo de más = 400. Sin `GOOGLE_CLIENT_ID` o Google caído = 503 | no | 10/min por IP (`auth_google`) | 200/201/400/401/409/422/429/503 | nv-72 (J1) |
 
 Uso en la app: el `id_token` sale de Credential Manager («Sign in with Google») pedido con el ID de cliente OAuth **web**, el mismo que el backend tiene en `GOOGLE_CLIENT_ID` (`internal/auth/google.go` valida `aud` contra ese valor con `idtoken`). El 422 llega como `{codigo: validacion, mensaje: registro_incompleto, campos[]}` (`internal/auth/google_service.go`): la app pide fecha y términos en la hoja «Completa tu registro» y reenvía el mismo token con `version_terminos` = `BuildConfig.TERMS_VERSION` y `promociones_correo: false`. Sin datos de registro, esos campos no se mandan (`explicitNulls = false`). El token vive en memoria del ViewModel: no va a la ruta, a Room, a preferencias ni a los logs.
+
+## Contrato de la lista de conversaciones (nv-93)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-02). Si cambia allá, se actualiza aquí y en `specs/nv-93`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| GET | `/api/v1/conversaciones` → `{items[{id, otro{id, nombre, nombre_usuario?, foto_url?} o null, ultimo_mensaje{texto, autor_id?, eliminado, creado_en} o null, no_leidos, creada_en}]}` con al menos un mensaje, la más reciente primero (hasta 100), `no_leidos` = mensajes de la otra persona después de `leido_hasta`; sin las de personas bloqueadas en cualquier sentido; `otro: null` si la otra cuenta ya no está activa | JWT, cuenta activa | global | 200/401/403 | nv-87 (J2) |
+
+Uso en la app: «Mensajes» lista las conversaciones y el botón de Inicio suma `no_leidos`; los dos se piden al volver a primer plano, sin sondeo. Con una cuenta borrada (`otro` sin `id`, nombre «Usuario de Wherever») o `otro: null` («Cuenta eliminada») la fila lleva avatar genérico, sin vista previa, y no abre nada (ChatAmigo se abre por persona con `POST /conversaciones`). Un mensaje borrado se ve como «Mensaje eliminado».
 
 Convención: rutas tipadas (`@Serializable`, en `navigation/Routes.kt`), sin parámetros sensibles (nunca tokens ni códigos). `email` en `CheckEmailRoute` y `NewPasswordRoute` es un dato personal: vive solo en la pila de navegación y se muestra enmascarado.

@@ -69,7 +69,9 @@ internal fun HomeCover(
     unread: Int,
     onSearch: () -> Unit,
     onAiPlan: () -> Unit,
-    onNotifications: () -> Unit
+    onNotifications: () -> Unit,
+    messagesUnread: Int = 0,
+    onMessages: () -> Unit = {}
 ) {
     val photo = state.recommendations.firstOrNull { it.coverUrl != null }?.coverUrl
     Box(
@@ -102,6 +104,8 @@ internal fun HomeCover(
             Row(verticalAlignment = Alignment.CenterVertically) {
                 state.city?.let { CityChip(it) }
                 Spacer(Modifier.weight(1f))
+                MessagesButton(messagesUnread, onMessages)
+                Spacer(Modifier.width(Spacing.S))
                 NotificationBell(unread, onNotifications)
             }
             Text(
@@ -203,18 +207,38 @@ private fun NotificationBell(unread: Int, onClick: () -> Unit) {
     } else {
         stringResource(R.string.notifications_title)
     }
+    CoverBadgeButton(unread, "home_notifications", onClick) {
+        Icon(Icons.Outlined.Notifications, contentDescription = description, tint = Color.White)
+    }
+}
+
+/** Mensajes con amigos a un toque, con la suma de `no_leidos` (specs/nv-93). */
+@Composable
+private fun MessagesButton(unread: Int, onClick: () -> Unit) {
+    val description = if (unread > 0) {
+        pluralStringResource(R.plurals.home_messages_unread, unread, unread)
+    } else {
+        stringResource(R.string.messages_title)
+    }
+    CoverBadgeButton(unread, "home_messages", onClick) {
+        Icon(painterResource(R.drawable.ic_chat), contentDescription = description, tint = Color.White)
+    }
+}
+
+@Composable
+private fun CoverBadgeButton(count: Int, tag: String, onClick: () -> Unit, icon: @Composable () -> Unit) {
     Surface(shape = CircleShape, color = Color.White.copy(alpha = GLASS_ALPHA)) {
-        WhereverIconButton(onClick = onClick, modifier = Modifier.testTag("home_notifications")) {
+        WhereverIconButton(onClick = onClick, modifier = Modifier.testTag(tag)) {
             BadgedBox(
                 badge = {
-                    if (unread > 0) {
+                    if (count > 0) {
                         Badge(containerColor = Sunset, contentColor = Color.White) {
-                            Text(if (unread > MAX_BADGE) "$MAX_BADGE+" else unread.toString())
+                            Text(if (count > MAX_BADGE) "$MAX_BADGE+" else count.toString())
                         }
                     }
                 }
             ) {
-                Icon(Icons.Outlined.Notifications, contentDescription = description, tint = Color.White)
+                icon()
             }
         }
     }

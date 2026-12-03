@@ -15,7 +15,7 @@ La app abre una conversación desde el perfil, pero no lista `GET /conversacione
 
 ### Historias y criterios de aceptación
 
-- [ ] 44_MisGrupos agrega «Mensajes» con las conversaciones y `no_leidos`.
+- [x] ~~44_MisGrupos agrega «Mensajes» con las conversaciones y `no_leidos`.~~ Pasó a nv-93 (D-93a, Osmar 2026-12-02): la lista se abre desde el botón de Inicio.
 - [ ] 118: mantener presionado un mensaje abre la hoja con la fila de reacciones, «Copiar texto» y, en los propios, «Borrar mensaje» (sin «Responder»).
 - [ ] Aplica al chat directo y al de grupo (45_GrupoChat), con las rutas de cada uno.
 
@@ -33,7 +33,7 @@ Ninguna en el backend.
 
 ## 3. Contratos (API y navegación)
 
-- `GET /api/v1/conversaciones`.
+- ~~`GET /api/v1/conversaciones`~~: en nv-93. Desde el backend nv-104, una cuenta borrada llega como `otro{nombre: "Usuario de Wherever"}` sin `id` ni foto (ver nv-92 D-92e y nv-93).
 - `DELETE` y `PUT .../reacciones` en `/api/v1/conversaciones/{id}/mensajes/{mid}`.
 - `DELETE` y `PUT .../reacciones` en `/api/v1/grupos/{id}/mensajes/{mid}`.
 

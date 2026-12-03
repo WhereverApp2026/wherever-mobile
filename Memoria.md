@@ -636,8 +636,29 @@
 - A evitar: correr las compuertas de Gradle con Android Studio abierto en el mismo proyecto: dos veces se detuvo el daemon («stop command received») a mitad de la corrida.
 - A recordar: en el equipo de Borre el JDK 17 está en `C:\Users\alexa\.jdks\temurin-17.0.21`; con él corre detekt (`JAVA_HOME` solo para esa tarea; el resto va con el JBR de Android Studio).
 
+## nv-92 cuenta borrada al momento y autores anónimos (2026-12-02)
+- Estado: `feat/nv-92-cuenta-borrada`, sigue al backend nv-104 (rama `nv-104-borrado-instantaneo`, aún sin desplegar en staging). EliminarCuenta acepta 204 sin cuerpo (→ Bienvenida, tokens y datos locales borrados) y 409 `reservas_futuras` («Ir a mi negocio» → `BusinessHomeRoute`). Se quitaron «Eliminación pendiente», `DeletionPendingRoute`, `cancelDeletion` y los textos de los 30 días. Autor anónimo («Usuario de Wherever» sin `id`) en 45_GrupoChat con `GenericAvatar`; ChatAmigo cierra el campo con un aviso si escribir da 404; 25_PerfilAmigo con 404 muestra «Persona no encontrada» sin reintentar. Compuertas locales verdes. **Sin prueba en teléfono** (`docs/pruebas-telefono.md` #52). No suma frames.
+- Decisión: D-92a, `eliminar_en` se queda en el perfil y en Room solo como señal de «borrado en curso»: el arranque cierra la sesión local. Porqué: el backend aún lo manda y quitar la columna pedía una migración de Room sin ganancia.
+- Decisión: D-92d, mensaje anónimo = sin `id` de autor, con nombre y no del sistema. Porqué: antes «sin `id`» significaba «mío y pendiente»; con el autor anónimo, los mensajes de una cuenta borrada se habrían dibujado como propios.
+- A evitar: dar por obligatorio el `id` de una persona en un DTO de autor. El backend lo omite en cuentas borradas, y un campo obligatorio que falta tira la página entera (antes de nv-92, el chat de grupo no se leía).
+- A recordar: el 409 de la API es `{codigo: "conflicto", mensaje: "<código del módulo>"}`; el código específico (`reservas_futuras`) llega en `AppError.apiMessage`.
+- A recordar: `ApiDoc` lee los ejemplos de `docs/contexto_api_sprint1.md`; si el backend cambia un contrato, se actualiza ese documento junto con las pruebas Data.
+
+## nv-93 mensajes con amigos a un toque (2026-12-02)
+- Estado: `feat/nv-93-mensajes-acceso`. Botón de mensajes junto a la campana de 10_Inicio con la suma de `no_leidos` → «Mensajes» (`MessagesRoute`, `GET /conversaciones`) → ChatAmigo; burbuja «Enviar mensaje» en cada amigo de 24_Amigos. Antes el chat solo se abría desde el perfil (4 toques).
+- Decisión (Osmar, D-93a): el acceso va en Inicio y en Amigos, no como pestaña de 44_MisGrupos. Porqué: un toque desde que se abre la app y el número de no leídos a la vista. nv-87 se queda solo con las opciones de un mensaje (118).
+- Decisión: el contador sale de `GET /conversaciones` (no hay ruta de solo el número) y se pide al volver a Inicio, sin sondeo. Porqué: cuida la cuota del backend; hasta 100 conversaciones por respuesta.
+- Decisión: la conversación con `otro: null` no abre nada ni enseña su último mensaje. Porqué: ChatAmigo se abre por persona (`POST /conversaciones`) y sin `otherId` los mensajes de la otra persona se verían como míos (lo corrige nv-92 en el chat).
+- Decisión: con nv-92 fusionada, una cuenta borrada llega como `otro{nombre: "Usuario de Wherever"}` sin `id` ni foto; en «Mensajes» se ve con ese nombre, `GenericAvatar`, sin vista previa y sin abrir nada. Porqué: lo mismo que el chat y el perfil de nv-92.
+
+## nv-94 iniciar el plan completo (2026-12-02)
+- Estado: `feat/nv-94-iniciar-plan`. 39_Plan tiene «Iniciar plan» → «Tu recorrido» (`PlanTripRoute`): un mapa con todos los tramos (tú → 1 → 2 → …), total y por tramo, pestañas A pie / Coche / Bus y Empezar → 18_Navegando en modo plan (`PlanNavigateRoute(trip = true)`): «Parada N de M», «Siguiente parada» y, al llegar a la última, «Terminar plan». Decisiones D-94a a D-94d aprobadas por Osmar el 2026-12-02. **Sin prueba en teléfono** (`docs/pruebas-telefono.md` #53).
+- Decisión: los tramos se piden uno por par y a la vez (`DirectionsRepository.trip`). Porqué: `GET /geo/ruta` solo acepta `desde` y `hasta` (backend nv-102/nv-103); con 4 paradas como máximo son 4 consultas de las 60 por hora. Solo se pide el modo elegido; si un tramo falla, error y Reintentar (no se dibuja un recorrido a medias).
+- Decisión: el modo plan reusa 18_Navegando (`trip` en la ruta), no una pantalla nueva. 26_CheckinOk avisa con `TRIP_ADVANCE_KEY` en el `SavedStateHandle` de la entrada anterior al tocar «Ir a la siguiente parada»; volver sin registrar deja la misma parada. Porqué: la llegada de nv-30 se usa también desde 39_Plan, donde la llave no hace nada.
+- A recordar: 18 descarta la ruta que llega cuando ya se pasó a otra parada y no repite la consulta mientras una sigue en camino (`pending`).
+
 ## nv-25 «Nuevo grupo» e «Invitar amigos» con grupo existente (2026-12-02, Diego)
-- Estado: `fix/nv-25-nuevo-grupo`. «Nuevo grupo» de 44_MisGrupos abre 43_CrearGrupo con el paso «¿Para qué plan es el grupo?»; 43 busca el grupo del plan antes de crear (D-25g). Probado en el Samsung SM-A346M con la cuenta de Diego (`docs/pruebas-telefono.md` #52).
+- Estado: `fix/nv-25-nuevo-grupo`. «Nuevo grupo» de 44_MisGrupos abre 43_CrearGrupo con el paso «¿Para qué plan es el grupo?»; 43 busca el grupo del plan antes de crear (D-25g). Probado en el Samsung SM-A346M con la cuenta de Diego (`docs/pruebas-telefono.md` #54).
 - Decisión: invitar al grupo que ya tiene el plan en lugar de crear otro. Porqué: la API deja un grupo por plan (409) y solo el dueño lo crea; antes «Invitar amigos» fallaba en cuanto el plan tenía grupo.
 - Decisión (D-25h): «Invitar amigos» de 39_Plan es invitar al plan (sin nombre de grupo) y sin amigos va directo a Agregar amigos. Porqué: lo pidió Diego al probarlo; «Nuevo grupo» con «¿Quién va?» confundía desde el plan.
 - A evitar: dejar un «mientras no exista X, lleva a Y» en la spec después de construir X: el atajo se quedó y «Nuevo grupo» parecía roto.

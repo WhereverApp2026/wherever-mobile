@@ -71,6 +71,7 @@ import com.wherever.mobile.core.designsystem.WhereverTextLink
 import com.wherever.mobile.core.designsystem.WhereverTheme
 import com.wherever.mobile.core.notifications.RequestNotificationPermission
 import com.wherever.mobile.core.ui.formatDateTime
+import com.wherever.mobile.feature.directchat.ui.UnreadMessagesViewModel
 import com.wherever.mobile.feature.feed.domain.StoryPerson
 import com.wherever.mobile.feature.feed.ui.FriendsFeedActions
 import com.wherever.mobile.feature.feed.ui.FriendsFeedUiState
@@ -105,7 +106,9 @@ data class HomeNavigation(
     /** Visor de historias desde la persona tocada (backend nv-84). */
     val onStory: (String) -> Unit = {},
     /** «Me apunto» de una publicación de plan: 29_PlanAmigo con la hoja 14_MeApunto abierta. */
-    val onJoinFriendPlan: (String) -> Unit = {}
+    val onJoinFriendPlan: (String) -> Unit = {},
+    /** Botón de mensajes junto a la campana (specs/nv-93). */
+    val onMessages: () -> Unit = {}
 )
 
 /** 10_Inicio. */
@@ -114,6 +117,7 @@ fun HomeRouteScreen(
     navigation: HomeNavigation,
     viewModel: HomeViewModel = hiltViewModel(),
     badge: UnreadBadgeViewModel = hiltViewModel(),
+    messages: UnreadMessagesViewModel = hiltViewModel(),
     feed: FriendsFeedViewModel = hiltViewModel(),
     stories: StoriesViewModel = hiltViewModel()
 ) {
@@ -124,6 +128,7 @@ fun HomeRouteScreen(
     // "Planes de tus amigos" sale del mismo feed, así que se carga desde que se abre Inicio.
     LaunchedEffect(feed) { feed.onShown() }
     val unread by badge.count.collectAsStateWithLifecycle()
+    val messagesUnread by messages.count.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
     val layoutDirection = LocalLayoutDirection.current
     val undoMessage = stringResource(R.string.home_not_interested_done)
@@ -135,6 +140,7 @@ fun HomeRouteScreen(
         viewModel.onResume()
         feed.onResume()
         badge.refresh()
+        messages.refresh()
         onPauseOrDispose { }
     }
     LaunchedEffect(state.dismissed) {
@@ -153,6 +159,7 @@ fun HomeRouteScreen(
         HomeContent(
             state = state,
             unread = unread,
+            messagesUnread = messagesUnread,
             navigation = navigation,
             friends = HomeFriendsTab(
                 selected = tab == HomeTab.FRIENDS.ordinal,
@@ -217,6 +224,7 @@ data class HomeActions(
 private fun HomeContent(
     state: HomeUiState,
     unread: Int,
+    messagesUnread: Int,
     navigation: HomeNavigation,
     friends: HomeFriendsTab,
     actions: HomeActions,
@@ -238,7 +246,9 @@ private fun HomeContent(
                     unread = unread,
                     onSearch = navigation.onSearch,
                     onAiPlan = { navigation.onCreate(CreateOption.AI_PLAN) },
-                    onNotifications = navigation.onNotifications
+                    onNotifications = navigation.onNotifications,
+                    messagesUnread = messagesUnread,
+                    onMessages = navigation.onMessages
                 )
             }
             item {
@@ -512,6 +522,7 @@ private fun EventCard(event: Event) {
 }
 
 private const val PREVIEW_UNREAD = 3
+private const val PREVIEW_MESSAGES_UNREAD = 2
 
 private val PREVIEW_PLACES = listOf(
     PlaceCard(
@@ -566,6 +577,7 @@ internal fun HomePreview() {
                 recommendations = PREVIEW_PLACES
             ),
             unread = PREVIEW_UNREAD,
+            messagesUnread = PREVIEW_MESSAGES_UNREAD,
             navigation = HomeNavigation({}, {}, {}, {}, {}, {}, {}, {}, {}, {}, {}),
             friends = HomeFriendsTab(
                 selected = false,
