@@ -13,6 +13,7 @@ import com.wherever.mobile.feature.reservations.domain.RefundQuote
 import com.wherever.mobile.feature.reservations.domain.Reservation
 import com.wherever.mobile.feature.reservations.domain.ReservationsRepository
 import com.wherever.mobile.feature.reservations.domain.TimeSlot
+import com.wherever.mobile.feature.reservations.domain.canRegisterArrival
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.Instant
@@ -36,7 +37,9 @@ data class ReservationUiState(
     /** Hoja 38_CambiarHora; no nula = abierta. */
     val change: ChangeTimeState? = null,
     val message: UiText? = null,
-    val error: UiText? = null
+    val error: UiText? = null,
+    /** «Registrar llegada» en 26_DetReserva (specs/nv-71). */
+    val canArrive: Boolean = false
 )
 
 /** 38_CambiarHora: día, turnos libres de ese día (sin la hora actual) y el elegido. */
@@ -79,7 +82,7 @@ class ReservationViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = repository.get(reservationId)) {
                 is Result.Success -> {
-                    mutableState.update { it.copy(loading = false, reservation = result.data) }
+                    mutableState.update { it.withReservation(result.data).copy(loading = false) }
                     if (state.value.placeName == null) {
                         (places.detail(result.data.placeId) as? Result.Success)?.let { place ->
                             mutableState.update { it.copy(placeName = place.data.name) }
@@ -108,7 +111,7 @@ class ReservationViewModel @Inject constructor(
         working {
             when (val result = repository.cancel(reservationId, reason)) {
                 is Result.Success -> mutableState.update {
-                    it.copy(reservation = result.data, message = UiText.Res(R.string.reservation_cancelled))
+                    it.withReservation(result.data).copy(message = UiText.Res(R.string.reservation_cancelled))
                 }
                 is Result.Failure -> mutableState.update { it.copy(error = result.error.toUiText()) }
             }
@@ -181,7 +184,7 @@ class ReservationViewModel @Inject constructor(
         working {
             when (val result = repository.changeTime(reservation, slot.time)) {
                 is Result.Success -> mutableState.update {
-                    it.copy(reservation = result.data, message = UiText.Res(R.string.reservation_changed))
+                    it.withReservation(result.data).copy(message = UiText.Res(R.string.reservation_changed))
                 }
                 // Sin cupo o versión vieja: se vuelve a leer la reserva.
                 is Result.Failure -> {
@@ -201,6 +204,9 @@ class ReservationViewModel @Inject constructor(
     }
 
     fun messageShown() = mutableState.update { it.copy(message = null) }
+
+    private fun ReservationUiState.withReservation(reservation: Reservation) =
+        copy(reservation = reservation, canArrive = reservation.canRegisterArrival(clock))
 
     private fun working(block: suspend () -> Unit) {
         if (state.value.working) return

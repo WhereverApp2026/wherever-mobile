@@ -1,6 +1,6 @@
 # NV-85 — Menú del negocio
 
-> Implementada en parte el 2026-12-02; falta la prueba en teléfono (`docs/pruebas-telefono.md` #59). Plantilla: `.specify/templates/tasks-template.md`.
+> Implementada en parte el 2026-12-02; falta la prueba en teléfono (`docs/pruebas-telefono.md` #60). Plantilla: `.specify/templates/tasks-template.md`.
 
 ## T1 — Slice liberable
 - [ ] 1. Spec aprobada por el revisor

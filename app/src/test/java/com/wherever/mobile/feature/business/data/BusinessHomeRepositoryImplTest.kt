@@ -5,6 +5,7 @@ import com.wherever.mobile.core.common.DispatcherProvider
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.feature.business.domain.BlockReason
 import com.wherever.mobile.feature.business.domain.ReservationStatus
+import com.wherever.mobile.testing.FakeSessionRoles
 import com.wherever.mobile.testing.testRetrofit
 import java.io.ByteArrayOutputStream
 import java.time.LocalDate
@@ -34,6 +35,7 @@ class BusinessHomeRepositoryImplTest {
     private val dispatchers = object : DispatcherProvider {
         override val io: CoroutineDispatcher = Dispatchers.Unconfined
     }
+    private val roles = FakeSessionRoles()
     private lateinit var repository: BusinessHomeRepositoryImpl
 
     /** Como la manda la API: `anticipo` es `{monto_centavos, tipo}` (`AgendaItem` del backend; nv-62). */
@@ -48,7 +50,8 @@ class BusinessHomeRepositoryImplTest {
         repository = BusinessHomeRepositoryImpl(
             testRetrofit(server.url("/")).create(BusinessHomeApi::class.java),
             saver,
-            dispatchers
+            dispatchers,
+            roles
         )
     }
 
@@ -177,6 +180,16 @@ class BusinessHomeRepositoryImplTest {
         server.takeRequest(5, TimeUnit.SECONDS)
         assertEquals("""{"modo":"negocio"}""", server.takeRequest(5, TimeUnit.SECONDS)!!.body!!.utf8())
         assertTrue((mode as Result.Failure).error is AppError.Forbidden)
+    }
+
+    @Test
+    fun `sin rol comerciante en el token el modo negocio no llama a la API`() = runTest {
+        roles.merchant = false
+
+        val mode = repository.enterBusinessMode()
+
+        assertTrue((mode as Result.Failure).error is AppError.Forbidden)
+        assertEquals(0, server.requestCount)
     }
 
     @Test

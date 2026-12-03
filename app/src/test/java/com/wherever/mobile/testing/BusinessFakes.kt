@@ -12,6 +12,7 @@ import com.wherever.mobile.feature.business.domain.DaySchedule
 import com.wherever.mobile.feature.business.domain.DocumentType
 import com.wherever.mobile.feature.business.domain.Option
 import com.wherever.mobile.feature.business.domain.PhotoType
+import com.wherever.mobile.feature.business.domain.SessionRoles
 import com.wherever.mobile.feature.photos.domain.PhotoRepository
 import com.wherever.mobile.feature.photos.domain.UploadedImage
 
@@ -98,4 +99,9 @@ class FakeBusinessPhotoRepository(var result: Result<UploadedImage>) : PhotoRepo
     val sources = mutableListOf<String>()
 
     override suspend fun upload(source: String): Result<UploadedImage> = result.also { sources += source }
+}
+
+/** Roles de la sesión sin token (nv-71): por omisión, comerciante. */
+class FakeSessionRoles(var merchant: Boolean = true) : SessionRoles {
+    override suspend fun isMerchant(): Boolean = merchant
 }

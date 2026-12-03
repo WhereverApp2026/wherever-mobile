@@ -1,11 +1,11 @@
 # Checklist — NV-71 — Correcciones: rutas de comerciante y check-in desde la reserva
 
-> Trazabilidad: `spec §1-§7 ↔ plan §1-§5 ↔ task T1-T3`. Estado: borrador (Osmar, 2026-12-02), sin ejecutar.
+> Trazabilidad: `spec §1-§7 ↔ plan §1-§5 ↔ task T1-T3`. Estado: borrador con evidencia (Borre, 2026-12-02).
 
-- [ ] `./gradlew assembleDebug` y lint (ktlint, Android Lint) sin errores (detekt: CI)
-- [ ] Unitarias, Data, Security y Arquitectura verdes
-- [ ] Cobertura ≥45% (`koverVerifyDebug`)
-- [ ] Sin secretos ni datos personales en logs
-- [ ] Probado en teléfono
-- [ ] `Memoria.md` actualizada
+- [x] Compilación y lint (ktlint, Android Lint) sin errores (detekt: CI)
+- [x] Unitarias, Data, Security y Arquitectura verdes (1020, 0 fallos)
+- [x] Cobertura ≥45% (`koverVerifyDebug`)
+- [x] Sin secretos ni datos personales en logs (el token no sale de `TokenStore`)
+- [x] Probado en teléfono (`docs/pruebas-telefono.md` #55)
+- [x] `Memoria.md` actualizada
 - [ ] Aprobación: Revisor Osmar — fecha:

@@ -14,12 +14,14 @@ import com.wherever.mobile.feature.business.data.BusinessReviewsApi
 import com.wherever.mobile.feature.business.data.BusinessReviewsRepositoryImpl
 import com.wherever.mobile.feature.business.data.MediaStoreReportSaver
 import com.wherever.mobile.feature.business.data.ReportSaver
+import com.wherever.mobile.feature.business.data.TokenSessionRoles
 import com.wherever.mobile.feature.business.domain.BusinessCouponsRepository
 import com.wherever.mobile.feature.business.domain.BusinessHomeRepository
 import com.wherever.mobile.feature.business.domain.BusinessMenuRepository
 import com.wherever.mobile.feature.business.domain.BusinessOnboardingRepository
 import com.wherever.mobile.feature.business.domain.BusinessProfileRepository
 import com.wherever.mobile.feature.business.domain.BusinessReviewsRepository
+import com.wherever.mobile.feature.business.domain.SessionRoles
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -50,6 +52,9 @@ abstract class BusinessModule {
 
     @Binds
     abstract fun bindReportSaver(impl: MediaStoreReportSaver): ReportSaver
+
+    @Binds
+    abstract fun bindSessionRoles(impl: TokenSessionRoles): SessionRoles
 
     companion object {
         @Provides

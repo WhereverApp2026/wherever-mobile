@@ -706,3 +706,9 @@
 - Decisión: 117 limita la fecha a 30 días y no guarda borradores. Porqué: `GET /eventos` no los listaría y el dueño los perdería.
 - A recordar: sin la guardia de IA, la API deja todo evento `en_revision`; 116 lo avisa al volver.
 - Compuertas: 1081 pruebas JVM (sin capturas): 1080 verdes y una corregida después; ktlint y detekt sin errores; cobertura, lint e instrumentadas en la CI del PR. Sin cotejar con el canvas de diseño (respondió 403).
+
+## nv-71 rol de comerciante y «Registrar llegada» (2026-12-02, Borre)
+- Estado: `feat/nv-71-correcciones-rol-checkin` implementada. Sin el rol `comerciante` en el token, `enterBusinessMode()` y `mine()` no llaman a la API (D-71b). «Registrar llegada» aparece en 26_DetReserva y en 33_Detalle el día de una reserva `pendiente` o `confirmada` (D-71a, D-71c) y abre `ArrivalRoute` sin plan. Verificado: `ktlintCheck`, `lintDebug`, `testDebugUnitTest` (1020, 0 fallos) y `koverVerifyDebug`. Probado en el Samsung el 2026-12-02 (#55): sin 403 con Borre, «Registrar llegada» en la reserva y en la ficha, y sin 405 de privacidad.
+- Decisión: el rol se lee del claim `roles` del access token (`TokenSessionRoles`), sin guardarlo aparte. Porqué: la spec pide decidir con el token; el backend ya firma `roles` (`middleware.Claims`) y la respuesta de login no se guardaba.
+- A recordar: `GET /reservas?cuando=proximas` solo trae las de hora futura (`fecha_hora >= ahora`); una de hoy que ya pasó de hora está en `pasadas`. Para «hoy» hay que mirar las dos.
+- A recordar: en este equipo (Windows) `hiltJavaCompileDebugUnitTest` falla desde #120 con «@HiltAndroidApp base class must extend Application». La CI (Linux) pasa. Solución local: `-I %USERPROFILE%\.gradle\hilt-no-aggregating.init.gradle` (desactiva `enableAggregatingTask`). No es el JDK ni la caché.

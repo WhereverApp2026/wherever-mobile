@@ -19,6 +19,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawingPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
@@ -101,6 +102,7 @@ fun PlaceDetailRoute(
     onReviews: (id: String, name: String) -> Unit = { _, _ -> },
     onSeal: () -> Unit = {},
     onMenu: (id: String, name: String) -> Unit = { _, _ -> },
+    onArrive: (id: String, name: String) -> Unit = { _, _ -> },
     viewModel: PlaceDetailViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -121,7 +123,7 @@ fun PlaceDetailRoute(
                     state,
                     viewModel,
                     onBack,
-                    PlaceLinks(onReserve, onReviews, onSeal, onMenu)
+                    PlaceLinks(onReserve, onReviews, onSeal, onMenu, onArrive)
                 )
                 state.loading -> LoadingState()
                 else -> ErrorState(state.error?.asString().orEmpty(), onRetry = viewModel::load)
@@ -142,12 +144,26 @@ fun PlaceDetailRoute(
     }
 }
 
+/** Con una reserva hoy aquí: check-in con el código del mostrador o la ubicación (nv-71, D-71c). */
+private fun LazyListScope.arriveItem(place: PlaceDetail, show: Boolean, onArrive: (String, String) -> Unit) {
+    if (!show) return
+    item {
+        WhereverPrimaryButton(
+            text = stringResource(R.string.arrival_register),
+            onClick = { onArrive(place.id, place.name) },
+            modifier = Modifier.padding(horizontal = ScreenPadding),
+            tag = "place_arrive"
+        )
+    }
+}
+
 /** Salidas de la ficha a otras pantallas. */
 private data class PlaceLinks(
     val onReserve: (id: String, name: String) -> Unit,
     val onReviews: (id: String, name: String) -> Unit,
     val onSeal: () -> Unit,
-    val onMenu: (id: String, name: String) -> Unit
+    val onMenu: (id: String, name: String) -> Unit,
+    val onArrive: (id: String, name: String) -> Unit
 )
 
 @Composable
@@ -187,6 +203,7 @@ private fun PlaceContent(
         }
         item { Header(place, links.onSeal) }
         item { Actions(place, context) }
+        arriveItem(place, state.canArrive, links.onArrive)
         if (place.acceptsReservations) {
             item {
                 WhereverPrimaryButton(

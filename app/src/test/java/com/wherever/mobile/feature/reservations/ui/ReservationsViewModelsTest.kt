@@ -246,6 +246,44 @@ class ReservationsViewModelsTest {
     }
 
     @Test
+    fun `el dia de la reserva confirmada se ofrece registrar llegada`() = runTest(mainDispatcher.dispatcher) {
+        // SLOT_19 es hoy a las 19:00 en Ciudad de México (el reloj marca las 12:00).
+        val vm = detail()
+        advanceUntilIdle()
+
+        assertTrue(vm.state.value.canArrive)
+    }
+
+    @Test
+    fun `otro dia, apartada o cancelada no ofrece registrar llegada`() = runTest(mainDispatcher.dispatcher) {
+        val cases = listOf(
+            reservation(dateTime = "2026-11-21T01:00:00Z"),
+            reservation(status = ReservationStatus.HELD, depositCents = 6000),
+            reservation(status = ReservationStatus.CANCELLED),
+            reservation(status = ReservationStatus.ATTENDED)
+        )
+        cases.forEach { case ->
+            repository.getResult = Result.Success(case)
+            val vm = detail()
+            advanceUntilIdle()
+
+            assertFalse("${case.status} ${case.dateTime}", vm.state.value.canArrive)
+        }
+    }
+
+    @Test
+    fun `al cancelar desaparece registrar llegada`() = runTest(mainDispatcher.dispatcher) {
+        val vm = detail()
+        advanceUntilIdle()
+        vm.askCancel()
+        advanceUntilIdle()
+        vm.confirmCancel(null)
+        advanceUntilIdle()
+
+        assertFalse(vm.state.value.canArrive)
+    }
+
+    @Test
     fun `cancelar muestra el reembolso antes y luego cancela con motivo`() = runTest(mainDispatcher.dispatcher) {
         repository.refund = Result.Success(RefundQuote(15_000, 50))
         val vm = detail()
