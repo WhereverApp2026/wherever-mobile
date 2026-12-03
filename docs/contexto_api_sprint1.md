@@ -37,7 +37,7 @@ Fuente: documentación del equipo de backend (artifact "Wherever API v1 para fro
 - El refresh token dura 30 días y ROTA: guardar siempre el nuevo. Reusar uno viejo cierra todas las sesiones del dispositivo.
 - JSON en snake_case y en español, fechas ISO 8601 UTC, `Content-Type: application/json`, cuerpo máximo 10 MB. Cada respuesta trae `X-Request-Id`.
 - `PATCH /usuarios/yo` exige `If-Match: "<version>"`. Con 409 mostrar "tus datos cambiaron en otro dispositivo" y volver a pedir el perfil.
-- Cuenta con eliminación pendiente: solo responden `GET /usuarios/yo`, cancelar eliminación y logout; lo demás da 403.
+- Cuenta eliminada (backend nv-104): el borrado es inmediato y sin cancelación. Una cuenta en borrado no inicia sesión (401) y un token vivo solo alcanza `GET /usuarios/yo`, `DELETE /usuarios/yo` y logout; lo demás da 403. Para los demás es «usuario no encontrado»: su perfil da 404 y su autor sale como «Usuario de Wherever» sin `id` ni foto.
 - Enlaces de correo (verificar, restablecer, exportación) traen el token en el fragmento `#token=XYZ`; la app lo manda en el cuerpo.
 - Pendiente: `POST /auth/google` (diferido).
 
@@ -1047,8 +1047,9 @@ Errores: 401 no_autenticado, 503 no_disponible
 #### DELETE /api/v1/usuarios/yo
 
 - Auth: JWT
-- Programa la eliminación de la cuenta a 30 días y cierra todas las sesiones.
+- Borra la cuenta en el momento (backend nv-104): cierra todas las sesiones y no se puede cancelar. Ya no existe `POST /usuarios/yo/cancelar-eliminacion`.
 - `confirmacion` debe ser exactamente ELIMINAR.
+- Con un negocio propio con reservas activas por delante = 409 con `mensaje: "reservas_futuras"`; no se borra nada.
 
 Request:
 
@@ -1058,95 +1059,9 @@ Request:
 }
 ```
 
-Response 202:
+Response 204: sin cuerpo.
 
-```json
-{
-  "eliminar_en": "2026-12-03T19:10:00Z"
-}
-```
-
-Errores: 400 solicitud_invalida, 401 no_autenticado, 422 validacion
-
-#### POST /api/v1/usuarios/yo/cancelar-eliminacion
-
-- Auth: JWT
-- Cancela la eliminación pendiente. Fuera de plazo o sin eliminación pendiente = 409.
-
-Response 200 (Perfil completo, otra vez con `estado: "activo"` y `eliminar_en: null`.):
-
-```json
-{
-  "id": "6728f0c1a4b2c3d4e5f60718",
-  "nombre": "Ana López",
-  "correo": "ana@ejemplo.com",
-  "correo_verificado": true,
-  "foto_url": "",
-  "codigo_amigo": "K7M2Q9XA",
-  "roles": [
-    "consumidor"
-  ],
-  "modo_actual": "explorar",
-  "ciudad": {
-    "id": "66f1a2b3c4d5e6f708192a3b",
-    "nombre": "Guadalajara"
-  },
-  "gustos": {
-    "categorias": [
-      "cafes",
-      "museos",
-      "parques"
-    ],
-    "presupuesto_min": 100,
-    "presupuesto_max": 500,
-    "restricciones": [
-      "vegetariano"
-    ],
-    "alergias": "nueces"
-  },
-  "preferencias": {
-    "movilidad_default": "a_pie",
-    "tema": "sistema",
-    "unidades": "km",
-    "horario_silencioso": {
-      "desde": "22:00",
-      "hasta": "07:00"
-    },
-    "notificaciones": {
-      "reservas": true,
-      "cupones": true,
-      "grupos": true,
-      "resenas": true,
-      "promociones": false
-    }
-  },
-  "privacidad": {
-    "ubicacion": true,
-    "aprendizaje_personalizado": true,
-    "estado_animo": false,
-    "datos_uso": true,
-    "buscable_por_telefono": false,
-    "version_terminos": "2026-10",
-    "fecha_aceptacion": "2026-11-03T18:20:00Z",
-    "promociones_correo": false
-  },
-  "telefono_registrado": false,
-  "puntos": 50,
-  "nivel": "Explorador",
-  "racha_semanas": 0,
-  "estado": "activo",
-  "eliminar_en": null,
-  "version": 3,
-  "creado_en": "2026-11-03T18:20:00Z",
-  "actualizado_en": "2026-11-03T19:02:11Z"
-}
-```
-
-Errores: 401 no_autenticado, 409 conflicto
-
-### Ciudades
-
-Catálogo para el selector de ciudad del perfil.
+Errores: 400 solicitud_invalida, 401 no_autenticado, 403 prohibido, 409 conflicto (`reservas_futuras`), 422 validacion
 
 #### GET /api/v1/ciudades/autocompletar?q=guada&limite=8
 

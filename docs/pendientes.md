@@ -39,11 +39,13 @@ Orden sugerido: nv-68 (pago) → nv-70 y nv-71 → nv-69 → el resto de Figma �
 | [nv-84](../specs/nv-84/spec.md) | Búsqueda: autocompletar, conteo de filtros, recientes y buscar en favoritos | Figma |
 | [nv-85](../specs/nv-85/spec.md) | Menú del negocio | Diseño validado |
 | [nv-86](../specs/nv-86/spec.md) | Eventos del negocio: lista, crear y detalle | Diseño validado |
-| [nv-87](../specs/nv-87/spec.md) | Mensajes: lista de conversaciones y opciones de un mensaje | Mixto |
+| [nv-87](../specs/nv-87/spec.md) | Mensajes: opciones de un mensaje (la lista pasó a nv-93) | Diseño validado |
 | [nv-88](../specs/nv-88/spec.md) | Administrar grupo | Diseño validado |
 | [nv-89](../specs/nv-89/spec.md) | Buscar por significado | Diseño validado |
 | [nv-90](../specs/nv-90/spec.md) | Avisos por canal y teléfono | Diseño validado |
 | [nv-91](../specs/nv-91/spec.md) | Administración de la plataforma (decidir dónde vive) | Nuevo |
+| [nv-92](../specs/nv-92/spec.md) | Cuenta borrada al momento y autores anónimos (backend nv-104; implementada en `feat/nv-92-cuenta-borrada`, falta el teléfono, `docs/pruebas-telefono.md` #52) | Cambio de contrato |
+| [nv-93](../specs/nv-93/spec.md) | Mensajes con amigos a un toque: botón en Inicio con no leídos, lista de conversaciones y burbuja en Amigos (implementada en `feat/nv-93-mensajes-acceso`) | Pedido de Osmar |
 
 ## Lo que falta, por área (2026-11-25, para repartir)
 
@@ -201,7 +203,7 @@ Reparto anterior (tres personas, 2026-11-20), con lo que funciona por área:
 | 13 | `83_Insignias` | `BadgesScreen.kt` | **bloqueo backend** | `GET /usuarios/yo/insignias` no existe (404 en staging, no está en el backend); vista previa y captura |
 | 14 | `84_DatosPers` | unido a `EditProfileScreen.kt` (D09) | funciona | — |
 | 15 | `28_PrivSocial` | `PrivacyScreen.kt` | funciona | — (captura y prueba en teléfono 2026-11-20) |
-| 16 | `EliminarCuenta` | `DeleteAccountScreen.kt` | funciona | — (captura y prueba en teléfono 2026-11-20: ELIMINAR → Login) |
+| 16 | `EliminarCuenta` | `DeleteAccountScreen.kt` | funciona | — (captura y prueba en teléfono 2026-11-20: ELIMINAR → Login). nv-92: borrado al momento (204 → Bienvenida) y 409 `reservas_futuras`; sin «Eliminación pendiente» |
 | 17 | `89_SinConexion` | `feature/status/` (capa en `MainActivity`) | hecha (2026-11-20) | — (probada en teléfono; "Disponible sin internet" espera Room de planes/reservas) |
 
 Bugs conocidos del área: Bienvenida en horizontal (✅ nv-55); enlaces corridos (✅ nv-55); tema oscuro sin selección visible (✅ nv-55); Perfil cortado (✅ nv-55).

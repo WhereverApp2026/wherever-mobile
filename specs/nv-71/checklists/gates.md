@@ -6,6 +6,6 @@
 - [x] Unitarias, Data, Security y Arquitectura verdes (1020, 0 fallos)
 - [x] Cobertura ≥45% (`koverVerifyDebug`)
 - [x] Sin secretos ni datos personales en logs (el token no sale de `TokenStore`)
-- [x] Probado en teléfono (`docs/pruebas-telefono.md` #54)
+- [x] Probado en teléfono (`docs/pruebas-telefono.md` #55)
 - [x] `Memoria.md` actualizada
 - [ ] Aprobación: Revisor Osmar — fecha:

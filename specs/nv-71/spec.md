@@ -18,7 +18,7 @@ Quitar dos fallas que se vieron al comparar rutas: la app pide rutas de comercia
 - [x] La app solo pide `/negocios/mios` (alta) y `/usuarios/yo/modo` (entrar al modo negocio) si el token trae el rol `comerciante`; para los demás, el acceso al modo negocio lleva al alta (42_NegCuenta) sin llamar a la API (D-71b).
 - [x] 26_DetReserva muestra «Registrar llegada» el día de la reserva (D-71a) y abre el check-in (`ArrivalRoute` sin plan: código del mostrador o ubicación).
 - [x] 33_Detalle muestra la misma acción si tengo una reserva para hoy en ese lugar (D-71c).
-- [x] Se revisa en teléfono si aparece algún 405 de privacidad; si no aparece, se cierra como no reproducible. **No aparece** (`PATCH /usuarios/yo/privacidad` 200, `docs/pruebas-telefono.md` #54): cerrado como no reproducible.
+- [x] Se revisa en teléfono si aparece algún 405 de privacidad; si no aparece, se cierra como no reproducible. **No aparece** (`PATCH /usuarios/yo/privacidad` 200, `docs/pruebas-telefono.md` #55): cerrado como no reproducible.
 
 ### Decisiones
 
@@ -68,4 +68,4 @@ Un PR: "feat(nv-71): correcciones: rutas de comerciante y check-in desde la rese
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador con evidencia (Borre, 2026-12-02): compuertas locales (1020 pruebas JVM) y prueba en el Samsung (`docs/pruebas-telefono.md` #54); falta la firma de Osmar.
+**Estado:** Borrador con evidencia (Borre, 2026-12-02): compuertas locales (1020 pruebas JVM) y prueba en el Samsung (`docs/pruebas-telefono.md` #55); falta la firma de Osmar.

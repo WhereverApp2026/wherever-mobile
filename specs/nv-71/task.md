@@ -6,7 +6,7 @@
 - [ ] 1. Spec aprobada por el revisor
 - [x] 2. Contrato, DTO y repositorio (sin contratos nuevos: rol del token y filtro en los repositorios)
 - [x] 3. ViewModel y pantalla
-- [x] 4. Compuertas (verdes el 2026-12-02) y prueba en teléfono (#54)
+- [x] 4. Compuertas (verdes el 2026-12-02) y prueba en teléfono (#55)
 - [x] 5. `Memoria.md` (hecho); `docs/avance.md` no cambia (no suma frames)
 
 ## T2 — Pruebas

@@ -249,6 +249,7 @@ class FriendsViewModelsTest {
             repository.personResult = Result.Failure(AppError.NotFound())
             val missing = PersonViewModel(SavedStateHandle(mapOf("id" to "x")), repository)
             advanceUntilIdle()
-            assertEquals(UiText.Res(R.string.friends_person_not_found), missing.state.value.loadError)
+            assertTrue(missing.state.value.notFound)
+            assertNull(missing.state.value.loadError)
         }
 }

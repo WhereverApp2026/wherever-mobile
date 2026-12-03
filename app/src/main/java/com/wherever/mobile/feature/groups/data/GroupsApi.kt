@@ -74,7 +74,8 @@ data class GroupPageDto(
 
 @Serializable
 data class MessageAuthorDto(
-    @SerialName("id") val id: String,
+    /** Sin `id` (ni foto) si la cuenta se borró: `nombre` es «Usuario de Wherever» (backend nv-104). */
+    @SerialName("id") val id: String? = null,
     @SerialName("nombre") val name: String,
     @SerialName("foto_url") val photoUrl: String? = null
 )

@@ -46,8 +46,6 @@ interface ProfileRepository {
 
     suspend fun searchCities(query: String): Result<List<CitySuggestion>>
 
-    /** Devuelve `eliminar_en`. */
-    suspend fun deleteAccount(confirmation: String): Result<String>
-
-    suspend fun cancelDeletion(): Result<UserProfile>
+    /** Borra la cuenta al momento (204); con reservas futuras en un negocio propio, 409 `reservas_futuras`. */
+    suspend fun deleteAccount(confirmation: String): Result<Unit>
 }
