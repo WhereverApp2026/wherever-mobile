@@ -20,6 +20,10 @@ data class Catalog(val categories: List<Option>, val services: List<Option>)
 
 data class Option(val id: String, val name: String)
 
+/**
+ * Dirección del alta. En 44_NegUbic `street` es «Calle y número» en un solo campo (Figma); `number` solo llega al
+ * leer de la API y se junta con la calle (specs/nv-96, D-96a).
+ */
 data class Address(
     val street: String = "",
     val number: String = "",
@@ -28,8 +32,58 @@ data class Address(
     val state: String = "",
     val zip: String = ""
 ) {
-    val complete: Boolean get() = street.isNotBlank() && neighborhood.isNotBlank() && city.isNotBlank()
+    /** Todo lo que pide `validateAddress` del backend: calle con número, colonia, municipio, estado y C.P. */
+    val complete: Boolean
+        get() = splitStreetNumber(street) != null &&
+            neighborhood.isNotBlank() &&
+            city.isNotBlank() &&
+            state.isNotBlank() &&
+            zip.length == ZIP_LENGTH &&
+            zip.all(Char::isDigit)
+
+    /** «Calle y número» escrito pero sin número reconocible: la pantalla explica cómo escribirlo. */
+    val missingNumber: Boolean get() = street.isNotBlank() && splitStreetNumber(street) == null
 }
+
+const val ZIP_LENGTH = 5
+
+private val WITHOUT_NUMBER = setOf("s/n", "sn")
+
+private val STREET_NUMBER = Regex(
+    """^(.*?\S)[\s,]+(?:#|no\.?|n[úu]m\.?|n[º°])?\s*(\d+\s*[a-z]?(?:\s*[-/]\s*[a-z0-9]+)?|s\s*/?\s*n)$""",
+    RegexOption.IGNORE_CASE
+)
+
+/**
+ * Separa «Calle y número» (D-96a): el número es el último bloque con dígitos, con o sin «#», «No.» o «Núm.»,
+ * o «S/N». «Rio Guadalquivir #39» → («Rio Guadalquivir», «39»). Sin número, `null`.
+ */
+fun splitStreetNumber(text: String): Pair<String, String>? {
+    val match = STREET_NUMBER.matchEntire(text.trim()) ?: return null
+    val street = match.groupValues[1].trim().trimEnd(',', '#').trim()
+    val raw = match.groupValues[2].trim()
+    val number = if (raw.filterNot(Char::isWhitespace).lowercase() in WITHOUT_NUMBER) "S/N" else raw
+    return if (street.isEmpty()) null else street to number
+}
+
+/** Dirección aproximada de un punto para «Estoy en mi negocio» (specs/nv-96, D-96c). */
+interface AddressLookup {
+    /** `null` si el teléfono no tiene el servicio o no hay resultado. */
+    suspend fun addressAt(point: GeoPoint): Address?
+}
+
+/** Llena solo lo que el dueño dejó vacío: lo escrito no se toca (D-96c). */
+fun Address.fillBlanks(found: Address): Address = copy(
+    street = street.ifBlank { found.street },
+    neighborhood = neighborhood.ifBlank { found.neighborhood },
+    city = city.ifBlank { found.city },
+    state = state.ifBlank { found.state },
+    zip = zip.ifBlank { found.zip }
+)
+
+/** Calle y número de la API en un solo texto para el campo de 44_NegUbic. */
+fun joinStreetNumber(street: String, number: String): String =
+    listOf(street.trim(), number.trim()).filter { it.isNotEmpty() }.joinToString(" ")
 
 /** Horario de un día: abierto de `opens` a `closes` (HH:MM) o cerrado. */
 data class DaySchedule(val day: Int, val opens: String = "", val closes: String = "", val closed: Boolean = true)

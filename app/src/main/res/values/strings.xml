@@ -129,6 +129,8 @@
     <string name="check_email_body_verification">Escribe el código de 6 dígitos que te mandamos a</string>
     <string name="check_email_open">Abrir correo</string>
     <string name="check_email_verify">Verificar</string>
+    <string name="check_email_later">Hacerlo después</string>
+    <string name="verify_email_action">Verificar correo</string>
     <string name="check_email_verified">Listo, tu correo quedó verificado.</string>
     <string name="new_password_title">Nueva contraseña</string>
     <string name="new_password_subtitle">Escribe el código que te mandamos y la contraseña con la que vas a entrar.</string>
@@ -952,7 +954,7 @@
     <string name="reserve_summary">Reserva para el %1$s a las %2$s, %3$s.</string>
     <string name="reserve_submit">Confirmar reserva</string>
     <string name="reserve_slot_taken">Ese horario se acaba de llenar. Elige otro.</string>
-    <string name="reserve_verify_email">Verifica tu correo para poder reservar: escribe el código que te mandamos desde Perfil.</string>
+    <string name="reserve_verify_email">Verifica tu correo para poder reservar: escribe el código que te mandamos.</string>
     <plurals name="reserve_people_count">
         <item quantity="one">%1$d persona</item>
         <item quantity="many">%1$d personas</item>
@@ -1108,6 +1110,7 @@
     <string name="business_location_title">¿Dónde te encuentran?</string>
     <string name="business_location_subtitle">Así calculamos la ruta y los tiempos de llegada.</string>
     <string name="business_street_label">Calle y número</string>
+    <string name="business_street_hint">Escribe el número al final: «Juárez 12» o «Juárez S/N».</string>
     <string name="business_neighborhood_label">Colonia</string>
     <string name="business_city_label">Municipio</string>
     <string name="business_zip_label">C.P.</string>

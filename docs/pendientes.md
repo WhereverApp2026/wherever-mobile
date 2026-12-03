@@ -37,12 +37,12 @@ Orden sugerido: nv-68 (pago) → nv-70 y nv-71 → nv-69 → el resto de Figma �
 | [nv-82](../specs/nv-82/spec.md) | Vaca: mis deudas y editar o borrar gastos | Figma |
 | [nv-83](../specs/nv-83/spec.md) | Recuerdo del plan y editar o borrar momentos y postales | Figma |
 | [nv-84](../specs/nv-84/spec.md) | Búsqueda: autocompletar, conteo de filtros, recientes y buscar en favoritos | Figma |
-| [nv-85](../specs/nv-85/spec.md) | Menú del negocio (implementada en parte en `integracion/nv85-nv90`; falta el teléfono, `docs/pruebas-telefono.md` #60) | Diseño validado |
-| [nv-86](../specs/nv-86/spec.md) | Eventos del negocio: lista, crear y detalle (implementada en parte en `integracion/nv85-nv90`; falta el teléfono, `docs/pruebas-telefono.md` #61) | Diseño validado |
-| [nv-87](../specs/nv-87/spec.md) | Mensajes: opciones de un mensaje (la lista pasó a nv-93) (implementada en `integracion/nv85-nv90`; falta el teléfono, `docs/pruebas-telefono.md` #59) | Diseño validado |
-| [nv-88](../specs/nv-88/spec.md) | Administrar grupo (implementada en `integracion/nv85-nv90`; falta el teléfono, `docs/pruebas-telefono.md` #57) | Diseño validado |
-| [nv-89](../specs/nv-89/spec.md) | Buscar por significado (implementada en `integracion/nv85-nv90`; falta el teléfono, `docs/pruebas-telefono.md` #56) | Diseño validado |
-| [nv-90](../specs/nv-90/spec.md) | Avisos por canal y teléfono (implementada en `integracion/nv85-nv90`; falta el teléfono, `docs/pruebas-telefono.md` #58) | Diseño validado |
+| [nv-85](../specs/nv-85/spec.md) | Menú del negocio (implementada en parte en `integracion/nv85-nv90`; falta el teléfono, `docs/pruebas-telefono.md` #62) | Diseño validado |
+| [nv-86](../specs/nv-86/spec.md) | Eventos del negocio: lista, crear y detalle (implementada en parte en `integracion/nv85-nv90`; falta el teléfono, `docs/pruebas-telefono.md` #63) | Diseño validado |
+| [nv-87](../specs/nv-87/spec.md) | Mensajes: opciones de un mensaje (la lista pasó a nv-93) (implementada en `integracion/nv85-nv90`; falta el teléfono, `docs/pruebas-telefono.md` #61) | Diseño validado |
+| [nv-88](../specs/nv-88/spec.md) | Administrar grupo (implementada en `integracion/nv85-nv90`; falta el teléfono, `docs/pruebas-telefono.md` #59) | Diseño validado |
+| [nv-89](../specs/nv-89/spec.md) | Buscar por significado (implementada en `integracion/nv85-nv90`; falta el teléfono, `docs/pruebas-telefono.md` #58) | Diseño validado |
+| [nv-90](../specs/nv-90/spec.md) | Avisos por canal y teléfono (implementada en `integracion/nv85-nv90`; falta el teléfono, `docs/pruebas-telefono.md` #60) | Diseño validado |
 | [nv-91](../specs/nv-91/spec.md) | Administración de la plataforma (decidir dónde vive) | Nuevo |
 | [nv-92](../specs/nv-92/spec.md) | Cuenta borrada al momento y autores anónimos (backend nv-104; implementada en `feat/nv-92-cuenta-borrada`, falta el teléfono, `docs/pruebas-telefono.md` #52) | Cambio de contrato |
 | [nv-93](../specs/nv-93/spec.md) | Mensajes con amigos a un toque: botón en Inicio con no leídos, lista de conversaciones y burbuja en Amigos (implementada en `feat/nv-93-mensajes-acceso`) | Pedido de Osmar |
@@ -68,7 +68,7 @@ Tabla por área en `docs/avance.md`. Prioridad: primero lo que ya tiene código 
 - P2 · Jorge (diseño): «Ya llegué» solo existe en las paradas de un plan (nv-30, D-30b). Quien reserva sin plan no puede hacer check-in, ni reseñar o dejar un momento de esa visita. Propuesta: «Ya llegué» en la reserva del día y en 33_Detalle, que abra la misma pantalla de llegada sin plan (`POST /checkins` no exige `plan_id`). Anotado en `docs/revision-jorge.md`.
 - P3 · Confirmación manual de reservas: la API la soporta (`confirmacion: manual`), pero ninguna pantalla deja elegirla; nv-61 guarda `automatica` (D-61b).
 - P3 · `groups/ui/MeetingPointViewModel.kt` manda la hora con `OffsetDateTime.toString()`, que omite los segundos en cero (el mismo 422 de nv-60). Área de Diego.
-- P1 · Backend/Jorge: tras crear el negocio la API manda `requiere_refresh: true` (agrega el rol `comerciante`), pero la app no renueva el token y `TokenRefreshAuthenticator` solo actúa ante 401; las rutas del dueño dan 403. Arreglo en `core/network`: Issue #78 (asignado a Jorge; ver `specs/nv-57` No-alcance).
+- P1 · Backend/Jorge: tras crear el negocio la API manda `requiere_refresh: true` (agrega el rol `comerciante`), pero la app no renueva el token y `TokenRefreshAuthenticator` solo actúa ante 401; las rutas del dueño dan 403. Arreglo en `core/network`: Issue #78 (asignado a Jorge; ver `specs/nv-57` No-alcance). **Visto el 2026-12-02 en el Samsung con Borre: al volver a abrir el alta, la app no ve el borrador y crea otro** (`POST /negocios` 201 a las 18:29 y a las 18:31; quedan 2 borradores de Borre en staging). Mientras no se arregle, probar el alta de corrido o cerrar sesión y volver a entrar tras crear el negocio.
 - ✅ 34_Sello probado el 2026-11-30 desde la ficha de Restaurante Cafe Madero (#43).
 - P3 · Marcar en las specs nv-34, nv-35 y nv-37 los frames ya construidos (las casillas siguen sin marcar).
 

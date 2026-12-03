@@ -2,6 +2,7 @@ package com.wherever.mobile.feature.groups.data
 
 import androidx.room.Dao
 import androidx.room.Query
+import androidx.room.Transaction
 import androidx.room.Upsert
 import kotlinx.coroutines.flow.Flow
 
@@ -29,6 +30,20 @@ interface GroupMessageDao {
 
     @Query("DELETE FROM group_message WHERE id = :id")
     suspend fun delete(id: String)
+
+    @Query("DELETE FROM group_message WHERE groupId = :groupId AND status = 'SENT'")
+    suspend fun clearSent(groupId: String)
+
+    /**
+     * La primera página reemplaza lo ya enviado (specs/nv-97): un autor que borró su cuenta llega como
+     * «Usuario de Wherever» sin `id`, y su nombre y foto viejos no deben quedar en páginas guardadas.
+     * Los pendientes y fallidos se quedan; lo anterior se vuelve a pedir con el cursor al subir.
+     */
+    @Transaction
+    suspend fun replaceSent(groupId: String, messages: List<GroupMessageEntity>) {
+        clearSent(groupId)
+        upsert(messages)
+    }
 
     @Query("DELETE FROM group_message WHERE groupId = :groupId")
     suspend fun clearGroup(groupId: String)

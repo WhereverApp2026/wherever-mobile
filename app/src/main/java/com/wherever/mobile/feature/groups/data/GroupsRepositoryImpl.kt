@@ -51,8 +51,10 @@ class GroupsRepositoryImpl @Inject constructor(
             rows.map { it.toMessage().copy(reactions = byId[it.id].orEmpty()) }
         }
 
-    private suspend fun store(groupId: String, messages: List<MessageDto>) {
-        dao.upsert(messages.map { it.toEntity(groupId) })
+    /** Guarda los mensajes y sus reacciones; `replace` = primera página, que reemplaza lo ya enviado (nv-97). */
+    private suspend fun store(groupId: String, messages: List<MessageDto>, replace: Boolean = false) {
+        val entities = messages.map { it.toEntity(groupId) }
+        if (replace) dao.replaceSent(groupId, entities) else dao.upsert(entities)
         reactions.update { known -> known + messages.associate { it.id to it.reactions.map(ReactionDto::toDomain) } }
     }
 
@@ -69,7 +71,7 @@ class GroupsRepositoryImpl @Inject constructor(
 
     override suspend fun refreshMessages(groupId: String): Result<String?> = safeApiCall {
         val page = api.messages(groupId)
-        store(groupId, page.items)
+        store(groupId, page.items, replace = true)
         page.nextCursor
     }
 

@@ -12,9 +12,11 @@ import com.wherever.mobile.feature.business.data.BusinessProfileApi
 import com.wherever.mobile.feature.business.data.BusinessProfileRepositoryImpl
 import com.wherever.mobile.feature.business.data.BusinessReviewsApi
 import com.wherever.mobile.feature.business.data.BusinessReviewsRepositoryImpl
+import com.wherever.mobile.feature.business.data.GeocoderAddressLookup
 import com.wherever.mobile.feature.business.data.MediaStoreReportSaver
 import com.wherever.mobile.feature.business.data.ReportSaver
 import com.wherever.mobile.feature.business.data.TokenSessionRoles
+import com.wherever.mobile.feature.business.domain.AddressLookup
 import com.wherever.mobile.feature.business.domain.BusinessCouponsRepository
 import com.wherever.mobile.feature.business.domain.BusinessHomeRepository
 import com.wherever.mobile.feature.business.domain.BusinessMenuRepository
@@ -55,6 +57,9 @@ abstract class BusinessModule {
 
     @Binds
     abstract fun bindSessionRoles(impl: TokenSessionRoles): SessionRoles
+
+    @Binds
+    abstract fun bindAddressLookup(impl: GeocoderAddressLookup): AddressLookup
 
     companion object {
         @Provides

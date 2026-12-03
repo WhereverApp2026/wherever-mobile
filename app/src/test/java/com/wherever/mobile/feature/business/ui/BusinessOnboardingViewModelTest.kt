@@ -5,8 +5,10 @@ import com.wherever.mobile.R
 import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.FieldError
 import com.wherever.mobile.core.common.Result
+import com.wherever.mobile.core.location.GeoPoint
 import com.wherever.mobile.core.ui.UiText
 import com.wherever.mobile.feature.business.domain.Address
+import com.wherever.mobile.feature.business.domain.AddressLookup
 import com.wherever.mobile.feature.business.domain.BusinessState
 import com.wherever.mobile.feature.business.domain.DESCRIPTION_MAX
 import com.wherever.mobile.feature.business.domain.DocumentType
@@ -39,8 +41,12 @@ class BusinessOnboardingViewModelTest {
     private val photos =
         FakeBusinessPhotoRepository(Result.Success(UploadedImage("i1", ImageState.PUBLISHED, "u", "t")))
     private val location = FakeLocationProvider(granted = true)
+    private var found: Address? = null
+    private val addresses = object : AddressLookup {
+        override suspend fun addressAt(point: GeoPoint): Address? = found
+    }
 
-    private fun create() = BusinessOnboardingViewModel(repository, photos, location)
+    private fun create() = BusinessOnboardingViewModel(repository, photos, location, addresses)
 
     @Test
     fun `alta nueva empieza en el registro y Continuar pide nombre y giro`() = runTest {
@@ -66,7 +72,9 @@ class BusinessOnboardingViewModelTest {
         advanceUntilIdle()
         assertEquals(OnboardingStep.LOCATION, viewModel.state.value.step)
 
-        viewModel.onAddress(Address(street = "Hidalgo 23", neighborhood = "Centro", city = "Tula"))
+        viewModel.onAddress(
+            Address(street = "Hidalgo 23", neighborhood = "Centro", city = "Tula", state = "Hidalgo", zip = "42800")
+        )
         assertFalse(viewModel.state.value.canContinue)
         viewModel.locate()
         advanceUntilIdle()
@@ -210,7 +218,7 @@ class BusinessOnboardingViewModelTest {
         viewModel.next()
         advanceUntilIdle()
 
-        assertEquals(listOf("Faltan fotos", "Falta el comprobante"), viewModel.state.value.missing)
+        assertEquals(listOf("Faltan fotos", "Falta el comprobante"), viewModel.state.value.missing.map { it.message })
         assertEquals(OnboardingStep.VERIFY, viewModel.state.value.step)
     }
 
@@ -234,6 +242,83 @@ class BusinessOnboardingViewModelTest {
     }
 
     @Test
+    fun `estoy en mi negocio llena solo los campos vacios`() = runTest {
+        found = Address(
+            street = "Rio Guadalquivir 39",
+            neighborhood = "Vista Hermosa",
+            city = "Tepeji del Rio",
+            state = "Hidalgo",
+            zip = "42852"
+        )
+        val viewModel = create()
+        advanceUntilIdle()
+        viewModel.onAddress(Address(neighborhood = "La Romera"))
+        viewModel.locate()
+        advanceUntilIdle()
+
+        val address = viewModel.state.value.address
+        assertEquals("Rio Guadalquivir 39", address.street)
+        assertEquals("La Romera", address.neighborhood)
+        assertEquals("Tepeji del Rio", address.city)
+        assertEquals("42852", address.zip)
+        assertNotNull(viewModel.state.value.point)
+    }
+
+    @Test
+    fun `sin direccion del geocoder solo guarda la ubicacion`() = runTest {
+        val viewModel = create()
+        advanceUntilIdle()
+        viewModel.locate()
+        advanceUntilIdle()
+
+        assertEquals(Address(), viewModel.state.value.address)
+        assertNotNull(viewModel.state.value.point)
+    }
+
+    @Test
+    fun `un 422 de la direccion dice el campo`() = runTest {
+        repository.saveLocationResult = Result.Failure(
+            AppError.Validation(listOf(FieldError("numero", "debe tener de 1 a 80 caracteres")), "datos inválidos")
+        )
+        val viewModel = create()
+        advanceUntilIdle()
+        viewModel.onName("Café Raíz")
+        viewModel.onCategory("cafeteria")
+        viewModel.next()
+        advanceUntilIdle()
+        viewModel.onAddress(
+            Address(street = "Hidalgo 23", neighborhood = "Centro", city = "Tula", state = "Hidalgo", zip = "42800")
+        )
+        viewModel.locate()
+        advanceUntilIdle()
+        viewModel.next()
+        advanceUntilIdle()
+
+        assertEquals(
+            listOf(MissingItem("debe tener de 1 a 80 caracteres", R.string.business_street_label)),
+            viewModel.state.value.missing
+        )
+    }
+
+    @Test
+    fun `sin numero en la calle no se puede continuar`() = runTest {
+        val viewModel = create()
+        advanceUntilIdle()
+        viewModel.onName("Café Raíz")
+        viewModel.onCategory("cafeteria")
+        viewModel.next()
+        advanceUntilIdle()
+        viewModel.onAddress(
+            Address(street = "Hidalgo", neighborhood = "Centro", city = "Tula", state = "Hidalgo", zip = "42800")
+        )
+        viewModel.locate()
+        advanceUntilIdle()
+
+        assertTrue(viewModel.state.value.address.missingNumber)
+        assertFalse(viewModel.state.value.canContinue)
+    }
+
+    @Test
     fun `sin ubicacion lo explica`() = runTest {
         location.point = null
         val viewModel = create()
@@ -251,7 +336,7 @@ class BusinessOnboardingViewModelTest {
         assertTrue(isValidClabe("002010077777777771"))
         assertFalse(isValidClabe("002010077777777770"))
         assertFalse(isValidClabe("12345"))
-        val viewModel = BusinessOnboardingViewModel(repository, photos, location)
+        val viewModel = BusinessOnboardingViewModel(repository, photos, location, addresses)
         viewModel.onDescription("a".repeat(DESCRIPTION_MAX + 10))
         assertEquals(DESCRIPTION_MAX, viewModel.state.value.description.length)
     }

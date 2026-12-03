@@ -70,7 +70,7 @@ Archivos reales:
 - Unit: `GroupFlowsViewModelsTest` (eliminar, saldos pendientes y conflicto).
 - Data: `GroupsIntegrationTest`.
 - Capturas en `ScreenshotTest`.
-- Teléfono: **pendiente** (`docs/pruebas-telefono.md` #57).
+- Teléfono: **pendiente** (`docs/pruebas-telefono.md` #59).
 
 ## 7. Plan de entrega
 

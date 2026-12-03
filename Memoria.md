@@ -712,6 +712,18 @@
 - Decisión: el rol se lee del claim `roles` del access token (`TokenSessionRoles`), sin guardarlo aparte. Porqué: la spec pide decidir con el token; el backend ya firma `roles` (`middleware.Claims`) y la respuesta de login no se guardaba.
 - A recordar: `GET /reservas?cuando=proximas` solo trae las de hora futura (`fecha_hora >= ahora`); una de hoy que ya pasó de hora está en `pasadas`. Para «hoy» hay que mirar las dos.
 - A recordar: en este equipo (Windows) `hiltJavaCompileDebugUnitTest` falla desde #120 con «@HiltAndroidApp base class must extend Application». La CI (Linux) pasa. Solución local: `-I %USERPROFILE%\.gradle\hilt-no-aggregating.init.gradle` (desactiva `enableAggregatingTask`). No es el JDK ni la caché.
+## nv-96 ubicación del alta: número, errores con campo y autollenado (2026-12-02, Borre)
+- Estado: `fix/nv-96-ubicacion-alta` implementada. 44_NegUbic siempre fallaba con «Datos inválidos»: la API exige `calle` y `numero` aparte (1 a 80 caracteres cada uno, `validateAddress` en `internal/negocios/import.go`) y la app mandaba «Calle y número» entero como `calle`. Ahora se separa al guardar (D-96a), el aviso dice el campo (D-96b) y «Estoy en mi negocio» llena los campos vacíos con `Geocoder` (D-96c). Verificado: `ktlintCheck`, `lintDebug`, `testDebugUnitTest` (1028, 0 fallos) y `koverVerifyDebug`. Probado en el Samsung el 2026-12-02 (#56): `alta/2` 200 tras volver a iniciar sesión.
+- Decisión: un solo campo «Calle y número», como Figma; el número es el último bloque con dígitos o «S/N». Porqué: no cambia el diseño y cubre «Juárez 12», «#39», «No. 120» y «S/N».
+- A recordar: el 422 del alta trae `campos[{campo, mensaje}]`; `estado_republica` es el nombre del campo del estado en los errores (en el cuerpo es `estado`).
+- A evitar: `-Proborazzi.record=true` regraba todas las capturas que difieren por fuentes del equipo; restaurar con `git checkout` las que no son de la pantalla cambiada.
+
+## nv-97 verificar el correo al registrarse y cuenta borrada en los chats (2026-12-02)
+- Estado: `feat/nv-97-verificar-correo-cuenta-borrada`. 05_Registro con correo → 04_RevisaCorreo (`CheckEmailRoute(email, onboarding = true)`) → Gustos; «Verificar correo» en Datos personales y en Reservar con 403 `correo_no_verificado`. Chat de grupo: la primera página reemplaza lo enviado en Room. ChatAmigo: cuenta borrada con avatar genérico, campo cerrado y sus mensajes vaciados del lado de la otra persona. Compuertas locales verdes. **Sin pruebas nuevas ni reproducción en staging, por pedido de Osmar**; prueba en teléfono #56 abierta.
+- Decisión: D-97a, 04_RevisaCorreo entre Registro y Gustos con «Hacerlo después» (la maqueta va de 05 a Gustos y 04 no tiene esa salida). Porqué: el correo puede tardar y el backend solo exige verificar para reservar. Pendiente de validar con Osmar.
+- Decisión: D-97b, `GroupMessageDao.replaceSent` en el refresco. Porqué: la API no manda el id de una cuenta borrada y no hay forma de encontrar sus mensajes viejos en Room.
+- A evitar: tratar «sin `autor_id`» como mío en ChatAmigo. El backend (`PurgeAuthor`) vacía los mensajes de una cuenta borrada y les quita el autor; solo un pendiente o fallido local es mío sin autor.
+- A recordar: `WhereverNavHost` está en el límite de complejidad de detekt (15); un destino con lógica propia va en una función `NavGraphBuilder.x()` aparte.
 
 ## Push fuera de la app (2026-12-02, #132)
 - Estado: canal `alertas` con importancia alta en lugar de `general`, y cada tipo de aviso abre su pantalla. En el Xiaomi el aviso salta con la app en segundo plano. Con el proceso muerto se probó el APK anterior y también llegó.

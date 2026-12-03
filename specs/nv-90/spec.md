@@ -73,7 +73,7 @@ Archivos reales:
 - Unit: `NotificationChannelsViewModelTest`.
 - Data: `ProfileIntegrationTest`.
 - Capturas en `ScreenshotTest`.
-- Teléfono: **pendiente** (`docs/pruebas-telefono.md` #58).
+- Teléfono: **pendiente** (`docs/pruebas-telefono.md` #60).
 
 ## 7. Plan de entrega
 

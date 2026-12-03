@@ -1,6 +1,6 @@
 # NV-87 — Mensajes: lista de conversaciones y opciones de un mensaje
 
-> Implementada el 2026-12-02; falta la prueba en teléfono (`docs/pruebas-telefono.md` #59). Plantilla: `.specify/templates/tasks-template.md`.
+> Implementada el 2026-12-02; falta la prueba en teléfono (`docs/pruebas-telefono.md` #61). Plantilla: `.specify/templates/tasks-template.md`.
 
 ## T1 — Slice liberable
 - [ ] 1. Spec aprobada por el revisor

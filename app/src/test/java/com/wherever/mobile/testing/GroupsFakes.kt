@@ -207,6 +207,10 @@ class FakeGroupMessageDao : GroupMessageDao {
         rows.value = rows.value - id
     }
 
+    override suspend fun clearSent(groupId: String) {
+        rows.value = rows.value.filterValues { it.groupId != groupId || it.status != MessageStatus.SENT.name }
+    }
+
     override suspend fun clearGroup(groupId: String) {
         rows.value = rows.value.filterValues { it.groupId != groupId }
     }

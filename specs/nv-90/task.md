@@ -1,6 +1,6 @@
 # NV-90 — Avisos por canal y teléfono
 
-> Implementada el 2026-12-02; falta la prueba en teléfono (`docs/pruebas-telefono.md` #58). Plantilla: `.specify/templates/tasks-template.md`.
+> Implementada el 2026-12-02; falta la prueba en teléfono (`docs/pruebas-telefono.md` #60). Plantilla: `.specify/templates/tasks-template.md`.
 
 ## T1 — Slice liberable
 - [ ] 1. Spec aprobada por el revisor

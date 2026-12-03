@@ -209,12 +209,12 @@ private fun StepForm(state: OnboardingUiState, actions: OnboardingActions) {
             OnboardingStep.DONE -> Unit
         }
         if (state.missing.isNotEmpty()) {
+            val lines = state.missing.map { item ->
+                val field = item.field
+                if (field == null) "• ${item.message}" else "• ${stringResource(field)}: ${item.message}"
+            }
             InfoBanner(
-                (
-                    listOf(stringResource(R.string.business_missing_title)) + state.missing.map {
-                        "• $it"
-                    }
-                    ).joinToString("\n"),
+                (listOf(stringResource(R.string.business_missing_title)) + lines).joinToString("\n"),
                 container = SunsetTint,
                 contentColor = Ink,
                 tag = "business_missing"
@@ -295,6 +295,8 @@ private fun LocationStep(state: OnboardingUiState, actions: OnboardingActions) {
         value = address.street,
         onValueChange = { actions.onAddress(address.copy(street = it)) },
         leadingIcon = Icons.Outlined.LocationOn,
+        // La API pide calle y número aparte: el número va al final (nv-96, D-96a).
+        supporting = stringResource(R.string.business_street_hint),
         tag = "business_street"
     )
     LabeledTextField(
@@ -767,9 +769,9 @@ internal fun BusinessDonePreview() {
 internal fun BusinessMissingPreview() {
     WhereverTheme {
         OnboardingContent(
-            previewState(
-                OnboardingStep.VERIFY
-            ).copy(missing = listOf("Faltan 2 fotos", "Falta el comprobante de domicilio")),
+            previewState(OnboardingStep.VERIFY).copy(
+                missing = listOf(MissingItem("Faltan 2 fotos"), MissingItem("Falta el comprobante de domicilio"))
+            ),
             PREVIEW_ONBOARDING_ACTIONS
         )
     }

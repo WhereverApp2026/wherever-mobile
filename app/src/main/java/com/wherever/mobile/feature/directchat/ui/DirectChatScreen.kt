@@ -47,6 +47,7 @@ import com.wherever.mobile.R
 import com.wherever.mobile.core.designsystem.BackCircleButton
 import com.wherever.mobile.core.designsystem.ErrorBanner
 import com.wherever.mobile.core.designsystem.ErrorState
+import com.wherever.mobile.core.designsystem.GenericAvatar
 import com.wherever.mobile.core.designsystem.InfoBanner
 import com.wherever.mobile.core.designsystem.ListSkeleton
 import com.wherever.mobile.core.designsystem.MessageComposer
@@ -140,7 +141,7 @@ fun DirectChatContent(state: DirectChatUiState, actions: DirectChatActions, zone
             WhereverOutlinedButton(
                 text = stringResource(R.string.person_invite_plan),
                 onClick = actions.onInvitePlan,
-                enabled = state.conversation != null && !state.closed,
+                enabled = state.conversation != null && !state.readOnly,
                 icon = Icons.Outlined.DateRange,
                 tag = "direct_invite_plan"
             )
@@ -160,7 +161,7 @@ fun DirectChatContent(state: DirectChatUiState, actions: DirectChatActions, zone
                 else -> MessageList(state, actions, zone)
             }
         }
-        if (state.closed) {
+        if (state.readOnly) {
             // La otra cuenta se borró o ya no está activa: el historial se lee, pero no se puede escribir.
             InfoBanner(
                 text = stringResource(R.string.direct_chat_closed),
@@ -190,7 +191,11 @@ private fun Header(state: DirectChatUiState, onBack: () -> Unit) {
     ) {
         BackCircleButton(onClick = onBack)
         Spacer(Modifier.width(Spacing.M))
-        ProfileAvatar(state.title, state.conversation?.otherPhoto, size = Sizes.AvatarS)
+        if (state.otherDeleted) {
+            GenericAvatar(Sizes.AvatarS)
+        } else {
+            ProfileAvatar(state.title, state.conversation?.otherPhoto, size = Sizes.AvatarS)
+        }
         Spacer(Modifier.width(Spacing.M))
         Text(
             state.title,
@@ -221,7 +226,7 @@ private fun MessageList(state: DirectChatUiState, actions: DirectChatActions, zo
         if (newest != null && following) listState.animateScrollToItem(0)
     }
     val otherName = state.title.substringBefore(' ')
-    val bubbleActions = if (state.closed) actions.copy(onResend = null) else actions
+    val bubbleActions = if (state.readOnly) actions.copy(onResend = null) else actions
     LazyColumn(
         state = listState,
         reverseLayout = true,
