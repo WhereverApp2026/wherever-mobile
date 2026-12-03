@@ -76,11 +76,13 @@ import com.wherever.mobile.feature.feed.ui.StoryViewerPreview
 import com.wherever.mobile.feature.friends.ui.FindFriendsPreview
 import com.wherever.mobile.feature.friends.ui.MyCodePreview
 import com.wherever.mobile.feature.friends.ui.MyCodeScanPreview
+import com.wherever.mobile.feature.groups.ui.CreateGroupPickPlanPreview
 import com.wherever.mobile.feature.groups.ui.CreateGroupPreview
 import com.wherever.mobile.feature.groups.ui.GroupChatPreview
 import com.wherever.mobile.feature.groups.ui.GroupDetailPreview
 import com.wherever.mobile.feature.groups.ui.InvitePlanPreview
 import com.wherever.mobile.feature.groups.ui.InviteToGroupPreview
+import com.wherever.mobile.feature.groups.ui.InviteToPlanPreview
 import com.wherever.mobile.feature.groups.ui.MeetingPointNeedLocationsPreview
 import com.wherever.mobile.feature.groups.ui.MeetingPointPreview
 import com.wherever.mobile.feature.groups.ui.MyGroupsPreview
@@ -221,7 +223,9 @@ class ScreenshotTest {
         "historias_visor" to { StoryViewerPreview() },
         "48_votar" to { VotePreview() },
         "43_crear_grupo" to { CreateGroupPreview() },
+        "43_crear_grupo_elegir_plan" to { CreateGroupPickPlanPreview() },
         "invitar_al_grupo" to { InviteToGroupPreview() },
+        "39_plan_invitar_amigos" to { InviteToPlanPreview() },
         "invitar_plan" to { InvitePlanPreview() },
         "chat_amigo" to { DirectChatPreview() },
         "chat_amigo_se_unio" to { DirectChatJoinedPreview() },

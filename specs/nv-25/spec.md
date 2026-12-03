@@ -99,7 +99,9 @@ El bloqueo "Pendiente de backend" ya no aplica para grupos, chat y votaciones (b
 ### Decisiones (2026-11-21)
 
 - **Tiempo real (D28):** sin WebSocket en el backend; el chat pregunta por lo nuevo cada 5 s con `despues_de` **solo mientras está a la vista** (`LifecycleResumeEffect`).
-- **Nuevo grupo:** un grupo nace de un plan (`plan_id` obligatorio); mientras no exista 43_CrearGrupo, "Nuevo grupo" lleva a Planes.
+- **Nuevo grupo:** un grupo nace de un plan (`plan_id` obligatorio).
+- **D-25g (2026-12-02, Diego):** «Nuevo grupo» de 44_MisGrupos abre 43_CrearGrupo sin plan y primero pregunta «¿Para qué plan es el grupo?» (mis planes próximos; atrás vuelve a la lista). Antes cambiaba a la pestaña Planes y parecía no hacer nada. Como la API deja **un grupo por plan** (409) y solo el dueño del plan lo crea, 43 busca antes el grupo del plan entre mis grupos (`GroupMembersRepository.groupOfPlan`): si lo organizo, invita a ese grupo; si lo organiza otra persona, avisa y ofrece «Ir al grupo»; si el plan es ajeno y no tiene grupo, avisa que solo quien lo armó puede crearlo. Antes «Invitar amigos» de 39_Plan siempre intentaba crear otro grupo y fallaba. Pruebas: `CreateGroupViewModelTest`; captura `43_crear_grupo_elegir_plan`; teléfono #52.
+- **D-25h (2026-12-02, Diego):** «Invitar amigos» de 39_Plan (`CreateGroupRoute(fromPlan = true)`) no muestra «Nuevo grupo» ni el nombre del grupo: título «Invitar amigos», el plan, «¿A quién invitas?» y «Invitar a N amigos»; el grupo se crea o se reusa por detrás. Si no tengo amigos va directo a Agregar amigos (atrás vuelve al plan). «Nuevo grupo» de 44 sigue con nombre y «¿Quién va?». Captura `39_plan_invitar_amigos`.
 - **Título del grupo:** `nombre` (nv-69) o, si no tiene, los integrantes ("Ana, Luis y 2 más").
 - **Invitado:** el chat es solo para confirmados (404 si no); en la lista, la tarjeta muestra Unirme / No voy en lugar de abrir el chat.
 

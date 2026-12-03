@@ -54,7 +54,7 @@
 | `StoryRoute(authorId)` | Visor de historias de amigos (24 h), con avance automático y «Ver publicación» | ninguno | release | nv-17 |
 | `GroupRoute(id)` | 46_Grupo: integrantes, plan, votaciones y La vaca; el organizador invita, renombra y saca | ninguno | release | nv-25 |
 | `VoteRoute(id)` | 48_Votar: votaciones del grupo, un voto por persona y cierre del organizador | ninguno | release | nv-25 |
-| `CreateGroupRoute(planId, groupId)` | 43_CrearGrupo: grupo del plan con hasta 11 amigos, o invitar a más (`groupId`) | ninguno | release | nv-25 |
+| `CreateGroupRoute(planId, groupId, fromPlan)` | 43_CrearGrupo: grupo del plan con hasta 11 amigos, o invitar a más (`groupId`). Sin `planId` («Nuevo grupo» de 44_MisGrupos) primero se elige el plan; si el plan ya tiene grupo invita a ese o lleva al grupo (D-25g). `fromPlan` = «Invitar amigos» de 39_Plan: invitar al plan sin nombre de grupo; sin amigos va a `AddFriendRoute` (D-25h) | ninguno | release | nv-25 |
 | `InvitePlanRoute(personId, personName, conversationId)` | InvitarPlan: invitar a un amigo a uno de mis próximos planes; desde ChatAmigo el plan queda compartido en el chat | ninguno | release | nv-25 |
 | `DirectChatRoute(personId, personName)` | ChatAmigo: chat 1 a 1 con un amigo, Invitar a un plan y tarjeta del plan con su invitación | ninguno | release | nv-25 |
 | `VacaRoute(id)` | La Vaca virtual del grupo: total, quién pagó y quién debe a quién (28_Vaca y variantes) | ninguno | release | nv-26 |
