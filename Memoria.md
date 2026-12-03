@@ -730,3 +730,7 @@
 - A recordar: en la Wi-Fi de la prueba la conexión del teléfono con FCM se quedaba muda y la push esperaba a que se reconectara (de 1 a 11 minutos). Antes de buscar el fallo en la app, mirar `dumpsys activity service com.google.android.gms/.gcm.GcmService`.
 - A recordar: la variante `.qa` no está registrada en Firebase y no recibe push.
 - Pendiente del backend: no hay tipo de aviso para «lugar favorito abierto»; los mensajes se agrupan (uno cada 5 min por grupo y cada 10 min por chat directo).
+
+## CodeQL 4.39.5 y grupo de Dependabot (2026-12-03, Borre)
+- Estado: `init` y `analyze` de `github/codeql-action` suben juntos a v4.39.5 (`915412ff…`, verificado contra la etiqueta). Reemplaza los PR #136 y #137 de Dependabot, que se cierran.
+- A evitar: fusionar por separado los PR de Dependabot de `codeql-action/init` y `/analyze`: CodeQL exige la misma versión en todos sus pasos («Loaded a configuration file for version '4.39.2', but running version '4.39.5'») y cada uno falla solo. Por eso `dependabot.yml` los agrupa en `codeql-action`.
