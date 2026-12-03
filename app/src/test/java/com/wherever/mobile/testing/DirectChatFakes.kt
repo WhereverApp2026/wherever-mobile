@@ -3,6 +3,7 @@ package com.wherever.mobile.testing
 import com.wherever.mobile.core.common.PageResult
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.feature.directchat.domain.Conversation
+import com.wherever.mobile.feature.directchat.domain.ConversationSummary
 import com.wherever.mobile.feature.directchat.domain.DirectAttachment
 import com.wherever.mobile.feature.directchat.domain.DirectChatRepository
 import com.wherever.mobile.feature.directchat.domain.DirectMessage
@@ -16,7 +17,13 @@ class FakeDirectChatRepository : DirectChatRepository {
     var pageResult: Result<PageResult<DirectMessage>> = Result.Success(PageResult(emptyList(), null))
     var newerResult: Result<List<DirectMessage>> = Result.Success(emptyList())
     var sendResult: ((text: String, clientId: String) -> Result<DirectMessage>)? = null
+    var conversationsResult: Result<List<ConversationSummary>> = Result.Success(emptyList())
     val calls = mutableListOf<String>()
+
+    override suspend fun conversations(): Result<List<ConversationSummary>> {
+        calls += "conversations"
+        return conversationsResult
+    }
 
     override suspend fun open(userId: String): Result<Conversation> {
         calls += "open:$userId"

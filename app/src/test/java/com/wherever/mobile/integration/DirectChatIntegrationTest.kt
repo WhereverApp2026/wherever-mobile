@@ -98,9 +98,61 @@ class DirectChatIntegrationTest {
     }
 
     @Test
+    fun `lista las conversaciones con su vista previa y no leidos (nv-93)`() = runTest {
+        server.reply(
+            200,
+            """{"items":[""" +
+                """{"id":"c1","otro":{"id":"u2","nombre":"QA B","nombre_usuario":"qa_b","foto_url":""},""" +
+                """"ultimo_mensaje":{"texto":"¿Vamos?","autor_id":"u2","eliminado":false,""" +
+                """"creado_en":"2026-12-02T19:00:00Z"},"no_leidos":2,"creada_en":"2026-11-24T14:54:34Z"},""" +
+                """{"id":"c2","otro":{"id":"u3","nombre":"Jorge","foto_url":"https://cdn/f.jpg"},""" +
+                """"ultimo_mensaje":{"texto":"","autor_id":"u1","eliminado":true,""" +
+                """"creado_en":"2026-12-01T10:00:00Z"},"no_leidos":0,"creada_en":"2026-11-20T10:00:00Z"},""" +
+                """{"id":"c3","otro":{"nombre":"Usuario de Wherever"},"ultimo_mensaje":null,"no_leidos":0,""" +
+                """"creada_en":"2026-11-01T10:00:00Z"}""" +
+                """]}"""
+        )
+
+        val items = (repository.conversations() as Result.Success).data
+
+        val request = server.takeRequest()
+        assertEquals("GET", request.method)
+        assertEquals("/api/v1/conversaciones", request.url.encodedPath)
+        assertEquals(listOf("c1", "c2", "c3"), items.map { it.id })
+        val first = items[0]
+        assertEquals("u2", first.otherId)
+        assertNull("foto vacía = sin foto", first.otherPhoto)
+        assertTrue("lo escribió la otra persona", first.last!!.fromOther)
+        assertEquals(2, first.unread)
+        val mine = items[1].last!!
+        assertTrue(mine.deleted && !mine.fromOther)
+        assertEquals("https://cdn/f.jpg", items[1].otherPhoto)
+        assertNull("cuenta borrada (backend nv-104)", items[2].otherId)
+        assertEquals("Usuario de Wherever", items[2].otherName)
+        assertTrue(!items[2].canOpen)
+    }
+
+    @Test
     fun `sin amistad aceptada la API da 404`() = runTest {
         server.reply(404, ApiDoc.error(404, "persona no encontrada"))
         val result = repository.open("u9")
         assertTrue((result as Result.Failure).error is AppError.NotFound)
+    }
+
+    @Test
+    fun `otro sin id es la cuenta borrada y escribirle da 404`() = runTest {
+        server.reply(
+            200,
+            """{"id":"c1","otro":{"nombre":"Usuario de Wherever"},"ultimo_mensaje":null,"no_leidos":0,""" +
+                """"creada_en":"2026-11-24T18:00:00Z"}"""
+        )
+        server.reply(404, ApiDoc.error(404, "conversación no encontrada"))
+
+        val conversation = (repository.open("u2") as Result.Success).data
+        assertNull(conversation.otherId)
+        assertEquals("Usuario de Wherever", conversation.otherName)
+        assertNull(conversation.otherPhoto)
+        val sent = repository.send("c1", "hola", "cli-1")
+        assertTrue((sent as Result.Failure).error is AppError.NotFound)
     }
 }

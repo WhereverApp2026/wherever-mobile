@@ -22,6 +22,7 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.KeyboardArrowRight
+import androidx.compose.material.icons.outlined.Person
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
@@ -198,6 +199,26 @@ fun InitialAvatar(name: String, size: Dp, modifier: Modifier = Modifier) {
             text = name.trim().take(1).uppercase(),
             color = Color.White,
             style = MaterialTheme.typography.headlineMedium
+        )
+    }
+}
+
+/** Avatar de una cuenta borrada («Usuario de Wherever», backend nv-104): sin foto ni inicial (specs/nv-92). */
+@Composable
+fun GenericAvatar(size: Dp, modifier: Modifier = Modifier) {
+    Box(
+        contentAlignment = Alignment.Center,
+        modifier = modifier
+            .size(size)
+            .clip(CircleShape)
+            .background(MaterialTheme.colorScheme.surfaceVariant)
+            .testTag("generic_avatar")
+    ) {
+        Icon(
+            Icons.Outlined.Person,
+            contentDescription = null,
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(size / 2)
         )
     }
 }

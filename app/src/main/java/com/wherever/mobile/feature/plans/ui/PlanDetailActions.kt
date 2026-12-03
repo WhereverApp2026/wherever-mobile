@@ -15,6 +15,8 @@ internal data class PlanDetailActions(
     val onBookPlan: () -> Unit = {},
     /** 13_Mapa del plan (specs/nv-30, D-30j). */
     val onMap: () -> Unit = {},
+    /** «Iniciar plan»: todo el recorrido junto (specs/nv-94). */
+    val onStartPlan: () -> Unit = {},
     val onRepeat: () -> Unit = {},
     val onRename: () -> Unit = {},
     val onDelete: () -> Unit = {},
@@ -35,7 +37,7 @@ internal data class PlanDetailActions(
     val onAddQuery: (String) -> Unit = {},
     val onAddSuggestion: (Alternative) -> Unit = {},
     val onAddPlace: (PlaceCard) -> Unit = {},
-    /** «Cómo llegar»: abre la app de mapas del teléfono (D25, specs/nv-30). */
+    /** «Cómo llegar»: 15_Llegar con la ruta a esa parada (specs/nv-30, D-30k). */
     val onDirections: (PlanStop) -> Unit = {},
     /** «Ya llegué»: check-in de la parada (specs/nv-30). */
     val onArrived: (PlanStop) -> Unit = {}

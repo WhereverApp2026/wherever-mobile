@@ -1,0 +1,35 @@
+name: Preparar Android
+description: JDK 17, plataforma android-36 y Gradle con caché (specs/nv-95). Lo usan los jobs con Gradle de ci-pr.yml.
+
+runs:
+  using: composite
+  steps:
+    # JDK 17 para todo el build: detekt 1.23 no corre sobre JDK > 22.
+    - name: Java 17
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: "17"
+
+    # Sin android-actions/setup-android: el runner ya trae el SDK en
+    # $ANDROID_HOME y esa acción falla pidiendo el paquete `tools`.
+    - name: Plataforma android-36
+      shell: bash
+      run: |
+        SDKMANAGER="$(ls -d "$ANDROID_HOME"/cmdline-tools/*/bin/sdkmanager 2>/dev/null | sort -V | tail -n 1 || true)"
+        if [ -z "$SDKMANAGER" ]; then SDKMANAGER="$(command -v sdkmanager || true)"; fi
+        if [ -z "$SDKMANAGER" ]; then
+          echo "sdkmanager no encontrado; AGP descargará el SDK que falte"
+        elif [ -d "$ANDROID_HOME/platforms/android-36" ]; then
+          echo "android-36 ya está en el runner"
+        else
+          yes | "$SDKMANAGER" --licenses >/dev/null || true
+          "$SDKMANAGER" "platforms;android-36"
+        fi
+
+    # Caché de Gradle (dependencias, transformaciones y caché de build local): la escribe solo
+    # `main`; los PR la leen. Así un PR no expulsa la caché de main del límite de 10 GB.
+    - name: Gradle
+      uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
+      with:
+        cache-read-only: ${{ github.ref != 'refs/heads/main' }}

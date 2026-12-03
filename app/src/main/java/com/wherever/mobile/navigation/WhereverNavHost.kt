@@ -37,6 +37,7 @@ import com.wherever.mobile.feature.checkin.ui.ArrivalRoute as ArrivalScreen
 import com.wherever.mobile.feature.coupons.ui.CouponDetailRoute as CouponDetailScreen
 import com.wherever.mobile.feature.coupons.ui.CouponsRoute as CouponsScreen
 import com.wherever.mobile.feature.directchat.ui.DirectChatRoute as DirectChatScreen
+import com.wherever.mobile.feature.directchat.ui.MessagesRoute as MessagesScreen
 import com.wherever.mobile.feature.feed.ui.FriendPlanNavigation
 import com.wherever.mobile.feature.feed.ui.FriendPlanRoute as FriendPlanScreen
 import com.wherever.mobile.feature.feed.ui.MomentDetailRoute
@@ -83,6 +84,8 @@ import com.wherever.mobile.feature.plans.ui.PlanBookingRoute as PlanBookingScree
 import com.wherever.mobile.feature.plans.ui.PlanDetailRoute as PlanDetailScreen
 import com.wherever.mobile.feature.plans.ui.PlanMapRoute as PlanMapScreen
 import com.wherever.mobile.feature.plans.ui.PlanNavigateRoute as PlanNavigateScreen
+import com.wherever.mobile.feature.plans.ui.PlanTripRoute as PlanTripScreen
+import com.wherever.mobile.feature.plans.ui.TRIP_ADVANCE_KEY
 import com.wherever.mobile.feature.profile.ui.BadgesRoute as BadgesScreen
 import com.wherever.mobile.feature.profile.ui.EditProfileRoute as EditProfileScreen
 import com.wherever.mobile.feature.profile.ui.ProfileEditorRoute as ProfileEditorScreen
@@ -101,7 +104,6 @@ import com.wherever.mobile.feature.reviews.ui.ReviewFormRoute as ReviewFormScree
 import com.wherever.mobile.feature.search.ui.SearchActions
 import com.wherever.mobile.feature.search.ui.SearchRoute as SearchScreen
 import com.wherever.mobile.feature.settings.ui.DeleteAccountRoute as DeleteAccountScreen
-import com.wherever.mobile.feature.settings.ui.DeletionPendingRoute as DeletionPendingScreen
 import com.wherever.mobile.feature.settings.ui.PrivacyRoute as PrivacyScreen
 import com.wherever.mobile.feature.settings.ui.SessionsRoute as SessionsScreen
 import com.wherever.mobile.feature.settings.ui.SettingsNavigation
@@ -119,7 +121,7 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
         rootEvents.collect { event ->
             when (event) {
                 RootEvent.SESSION_EXPIRED -> navController.navigate(LoginRoute) { clearStack(navController) }
-                RootEvent.DELETION_PENDING -> navController.navigate(DeletionPendingRoute) { clearStack(navController) }
+                RootEvent.ACCOUNT_DELETED -> navController.navigate(WelcomeRoute) { clearStack(navController) }
             }
         }
     }
@@ -138,7 +140,6 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
     val startRoute: Any = when (start) {
         StartDestination.WELCOME -> WelcomeRoute
         StartDestination.HOME -> HomeRoute
-        StartDestination.DELETION_PENDING -> DeletionPendingRoute
     }
     val motion = LocalMotionEnabled.current
     NavHost(
@@ -239,7 +240,8 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                     onPerson = { navController.navigateFrom(e, PersonRoute(it)) },
                     onAddFriends = { navController.navigateFrom(e, AddFriendRoute) },
                     onStory = { navController.navigateFrom(e, StoryRoute(it)) },
-                    onJoinFriendPlan = { navController.navigateFrom(e, FriendPlanRoute(it, join = true)) }
+                    onJoinFriendPlan = { navController.navigateFrom(e, FriendPlanRoute(it, join = true)) },
+                    onMessages = { navController.navigateFrom(e, MessagesRoute) }
                 )
             )
         }
@@ -428,7 +430,17 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
         composable<PlanNavigateRoute> { e ->
             PlanNavigateScreen(
                 onExit = { navController.popFrom(e) },
-                onArrived = { target -> navController.navigateFrom(e, target.toRoute()) }
+                onArrived = { target -> navController.navigateFrom(e, target.toRoute()) },
+                onFinish = { navController.finishTrip(e) }
+            )
+        }
+        composable<PlanTripRoute> { e ->
+            val route = e.toRoute<PlanTripRoute>()
+            PlanTripScreen(
+                onBack = { navController.popFrom(e) },
+                onStart = { stopId, mode ->
+                    navController.navigateFrom(e, PlanNavigateRoute(route.id, stopId, mode.apiValue, trip = true))
+                }
             )
         }
         composable<PlanRoute> { e ->
@@ -437,6 +449,7 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                 onOpenPlan = { id -> navController.navigateOnResult(e, PlanRoute(id)) },
                 onInviteFriends = { navController.navigateFrom(e, CreateGroupRoute(it)) },
                 onMap = { navController.navigateFrom(e, PlanMapRoute(it)) },
+                onStartPlan = { navController.navigateFrom(e, PlanTripRoute(it)) },
                 onDirections = { planId, stopId -> navController.navigateFrom(e, PlanArriveRoute(planId, stopId)) },
                 onBookPlan = { navController.navigateFrom(e, PlanBookingRoute(it, book = true)) },
                 onArrived = { target ->
@@ -470,7 +483,7 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                     onPostcard = {
                         navController.navigateFrom(e, CameraRoute(route.placeId, route.placeName, route.planId))
                     },
-                    onNext = { navController.popFrom(e) }
+                    onNext = { navController.continueTrip(e) }
                 )
             )
         }
@@ -539,6 +552,13 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                 onShared = { navController.popOnResult(e) }
             )
         }
+        composable<MessagesRoute> { e ->
+            MessagesScreen(
+                onBack = { navController.popFrom(e) },
+                onOpen = { navController.navigateFrom(e, DirectChatRoute(it.personId, it.personName)) },
+                onFriends = { navController.navigateFrom(e, FriendsRoute) }
+            )
+        }
         composable<DirectChatRoute> { e ->
             DirectChatScreen(
                 onBack = { navController.popFrom(e) },
@@ -578,7 +598,8 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                 onBack = { navController.popFrom(e) },
                 onAdd = { navController.navigateFrom(e, AddFriendRoute) },
                 onPerson = { navController.navigateFrom(e, PersonRoute(it)) },
-                onGroups = { navController.navigateFrom(e, MyGroupsRoute) }
+                onGroups = { navController.navigateFrom(e, MyGroupsRoute) },
+                onMessage = { id, name -> navController.navigateFrom(e, DirectChatRoute(id, name)) }
             )
         }
         composable<AddFriendRoute> { e ->
@@ -723,18 +744,8 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
         composable<DeleteAccountRoute> { e ->
             DeleteAccountScreen(
                 onBack = { navController.popFrom(e) },
-                onDeleted = { navController.navigateOnResult(e, LoginRoute) { clearStack(navController) } }
-            )
-        }
-        composable<DeletionPendingRoute>(
-            enterTransition = { NavMotion.resultEnter(motion) },
-            exitTransition = { NavMotion.resultExit(motion) },
-            popEnterTransition = { NavMotion.resultEnter(motion) },
-            popExitTransition = { NavMotion.resultExit(motion) }
-        ) { e ->
-            DeletionPendingScreen(
-                onCancelled = { navController.navigateOnResult(e, HomeRoute) { clearStack(navController) } },
-                onLoggedOut = { navController.navigateOnResult(e, LoginRoute) { clearStack(navController) } }
+                onDeleted = { navController.navigateOnResult(e, WelcomeRoute) { clearStack(navController) } },
+                onBusiness = { navController.navigateFrom(e, BusinessHomeRoute) }
             )
         }
     }
@@ -791,7 +802,6 @@ private fun NavOptionsBuilder.clearStack(navController: NavHostController) {
 private fun PostAuthDestination.route(): Any = when (this) {
     PostAuthDestination.HOME -> HomeRoute
     PostAuthDestination.TASTES -> TastesRoute()
-    PostAuthDestination.DELETION_PENDING -> DeletionPendingRoute
 }
 
 /** Reseñar una visita pendiente (77_ResPend y la pestaña Por reseñar de 79_MisRes). */
@@ -857,4 +867,15 @@ private fun NavGraphBuilder.memoriesGraph(navController: NavHostController) {
 }
 
 /** «Llegué» de 18_Navegando abre la misma llegada que «Ya llegué» de 39_Plan. */
+/** «Terminar plan» (specs/nv-94) vuelve a 39_Plan, no a «Tu recorrido». */
+private fun NavHostController.finishTrip(from: NavBackStackEntry) {
+    if (from.isActive() && !popBackStack<PlanTripRoute>(inclusive = true)) popBackStack()
+}
+
+/** «Ir a la siguiente parada» de 26_CheckinOk: en modo plan 18_Navegando pasa sola a la siguiente (D-94d). */
+private fun NavHostController.continueTrip(from: NavBackStackEntry) {
+    if (from.isActive()) previousBackStackEntry?.savedStateHandle?.set(TRIP_ADVANCE_KEY, true)
+    popFrom(from)
+}
+
 private fun ArrivalTarget.toRoute() = ArrivalRoute(placeId, placeName, planId, nextName.orEmpty(), nextMinutes ?: 0)

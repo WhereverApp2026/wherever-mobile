@@ -122,7 +122,48 @@ interface BusinessCouponsRepository {
     suspend fun saveCapacity(businessId: String, config: CapacityConfig): Result<CapacityConfig>
 
     suspend fun availability(businessId: String, date: LocalDate): Result<List<HourSlot>>
+
+    /** Canjea el código del cliente (`POST cupones/validar`); el rojo (409) llega como [CouponRedemption.Rejected]. */
+    suspend fun redeem(businessId: String, code: String): Result<CouponRedemption>
+
+    /** Vistas, guardados y canjes de los últimos 30 días (`GET cupones/{cid}/estadisticas`). */
+    suspend fun stats(businessId: String, couponId: String): Result<CouponStats>
+
+    /** `DELETE` con `If-Match`; con canjes o versión vieja = `Conflict`. */
+    suspend fun delete(businessId: String, coupon: Coupon): Result<Unit>
 }
+
+/** Código de canje: 6 símbolos, como el de una reserva (specs/nv-72). */
+const val REDEMPTION_CODE_LENGTH = 6
+
+/** Resultado de canjear un cupón en el mostrador (specs/nv-72). */
+sealed interface CouponRedemption {
+    /** Verde. [repeated]: el mismo código escaneado otra vez en 5 minutos; no cuenta dos veces. */
+    data class Accepted(val coupon: Coupon?, val repeated: Boolean) : CouponRedemption
+
+    data class Rejected(val reason: RedemptionRejection) : CouponRedemption
+}
+
+/** `motivo` del rojo de `validar`. */
+enum class RedemptionRejection(val apiValue: String) {
+    NOT_FOUND("no_existe"),
+    USED("ya_usado"),
+    OTHER_BUSINESS("otro_negocio"),
+    EXPIRED("vencido"),
+    OUT_OF_HOURS("fuera_de_horario"),
+    EXHAUSTED("agotado"),
+    OTHER("");
+
+    companion object {
+        fun from(value: String?): RedemptionRejection = entries.firstOrNull { it.apiValue == value } ?: OTHER
+    }
+}
+
+data class CouponDayStats(val day: LocalDate, val views: Int, val saves: Int, val redemptions: Int) {
+    val isEmpty: Boolean get() = views == 0 && saves == 0 && redemptions == 0
+}
+
+data class CouponStats(val days: List<CouponDayStats>, val views: Int, val saves: Int, val redemptions: Int)
 
 /** Reglas de 54_NegCrear: título 1–40, porcentaje 1–100, monto > 0 y fin después del inicio. */
 fun isValidCoupon(title: String, type: CouponType, value: Long?, start: LocalDate, end: LocalDate): Boolean {

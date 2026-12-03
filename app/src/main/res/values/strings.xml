@@ -279,17 +279,14 @@
     <!-- EliminarCuenta -->
     <string name="delete_account_title">¿Eliminar tu cuenta?</string>
     <string name="delete_account_subtitle">Esto es lo que pasará:</string>
-    <string name="delete_account_point_grace">Tu cuenta se elimina en 30 días.</string>
+    <string name="delete_account_point_now">Tu cuenta y tus datos se borran al momento. No se puede deshacer.</string>
     <string name="delete_account_point_sessions">Se cierran todas tus sesiones.</string>
-    <string name="delete_account_point_cancel">Puedes cancelarlo antes de esa fecha entrando de nuevo.</string>
+    <string name="delete_account_point_kept">Tus reseñas quedan sin tu nombre y tus mensajes en los chats aparecen como «Usuario de Wherever».</string>
+    <string name="delete_account_future_bookings">Tu negocio tiene reservaciones próximas. Atiéndelas o cancélalas antes de eliminar tu cuenta.</string>
+    <string name="delete_account_go_business">Ir a mi negocio</string>
     <string name="delete_account_confirm_label">Escribe %1$s para confirmar</string>
     <string name="delete_account_keep">Mejor me quedo</string>
     <string name="delete_account_action">Eliminar mi cuenta</string>
-
-    <!-- Eliminación pendiente -->
-    <string name="deletion_pending_title">Tu cuenta se eliminará</string>
-    <string name="deletion_pending_body">Se eliminará el %1$s. Si cambiaste de opinión, todavía puedes cancelarlo.</string>
-    <string name="deletion_pending_cancel">Cancelar eliminación</string>
 
     <!-- Inicio (nv-47) -->
     <string name="home_search_hint">Tacos, relax, aventura…</string>
@@ -673,6 +670,20 @@
         <item quantity="many">Avisos: %1$d sin leer</item>
         <item quantity="other">Avisos: %1$d sin leer</item>
     </plurals>
+    <!-- nv-93: mensajes con amigos a un toque -->
+    <string name="messages_title">Mensajes</string>
+    <string name="messages_friends">Amigos</string>
+    <string name="messages_empty">Aún no tienes mensajes. Escríbele a un amigo y aquí verás la conversación.</string>
+    <string name="messages_see_friends">Ver amigos</string>
+    <string name="messages_deleted_account">Cuenta eliminada</string>
+    <string name="messages_deleted_message">Mensaje eliminado</string>
+    <string name="messages_mine">Tú: %1$s</string>
+    <string name="friends_send_message">Enviar mensaje a %1$s</string>
+    <plurals name="home_messages_unread">
+        <item quantity="one">Mensajes: %1$d sin leer</item>
+        <item quantity="many">Mensajes: %1$d sin leer</item>
+        <item quantity="other">Mensajes: %1$d sin leer</item>
+    </plurals>
     <string name="settings_quiet_hours">Horario silencioso</string>
     <string name="settings_quiet_detail">En este horario no te mandamos push, salvo los de tus reservaciones.</string>
     <string name="settings_quiet_off">Apagado</string>
@@ -729,6 +740,7 @@
     <string name="groups_chat_see_plan">Ver plan</string>
     <string name="groups_chat_book">Reservar</string>
     <string name="groups_chat_deleted">Mensaje eliminado</string>
+    <string name="direct_chat_closed">Esta cuenta ya no está disponible. Puedes leer la conversación, pero ya no enviar mensajes.</string>
     <string name="groups_chat_sending">Enviando…</string>
     <string name="groups_chat_failed">No se envió</string>
     <string name="groups_chat_rate_limited">Vas muy rápido. Espera un momento y vuelve a intentar.</string>
@@ -776,7 +788,8 @@
     <string name="friends_relation_friend">Son amigos</string>
     <string name="friends_relation_received">Te mandó una solicitud</string>
     <string name="friends_relation_none">Aún no son amigos</string>
-    <string name="friends_person_not_found">No encontramos a esta persona</string>
+    <string name="friends_person_not_found">Persona no encontrada</string>
+    <string name="friends_person_not_found_body">Puede que haya eliminado su cuenta o que el enlace ya no sea válido.</string>
     <string name="friends_level">Nivel %1$s</string>
     <string name="friends_remove">Eliminar amigo</string>
     <string name="friends_remove_title">¿Eliminar a %1$s?</string>
@@ -1265,7 +1278,7 @@
     <string name="help_faq_coupon_q">¿Cómo uso un cupón?</string>
     <string name="help_faq_coupon_a">Guárdalo en tus cupones y, ya en el lugar, toca Canjear: te damos un código y un QR que duran 5 minutos para que el negocio lo valide.</string>
     <string name="help_faq_delete_q">¿Cómo elimino mi cuenta?</string>
-    <string name="help_faq_delete_a">En Perfil, entra a Editar perfil y toca Eliminar cuenta. Tienes 30 días para arrepentirte antes de que se borre.</string>
+    <string name="help_faq_delete_a">En Perfil, entra a Editar perfil y toca Eliminar cuenta. Se borra al momento y no se puede deshacer.</string>
     <!-- Llegada, check-in y 26_CheckinOk (specs/nv-30) -->
     <string name="plan_directions">Cómo llegar</string>
     <string name="plan_arrived">Ya llegué</string>
@@ -1296,6 +1309,20 @@
     <string name="route_remaining">%1$s · Llegas a %2$s · %3$s</string>
     <string name="route_recalculating">Recalculando la ruta…</string>
     <string name="route_imprecise">Con tu ubicación aproximada la navegación avanza poco a poco. Puedes activar la precisa en los ajustes de la app.</string>
+    <!-- Iniciar el plan completo (specs/nv-94) -->
+    <string name="plan_start">Iniciar plan</string>
+    <string name="trip_title">Tu recorrido</string>
+    <string name="trip_total">%1$s de traslados · %2$s</string>
+    <string name="trip_stops">%1$d paradas</string>
+    <string name="trip_leg_from_you">Tú → %1$s</string>
+    <string name="trip_leg">%1$s → %2$s</string>
+    <string name="trip_leg_time">%1$s · %2$s</string>
+    <string name="trip_estimated">Algún tramo es aproximado: para ese modo no tenemos indicaciones calle por calle.</string>
+    <string name="trip_start">Empezar</string>
+    <string name="trip_stop_of">Parada %1$d de %2$d</string>
+    <string name="trip_next_stop">Siguiente parada</string>
+    <string name="trip_skip_stop">Saltar a la siguiente parada</string>
+    <string name="trip_finish">Terminar plan</string>
     <string name="arrival_title">¿Ya llegaste a %1$s?</string>
     <string name="arrival_permission">Para confirmar tu llegada usamos tu ubicación aproximada, solo en este momento. No la guardamos.</string>
     <string name="arrival_use_location">Usar mi ubicación</string>
@@ -1450,7 +1477,7 @@
     <string name="business_block_row">Cerrado de %1$s a %2$s</string>
     <string name="business_block_reopen">Reabrir</string>
     <string name="business_checkin_title">Check-in</string>
-    <string name="business_checkin_code">Código de la reserva</string>
+    <string name="business_checkin_code">Código de reserva o cupón</string>
     <string name="business_checkin_placeholder">WH-4821</string>
     <string name="business_checkin_source">Reservó desde Wherever</string>
     <string name="business_checkin_confirm">Confirmar llegada</string>
@@ -1459,6 +1486,31 @@
     <string name="business_checkin_unpaid">El anticipo aún no está pagado. La reserva se confirma cuando tu cliente pague.</string>
     <string name="business_checkin_unconfirmed">Esta reserva está por confirmar. Confírmala primero en Reservas.</string>
     <string name="business_checkin_not_valid">Esta reserva ya no está vigente.</string>
+    <string name="business_redeem_coupon">Canjear como cupón</string>
+    <string name="business_redeem_coupon_working">Canjeando…</string>
+    <string name="business_redeem_done">Cupón canjeado. Aplica el descuento en la cuenta.</string>
+    <string name="business_redeem_repeated">Este código ya se canjeó hace un momento en tu mostrador; no cuenta dos veces.</string>
+    <string name="business_redeem_badge">Canjeado</string>
+    <string name="business_redeem_not_found">Ese código no es de una reserva de hoy ni de un cupón vigente.</string>
+    <string name="business_redeem_used">Este cupón ya se usó.</string>
+    <string name="business_redeem_other_business">Este cupón es de otro negocio.</string>
+    <string name="business_redeem_expired">El código del cupón venció. Pídele al cliente que genere uno nuevo.</string>
+    <string name="business_redeem_out_of_hours">Este cupón no vale a esta hora o en este día.</string>
+    <string name="business_redeem_exhausted">El cupón ya alcanzó su límite de usos.</string>
+    <string name="business_redeem_other">No se pudo canjear el cupón.</string>
+    <string name="coupon_stats_title">Últimos 30 días</string>
+    <string name="coupon_stats_views">Vistas</string>
+    <string name="coupon_stats_saves">Guardados</string>
+    <string name="coupon_stats_redemptions">Canjes</string>
+    <string name="coupon_stats_by_day">Por día</string>
+    <string name="coupon_stats_day">%1$d vistas · %2$d guardados · %3$d canjes</string>
+    <string name="coupon_stats_empty">Todavía no hay vistas, guardados ni canjes.</string>
+    <string name="coupon_delete">Borrar cupón</string>
+    <string name="coupon_delete_confirm_title">¿Borrar este cupón?</string>
+    <string name="coupon_delete_confirm_text">Los clientes que lo guardaron ya no lo verán. No se puede deshacer.</string>
+    <string name="coupon_delete_confirm">Borrar</string>
+    <string name="coupon_deleted">Cupón borrado.</string>
+    <string name="coupon_delete_has_redemptions">Este cupón ya tiene canjes y no se puede borrar. Puedes pausarlo.</string>
     <string name="business_checkin_not_found">No hay una reserva de hoy con ese código.</string>
     <string name="business_checkin_notice">Al confirmar, tu cliente podrá dejar una reseña verificada de tu negocio.</string>
     <string name="business_paid">Pagado</string>

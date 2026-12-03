@@ -136,24 +136,26 @@ class MainViewModelTest {
     }
 
     @Test
-    fun `con eliminacion pendiente en cache va a su pantalla`() = runTest {
+    fun `cuenta en borrado guardada cierra la sesion y va a Bienvenida`() = runTest {
         auth.session = true
         profiles.profile.value = sampleProfile(deleteAt = "2026-12-03T19:10:00Z")
         val viewModel = viewModel()
         advanceUntilIdle()
-        assertEquals(StartDestination.DELETION_PENDING, viewModel.start.value)
+        assertEquals(StartDestination.WELCOME, viewModel.start.value)
+        assertEquals(1, auth.clearCalls)
     }
 
     @Test
-    fun `si el servidor revela eliminacion pendiente avisa a la raiz`() = runTest {
+    fun `si el servidor revela la cuenta en borrado cierra la sesion y avisa a la raiz`() = runTest {
         auth.session = true
         profiles.profile.value = sampleProfile()
         profiles.refreshResult = Result.Success(sampleProfile(deleteAt = "2026-12-03T19:10:00Z"))
 
         val viewModel = viewModel()
         viewModel.events.test {
-            assertEquals(RootEvent.DELETION_PENDING, awaitItem())
+            assertEquals(RootEvent.ACCOUNT_DELETED, awaitItem())
         }
+        assertEquals(1, auth.clearCalls)
     }
 
     @Test

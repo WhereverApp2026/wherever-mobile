@@ -3,6 +3,7 @@ package com.wherever.mobile.feature.friends.ui
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.outlined.Check
 import androidx.compose.material3.MaterialTheme
@@ -15,6 +16,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wherever.mobile.R
@@ -23,6 +26,7 @@ import com.wherever.mobile.core.designsystem.ConfirmDialog
 import com.wherever.mobile.core.designsystem.ErrorBanner
 import com.wherever.mobile.core.designsystem.ErrorState
 import com.wherever.mobile.core.designsystem.FormScreen
+import com.wherever.mobile.core.designsystem.GenericAvatar
 import com.wherever.mobile.core.designsystem.LoadingState
 import com.wherever.mobile.core.designsystem.NavRow
 import com.wherever.mobile.core.designsystem.Sizes
@@ -31,6 +35,7 @@ import com.wherever.mobile.core.designsystem.ToggleRow
 import com.wherever.mobile.core.designsystem.WhereverBottomSheet
 import com.wherever.mobile.core.designsystem.WhereverOutlinedButton
 import com.wherever.mobile.core.designsystem.WhereverPrimaryButton
+import com.wherever.mobile.core.designsystem.WhereverTheme
 import com.wherever.mobile.feature.friends.domain.PersonDetail
 import com.wherever.mobile.feature.friends.domain.Relation
 import com.wherever.mobile.feature.profile.ui.ProfileAvatar
@@ -50,6 +55,7 @@ fun PersonRoute(
     val loadError = state.loadError
     when {
         state.loading -> LoadingState()
+        state.notFound -> PersonNotFound(onBack)
         detail == null && loadError != null -> FormScreen {
             BackCircleButton(onClick = onBack)
             ErrorState(loadError.asString(), viewModel::load)
@@ -95,6 +101,39 @@ fun PersonRoute(
         )
         null -> Unit
     }
+}
+
+/** Perfil de una cuenta borrada o de un id que no existe: el mismo 404 (backend nv-104, specs/nv-92 D-92f). */
+@Composable
+internal fun PersonNotFound(onBack: () -> Unit) {
+    FormScreen {
+        BackCircleButton(onClick = onBack)
+        Column(
+            horizontalAlignment = Alignment.CenterHorizontally,
+            verticalArrangement = Arrangement.spacedBy(Spacing.L),
+            modifier = Modifier.fillMaxWidth().padding(top = Spacing.XXL).testTag("person_not_found")
+        ) {
+            GenericAvatar(size = Sizes.AvatarL)
+            Text(
+                stringResource(R.string.friends_person_not_found),
+                style = MaterialTheme.typography.titleLarge,
+                textAlign = TextAlign.Center
+            )
+            Text(
+                stringResource(R.string.friends_person_not_found_body),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center
+            )
+            WhereverOutlinedButton(text = stringResource(R.string.common_back), onClick = onBack)
+        }
+    }
+}
+
+@Preview
+@Composable
+internal fun PersonNotFoundPreview() {
+    WhereverTheme { PersonNotFound(onBack = {}) }
 }
 
 @Composable
