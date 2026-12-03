@@ -7,7 +7,7 @@
 - [x] 2. Dominio: separar calle y número, dirección completa
 - [x] 3. Datos: paso 2 con `numero`; `GeocoderAddressLookup`
 - [x] 4. ViewModel y pantalla: ayuda del campo, errores con campo, autollenado
-- [ ] 5. Compuertas (verdes el 2026-12-02) y prueba en teléfono (pendiente)
+- [x] 5. Compuertas (verdes el 2026-12-02) y prueba en teléfono (#53)
 - [x] 6. `Memoria.md` y `docs/pendientes.md`
 
 ## T2 — Pruebas
