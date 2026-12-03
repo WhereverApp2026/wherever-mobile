@@ -80,6 +80,7 @@ sealed interface PushDestination {
         }
 
         /** Tipos de momentos, reseñas, reservas, cupones y planes (backend nv-63, nv-73, nv-83 y nv-86). */
+        @Suppress("CyclomaticComplexMethod") // Una rama por tipo de aviso, sin lógica.
         private fun activityFor(type: String, ids: PushIds): PushDestination? = when (type) {
             "me_gusta", "comentario" -> ids.moment?.let { Moment(it) } ?: ids.plan?.let { Plan(it) }
             "etiqueta_momento", "momento_agradecido", "momento_destacado" -> ids.moment?.let { Moment(it) }

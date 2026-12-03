@@ -3,6 +3,7 @@ package com.wherever.mobile.navigation
 import com.wherever.mobile.core.notifications.PushDestination
 
 /** Ruta de cada push y de cada aviso de la lista (specs/nv-46 §3 y nv-52); sin los ids que pide, abre Avisos. */
+@Suppress("CyclomaticComplexMethod") // Una rama por tipo de aviso, sin lógica.
 fun PushDestination.route(): Any = when (this) {
     is PushDestination.FriendRequest -> PersonRoute(userId)
     is PushDestination.FriendAccepted -> PersonRoute(userId)
