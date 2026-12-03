@@ -7,11 +7,18 @@ import com.wherever.mobile.feature.places.domain.PlaceFilters
 import com.wherever.mobile.feature.places.domain.PlacePage
 import com.wherever.mobile.feature.places.domain.ReportReason
 import com.wherever.mobile.feature.places.domain.SortOrder
+import com.wherever.mobile.feature.reservations.domain.CancellationPolicy
+import com.wherever.mobile.feature.reservations.domain.Reservation
+import com.wherever.mobile.feature.reservations.domain.ReservationPage
+import com.wherever.mobile.feature.reservations.domain.ReservationStatus
+import com.wherever.mobile.feature.reservations.domain.ReservationsRepository
 import com.wherever.mobile.testing.FakeLocationProvider
 import com.wherever.mobile.testing.FakePlacesRepository
 import com.wherever.mobile.testing.MainDispatcherRule
 import com.wherever.mobile.testing.NETWORK_FAILURE
 import com.wherever.mobile.testing.samplePlace
+import io.mockk.coEvery
+import io.mockk.mockk
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneId
@@ -40,6 +47,30 @@ class PlacesViewModelsTest {
     // Miércoles 18 de noviembre de 2026, 12:00 en Ciudad de México.
     private val clock = Clock.fixed(Instant.parse("2026-11-18T18:00:00Z"), ZoneId.of("America/Mexico_City"))
 
+    private var upcoming = emptyList<Reservation>()
+    private var past = emptyList<Reservation>()
+    private val reservations = mockk<ReservationsRepository> {
+        coEvery { list(true, any()) } answers { Result.Success(ReservationPage(upcoming, null)) }
+        coEvery { list(false, any()) } answers { Result.Success(ReservationPage(past, null)) }
+    }
+
+    private fun booking(placeId: String = "p1", dateTime: String, status: ReservationStatus) = Reservation(
+        id = "r1",
+        code = "K7M2P9",
+        placeId = placeId,
+        dateTime = dateTime,
+        people = 2,
+        note = null,
+        status = status,
+        holdExpiresAt = null,
+        depositCents = 0,
+        policy = CancellationPolicy("flexible", 24, 100, 50),
+        refundCents = 0,
+        canChange = true,
+        canCancel = true,
+        version = 1
+    )
+
     private fun TestScope.explore(args: Map<String, Any?> = emptyMap()): ExploreViewModel {
         val vm = ExploreViewModel(places, FakeLocationProvider(), SavedStateHandle(args))
         advanceUntilIdle()
@@ -51,6 +82,7 @@ class PlacesViewModelsTest {
             places,
             places,
             places,
+            reservations,
             clock,
             SavedStateHandle(
                 mapOf(
@@ -171,6 +203,34 @@ class PlacesViewModelsTest {
         vm.toggleFavorite()
         advanceUntilIdle()
         assertTrue(vm.state.value.favorite)
+    }
+
+    @Test
+    fun `con una reserva hoy aqui la ficha ofrece registrar llegada`() = runTest(mainDispatcher.dispatcher) {
+        // 14:00 de hoy en Ciudad de México.
+        upcoming = listOf(booking(dateTime = "2026-11-18T20:00:00Z", status = ReservationStatus.CONFIRMED))
+
+        assertTrue(detail().state.value.canArrive)
+    }
+
+    @Test
+    fun `una reserva de hoy que ya paso de hora tambien cuenta`() = runTest(mainDispatcher.dispatcher) {
+        // 9:00 de hoy: la API ya la da en «pasadas».
+        past = listOf(booking(dateTime = "2026-11-18T15:00:00Z", status = ReservationStatus.PENDING))
+
+        assertTrue(detail().state.value.canArrive)
+    }
+
+    @Test
+    fun `sin reserva de hoy en este lugar no hay registrar llegada`() = runTest(mainDispatcher.dispatcher) {
+        upcoming = listOf(
+            booking(dateTime = "2026-11-19T20:00:00Z", status = ReservationStatus.CONFIRMED),
+            booking(placeId = "p2", dateTime = "2026-11-18T20:00:00Z", status = ReservationStatus.CONFIRMED),
+            booking(dateTime = "2026-11-18T21:00:00Z", status = ReservationStatus.CANCELLED),
+            booking(dateTime = "2026-11-18T22:00:00Z", status = ReservationStatus.HELD)
+        )
+
+        assertFalse(detail().state.value.canArrive)
     }
 
     @Test

@@ -16,10 +16,15 @@ import com.wherever.mobile.feature.places.domain.Review
 import com.wherever.mobile.feature.places.domain.ReviewQuery
 import com.wherever.mobile.feature.places.domain.ReviewsRepository
 import com.wherever.mobile.feature.places.domain.Traffic
+import com.wherever.mobile.feature.reservations.domain.ReservationsRepository
+import com.wherever.mobile.feature.reservations.domain.canRegisterArrival
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -51,7 +56,9 @@ data class PlaceDetailUiState(
     val usefulMarked: Set<String> = emptySet(),
     val favorite: Boolean = false,
     val report: ReportForm? = null,
-    val message: UiText? = null
+    val message: UiText? = null,
+    /** Tengo una reserva hoy aquí: «Registrar llegada» (specs/nv-71). */
+    val canArrive: Boolean = false
 )
 
 /** 20_FichaNegocio. `id` y `origin` los lee de SavedStateHandle (PlaceRoute). */
@@ -60,6 +67,7 @@ class PlaceDetailViewModel @Inject constructor(
     private val repository: PlacesRepository,
     private val reviewsRepository: ReviewsRepository,
     private val favorites: FavoritesRepository,
+    private val reservations: ReservationsRepository,
     private val clock: Clock,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
@@ -103,7 +111,20 @@ class PlaceDetailViewModel @Inject constructor(
                 mutableState.update { it.copy(favorite = placeId in r.data) }
             }
         }
+        viewModelScope.launch { checkArrival() }
         loadReviews(ReviewQuery())
+    }
+
+    /**
+     * Una reserva de hoy aquí, en próximas o pasadas: una de las 13:00 pasa a «pasadas» a las 13:01 (D-71c).
+     * Solo la primera página de cada una; si falla, la acción no aparece y la ficha sigue igual.
+     */
+    private suspend fun checkArrival() {
+        val mine = coroutineScope {
+            listOf(true, false).map { upcoming -> async { reservations.list(upcoming) } }.awaitAll()
+        }.flatMap { (it as? Result.Success)?.data?.items.orEmpty() }
+        val today = mine.any { it.placeId == placeId && it.canRegisterArrival(clock) }
+        mutableState.update { it.copy(canArrive = today) }
     }
 
     /** Filtro por estrellas (US-074). Tocar el mismo lo quita. */
