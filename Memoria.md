@@ -644,6 +644,13 @@
 - A recordar: el 409 de la API es `{codigo: "conflicto", mensaje: "<código del módulo>"}`; el código específico (`reservas_futuras`) llega en `AppError.apiMessage`.
 - A recordar: `ApiDoc` lee los ejemplos de `docs/contexto_api_sprint1.md`; si el backend cambia un contrato, se actualiza ese documento junto con las pruebas Data.
 
+## nv-93 mensajes con amigos a un toque (2026-12-02)
+- Estado: `feat/nv-93-mensajes-acceso`. Botón de mensajes junto a la campana de 10_Inicio con la suma de `no_leidos` → «Mensajes» (`MessagesRoute`, `GET /conversaciones`) → ChatAmigo; burbuja «Enviar mensaje» en cada amigo de 24_Amigos. Antes el chat solo se abría desde el perfil (4 toques).
+- Decisión (Osmar, D-93a): el acceso va en Inicio y en Amigos, no como pestaña de 44_MisGrupos. Porqué: un toque desde que se abre la app y el número de no leídos a la vista. nv-87 se queda solo con las opciones de un mensaje (118).
+- Decisión: el contador sale de `GET /conversaciones` (no hay ruta de solo el número) y se pide al volver a Inicio, sin sondeo. Porqué: cuida la cuota del backend; hasta 100 conversaciones por respuesta.
+- Decisión: la conversación con `otro: null` no abre nada ni enseña su último mensaje. Porqué: ChatAmigo se abre por persona (`POST /conversaciones`) y sin `otherId` los mensajes de la otra persona se verían como míos (lo corrige nv-92 en el chat).
+- Decisión: con nv-92 fusionada, una cuenta borrada llega como `otro{nombre: "Usuario de Wherever"}` sin `id` ni foto; en «Mensajes» se ve con ese nombre, `GenericAvatar`, sin vista previa y sin abrir nada. Porqué: lo mismo que el chat y el perfil de nv-92.
+
 ## nv-95 CI del PR en paralelo (2026-12-02)
 - Estado: `ci/nv-95-ci-rapido`. `ci-pr.yml` pasa de un job en serie (~16–21 min, run 46999513388) a jobs paralelos `guardrails`, `build`, `lint`, `unit`, `ui` y `semgrep`, más el agregador `gates (constitución §8)` (check requerido, mismo nombre). Una corrida por PR (`pull_request` + `push` a `main`), caché de Gradle que solo escribe `main`, cambios solo de documentos sin jobs pesados y MobSF solo en `main`. Duración medida: en la descripción del PR.
 - Decisión: D-95b, el orden de §8 se respeta dentro de cada job y en el reporte de `gates`, no entre jobs. Porqué: lo que protege la constitución es que todas pasen antes de fusionar; en serie un PR esperaba ~18 min y se juntaban PR en ramas de integración solo por eso. Excepción pendiente de firma de Osmar.

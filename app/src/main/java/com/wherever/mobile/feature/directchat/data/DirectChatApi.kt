@@ -20,7 +20,23 @@ data class DirectPersonDto(
 )
 
 @Serializable
-data class ConversationDto(@SerialName("id") val id: String, @SerialName("otro") val other: DirectPersonDto? = null)
+data class LastMessageDto(
+    @SerialName("texto") val text: String = "",
+    @SerialName("autor_id") val authorId: String? = null,
+    @SerialName("eliminado") val deleted: Boolean = false,
+    @SerialName("creado_en") val createdAt: String
+)
+
+@Serializable
+data class ConversationDto(
+    @SerialName("id") val id: String,
+    @SerialName("otro") val other: DirectPersonDto? = null,
+    @SerialName("ultimo_mensaje") val lastMessage: LastMessageDto? = null,
+    @SerialName("no_leidos") val unread: Int = 0
+)
+
+@Serializable
+data class ConversationListDto(@SerialName("items") val items: List<ConversationDto> = emptyList())
 
 @Serializable
 data class AttachmentDto(
@@ -58,6 +74,10 @@ data class DirectSendDto(
 
 /** wherever-backend nv-87: mensajes directos entre amigos. */
 interface DirectChatApi {
+    /** Las que tienen al menos un mensaje, la más reciente primero (specs/nv-93). */
+    @GET("conversaciones")
+    suspend fun list(): ConversationListDto
+
     @POST("conversaciones")
     suspend fun open(@Body body: OpenConversationDto): ConversationDto
 
