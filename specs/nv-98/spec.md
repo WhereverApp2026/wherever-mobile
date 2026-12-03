@@ -86,4 +86,4 @@ Un PR: "fix(nv-98): alta del negocio: ubicación precisa y municipio correcto". 
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador (Borre, 2026-12-02). Sin código; pendiente la firma de Osmar, en especial D-98a (amplía D-30k) y D-98d (no bloquear).
+**Estado:** Borrador con evidencia (Borre, 2026-12-03): compuertas locales (1081 pruebas JVM, 0 fallos) y prueba en el Samsung (`docs/pruebas-telefono.md` #58). Falta la firma de Osmar, en especial D-98a (amplía D-30k) y D-98d (no bloquear). Deuda: `AndroidLocationProviderTest` con Robolectric.
