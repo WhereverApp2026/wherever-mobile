@@ -1027,8 +1027,12 @@
     <string name="business_state_label">Estado</string>
     <string name="business_locate">Estoy en mi negocio</string>
     <string name="business_locate_hint">Toca el botón cuando estés en la entrada de tu negocio para guardar su ubicación.</string>
-    <string name="business_located">Ubicación guardada: %1$s, %2$s</string>
-    <string name="business_location_unavailable">No pudimos obtener tu ubicación. Revisa el permiso y que el GPS esté encendido.</string>
+    <string name="business_located">Ubicación guardada (±%1$d m)</string>
+    <string name="business_located_plain">Ubicación guardada</string>
+    <string name="business_locating">Buscando señal…</string>
+    <string name="business_location_approximate">Ubicación aproximada: puede estar a más de 100 m de tu local. Activa la ubicación precisa para la app y vuelve a tocar el botón.</string>
+    <string name="business_location_far">Tu ubicación queda lejos de la dirección que escribiste. Revisa que estés en tu local y vuelve a tocar el botón.</string>
+    <string name="business_location_unavailable">No pudimos obtener tu ubicación. Revisa el permiso, que el GPS esté encendido y que estés al aire libre o cerca de una ventana.</string>
     <string name="business_operation_title">Cómo atiendes</string>
     <string name="business_operation_subtitle">Define lo que verá el cliente al reservar.</string>
     <string name="business_schedule_label">Horario</string>

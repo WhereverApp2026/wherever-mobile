@@ -25,6 +25,7 @@ import com.wherever.mobile.feature.business.ui.BankAccountPreview
 import com.wherever.mobile.feature.business.ui.BusinessDataPreview
 import com.wherever.mobile.feature.business.ui.BusinessDeletePreview
 import com.wherever.mobile.feature.business.ui.BusinessDonePreview
+import com.wherever.mobile.feature.business.ui.BusinessLocationApproximatePreview
 import com.wherever.mobile.feature.business.ui.BusinessLocationPreview
 import com.wherever.mobile.feature.business.ui.BusinessMissingPreview
 import com.wherever.mobile.feature.business.ui.BusinessMomentsPreview
@@ -244,6 +245,7 @@ class ScreenshotTest {
         "actualizar" to { UpdateRequiredPreview() },
         "43_neg_registro" to { BusinessRegisterPreview() },
         "44_neg_ubic" to { BusinessLocationPreview() },
+        "44_neg_ubic_aproximada" to { BusinessLocationApproximatePreview() },
         "45_neg_oper" to { BusinessOperationPreview() },
         "46_neg_verif" to { BusinessVerifyPreview() },
         "46_neg_verif_faltantes" to { BusinessMissingPreview() },

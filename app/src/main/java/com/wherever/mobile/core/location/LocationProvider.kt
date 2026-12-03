@@ -21,7 +21,25 @@ interface LocationProvider {
 
     /** Posiciones mientras se navega (18_Navegando). Sin permiso no emite; se detiene al dejar de recolectar. */
     fun updates(): Flow<GeoPoint> = emptyFlow()
+
+    /**
+     * Posición nueva para fijar un lugar (punto del negocio, specs/nv-98, D-98b): GPS reciente si hay permiso
+     * preciso; si no, la de [current] marcada como de red. Sin permiso o sin señal, `null`.
+     */
+    suspend fun freshFix(): LocationFix? = current()?.let { LocationFix(it, FixSource.NETWORK) }
 }
+
+/** De dónde salió una posición. La red (Wi-Fi o antenas) puede estar mal ubicada aunque diga buena precisión. */
+enum class FixSource { GPS, NETWORK }
+
+data class LocationFix(val point: GeoPoint, val source: FixSource) {
+    /** Solo el GPS con radio de 100 m o menos cuenta como precisa (D-98b, D-98d). */
+    val isPrecise: Boolean
+        get() = source == FixSource.GPS && (point.accuracyM ?: Int.MAX_VALUE) <= PRECISE_METERS
+}
+
+/** Radio con el que una ruta llega a la entrada de la cuadra (D-98d). */
+const val PRECISE_METERS = 100
 
 /** Cuántas veces se negó el permiso y si la persona eligió "Ahora no" (US-004, US-009). Sin datos personales. */
 interface LocationPermissionPreferences {
