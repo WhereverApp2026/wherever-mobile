@@ -13,6 +13,7 @@ fun PushDestination.route(): Any = when (this) {
     is PushDestination.Reservation -> ReservationRoute(reservationId)
     is PushDestination.Moment -> MomentRoute(momentId)
     is PushDestination.Plan -> PlanRoute(planId)
+    PushDestination.DirectMessages -> MessagesRoute
     PushDestination.PendingReviews -> PendingReviewsRoute
     PushDestination.MyReviews -> MyReviewsRoute
     PushDestination.Coupons -> CouponsRoute

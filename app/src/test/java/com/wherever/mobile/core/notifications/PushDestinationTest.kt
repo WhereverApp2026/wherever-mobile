@@ -45,6 +45,7 @@ class PushDestinationTest {
         assertEquals(PushDestination.Plan("p1"), of("comentario", "plan_id" to "p1"))
         assertEquals(PushDestination.Moment("m1"), of("etiqueta_momento", "momento_id" to "m1"))
         assertEquals(PushDestination.Plan("p1"), of("hora_de_salir", "plan_id" to "p1", "parada_id" to "s1"))
+        assertEquals(PushDestination.DirectMessages, of("mensaje_directo", "conversacion_id" to "c1"))
         assertEquals(PushDestination.PendingReviews, of("resena_pendiente"))
         assertEquals(PushDestination.MyReviews, of("resena_util"))
         assertEquals(PushDestination.Coupons, of("cupon_por_vencer"))

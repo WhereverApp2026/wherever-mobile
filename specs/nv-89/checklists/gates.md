@@ -6,6 +6,6 @@
 - [x] Unitarias, Data, Security y Arquitectura verdes (1007 pruebas JVM, 0 fallos; cobertura 82,56 %; lint, ktlint y detekt sin errores)
 - [x] Cobertura ≥45% (`koverVerifyDebug`)
 - [x] Sin secretos ni datos personales en logs
-- [ ] Probado en teléfono (pendiente: `docs/pruebas-telefono.md` #54)
+- [ ] Probado en teléfono (pendiente: `docs/pruebas-telefono.md` #55)
 - [x] `Memoria.md` actualizada
 - [ ] Aprobación: Revisor Osmar — fecha:

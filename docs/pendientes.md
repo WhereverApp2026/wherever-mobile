@@ -41,7 +41,7 @@ Orden sugerido: nv-68 (pago) → nv-70 y nv-71 → nv-69 → el resto de Figma �
 | [nv-86](../specs/nv-86/spec.md) | Eventos del negocio: lista, crear y detalle | Diseño validado |
 | [nv-87](../specs/nv-87/spec.md) | Mensajes: opciones de un mensaje (la lista pasó a nv-93) | Diseño validado |
 | [nv-88](../specs/nv-88/spec.md) | Administrar grupo | Diseño validado |
-| [nv-89](../specs/nv-89/spec.md) | Buscar por significado (implementada en `feat/nv-89-buscar-significado`; falta el teléfono, `docs/pruebas-telefono.md` #54) | Diseño validado |
+| [nv-89](../specs/nv-89/spec.md) | Buscar por significado (implementada en `feat/nv-89-buscar-significado`; falta el teléfono, `docs/pruebas-telefono.md` #55) | Diseño validado |
 | [nv-90](../specs/nv-90/spec.md) | Avisos por canal y teléfono | Diseño validado |
 | [nv-91](../specs/nv-91/spec.md) | Administración de la plataforma (decidir dónde vive) | Nuevo |
 | [nv-92](../specs/nv-92/spec.md) | Cuenta borrada al momento y autores anónimos (backend nv-104; implementada en `feat/nv-92-cuenta-borrada`, falta el teléfono, `docs/pruebas-telefono.md` #52) | Cambio de contrato |

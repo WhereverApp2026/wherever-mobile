@@ -67,7 +67,7 @@ Archivos reales:
 - Unit: `SemanticSearchViewModelTest`.
 - Data: `SemanticSearchIntegrationTest`.
 - Capturas en `ScreenshotTest`.
-- Teléfono: **pendiente** (`docs/pruebas-telefono.md` #54).
+- Teléfono: **pendiente** (`docs/pruebas-telefono.md` #55).
 
 ## 7. Plan de entrega
 
