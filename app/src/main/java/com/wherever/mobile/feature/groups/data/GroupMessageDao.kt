@@ -31,7 +31,7 @@ interface GroupMessageDao {
     suspend fun clearSent(groupId: String)
 
     /**
-     * La primera página reemplaza lo ya enviado (specs/nv-96): un autor que borró su cuenta llega como
+     * La primera página reemplaza lo ya enviado (specs/nv-97): un autor que borró su cuenta llega como
      * «Usuario de Wherever» sin `id`, y su nombre y foto viejos no deben quedar en páginas guardadas.
      * Los pendientes y fallidos se quedan; lo anterior se vuelve a pedir con el cursor al subir.
      */

@@ -1,4 +1,4 @@
-# NV-96 — Verificar el correo al registrarse y cuenta borrada en los chats
+# NV-97 — Verificar el correo al registrarse y cuenta borrada en los chats
 
 > Rector: `.specify/memory/constitution.md`. Plantilla: `.specify/templates/spec-template.md`. Arquitectura: `specs/nv-04/spec.md`.
 > **Origen: prueba en teléfono de Osmar (2026-12-02).** Sin frames nuevos: ajusta 05_Registro y 04_RevisaCorreo (nv-58), 84_DatosPers, 55_Reservar, 45_GrupoChat y ChatAmigo (nv-25, nv-92). Rama `feat/nv-96-verificar-correo-cuenta-borrada`.
@@ -20,7 +20,7 @@ Alcance:
 
 No-alcance:
 - Abrir en solo lectura una conversación de «Mensajes» con una cuenta borrada: sigue sin abrirse (nv-93, D-93), con avatar genérico.
-- Reproducción contra staging con dos cuentas: no se hizo por pedido de Osmar («hazlo sin pruebas»); queda en `docs/pruebas-telefono.md` #55.
+- Reproducción contra staging con dos cuentas: no se hizo por pedido de Osmar («hazlo sin pruebas»); queda en `docs/pruebas-telefono.md` #56.
 
 ## 3. Contratos (API y navegación)
 
@@ -30,9 +30,9 @@ No-alcance:
 - Rutas: `CheckEmailRoute(email: String = "", onboarding: Boolean = false)`; `RegisterRoute.onRegistered(email)`.
 
 Decisiones:
-- **D-96a.** 04_RevisaCorreo entre 05_Registro y 06_Gustos con «Hacerlo después». La maqueta enlaza 05_Registro → Gustos y 04_RevisaCorreo no tiene «Hacerlo después»; se agrega porque el correo puede tardar y el backend ya exige el correo verificado solo para reservar. **Pendiente de validar con Osmar.** El indicador «Paso N de 3» no cambia: verificar no es un paso del alta.
-- **D-96b.** La primera página del chat de grupo reemplaza lo enviado en vez de sumarse. Porqué: la API no manda el id de una cuenta borrada, así que no hay forma de encontrar sus mensajes viejos en Room; lo anterior se vuelve a pedir con el cursor al subir.
-- **D-96c.** Sin autor = mío solo si no llegó al servidor. Porqué: el backend vacía y quita el `autor_id` de los mensajes de una cuenta borrada; antes se dibujaban como propios.
+- **D-97a.** 04_RevisaCorreo entre 05_Registro y 06_Gustos con «Hacerlo después». La maqueta enlaza 05_Registro → Gustos y 04_RevisaCorreo no tiene «Hacerlo después»; se agrega porque el correo puede tardar y el backend ya exige el correo verificado solo para reservar. **Pendiente de validar con Osmar.** El indicador «Paso N de 3» no cambia: verificar no es un paso del alta.
+- **D-97b.** La primera página del chat de grupo reemplaza lo enviado en vez de sumarse. Porqué: la API no manda el id de una cuenta borrada, así que no hay forma de encontrar sus mensajes viejos en Room; lo anterior se vuelve a pedir con el cursor al subir.
+- **D-97c.** Sin autor = mío solo si no llegó al servidor. Porqué: el backend vacía y quita el `autor_id` de los mensajes de una cuenta borrada; antes se dibujaban como propios.
 
 ## 4. Modelo de datos
 
@@ -50,15 +50,15 @@ Por pedido de Osmar (2026-12-02, «hazlo sin pruebas») no se agregan pruebas nu
 - Unit: suites existentes de `AuthViewModelsTest` (04_RevisaCorreo con `FakeProfileRepository`), `ReservationsViewModelsTest`, `DirectChatViewModelTest`, `GroupChatViewModelTest`.
 - Data: `GroupsRepositoryImplTest` y `DirectChatRepositoryImplTest` existentes (MockWebServer).
 - Security: `ArchitectureTest`, `SourceSecurityTest`, `MessagesSecurityTest` y `DeletedAccountSecurityTest` existentes.
-- Deuda: pruebas de D-96a…c y la prueba en teléfono (#55).
+- Deuda: pruebas de D-97a…c y la prueba en teléfono (#56).
 
 ## 7. Plan de entrega
 
-Un PR: "nv-96: verificar el correo al registrarse y cuenta borrada en los chats". Ver `plan.md`, `task.md` y `checklists/gates.md`.
+Un PR: "nv-97: verificar el correo al registrarse y cuenta borrada en los chats". Ver `plan.md`, `task.md` y `checklists/gates.md`.
 
 ## Aprobación
 - [ ] Revisor: Osmar — fecha:
 - [ ] CHECKLIST_PR.md OK
 - [x] Sin conflicto con constitución
 
-**Estado:** Borrador (2026-12-02), ejecutada en `feat/nv-96-verificar-correo-cuenta-borrada`; falta la firma de Osmar (D-96a) y la prueba en teléfono.
+**Estado:** Borrador (2026-12-02), ejecutada en `feat/nv-96-verificar-correo-cuenta-borrada`; falta la firma de Osmar (D-97a) y la prueba en teléfono.

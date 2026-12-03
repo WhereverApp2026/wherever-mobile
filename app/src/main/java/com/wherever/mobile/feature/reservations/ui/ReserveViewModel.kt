@@ -44,7 +44,7 @@ data class ReserveUiState(
     val note: String = "",
     val submitting: Boolean = false,
     val error: UiText? = null,
-    /** 403 `correo_no_verificado` (specs/nv-96): se ofrece ir a 04_RevisaCorreo. */
+    /** 403 `correo_no_verificado` (specs/nv-97): se ofrece ir a 04_RevisaCorreo. */
     val needsEmailVerification: Boolean = false
 ) {
     val canSubmit: Boolean

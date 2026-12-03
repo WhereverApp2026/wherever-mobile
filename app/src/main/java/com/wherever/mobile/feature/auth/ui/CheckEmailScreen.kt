@@ -129,7 +129,7 @@ internal fun CheckEmailContent(state: CheckEmailUiState, actions: CheckEmailActi
             }
         }
     ) {
-        // Recién registrado no hay pantalla atrás: la sesión ya empezó (specs/nv-96).
+        // Recién registrado no hay pantalla atrás: la sesión ya empezó (specs/nv-97).
         if (!state.onboarding) BackCircleButton(onClick = actions.onBack)
         Spacer(Modifier.height(Spacing.L))
         Column(

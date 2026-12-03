@@ -9,12 +9,12 @@
 | `LoginRoute` | Iniciar sesión | ninguno | release | nv-07 |
 | `RegisterRoute` | Registro | ninguno | release | nv-09 |
 | `RecoverRoute` | Recuperar contraseña | ninguno | release | nv-08 |
-| `CheckEmailRoute(email, onboarding)` | Revisa tu correo: verificar con el código de 6 dígitos. Tras 05_Registro con `onboarding = true` (verificar o «Hacerlo después» → Gustos); desde Perfil, Datos personales y Reservar (403 `correo_no_verificado`, sin `email`: lo toma del perfil) | ninguno | release | nv-08, nv-58, nv-96 |
+| `CheckEmailRoute(email, onboarding)` | Revisa tu correo: verificar con el código de 6 dígitos. Tras 05_Registro con `onboarding = true` (verificar o «Hacerlo después» → Gustos); desde Perfil, Datos personales y Reservar (403 `correo_no_verificado`, sin `email`: lo toma del perfil) | ninguno | release | nv-08, nv-58, nv-97 |
 | `TastesRoute(fromSettings)` | Gustos | ninguno | release | nv-10 |
 | `PermissionsRoute` | Permisos (paso 3 de 3) | ninguno | release | nv-11 |
 | `HomeRoute` | Inicio con recomendaciones, clima y eventos | ubicación aproximada (opcional, en contexto) | release | nv-47 |
 | `ExploreRoute(query, category, seal)` | Explorar: búsqueda, filtros (con «Con Sello») y recientes | ubicación aproximada (opcional) | release | nv-47 |
-| `PlaceRoute(id, origin)` | Ficha del lugar | ninguno | release | nv-47 |
+| `PlaceRoute(id, origin)` | Ficha del lugar; con una reserva hoy aquí, «Registrar llegada» → `ArrivalRoute` | ninguno | release | nv-47, nv-71 |
 | `SealRoute` | 34_Sello: qué es el Sello de Excelencia, su regla y los negocios con Sello cerca | ubicación aproximada (opcional) | release | nv-21 |
 | `MomentRoute(id)` | Publicación de un amigo (17_PostDetalle) | ninguno | release | nv-17 |
 | `FriendPlanRoute(id, join)` | Plan de un amigo con Me apunto y Hacer mi versión (29_PlanAmigo); `join` abre 14_MeApunto al cargar | ninguno | release | nv-17 |
@@ -41,10 +41,10 @@
 | `PlanTripRoute(id)` | Tu recorrido: «Iniciar plan» de 39_Plan; todos los tramos (tú → 1 → 2 → …) con `GET /geo/ruta` uno por par, total y por tramo, pestañas A pie / Coche / Bus y Empezar → `PlanNavigateRoute(trip = true)` | ubicación aproximada (precisa al tocar Empezar) | release | nv-94 |
 | `PlanBookingRoute(id, book)` | Reserva del plan: «Reservar el plan» de 39_Plan (`book = true`, solo el dueño) y «Reservar» de 45_GrupoChat; resumen por parada (reservada, apartada con «Pagar anticipo» → `PaymentRoute`, ya reservada, sin cupo, fuera de horario, no acepta reservas o no se pudo) | ninguno | release | nv-69 |
 | `ManualPlanRoute` | CrearPlan: plan a mano (desde 17_AjustaPlan y la hoja 15_Crear) | ninguno | release | nv-24 |
-| `ArrivalRoute(placeId, placeName, planId, nextName, nextMinutes)` | «Ya llegué»: check-in por ubicación o código del mostrador y 26_CheckinOk | ubicación aproximada o cámara, al tocar | release | nv-30 |
+| `ArrivalRoute(placeId, placeName, planId, nextName, nextMinutes)` | «Ya llegué»: check-in por ubicación o código del mostrador y 26_CheckinOk; se abre desde una parada del plan, 26_DetReserva o 33_Detalle (sin plan) | ubicación aproximada o cámara, al tocar | release | nv-30, nv-71 |
 | `NotificationsRoute` | Avisos: lista, filtros, marcar leídas y borrar | ninguno | release | nv-52 |
 | `ReserveRoute(placeId, placeName)` | Reservar: día, personas, turno, nota y resumen | ninguno | release | nv-54 |
-| `ReservationRoute(id)` | Reserva: código, detalle, calendario, cambiar hora y cancelar | ninguno | release | nv-54 |
+| `ReservationRoute(id)` | Reserva: código, detalle, calendario, cambiar hora y cancelar; el día de la reserva, «Registrar llegada» → `ArrivalRoute` | ninguno | release | nv-54, nv-71 |
 | `PaymentRoute(reservationId)` | 35_Pasarela (total, negocio, fecha, aviso de seguridad y PaymentSheet de Stripe) y 36_PagoError (Intentar con otra tarjeta, Volver a mi reservación) en la misma ruta; al confirmar abre `ReservationRoute` (23_Confirmacion) | ninguno | release | nv-68 |
 | `MyReservationsRoute` | Mis reservas: próximas y pasadas | ninguno | release | nv-54 |
 | `FriendsRoute` | Amigos: lista, solicitudes recibidas y enviadas | ninguno | release | nv-53 |

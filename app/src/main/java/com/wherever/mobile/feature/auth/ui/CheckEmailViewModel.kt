@@ -36,7 +36,7 @@ data class CheckEmailUiState(
     val sending: Boolean = false,
     val resent: Boolean = false,
     val error: UiText? = null,
-    /** Recién registrado (specs/nv-96): «Hacerlo después» sigue a Gustos sin verificar. */
+    /** Recién registrado (specs/nv-97): «Hacerlo después» sigue a Gustos sin verificar. */
     val onboarding: Boolean = false
 ) {
     val canVerify: Boolean
@@ -48,7 +48,7 @@ data class CheckEmailUiState(
 
 /**
  * 04_RevisaCorreo (specs/nv-58): verificar el correo con el código de 6 dígitos (`POST /auth/verificar-correo`).
- * Se abre al terminar el registro con correo (specs/nv-96), desde el aviso de Perfil, desde Datos personales y
+ * Se abre al terminar el registro con correo (specs/nv-97), desde el aviso de Perfil, desde Datos personales y
  * desde Reservar con 403 `correo_no_verificado`. El registro y el cambio de correo ya mandaron el código, así que
  * al abrir no se manda otro. Sin correo en la ruta (Reservar) se toma el del perfil guardado.
  */

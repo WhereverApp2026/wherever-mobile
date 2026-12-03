@@ -59,7 +59,7 @@ import java.time.format.DateTimeFormatter
 internal val DISPLAY_DATE: DateTimeFormatter = DateTimeFormatter.ofPattern("dd/MM/yyyy")
 private val PREVIEW_TODAY: LocalDate = LocalDate.parse("2026-11-12")
 
-/** 05_Registro. [onRegistered] recibe el correo de la cuenta para 04_RevisaCorreo (specs/nv-96). */
+/** 05_Registro. [onRegistered] recibe el correo de la cuenta para 04_RevisaCorreo (specs/nv-97). */
 @Composable
 fun RegisterRoute(
     onBack: () -> Unit,

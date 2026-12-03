@@ -1,4 +1,4 @@
-# Checklist — NV-96 — Verificar el correo al registrarse y cuenta borrada en los chats
+# Checklist — NV-97 — Verificar el correo al registrarse y cuenta borrada en los chats
 
 > Trazabilidad: `spec §1-§7 ↔ plan §1-§5 ↔ task T1-T3`. Estado: borrador (2026-12-02), ejecutada.
 

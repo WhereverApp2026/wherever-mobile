@@ -127,7 +127,7 @@ internal fun EditProfileContent(
             },
             tag = "edit_profile_email"
         )
-        // Sin verificar: abre 04_RevisaCorreo con el código que ya se mandó (specs/nv-96).
+        // Sin verificar: abre 04_RevisaCorreo con el código que ya se mandó (specs/nv-97).
         if (!state.emailVerified && state.email.isNotBlank()) {
             WhereverTextLink(
                 stringResource(R.string.verify_email_action),

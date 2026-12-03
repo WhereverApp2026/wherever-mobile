@@ -173,7 +173,7 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
         composable<RegisterRoute> { e ->
             RegisterScreen(
                 onBack = { navController.popFrom(e) },
-                // Con correo y contraseña se verifica el correo antes de Gustos (specs/nv-96); Google llega verificado.
+                // Con correo y contraseña se verifica el correo antes de Gustos (specs/nv-97); Google llega verificado.
                 onRegistered = { email ->
                     navController.navigateOnResult(e, CheckEmailRoute(email, onboarding = true)) {
                         clearStack(navController)
@@ -302,7 +302,8 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                 onBack = { navController.popFrom(e) },
                 onReserve = { id, name -> navController.navigateFrom(e, ReserveRoute(id, name)) },
                 onReviews = { id, name -> navController.navigateFrom(e, PlaceReviewsRoute(id, name)) },
-                onSeal = { navController.navigateFrom(e, SealRoute) }
+                onSeal = { navController.navigateFrom(e, SealRoute) },
+                onArrive = { id, name -> navController.navigateFrom(e, ArrivalRoute(id, name)) }
             )
         }
         composable<SealRoute> { e ->
@@ -349,7 +350,7 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
         composable<ReserveRoute> { e ->
             ReserveScreen(
                 onBack = { navController.popFrom(e) },
-                // 403 `correo_no_verificado` (specs/nv-96): el correo lo toma 04_RevisaCorreo del perfil.
+                // 403 `correo_no_verificado` (specs/nv-97): el correo lo toma 04_RevisaCorreo del perfil.
                 onVerifyEmail = { navController.navigateFrom(e, CheckEmailRoute()) },
                 // La confirmación (o la pasarela, con anticipo) reemplaza a Reservar: regresar vuelve a la ficha.
                 onCreated = { id, pay ->
@@ -362,7 +363,8 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
         composable<ReservationRoute> { e ->
             ReservationScreen(
                 onBack = { navController.popFrom(e) },
-                onPay = { navController.navigateFrom(e, PaymentRoute(it)) }
+                onPay = { navController.navigateFrom(e, PaymentRoute(it)) },
+                onArrive = { id, name -> navController.navigateFrom(e, ArrivalRoute(id, name)) }
             )
         }
         composable<PaymentRoute> { e ->
@@ -796,7 +798,7 @@ private fun NavHostController.openTab(from: NavBackStackEntry, tab: MainTab) {
     }
 }
 
-/** 04_RevisaCorreo (specs/nv-58, nv-96): en el alta, verificar o «Hacerlo después» sigue a Gustos como raíz. */
+/** 04_RevisaCorreo (specs/nv-58, nv-97): en el alta, verificar o «Hacerlo después» sigue a Gustos como raíz. */
 private fun NavGraphBuilder.checkEmail(navController: NavHostController, motion: Boolean) {
     composable<CheckEmailRoute>(
         enterTransition = { NavMotion.resultEnter(motion) },

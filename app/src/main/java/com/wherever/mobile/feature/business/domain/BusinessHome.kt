@@ -134,7 +134,7 @@ data class ScheduleBlock(val id: String, val from: LocalDateTime, val to: LocalD
 
 /** Panel, estadísticas, reservas y check-in del modo negocio (specs/nv-35). Todo contra la API, sin caché. */
 interface BusinessHomeRepository {
-    /** `POST /usuarios/yo/modo` con `negocio`; sin rol comerciante = `Forbidden`. */
+    /** `POST /usuarios/yo/modo` con `negocio`; sin rol comerciante = `Forbidden` sin llamar a la API (nv-71). */
     suspend fun enterBusinessMode(): Result<Unit>
 
     suspend fun panel(businessId: String): Result<BusinessPanel>

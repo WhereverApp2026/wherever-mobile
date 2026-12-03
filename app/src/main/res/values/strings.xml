@@ -44,7 +44,7 @@
 
     <!-- Notificaciones push (specs/nv-46) -->
     <string name="notifications_channel_general">Avisos</string>
-    <string name="notifications_channel_general_description">Solicitudes de amistad, invitaciones a planes y votaciones.</string>
+    <string name="notifications_channel_general_description">Mensajes, amigos, planes, votaciones y reservas.</string>
     <string name="notifications_default_title">Wherever</string>
     <string name="notifications_default_body">Tienes un aviso nuevo.</string>
 
@@ -1325,6 +1325,7 @@
     <string name="trip_next_stop">Siguiente parada</string>
     <string name="trip_skip_stop">Saltar a la siguiente parada</string>
     <string name="trip_finish">Terminar plan</string>
+    <string name="arrival_register">Registrar llegada</string>
     <string name="arrival_title">¿Ya llegaste a %1$s?</string>
     <string name="arrival_permission">Para confirmar tu llegada usamos tu ubicación aproximada, solo en este momento. No la guardamos.</string>
     <string name="arrival_use_location">Usar mi ubicación</string>

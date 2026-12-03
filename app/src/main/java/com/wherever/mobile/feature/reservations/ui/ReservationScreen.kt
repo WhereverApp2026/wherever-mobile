@@ -62,7 +62,12 @@ private const val DEFAULT_DURATION_MIN = 90L
 
 /** 56_ReservaConfirmada y detalle de la reserva (US-076, US-077, US-088). */
 @Composable
-fun ReservationRoute(onBack: () -> Unit, onPay: (String) -> Unit, viewModel: ReservationViewModel = hiltViewModel()) {
+fun ReservationRoute(
+    onBack: () -> Unit,
+    onPay: (String) -> Unit,
+    onArrive: (placeId: String, placeName: String) -> Unit = { _, _ -> },
+    viewModel: ReservationViewModel = hiltViewModel()
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val reservation = state.reservation
     val loadError = state.loadError
@@ -72,7 +77,8 @@ fun ReservationRoute(onBack: () -> Unit, onPay: (String) -> Unit, viewModel: Res
             BackCircleButton(onClick = onBack)
             ErrorState(loadError.asString(), viewModel::load)
         }
-        reservation != null -> ReservationContent(reservation, state, viewModel, onBack, onPay)
+        reservation != null ->
+            ReservationContent(reservation, state, viewModel, onBack, ReservationLinks(onPay, onArrive))
     }
     state.cancelQuote?.let { CancelDialog(it, viewModel) }
     val change = state.change
@@ -102,7 +108,7 @@ private fun ReservationContent(
     state: ReservationUiState,
     viewModel: ReservationViewModel,
     onBack: () -> Unit,
-    onPay: (String) -> Unit
+    links: ReservationLinks
 ) {
     val context = LocalContext.current
     val zone = remember { ZoneId.systemDefault() }
@@ -119,8 +125,16 @@ private fun ReservationContent(
             if (reservation.awaitingDeposit) {
                 WhereverPrimaryButton(
                     text = stringResource(R.string.reservation_pay_deposit),
-                    onClick = { onPay(reservation.id) },
+                    onClick = { links.onPay(reservation.id) },
                     tag = "reservation_pay"
+                )
+            }
+            // El día de la reserva: check-in con el código del mostrador o la ubicación (nv-71).
+            if (state.canArrive) {
+                WhereverPrimaryButton(
+                    text = stringResource(R.string.arrival_register),
+                    onClick = { links.onArrive(reservation.placeId, placeName) },
+                    tag = "reservation_arrive"
                 )
             }
             Actions(reservation, state, viewModel, context, placeName, shareText)
@@ -167,6 +181,9 @@ private fun ReservationContent(
         }
     }
 }
+
+/** Salidas del detalle a otras pantallas. */
+private class ReservationLinks(val onPay: (String) -> Unit, val onArrive: (placeId: String, placeName: String) -> Unit)
 
 private fun ReservationStatus.isActive(): Boolean =
     this == ReservationStatus.CONFIRMED || this == ReservationStatus.PENDING || this == ReservationStatus.HELD

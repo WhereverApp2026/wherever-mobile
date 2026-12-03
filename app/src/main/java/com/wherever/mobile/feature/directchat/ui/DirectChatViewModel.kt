@@ -47,7 +47,7 @@ data class DirectChatUiState(
     /** Escribir dio 404: la otra cuenta se borró; el historial se lee, pero ya no se envía (specs/nv-92 D-92e). */
     val closed: Boolean = false
 ) {
-    /** La API ya no manda el id de la otra persona: su cuenta se borró (backend nv-104, specs/nv-96). */
+    /** La API ya no manda el id de la otra persona: su cuenta se borró (backend nv-104, specs/nv-97). */
     val otherDeleted: Boolean
         get() = conversation != null && conversation.otherId == null
 
@@ -67,7 +67,7 @@ data class DirectChatUiState(
     /**
      * Mío si no lo escribió la otra persona. Sin autor: mío solo si aún no llega al servidor (pendiente o
      * fallido); uno ya enviado sin autor es de una cuenta borrada, que la API vacía y deja sin `autor_id`
-     * (specs/nv-96). Si la API ya no manda el id de la otra persona, se usa el de la ruta.
+     * (specs/nv-97). Si la API ya no manda el id de la otra persona, se usa el de la ruta.
      */
     fun isMine(message: DirectMessage): Boolean = if (message.authorId == null) {
         message.status != MessageStatus.SENT
@@ -296,7 +296,7 @@ private fun String.toInstantOrMin(): Instant = try {
 
 /**
  * Escribir dio 404: si la otra cuenta se borró, `GET /conversaciones` ya la manda sin `id` ni foto, y la cabecera
- * pasa a «Usuario de Wherever» con el avatar genérico (specs/nv-96). Sin red o si la persona sigue activa
+ * pasa a «Usuario de Wherever» con el avatar genérico (specs/nv-97). Sin red o si la persona sigue activa
  * (solo dejaron de ser amigos), `null`.
  */
 private suspend fun DirectChatRepository.deletedOther(conversationId: String): ConversationSummary? {

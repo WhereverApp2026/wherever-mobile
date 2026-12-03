@@ -1,6 +1,8 @@
 package com.wherever.mobile.feature.reservations.domain
 
 import com.wherever.mobile.core.common.Result
+import java.time.Clock
+import java.time.Instant
 import java.time.LocalDate
 
 /** Un turno de `GET /lugares/{id}/disponibilidad`; `time` es RFC 3339 en UTC. */
@@ -58,6 +60,18 @@ private val PAID_STATUSES = setOf(
 /** Apartada con anticipo por pagar: muestra «Pagar anticipo» (nv-68). */
 val Reservation.awaitingDeposit: Boolean
     get() = depositCents > 0 && status == ReservationStatus.HELD
+
+/**
+ * «Registrar llegada» (specs/nv-71, D-71a): el día de la reserva en la zona del teléfono, si sigue en pie.
+ * Apartada (falta el anticipo), cancelada, vencida o ya marcada por el negocio no lo ofrecen.
+ */
+fun Reservation.canRegisterArrival(clock: Clock): Boolean {
+    if (status !in ARRIVAL_STATUSES) return false
+    val day = runCatching { Instant.parse(dateTime).atZone(clock.zone).toLocalDate() }.getOrNull()
+    return day == LocalDate.now(clock)
+}
+
+private val ARRIVAL_STATUSES = setOf(ReservationStatus.PENDING, ReservationStatus.CONFIRMED)
 
 data class ReservationPage(val items: List<Reservation>, val nextCursor: String?)
 

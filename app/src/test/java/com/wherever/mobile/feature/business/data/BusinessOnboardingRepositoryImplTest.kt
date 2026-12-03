@@ -11,6 +11,7 @@ import com.wherever.mobile.core.network.ApiJson
 import com.wherever.mobile.feature.business.domain.Address
 import com.wherever.mobile.feature.business.domain.DOCUMENT_MAX_BYTES
 import com.wherever.mobile.feature.business.domain.DocumentType
+import com.wherever.mobile.testing.FakeSessionRoles
 import com.wherever.mobile.testing.sampleBusinessDraft
 import com.wherever.mobile.testing.testRetrofit
 import io.mockk.every
@@ -48,6 +49,7 @@ class BusinessOnboardingRepositoryImplTest {
     private val dispatchers = object : DispatcherProvider {
         override val io: CoroutineContext = dispatcher
     }
+    private val roles = FakeSessionRoles()
     private lateinit var repository: BusinessOnboardingRepositoryImpl
 
     @Before
@@ -58,7 +60,8 @@ class BusinessOnboardingRepositoryImplTest {
         repository = BusinessOnboardingRepositoryImpl(
             testRetrofit(server.url("/")).create(BusinessOnboardingApi::class.java),
             context,
-            dispatchers
+            dispatchers,
+            roles
         )
     }
 
@@ -175,10 +178,18 @@ class BusinessOnboardingRepositoryImplTest {
     }
 
     @Test
-    fun `sin rol comerciante no hay altas`() = runTest(dispatcher) {
+    fun `con el rol en el token pero un 403 de la API no hay altas`() = runTest(dispatcher) {
         respond(403, """{"codigo":"prohibido","mensaje":"sin rol","campos":[]}""")
 
         assertEquals(emptyList<Any>(), (repository.mine() as Result.Success).data)
+    }
+
+    @Test
+    fun `sin rol comerciante en el token no se pide negocios mios`() = runTest(dispatcher) {
+        roles.merchant = false
+
+        assertEquals(emptyList<Any>(), (repository.mine() as Result.Success).data)
+        assertEquals(0, server.requestCount)
     }
 
     @Test

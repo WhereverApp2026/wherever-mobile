@@ -1,6 +1,6 @@
-# plan.md — NV-96 — Verificar el correo al registrarse y cuenta borrada en los chats
+# plan.md — NV-97 — Verificar el correo al registrarse y cuenta borrada en los chats
 
-> Deriva de `specs/nv-96/spec.md`. Plantilla: `.specify/templates/plan-template.md`.
+> Deriva de `specs/nv-97/spec.md`. Plantilla: `.specify/templates/plan-template.md`.
 
 ## 1. Mapeo
 - `feature/auth/ui`: `CheckEmailViewModel` (modo alta, correo del perfil, refresco al verificar), `CheckEmailScreen` («Hacerlo después», `BackHandler`), `RegisterScreen` (`onRegistered(email)`).

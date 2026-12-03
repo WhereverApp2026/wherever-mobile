@@ -20,6 +20,7 @@ import com.wherever.mobile.feature.business.domain.DaySchedule
 import com.wherever.mobile.feature.business.domain.DocumentType
 import com.wherever.mobile.feature.business.domain.Option
 import com.wherever.mobile.feature.business.domain.PhotoType
+import com.wherever.mobile.feature.business.domain.SessionRoles
 import dagger.hilt.android.qualifiers.ApplicationContext
 import java.io.IOException
 import javax.inject.Inject
@@ -44,16 +45,20 @@ private val DOCUMENT_TYPES = setOf("image/jpeg", "image/png", "application/pdf")
 class BusinessOnboardingRepositoryImpl @Inject constructor(
     private val api: BusinessOnboardingApi,
     @ApplicationContext private val context: Context,
-    private val dispatchers: DispatcherProvider
+    private val dispatchers: DispatcherProvider,
+    private val roles: SessionRoles
 ) : BusinessOnboardingRepository {
     override suspend fun catalog(): Result<Catalog> = safeApiCall { api.catalog() }.map { dto ->
         Catalog(dto.categories.map { Option(it.id, it.name) }, dto.services.map { Option(it.id, it.name) })
     }
 
-    override suspend fun mine(): Result<List<BusinessDraft>> = when (val result = safeApiCall { api.mine() }) {
-        is Result.Success -> Result.Success(result.data.items.map { it.toDomain() })
-        // Sin rol comerciante todavía no hay altas.
-        is Result.Failure -> if (result.error is AppError.Forbidden) Result.Success(emptyList()) else result
+    override suspend fun mine(): Result<List<BusinessDraft>> {
+        // Sin rol comerciante todavía no hay altas: ni se pide (specs/nv-71). El 403 queda por si el token cambia.
+        if (!roles.isMerchant()) return Result.Success(emptyList())
+        return when (val result = safeApiCall { api.mine() }) {
+            is Result.Success -> Result.Success(result.data.items.map { it.toDomain() })
+            is Result.Failure -> if (result.error is AppError.Forbidden) Result.Success(emptyList()) else result
+        }
     }
 
     override suspend fun create(name: String, category: String, description: String): Result<BusinessDraft> =
