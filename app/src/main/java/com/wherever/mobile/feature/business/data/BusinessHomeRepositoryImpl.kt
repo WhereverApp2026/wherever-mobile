@@ -18,6 +18,7 @@ import com.wherever.mobile.feature.business.domain.ReservationStatus
 import com.wherever.mobile.feature.business.domain.ScheduleBlock
 import com.wherever.mobile.feature.business.domain.SealCriterion
 import com.wherever.mobile.feature.business.domain.SealProgress
+import com.wherever.mobile.feature.business.domain.SessionRoles
 import com.wherever.mobile.feature.business.domain.StatsOrigin
 import com.wherever.mobile.feature.business.domain.StatsPoint
 import com.wherever.mobile.feature.business.domain.StatsTotals
@@ -36,9 +37,15 @@ private const val MODE_BUSINESS = "negocio"
 class BusinessHomeRepositoryImpl @Inject constructor(
     private val api: BusinessHomeApi,
     private val saver: ReportSaver,
-    private val dispatchers: DispatcherProvider
+    private val dispatchers: DispatcherProvider,
+    private val roles: SessionRoles
 ) : BusinessHomeRepository {
-    override suspend fun enterBusinessMode(): Result<Unit> = safeApiCall { api.mode(ModeDto(MODE_BUSINESS)) }
+    /** Sin el rol en el token ni se llama: la API respondería 403 (specs/nv-71). */
+    override suspend fun enterBusinessMode(): Result<Unit> = if (roles.isMerchant()) {
+        safeApiCall { api.mode(ModeDto(MODE_BUSINESS)) }
+    } else {
+        Result.Failure(AppError.Forbidden())
+    }
 
     override suspend fun panel(businessId: String): Result<BusinessPanel> =
         safeApiCall { api.panel(businessId).toDomain() }
