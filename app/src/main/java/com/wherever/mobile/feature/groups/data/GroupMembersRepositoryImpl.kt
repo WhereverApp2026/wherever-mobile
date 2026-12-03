@@ -19,8 +19,12 @@ class GroupMembersRepositoryImpl @Inject constructor(private val api: GroupsApi,
         api.invite(groupId, InviteMembersDto(userIds.distinct())).toGroup()
     }
 
+    override suspend fun groupOfPlan(planId: String): Result<Group?> = safeApiCall {
+        findGroupOfPlan(planId)?.toGroup()
+    }
+
     override suspend fun inviteToPlan(planId: String, userIds: List<String>): Result<Group> = safeApiCall {
-        val existing = groupOfPlan(planId)
+        val existing = findGroupOfPlan(planId)
         if (existing != null) {
             api.invite(existing.id, InviteMembersDto(userIds.distinct())).toGroup()
         } else {
@@ -42,7 +46,7 @@ class GroupMembersRepositoryImpl @Inject constructor(private val api: GroupsApi,
     }
 
     /** La API no busca grupos por plan: se recorren mis grupos, más recientes primero. */
-    private suspend fun groupOfPlan(planId: String): GroupDto? {
+    private suspend fun findGroupOfPlan(planId: String): GroupDto? {
         var cursor: String? = null
         var found: GroupDto? = null
         var pages = 0

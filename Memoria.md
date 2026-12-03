@@ -376,7 +376,7 @@
 - Estado (2026-11-22): nv-34 Negocio, registro (Osmar, hecho por Claude con su autorización) en `feat/nv-34-business`: 43 a 47 en un asistente que retoma en `paso_alta`; entrada «Registrar mi negocio» en Ajustes. Sin probar contra staging. Decisiones D-34a a D-34d y bloqueos en `docs/revision-jorge.md`.
 - A evitar: un campo de un DTO de petición con valor por omisión no viaja (`ApiJson` no codifica los valores por omisión). Lo que la API exige va sin valor por omisión (`BizPointDto.type`).
 - A evitar: helpers de prueba con nombres genéricos (`sampleDraft`, `FakeLocationProvider`) ya existen en `testing/`; buscar antes de crear uno.
-- Estado (2026-11-22): nv-35 Negocio, panel, reservas y check-in (Osmar, hecho por Claude) en `feat/nv-35-business` (sale de nv-34). Modo negocio con `NavHost` y barra propios (Panel, Reservas); 48, 49, 50 y 56 contra la API real. Sin probar contra staging. Decisiones D-35a a D-35j y bloqueos en `docs/revision-jorge.md`; QR en el Issue #54.
+- Estado (2026-11-22): nv-35 Negocio, panel, reservas y check-in (Osmar, hecho por Claude) en `feat/nv-35-business` (sale de nv-34). Modo negocio con `NavHost` y barra propios (Panel, Reservas); 48, 49, 50 y 56 contra la API real. Sin probar contra staging. Decisiones D-35a a D-35j y bloqueos en `docs/revision-jorge.md`; QR en el Issue #55.
 - A recordar: los IDs de los frames de Figma salen de `get_metadata` del canvas `96:130` (respuesta enorme: filtrarla con Python por `name`); mapa de negocio en `docs/revision-jorge.md`.
 - A evitar: datos de ejemplo de las vistas previas dentro de cada pantalla: detekt marca cada número (MagicNumber). Juntarlos en un archivo `*Samples.kt` con la supresión justificada.
 - A evitar: en `strings.xml`, los `plurals` en español piden también `many` (lint `MissingQuantity`).
@@ -657,6 +657,12 @@
 - Decisión: el modo plan reusa 18_Navegando (`trip` en la ruta), no una pantalla nueva. 26_CheckinOk avisa con `TRIP_ADVANCE_KEY` en el `SavedStateHandle` de la entrada anterior al tocar «Ir a la siguiente parada»; volver sin registrar deja la misma parada. Porqué: la llegada de nv-30 se usa también desde 39_Plan, donde la llave no hace nada.
 - A recordar: 18 descarta la ruta que llega cuando ya se pasó a otra parada y no repite la consulta mientras una sigue en camino (`pending`).
 
+## nv-25 «Nuevo grupo» e «Invitar amigos» con grupo existente (2026-12-02, Diego)
+- Estado: `fix/nv-25-nuevo-grupo`. «Nuevo grupo» de 44_MisGrupos abre 43_CrearGrupo con el paso «¿Para qué plan es el grupo?»; 43 busca el grupo del plan antes de crear (D-25g). Probado en el Samsung SM-A346M con la cuenta de Diego (`docs/pruebas-telefono.md` #55).
+- Decisión: invitar al grupo que ya tiene el plan en lugar de crear otro. Porqué: la API deja un grupo por plan (409) y solo el dueño lo crea; antes «Invitar amigos» fallaba en cuanto el plan tenía grupo.
+- Decisión (D-25h): «Invitar amigos» de 39_Plan es invitar al plan (sin nombre de grupo) y sin amigos va directo a Agregar amigos. Porqué: lo pidió Diego al probarlo; «Nuevo grupo» con «¿Quién va?» confundía desde el plan.
+- A evitar: dejar un «mientras no exista X, lleva a Y» en la spec después de construir X: el atajo se quedó y «Nuevo grupo» parecía roto.
+
 ## nv-95 CI del PR en paralelo (2026-12-02)
 - Estado: `ci/nv-95-ci-rapido`. `ci-pr.yml` pasa de un job en serie (~16–21 min, run 46999513388) a jobs paralelos `guardrails`, `build`, `lint`, `unit`, `ui` y `semgrep`, más el agregador `gates (constitución §8)` (check requerido, mismo nombre). Una corrida por PR (`pull_request` + `push` a `main`), caché de Gradle que solo escribe `main`, cambios solo de documentos sin jobs pesados y MobSF solo en `main`. Duración medida: en la descripción del PR.
 - Decisión: D-95b, el orden de §8 se respeta dentro de cada job y en el reporte de `gates`, no entre jobs. Porqué: lo que protege la constitución es que todas pasen antes de fusionar; en serie un PR esperaba ~18 min y se juntaban PR en ramas de integración solo por eso. Excepción pendiente de firma de Osmar.
@@ -666,7 +672,7 @@
 - A recordar: la caché de Gradle de un job nuevo se escribe en el primer `push` a `main`; antes de eso los PR solo leen las entradas comunes (dependencias, wrapper), así que la primera medición es en frío.
 
 ## nv-96 verificar el correo al registrarse y cuenta borrada en los chats (2026-12-02)
-- Estado: `feat/nv-96-verificar-correo-cuenta-borrada`. 05_Registro con correo → 04_RevisaCorreo (`CheckEmailRoute(email, onboarding = true)`) → Gustos; «Verificar correo» en Datos personales y en Reservar con 403 `correo_no_verificado`. Chat de grupo: la primera página reemplaza lo enviado en Room. ChatAmigo: cuenta borrada con avatar genérico, campo cerrado y sus mensajes vaciados del lado de la otra persona. Compuertas locales verdes. **Sin pruebas nuevas ni reproducción en staging, por pedido de Osmar**; prueba en teléfono #54 abierta.
+- Estado: `feat/nv-96-verificar-correo-cuenta-borrada`. 05_Registro con correo → 04_RevisaCorreo (`CheckEmailRoute(email, onboarding = true)`) → Gustos; «Verificar correo» en Datos personales y en Reservar con 403 `correo_no_verificado`. Chat de grupo: la primera página reemplaza lo enviado en Room. ChatAmigo: cuenta borrada con avatar genérico, campo cerrado y sus mensajes vaciados del lado de la otra persona. Compuertas locales verdes. **Sin pruebas nuevas ni reproducción en staging, por pedido de Osmar**; prueba en teléfono #55 abierta.
 - Decisión: D-96a, 04_RevisaCorreo entre Registro y Gustos con «Hacerlo después» (la maqueta va de 05 a Gustos y 04 no tiene esa salida). Porqué: el correo puede tardar y el backend solo exige verificar para reservar. Pendiente de validar con Osmar.
 - Decisión: D-96b, `GroupMessageDao.replaceSent` en el refresco. Porqué: la API no manda el id de una cuenta borrada y no hay forma de encontrar sus mensajes viejos en Room.
 - A evitar: tratar «sin `autor_id`» como mío en ChatAmigo. El backend (`PurgeAuthor`) vacía los mensajes de una cuenta borrada y les quita el autor; solo un pendiente o fallido local es mío sin autor.

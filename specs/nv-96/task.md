@@ -9,7 +9,7 @@
 - [x] 4. Chat de grupo sin nombre ni foto viejos en Room
 - [x] 5. ChatAmigo de solo lectura con cuenta borrada
 - [x] 6. Compuertas locales
-- [ ] 7. Prueba en teléfono contra staging (#54)
+- [ ] 7. Prueba en teléfono contra staging (#55)
 - [x] 8. `Memoria.md`, `docs/routes.md` y `docs/pruebas-telefono.md`
 
 ## T2 — Pruebas

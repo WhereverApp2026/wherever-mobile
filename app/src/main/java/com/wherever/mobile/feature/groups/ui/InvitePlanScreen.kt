@@ -107,7 +107,7 @@ internal fun InvitePlanContent(state: InvitePlanUiState, actions: InvitePlanActi
                 modifier = Modifier.testTag("invite_plan_empty")
             )
             else -> state.plans.forEach { plan ->
-                PlanChoice(plan, plan.id == state.selected, state.sentToGroup == null, actions.onSelect)
+                PlanChoice(plan, plan.id == state.selected, state.sentToGroup == null, "invite_plan_", actions.onSelect)
             }
         }
         WhereverOutlinedButton(
@@ -118,12 +118,19 @@ internal fun InvitePlanContent(state: InvitePlanUiState, actions: InvitePlanActi
     }
 }
 
+/** Plan elegible (InvitarPlan y «¿Para qué plan?» de 43_CrearGrupo); `tagPrefix` + id es su testTag. */
 @Composable
-private fun PlanChoice(plan: PlanSummary, selected: Boolean, enabled: Boolean, onSelect: (String) -> Unit) {
+internal fun PlanChoice(
+    plan: PlanSummary,
+    selected: Boolean,
+    enabled: Boolean,
+    tagPrefix: String,
+    onSelect: (String) -> Unit
+) {
     SurfaceCard(
         modifier = Modifier
             .selectable(selected = selected, enabled = enabled, role = Role.RadioButton) { onSelect(plan.id) }
-            .testTag("invite_plan_${plan.id}")
+            .testTag("$tagPrefix${plan.id}")
     ) {
         Row(
             verticalAlignment = Alignment.CenterVertically,

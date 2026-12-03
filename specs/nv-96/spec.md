@@ -20,7 +20,7 @@ Alcance:
 
 No-alcance:
 - Abrir en solo lectura una conversación de «Mensajes» con una cuenta borrada: sigue sin abrirse (nv-93, D-93), con avatar genérico.
-- Reproducción contra staging con dos cuentas: no se hizo por pedido de Osmar («hazlo sin pruebas»); queda en `docs/pruebas-telefono.md` #54.
+- Reproducción contra staging con dos cuentas: no se hizo por pedido de Osmar («hazlo sin pruebas»); queda en `docs/pruebas-telefono.md` #55.
 
 ## 3. Contratos (API y navegación)
 
@@ -50,7 +50,7 @@ Por pedido de Osmar (2026-12-02, «hazlo sin pruebas») no se agregan pruebas nu
 - Unit: suites existentes de `AuthViewModelsTest` (04_RevisaCorreo con `FakeProfileRepository`), `ReservationsViewModelsTest`, `DirectChatViewModelTest`, `GroupChatViewModelTest`.
 - Data: `GroupsRepositoryImplTest` y `DirectChatRepositoryImplTest` existentes (MockWebServer).
 - Security: `ArchitectureTest`, `SourceSecurityTest`, `MessagesSecurityTest` y `DeletedAccountSecurityTest` existentes.
-- Deuda: pruebas de D-96a…c y la prueba en teléfono (#54).
+- Deuda: pruebas de D-96a…c y la prueba en teléfono (#55).
 
 ## 7. Plan de entrega
 
