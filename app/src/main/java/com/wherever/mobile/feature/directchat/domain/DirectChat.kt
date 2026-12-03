@@ -31,7 +31,7 @@ data class DirectMessage(
     val status: MessageStatus
 )
 
-/** Conversación con un amigo; `otherId` falta si su cuenta ya no está activa. */
+/** Conversación con un amigo; `otherId` falta si su cuenta se borró o ya no está activa (backend nv-104). */
 data class Conversation(val id: String, val otherId: String?, val otherName: String?, val otherPhoto: String?)
 
 /** Último mensaje de una conversación; `fromOther` = lo escribió la otra persona. Borrado = sin texto. */

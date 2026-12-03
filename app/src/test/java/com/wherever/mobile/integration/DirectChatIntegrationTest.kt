@@ -108,7 +108,8 @@ class DirectChatIntegrationTest {
                 """{"id":"c2","otro":{"id":"u3","nombre":"Jorge","foto_url":"https://cdn/f.jpg"},""" +
                 """"ultimo_mensaje":{"texto":"","autor_id":"u1","eliminado":true,""" +
                 """"creado_en":"2026-12-01T10:00:00Z"},"no_leidos":0,"creada_en":"2026-11-20T10:00:00Z"},""" +
-                """{"id":"c3","otro":null,"ultimo_mensaje":null,"no_leidos":0,"creada_en":"2026-11-01T10:00:00Z"}""" +
+                """{"id":"c3","otro":{"nombre":"Usuario de Wherever"},"ultimo_mensaje":null,"no_leidos":0,""" +
+                """"creada_en":"2026-11-01T10:00:00Z"}""" +
                 """]}"""
         )
 
@@ -126,7 +127,8 @@ class DirectChatIntegrationTest {
         val mine = items[1].last!!
         assertTrue(mine.deleted && !mine.fromOther)
         assertEquals("https://cdn/f.jpg", items[1].otherPhoto)
-        assertNull(items[2].otherId)
+        assertNull("cuenta borrada (backend nv-104)", items[2].otherId)
+        assertEquals("Usuario de Wherever", items[2].otherName)
         assertTrue(!items[2].canOpen)
     }
 
@@ -135,5 +137,22 @@ class DirectChatIntegrationTest {
         server.reply(404, ApiDoc.error(404, "persona no encontrada"))
         val result = repository.open("u9")
         assertTrue((result as Result.Failure).error is AppError.NotFound)
+    }
+
+    @Test
+    fun `otro sin id es la cuenta borrada y escribirle da 404`() = runTest {
+        server.reply(
+            200,
+            """{"id":"c1","otro":{"nombre":"Usuario de Wherever"},"ultimo_mensaje":null,"no_leidos":0,""" +
+                """"creada_en":"2026-11-24T18:00:00Z"}"""
+        )
+        server.reply(404, ApiDoc.error(404, "conversación no encontrada"))
+
+        val conversation = (repository.open("u2") as Result.Success).data
+        assertNull(conversation.otherId)
+        assertEquals("Usuario de Wherever", conversation.otherName)
+        assertNull(conversation.otherPhoto)
+        val sent = repository.send("c1", "hola", "cli-1")
+        assertTrue((sent as Result.Failure).error is AppError.NotFound)
     }
 }

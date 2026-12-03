@@ -47,20 +47,21 @@ class MessagesSecurityTest {
     }
 
     @Test
-    fun `una cuenta que ya no esta activa no tiene id, nombre ni foto`() {
+    fun `una cuenta borrada no tiene id ni foto y no se abre`() {
         val summary = ConversationDto(
             id = "c2",
-            other = DirectPersonDto("", "Nombre viejo", "https://cdn/f.jpg")
+            other = DirectPersonDto(null, "Usuario de Wherever", "https://cdn/f.jpg"),
+            lastMessage = LastMessageDto("hola", null, createdAt = "2026-12-02T19:00:00Z")
         ).toSummary()
 
         assertNull(summary.otherId)
-        assertNull(summary.otherName)
         assertNull(summary.otherPhoto)
+        assertFalse("sin id no puede ser de la otra persona ni abrirse", summary.last!!.fromOther)
         assertFalse(summary.canOpen)
     }
 
     @Test
-    fun `la fila de la cuenta eliminada no se puede tocar ni ensena el ultimo mensaje`() {
+    fun `la fila de una cuenta borrada no se puede tocar ni ensena el ultimo mensaje`() {
         val opened = mutableListOf<String>()
         val items = listOf(
             ConversationSummary(

@@ -102,7 +102,6 @@ import com.wherever.mobile.feature.reviews.ui.ReviewFormRoute as ReviewFormScree
 import com.wherever.mobile.feature.search.ui.SearchActions
 import com.wherever.mobile.feature.search.ui.SearchRoute as SearchScreen
 import com.wherever.mobile.feature.settings.ui.DeleteAccountRoute as DeleteAccountScreen
-import com.wherever.mobile.feature.settings.ui.DeletionPendingRoute as DeletionPendingScreen
 import com.wherever.mobile.feature.settings.ui.PrivacyRoute as PrivacyScreen
 import com.wherever.mobile.feature.settings.ui.SessionsRoute as SessionsScreen
 import com.wherever.mobile.feature.settings.ui.SettingsNavigation
@@ -120,7 +119,7 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
         rootEvents.collect { event ->
             when (event) {
                 RootEvent.SESSION_EXPIRED -> navController.navigate(LoginRoute) { clearStack(navController) }
-                RootEvent.DELETION_PENDING -> navController.navigate(DeletionPendingRoute) { clearStack(navController) }
+                RootEvent.ACCOUNT_DELETED -> navController.navigate(WelcomeRoute) { clearStack(navController) }
             }
         }
     }
@@ -139,7 +138,6 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
     val startRoute: Any = when (start) {
         StartDestination.WELCOME -> WelcomeRoute
         StartDestination.HOME -> HomeRoute
-        StartDestination.DELETION_PENDING -> DeletionPendingRoute
     }
     val motion = LocalMotionEnabled.current
     NavHost(
@@ -733,18 +731,8 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
         composable<DeleteAccountRoute> { e ->
             DeleteAccountScreen(
                 onBack = { navController.popFrom(e) },
-                onDeleted = { navController.navigateOnResult(e, LoginRoute) { clearStack(navController) } }
-            )
-        }
-        composable<DeletionPendingRoute>(
-            enterTransition = { NavMotion.resultEnter(motion) },
-            exitTransition = { NavMotion.resultExit(motion) },
-            popEnterTransition = { NavMotion.resultEnter(motion) },
-            popExitTransition = { NavMotion.resultExit(motion) }
-        ) { e ->
-            DeletionPendingScreen(
-                onCancelled = { navController.navigateOnResult(e, HomeRoute) { clearStack(navController) } },
-                onLoggedOut = { navController.navigateOnResult(e, LoginRoute) { clearStack(navController) } }
+                onDeleted = { navController.navigateOnResult(e, WelcomeRoute) { clearStack(navController) } },
+                onBusiness = { navController.navigateFrom(e, BusinessHomeRoute) }
             )
         }
     }
@@ -801,7 +789,6 @@ private fun NavOptionsBuilder.clearStack(navController: NavHostController) {
 private fun PostAuthDestination.route(): Any = when (this) {
     PostAuthDestination.HOME -> HomeRoute
     PostAuthDestination.TASTES -> TastesRoute()
-    PostAuthDestination.DELETION_PENDING -> DeletionPendingRoute
 }
 
 /** Reseñar una visita pendiente (77_ResPend y la pestaña Por reseñar de 79_MisRes). */

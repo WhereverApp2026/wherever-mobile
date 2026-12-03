@@ -50,16 +50,17 @@ class DirectChatRepositoryImpl @Inject constructor(private val api: DirectChatAp
 }
 
 internal fun ConversationDto.toSummary(): ConversationSummary {
-    val person = other?.takeIf { it.id.isNotBlank() }
+    // Cuenta borrada (backend nv-104): llega sin `id` ni foto y con el nombre anónimo.
+    val personId = other?.id?.takeIf(String::isNotBlank)
     return ConversationSummary(
         id = id,
-        otherId = person?.id,
-        otherName = person?.name?.takeIf(String::isNotBlank),
-        otherPhoto = person?.photoUrl?.takeIf(String::isNotBlank),
+        otherId = personId,
+        otherName = other?.name?.takeIf(String::isNotBlank),
+        otherPhoto = other?.photoUrl?.takeIf { personId != null && it.isNotBlank() },
         last = lastMessage?.let {
             LastMessage(
                 text = if (it.deleted) "" else it.text,
-                fromOther = person != null && it.authorId == person.id,
+                fromOther = personId != null && it.authorId == personId,
                 deleted = it.deleted,
                 sentAt = it.createdAt
             )

@@ -34,6 +34,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wherever.mobile.R
 import com.wherever.mobile.core.designsystem.ErrorState
+import com.wherever.mobile.core.designsystem.GenericAvatar
 import com.wherever.mobile.core.designsystem.ListSkeleton
 import com.wherever.mobile.core.designsystem.ScreenPadding
 import com.wherever.mobile.core.designsystem.Sizes
@@ -112,8 +113,7 @@ internal fun MessagesContent(state: MessagesUiState, zone: ZoneId, actions: Mess
 
 @Composable
 private fun ConversationRow(conversation: ConversationSummary, zone: ZoneId, onClick: () -> Unit) {
-    val name = conversation.otherName.takeIf { conversation.canOpen }
-        ?: stringResource(R.string.messages_deleted_account)
+    val name = conversation.otherName ?: stringResource(R.string.messages_deleted_account)
     val unread = conversation.unread > 0
     SurfaceCard {
         Row(
@@ -125,7 +125,11 @@ private fun ConversationRow(conversation: ConversationSummary, zone: ZoneId, onC
                 .let { if (conversation.canOpen) it.clickable(onClick = onClick) else it }
                 .padding(Spacing.M)
         ) {
-            ProfileAvatar(name, conversation.otherPhoto.takeIf { conversation.canOpen }, size = Sizes.AvatarList)
+            if (conversation.canOpen) {
+                ProfileAvatar(name, conversation.otherPhoto, size = Sizes.AvatarList)
+            } else {
+                GenericAvatar(Sizes.AvatarList)
+            }
             Column(modifier = Modifier.weight(1f).padding(start = Spacing.XS)) {
                 Text(
                     name,
@@ -225,7 +229,7 @@ internal val PREVIEW_CONVERSATIONS = listOf(
     ConversationSummary(
         "c4",
         null,
-        null,
+        "Usuario de Wherever",
         null,
         LastMessage("Nos vemos", fromOther = false, deleted = false, "2026-11-20T12:00:00Z"),
         unread = 0

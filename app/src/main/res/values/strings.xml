@@ -279,17 +279,14 @@
     <!-- EliminarCuenta -->
     <string name="delete_account_title">¿Eliminar tu cuenta?</string>
     <string name="delete_account_subtitle">Esto es lo que pasará:</string>
-    <string name="delete_account_point_grace">Tu cuenta se elimina en 30 días.</string>
+    <string name="delete_account_point_now">Tu cuenta y tus datos se borran al momento. No se puede deshacer.</string>
     <string name="delete_account_point_sessions">Se cierran todas tus sesiones.</string>
-    <string name="delete_account_point_cancel">Puedes cancelarlo antes de esa fecha entrando de nuevo.</string>
+    <string name="delete_account_point_kept">Tus reseñas quedan sin tu nombre y tus mensajes en los chats aparecen como «Usuario de Wherever».</string>
+    <string name="delete_account_future_bookings">Tu negocio tiene reservaciones próximas. Atiéndelas o cancélalas antes de eliminar tu cuenta.</string>
+    <string name="delete_account_go_business">Ir a mi negocio</string>
     <string name="delete_account_confirm_label">Escribe %1$s para confirmar</string>
     <string name="delete_account_keep">Mejor me quedo</string>
     <string name="delete_account_action">Eliminar mi cuenta</string>
-
-    <!-- Eliminación pendiente -->
-    <string name="deletion_pending_title">Tu cuenta se eliminará</string>
-    <string name="deletion_pending_body">Se eliminará el %1$s. Si cambiaste de opinión, todavía puedes cancelarlo.</string>
-    <string name="deletion_pending_cancel">Cancelar eliminación</string>
 
     <!-- Inicio (nv-47) -->
     <string name="home_search_hint">Tacos, relax, aventura…</string>
@@ -743,6 +740,7 @@
     <string name="groups_chat_see_plan">Ver plan</string>
     <string name="groups_chat_book">Reservar</string>
     <string name="groups_chat_deleted">Mensaje eliminado</string>
+    <string name="direct_chat_closed">Esta cuenta ya no está disponible. Puedes leer la conversación, pero ya no enviar mensajes.</string>
     <string name="groups_chat_sending">Enviando…</string>
     <string name="groups_chat_failed">No se envió</string>
     <string name="groups_chat_rate_limited">Vas muy rápido. Espera un momento y vuelve a intentar.</string>
@@ -790,7 +788,8 @@
     <string name="friends_relation_friend">Son amigos</string>
     <string name="friends_relation_received">Te mandó una solicitud</string>
     <string name="friends_relation_none">Aún no son amigos</string>
-    <string name="friends_person_not_found">No encontramos a esta persona</string>
+    <string name="friends_person_not_found">Persona no encontrada</string>
+    <string name="friends_person_not_found_body">Puede que haya eliminado su cuenta o que el enlace ya no sea válido.</string>
     <string name="friends_level">Nivel %1$s</string>
     <string name="friends_remove">Eliminar amigo</string>
     <string name="friends_remove_title">¿Eliminar a %1$s?</string>
@@ -1279,7 +1278,7 @@
     <string name="help_faq_coupon_q">¿Cómo uso un cupón?</string>
     <string name="help_faq_coupon_a">Guárdalo en tus cupones y, ya en el lugar, toca Canjear: te damos un código y un QR que duran 5 minutos para que el negocio lo valide.</string>
     <string name="help_faq_delete_q">¿Cómo elimino mi cuenta?</string>
-    <string name="help_faq_delete_a">En Perfil, entra a Editar perfil y toca Eliminar cuenta. Tienes 30 días para arrepentirte antes de que se borre.</string>
+    <string name="help_faq_delete_a">En Perfil, entra a Editar perfil y toca Eliminar cuenta. Se borra al momento y no se puede deshacer.</string>
     <!-- Llegada, check-in y 26_CheckinOk (specs/nv-30) -->
     <string name="plan_directions">Cómo llegar</string>
     <string name="plan_arrived">Ya llegué</string>

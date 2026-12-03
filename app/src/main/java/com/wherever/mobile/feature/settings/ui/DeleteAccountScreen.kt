@@ -27,23 +27,36 @@ import com.wherever.mobile.core.designsystem.WhereverDangerButton
 import com.wherever.mobile.core.designsystem.WhereverOutlinedButton
 import com.wherever.mobile.core.designsystem.WhereverTheme
 import com.wherever.mobile.core.ui.SecureScreen
+import com.wherever.mobile.core.ui.UiText
 
-/** EliminarCuenta. Sigue a la API: se escribe ELIMINAR y hay 30 días para cancelar (duda D03). */
+/**
+ * EliminarCuenta. Se escribe ELIMINAR y la cuenta se borra al momento (backend nv-104, specs/nv-92);
+ * con reservaciones próximas en un negocio propio la API responde 409 y se ofrece ir al negocio.
+ */
 @Composable
-fun DeleteAccountRoute(onBack: () -> Unit, onDeleted: () -> Unit, viewModel: DeleteAccountViewModel = hiltViewModel()) {
+fun DeleteAccountRoute(
+    onBack: () -> Unit,
+    onDeleted: () -> Unit,
+    onBusiness: () -> Unit,
+    viewModel: DeleteAccountViewModel = hiltViewModel()
+) {
     SecureScreen()
     val state by viewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(viewModel) { viewModel.deleted.collect { onDeleted() } }
-    DeleteAccountContent(state, viewModel::onConfirmationChange, viewModel::delete, onBack)
+    DeleteAccountContent(
+        state,
+        viewModel::onConfirmationChange,
+        DeleteAccountActions(onDelete = viewModel::delete, onBack = onBack, onBusiness = onBusiness)
+    )
 }
 
 @Composable
 internal fun DeleteAccountContent(
     state: DeleteAccountUiState,
     onConfirmationChange: (String) -> Unit,
-    onDelete: () -> Unit,
-    onBack: () -> Unit
+    actions: DeleteAccountActions
 ) {
+    val onBack = actions.onBack
     FormScreen(
         footer = {
             WhereverOutlinedButton(
@@ -53,7 +66,7 @@ internal fun DeleteAccountContent(
             )
             WhereverDangerButton(
                 text = stringResource(R.string.delete_account_action),
-                onClick = onDelete,
+                onClick = actions.onDelete,
                 enabled = state.canDelete,
                 loading = state.deleting,
                 tag = "delete_account_submit"
@@ -67,9 +80,9 @@ internal fun DeleteAccountContent(
         )
         SurfaceCard {
             listOf(
-                R.string.delete_account_point_grace,
+                R.string.delete_account_point_now,
                 R.string.delete_account_point_sessions,
-                R.string.delete_account_point_cancel
+                R.string.delete_account_point_kept
             ).forEach { point ->
                 Text(
                     text = stringResource(point),
@@ -87,6 +100,14 @@ internal fun DeleteAccountContent(
             tag = "delete_account_confirmation"
         )
         state.error?.let { ErrorBanner(it.asString()) }
+        if (state.futureBookings) {
+            WhereverOutlinedButton(
+                text = stringResource(R.string.delete_account_go_business),
+                onClick = actions.onBusiness,
+                modifier = Modifier.fillMaxWidth(),
+                tag = "delete_account_business"
+            )
+        }
     }
 }
 
@@ -94,5 +115,23 @@ internal fun DeleteAccountContent(
 @Preview(uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
 internal fun DeleteAccountPreview() {
-    WhereverTheme { DeleteAccountContent(DeleteAccountUiState(confirmation = "ELIM"), {}, {}, {}) }
+    WhereverTheme {
+        DeleteAccountContent(DeleteAccountUiState(confirmation = "ELIM"), {}, DeleteAccountActions({}, {}, {}))
+    }
+}
+
+@Preview
+@Composable
+internal fun DeleteAccountFutureBookingsPreview() {
+    WhereverTheme {
+        DeleteAccountContent(
+            DeleteAccountUiState(
+                confirmation = DELETE_CONFIRMATION,
+                futureBookings = true,
+                error = UiText.Res(R.string.delete_account_future_bookings)
+            ),
+            {},
+            DeleteAccountActions({}, {}, {})
+        )
+    }
 }

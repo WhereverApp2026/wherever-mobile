@@ -72,9 +72,6 @@ data object MyDataRoute
 @Serializable
 data object DeleteAccountRoute
 
-@Serializable
-data object DeletionPendingRoute
-
 /** `query` y `category` los lee ExploreViewModel de SavedStateHandle por su nombre. */
 @Serializable
 data class ExploreRoute(val query: String = "", val category: String = "", val seal: Boolean = false)

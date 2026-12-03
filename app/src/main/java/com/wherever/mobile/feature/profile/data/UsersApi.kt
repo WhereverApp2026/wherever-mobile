@@ -6,7 +6,6 @@ import retrofit2.http.GET
 import retrofit2.http.HTTP
 import retrofit2.http.Header
 import retrofit2.http.PATCH
-import retrofit2.http.POST
 import retrofit2.http.PUT
 import retrofit2.http.Query
 
@@ -26,11 +25,9 @@ interface UsersApi {
     @PATCH("usuarios/yo/privacidad")
     suspend fun patchPrivacy(@Body body: PrivacyPatchDto): PrivacyDto
 
+    /** 204 sin cuerpo: la cuenta se borra al momento (backend nv-104). */
     @HTTP(method = "DELETE", path = "usuarios/yo", hasBody = true)
-    suspend fun deleteMe(@Body body: DeleteAccountDto): DeleteAccountResponseDto
-
-    @POST("usuarios/yo/cancelar-eliminacion")
-    suspend fun cancelDeletion(): UserProfileDto
+    suspend fun deleteMe(@Body body: DeleteAccountDto)
 
     @PublicEndpoint
     @GET("ciudades/autocompletar")

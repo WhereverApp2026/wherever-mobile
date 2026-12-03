@@ -33,7 +33,7 @@ Ninguna en el backend.
 
 ## 3. Contratos (API y navegación)
 
-- ~~`GET /api/v1/conversaciones`~~: en nv-93.
+- ~~`GET /api/v1/conversaciones`~~: en nv-93. Desde el backend nv-104, una cuenta borrada llega como `otro{nombre: "Usuario de Wherever"}` sin `id` ni foto (ver nv-92 D-92e y nv-93).
 - `DELETE` y `PUT .../reacciones` en `/api/v1/conversaciones/{id}/mensajes/{mid}`.
 - `DELETE` y `PUT .../reacciones` en `/api/v1/grupos/{id}/mensajes/{mid}`.
 

@@ -44,6 +44,7 @@ import com.wherever.mobile.core.designsystem.AvatarStack
 import com.wherever.mobile.core.designsystem.BackCircleButton
 import com.wherever.mobile.core.designsystem.ErrorBanner
 import com.wherever.mobile.core.designsystem.ErrorState
+import com.wherever.mobile.core.designsystem.GenericAvatar
 import com.wherever.mobile.core.designsystem.InfoBanner
 import com.wherever.mobile.core.designsystem.ListSkeleton
 import com.wherever.mobile.core.designsystem.MessageComposer
@@ -265,7 +266,7 @@ private fun MessageList(state: GroupChatUiState, actions: GroupChatActions, zone
         modifier = Modifier.fillMaxSize().padding(horizontal = ScreenPadding).testTag("chat_messages")
     ) {
         items(state.messages, key = ChatMessage::id) { message ->
-            val mine = message.authorId == null && !message.system || message.authorId == state.myId
+            val mine = message.isMine(state.myId)
             MessageBubble(message, mine, zone, actions.onResend)
         }
     }
@@ -294,7 +295,11 @@ private fun MessageBubble(message: ChatMessage, mine: Boolean, zone: ZoneId, onR
         modifier = Modifier.fillMaxWidth().testTag("message_${message.id}")
     ) {
         if (!mine) {
-            ProfileAvatar(message.authorName.orEmpty(), message.authorPhoto, size = Sizes.IconXXL)
+            if (message.anonymous) {
+                GenericAvatar(size = Sizes.IconXXL)
+            } else {
+                ProfileAvatar(message.authorName.orEmpty(), message.authorPhoto, size = Sizes.IconXXL)
+            }
             Spacer(Modifier.width(Spacing.S))
         }
         Column(horizontalAlignment = if (mine) Alignment.End else Alignment.Start) {
