@@ -23,6 +23,9 @@ sealed interface PushDestination {
 
     data class Plan(val planId: String) : PushDestination
 
+    /** El push solo trae `conversacion_id` y el chat se abre por persona: lleva a la lista de mensajes. */
+    data object DirectMessages : PushDestination
+
     data object PendingReviews : PushDestination
 
     data object MyReviews : PushDestination
@@ -71,6 +74,7 @@ sealed interface PushDestination {
             "invitacion_plan" -> planInvitation(ids)
             "votacion_abierta" -> ids.vote?.let { VoteOpened(ids.group, it) }
             "votacion_cerrada" -> ids.vote?.let { VoteClosed(ids.group, it) }
+            "mensaje_directo" -> DirectMessages
             "mensaje_grupo" -> ids.group?.let { GroupChat(it) }
             else -> null
         }
