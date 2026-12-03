@@ -13,12 +13,15 @@ import com.wherever.mobile.feature.groups.domain.LastMessage
 import com.wherever.mobile.feature.groups.domain.MeetingPoint
 import com.wherever.mobile.feature.groups.domain.MemberStatus
 import com.wherever.mobile.feature.groups.domain.MessageStatus
+import com.wherever.mobile.feature.groups.domain.Reaction
 import java.time.Clock
 import java.time.Instant
 import java.util.UUID
 import javax.inject.Inject
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.update
 
 internal const val GROUPS_PAGE = 20
 private const val LOCAL_PREFIX = "local:"
@@ -28,6 +31,9 @@ class GroupsRepositoryImpl @Inject constructor(
     private val dao: GroupMessageDao,
     private val clock: Clock
 ) : GroupsRepository {
+    /** Reacciones por mensaje, en memoria (specs/nv-87 §4: sin Room): llegan con cada lectura de la API. */
+    private val reactions = MutableStateFlow<Map<String, List<Reaction>>>(emptyMap())
+
     override suspend fun groups(cursor: String?): Result<PageResult<Group>> = safeApiCall {
         val page = api.list(cursor, GROUPS_PAGE)
         PageResult(page.items.map { it.toGroup() }, page.nextCursor)
@@ -41,17 +47,37 @@ class GroupsRepositoryImpl @Inject constructor(
     }
 
     override fun observeMessages(groupId: String): Flow<List<ChatMessage>> =
-        dao.observe(groupId).map { rows -> rows.map { it.toMessage() } }
+        combine(dao.observe(groupId), reactions) { rows, byId ->
+            rows.map { it.toMessage().copy(reactions = byId[it.id].orEmpty()) }
+        }
+
+    /** Guarda los mensajes y sus reacciones; `replace` = primera página, que reemplaza lo ya enviado (nv-97). */
+    private suspend fun store(groupId: String, messages: List<MessageDto>, replace: Boolean = false) {
+        val entities = messages.map { it.toEntity(groupId) }
+        if (replace) dao.replaceSent(groupId, entities) else dao.upsert(entities)
+        reactions.update { known -> known + messages.associate { it.id to it.reactions.map(ReactionDto::toDomain) } }
+    }
+
+    override suspend fun react(groupId: String, messageId: String, emoji: String?): Result<Unit> = safeApiCall {
+        val saved = api.react(groupId, messageId, reactionBody(emoji))
+        reactions.update { it + (messageId to saved.reactions.map(ReactionDto::toDomain)) }
+    }
+
+    override suspend fun deleteMessage(groupId: String, messageId: String): Result<Unit> = safeApiCall {
+        api.deleteMessage(groupId, messageId)
+        dao.markDeleted(messageId)
+        reactions.update { it - messageId }
+    }
 
     override suspend fun refreshMessages(groupId: String): Result<String?> = safeApiCall {
         val page = api.messages(groupId)
-        dao.replaceSent(groupId, page.items.map { it.toEntity(groupId) })
+        store(groupId, page.items, replace = true)
         page.nextCursor
     }
 
     override suspend fun loadOlder(groupId: String, cursor: String): Result<String?> = safeApiCall {
         val page = api.messages(groupId, cursor = cursor)
-        dao.upsert(page.items.map { it.toEntity(groupId) })
+        store(groupId, page.items)
         page.nextCursor
     }
 
@@ -59,7 +85,7 @@ class GroupsRepositoryImpl @Inject constructor(
         val last = dao.lastSent(groupId) ?: return refreshMessages(groupId).map { }
         return safeApiCall {
             val page = api.messages(groupId, after = last.id)
-            dao.upsert(page.items.map { it.toEntity(groupId) })
+            store(groupId, page.items)
         }
     }
 

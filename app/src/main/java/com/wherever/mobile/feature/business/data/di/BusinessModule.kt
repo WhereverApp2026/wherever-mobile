@@ -4,6 +4,8 @@ import com.wherever.mobile.feature.business.data.BusinessCouponsApi
 import com.wherever.mobile.feature.business.data.BusinessCouponsRepositoryImpl
 import com.wherever.mobile.feature.business.data.BusinessHomeApi
 import com.wherever.mobile.feature.business.data.BusinessHomeRepositoryImpl
+import com.wherever.mobile.feature.business.data.BusinessMenuApi
+import com.wherever.mobile.feature.business.data.BusinessMenuRepositoryImpl
 import com.wherever.mobile.feature.business.data.BusinessOnboardingApi
 import com.wherever.mobile.feature.business.data.BusinessOnboardingRepositoryImpl
 import com.wherever.mobile.feature.business.data.BusinessProfileApi
@@ -17,6 +19,7 @@ import com.wherever.mobile.feature.business.data.TokenSessionRoles
 import com.wherever.mobile.feature.business.domain.AddressLookup
 import com.wherever.mobile.feature.business.domain.BusinessCouponsRepository
 import com.wherever.mobile.feature.business.domain.BusinessHomeRepository
+import com.wherever.mobile.feature.business.domain.BusinessMenuRepository
 import com.wherever.mobile.feature.business.domain.BusinessOnboardingRepository
 import com.wherever.mobile.feature.business.domain.BusinessProfileRepository
 import com.wherever.mobile.feature.business.domain.BusinessReviewsRepository
@@ -47,6 +50,9 @@ abstract class BusinessModule {
     abstract fun bindProfile(impl: BusinessProfileRepositoryImpl): BusinessProfileRepository
 
     @Binds
+    abstract fun bindMenu(impl: BusinessMenuRepositoryImpl): BusinessMenuRepository
+
+    @Binds
     abstract fun bindReportSaver(impl: MediaStoreReportSaver): ReportSaver
 
     @Binds
@@ -68,6 +74,9 @@ abstract class BusinessModule {
 
         @Provides
         fun provideProfileApi(retrofit: Retrofit): BusinessProfileApi = retrofit.create(BusinessProfileApi::class.java)
+
+        @Provides
+        fun provideMenuApi(retrofit: Retrofit): BusinessMenuApi = retrofit.create(BusinessMenuApi::class.java)
 
         @Provides
         fun provideHomeApi(retrofit: Retrofit): BusinessHomeApi = retrofit.create(BusinessHomeApi::class.java)

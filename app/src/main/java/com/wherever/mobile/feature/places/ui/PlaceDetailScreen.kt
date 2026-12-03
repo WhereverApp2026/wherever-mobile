@@ -101,6 +101,7 @@ fun PlaceDetailRoute(
     onReserve: (id: String, name: String) -> Unit,
     onReviews: (id: String, name: String) -> Unit = { _, _ -> },
     onSeal: () -> Unit = {},
+    onMenu: (id: String, name: String) -> Unit = { _, _ -> },
     onArrive: (id: String, name: String) -> Unit = { _, _ -> },
     viewModel: PlaceDetailViewModel = hiltViewModel()
 ) {
@@ -117,8 +118,13 @@ fun PlaceDetailRoute(
         val place = state.place
         Box(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).padding(padding)) {
             when {
-                place != null ->
-                    PlaceContent(place, state, viewModel, onBack, PlaceLinks(onReserve, onReviews, onSeal, onArrive))
+                place != null -> PlaceContent(
+                    place,
+                    state,
+                    viewModel,
+                    onBack,
+                    PlaceLinks(onReserve, onReviews, onSeal, onMenu, onArrive)
+                )
                 state.loading -> LoadingState()
                 else -> ErrorState(state.error?.asString().orEmpty(), onRetry = viewModel::load)
             }
@@ -156,6 +162,7 @@ private data class PlaceLinks(
     val onReserve: (id: String, name: String) -> Unit,
     val onReviews: (id: String, name: String) -> Unit,
     val onSeal: () -> Unit,
+    val onMenu: (id: String, name: String) -> Unit,
     val onArrive: (id: String, name: String) -> Unit
 )
 
@@ -211,7 +218,19 @@ private fun PlaceContent(
         item { Section(R.string.place_schedule) { Schedule(place.schedules, state.today) } }
         if (place.reviews > 0) item { Section(R.string.place_aspects) { Aspects(place.aspects) } }
         state.traffic?.let { traffic -> item { Section(R.string.place_traffic) { TrafficBars(traffic) } } }
-        if (state.menu.isNotEmpty()) item { Section(R.string.place_menu) { Menu(state.menu) } }
+        if (state.menu.isNotEmpty()) {
+            item {
+                Section(R.string.place_menu) {
+                    Menu(state.menu)
+                    // specs/nv-85: entrada a 112 (secciones, fotos y detalle).
+                    WhereverTextLink(
+                        stringResource(R.string.place_see_menu),
+                        { links.onMenu(place.id, place.name) },
+                        modifier = Modifier.testTag("place_see_menu")
+                    )
+                }
+            }
+        }
         if (place.services.isNotEmpty() || place.accessibility.isNotEmpty() || place.dietOptions.isNotEmpty()) {
             item { Section(R.string.place_services) { Features(place) } }
         }

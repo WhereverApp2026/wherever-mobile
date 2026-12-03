@@ -58,6 +58,7 @@ data class GroupChatUiState(
 }
 
 /** 45_GrupoChat (specs/nv-25): plan fijado, mensajes con envío optimista y lectura sin red. */
+@Suppress("TooManyFunctions") // Una función por acción del chat; 118 (nv-87) suma reaccionar y borrar.
 @HiltViewModel
 class GroupChatViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
@@ -182,6 +183,25 @@ class GroupChatViewModel @Inject constructor(
         viewModelScope.launch {
             val result = groups.retry(groupId, clientId)
             if (result is Result.Failure) mutableState.update { it.copy(error = sendError(result.error)) }
+        }
+    }
+
+    /** 118 (nv-87): tocar la reacción que ya tengo la quita. */
+    fun react(message: ChatMessage, emoji: String) = onMessage {
+        val mine = message.reactions.any { it.mine && it.emoji == emoji }
+        groups.react(groupId, message.id, emoji.takeUnless { mine })
+    }
+
+    fun deleteMessage(message: ChatMessage) {
+        if (message.authorId == null || message.authorId != state.value.myId) return
+        onMessage { groups.deleteMessage(groupId, message.id) }
+    }
+
+    private fun onMessage(call: suspend () -> Result<Unit>) {
+        mutableState.update { it.copy(error = null) }
+        viewModelScope.launch {
+            val result = call()
+            if (result is Result.Failure) mutableState.update { it.copy(error = result.error.toUiText()) }
         }
     }
 

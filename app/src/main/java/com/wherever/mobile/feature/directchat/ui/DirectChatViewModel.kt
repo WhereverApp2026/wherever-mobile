@@ -74,9 +74,13 @@ data class DirectChatUiState(
     } else {
         message.authorId != (conversation?.otherId ?: personId)
     }
+
+    /** 118 (nv-87): solo lo ya enviado y mío. */
+    fun canDelete(message: DirectMessage): Boolean = message.authorId != null && isMine(message)
 }
 
 /** ChatAmigo (specs/nv-25): chat 1 a 1 con un amigo, envío optimista y planes compartidos con su invitación. */
+@Suppress("TooManyFunctions") // Una función por acción del chat; 118 (nv-87) suma reaccionar y borrar.
 @HiltViewModel
 class DirectChatViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
@@ -260,6 +264,31 @@ class DirectChatViewModel @Inject constructor(
 
     private fun replace(id: String, change: (DirectMessage) -> DirectMessage) = mutableState.update {
         it.copy(messages = it.messages.map { m -> if (m.id == id) change(m) else m })
+    }
+
+    /** 118 (nv-87): tocar la reacción que ya tengo la quita. */
+    fun react(message: DirectMessage, emoji: String) {
+        val conversation = state.value.conversation ?: return
+        val mine = message.reactions.any { it.mine && it.emoji == emoji }
+        viewModelScope.launch {
+            when (val result = chats.react(conversation.id, message.id, emoji.takeUnless { mine })) {
+                is Result.Success -> replace(message.id) { result.data }
+                is Result.Failure -> mutableState.update { it.copy(error = result.error.toUiText()) }
+            }
+        }
+    }
+
+    fun deleteMessage(message: DirectMessage) {
+        val conversation = state.value.conversation ?: return
+        if (!state.value.canDelete(message)) return
+        viewModelScope.launch {
+            when (val result = chats.deleteMessage(conversation.id, message.id)) {
+                is Result.Success -> replace(message.id) {
+                    it.copy(text = "", attachment = null, reactions = emptyList(), deleted = true)
+                }
+                is Result.Failure -> mutableState.update { it.copy(error = result.error.toUiText()) }
+            }
+        }
     }
 
     private fun sendError(error: AppError): UiText = when (error) {

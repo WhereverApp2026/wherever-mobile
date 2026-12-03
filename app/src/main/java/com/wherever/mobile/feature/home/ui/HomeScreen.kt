@@ -7,6 +7,7 @@ import android.provider.Settings
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,6 +16,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.calculateStartPadding
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -105,6 +107,8 @@ data class HomeNavigation(
     val onAddFriends: () -> Unit,
     /** Visor de historias desde la persona tocada (backend nv-84). */
     val onStory: (String) -> Unit = {},
+    /** Detalle del evento tocado (specs/nv-86). */
+    val onEvent: (String) -> Unit = {},
     /** «Me apunto» de una publicación de plan: 29_PlanAmigo con la hoja 14_MeApunto abierta. */
     val onJoinFriendPlan: (String) -> Unit = {},
     /** Botón de mensajes junto a la campana (specs/nv-93). */
@@ -314,7 +318,7 @@ private fun LazyListScope.nearbyItems(
         }
         item { FriendPlansCarousel(friendPlans, navigation.onFriendPlan) }
     }
-    popularAndEvents(state, actions)
+    popularAndEvents(state, actions, navigation.onEvent)
     // Fuera del Boceto 2 pero en la spec (US-062, US-025): al final, no en la portada (docs/revision-jorge.md).
     item { CompanyChips(state.company, actions.onCompany) }
     if (state.chips.isNotEmpty()) item { MoodChips(state, navigation.onCategory) }
@@ -340,7 +344,7 @@ private fun NearbySkeleton() {
 }
 
 /** Planes populares y eventos al final de "Cerca de ti". */
-private fun LazyListScope.popularAndEvents(state: HomeUiState, actions: HomeActions) {
+private fun LazyListScope.popularAndEvents(state: HomeUiState, actions: HomeActions, onEvent: (String) -> Unit) {
     if (state.popular.isNotEmpty()) {
         item {
             Text(
@@ -368,7 +372,7 @@ private fun LazyListScope.popularAndEvents(state: HomeUiState, actions: HomeActi
                 contentPadding = PaddingValues(horizontal = ScreenPadding),
                 horizontalArrangement = Arrangement.spacedBy(Spacing.M)
             ) {
-                items(state.events, key = { it.id }) { EventCard(it) }
+                items(state.events, key = { it.id }) { EventCard(it, onEvent) }
             }
         }
     }
@@ -492,9 +496,12 @@ private fun PopularPlanCard(plan: PopularPlan, onCopy: () -> Unit) {
 
 /** US-030: eventos, ferias y tianguis de los próximos 7 días. */
 @Composable
-private fun EventCard(event: Event) {
+private fun EventCard(event: Event, onEvent: (String) -> Unit) {
     SurfaceCard(modifier = Modifier.width(Sizes.EventCardWidth).testTag("event_${event.id}")) {
-        Column(modifier = Modifier.padding(Spacing.M), verticalArrangement = Arrangement.spacedBy(Spacing.XS)) {
+        Column(
+            modifier = Modifier.fillMaxWidth().clickable { onEvent(event.id) }.padding(Spacing.M),
+            verticalArrangement = Arrangement.spacedBy(Spacing.XS)
+        ) {
             Text(event.title, style = MaterialTheme.typography.titleSmall, maxLines = 2)
             Text(
                 formatDateTime(event.startsAt, ZoneId.systemDefault()),

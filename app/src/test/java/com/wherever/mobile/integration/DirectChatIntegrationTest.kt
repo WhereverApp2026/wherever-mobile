@@ -98,6 +98,30 @@ class DirectChatIntegrationTest {
     }
 
     @Test
+    fun `reaccionar, quitar la reaccion y borrar`() = runTest {
+        val message = """{"id":"m1","autor_id":"u2","texto":"Hola","adjunto":null,"reacciones":""" +
+            """[{"emoji":"👍","total":2,"mia":true}],"eliminado":false,"creado_en":"2026-11-24T15:00:00Z"}"""
+        server.reply(200, message)
+        server.reply(200, message.replace("""{"emoji":"👍","total":2,"mia":true}""", ""))
+        server.reply(204)
+
+        val reacted = (repository.react("c1", "m1", "👍") as Result.Success).data
+        val removed = (repository.react("c1", "m1", null) as Result.Success).data
+        assertTrue(repository.deleteMessage("c1", "m1") is Result.Success)
+
+        assertEquals(2, reacted.reactions.single().total)
+        assertTrue(removed.reactions.isEmpty())
+        val put = server.takeRequest()
+        assertEquals("PUT", put.method)
+        assertEquals("/api/v1/conversaciones/c1/mensajes/m1/reacciones", put.url.encodedPath)
+        assertEquals("""{"emoji":"👍"}""", put.body?.utf8())
+        assertEquals("""{"emoji":null}""", server.takeRequest().body?.utf8())
+        val delete = server.takeRequest()
+        assertEquals("DELETE", delete.method)
+        assertEquals("/api/v1/conversaciones/c1/mensajes/m1", delete.url.encodedPath)
+    }
+
+    @Test
     fun `lista las conversaciones con su vista previa y no leidos (nv-93)`() = runTest {
         server.reply(
             200,

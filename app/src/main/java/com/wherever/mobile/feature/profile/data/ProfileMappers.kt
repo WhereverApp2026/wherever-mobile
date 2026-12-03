@@ -94,12 +94,12 @@ fun Tastes.toDto() = TastesDto(categories, budgetMin, budgetMax, restrictions, a
 fun CitySuggestionDto.toDomain() = CitySuggestion(id, name, state)
 
 fun PreferencesPatch.toDto(): PreferencesPatchDto {
-    val hasNotifications = listOf(coupons, groups, reviews, promotions).any { it != null }
+    val changes = NotificationsPatchDto(coupons, groups, reviews, promotions, social, planReminders)
     return PreferencesPatchDto(
         theme = theme,
         mobility = mobility,
         quietHours = quietHours?.let { QuietHoursDto(it.from, it.to) },
-        notifications = if (hasNotifications) NotificationsPatchDto(coupons, groups, reviews, promotions) else null
+        notifications = changes.takeIf { it != NotificationsPatchDto() }
     )
 }
 
@@ -110,5 +110,6 @@ fun PrivacyPatch.toDto() = PrivacyPatchDto(
     usageData,
     searchableByPhone,
     sensitiveData,
-    searchableByUser
+    searchableByUser,
+    emailPromotions
 )

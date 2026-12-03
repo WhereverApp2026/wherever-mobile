@@ -89,6 +89,22 @@ private fun SearchContent(state: SearchUiState, viewModel: SearchViewModel, acti
             onSelect = { viewModel.onTab(SearchTab.entries[it]) },
             modifier = Modifier.padding(horizontal = ScreenPadding)
         )
+        if (state.tab == SearchTab.PLACES) {
+            ChipGroup(Modifier.padding(horizontal = ScreenPadding, vertical = Spacing.S)) {
+                SelectChip(
+                    stringResource(R.string.search_by_name),
+                    selected = true,
+                    onClick = {},
+                    tag = "search_by_name"
+                )
+                SelectChip(
+                    stringResource(R.string.search_by_meaning),
+                    selected = false,
+                    onClick = { actions.onSemantic(state.query.trim()) },
+                    tag = "search_by_meaning"
+                )
+            }
+        }
         state.error?.let {
             ErrorBanner(it.asString(), Modifier.padding(horizontal = ScreenPadding, vertical = Spacing.S))
         }

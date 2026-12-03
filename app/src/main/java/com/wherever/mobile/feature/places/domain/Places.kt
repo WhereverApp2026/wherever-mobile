@@ -82,7 +82,15 @@ data class PlaceDetail(
 /** Afluencia por hora (US-069). `enough = false`: no hay datos suficientes. */
 data class Traffic(val day: Int, val hours: List<Int>, val currentHour: Int?, val enough: Boolean)
 
-data class MenuItem(val name: String, val description: String, val price: Int)
+/** Platillo del menú público. [price] en pesos, con centavos si los tiene. */
+data class MenuItem(
+    val id: String,
+    val name: String,
+    val description: String,
+    val price: Double,
+    val tags: List<String> = emptyList(),
+    val photoUrl: String? = null
+)
 
 data class MenuSection(val name: String, val items: List<MenuItem>)
 

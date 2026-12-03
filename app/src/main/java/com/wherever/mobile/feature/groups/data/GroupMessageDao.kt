@@ -21,6 +21,10 @@ interface GroupMessageDao {
     @Query("SELECT * FROM group_message WHERE groupId = :groupId AND clientId = :clientId LIMIT 1")
     suspend fun byClientId(groupId: String, clientId: String): GroupMessageEntity?
 
+    /** 118 (nv-87): el mensaje borrado se queda en la lista sin su texto. */
+    @Query("UPDATE group_message SET text = '', deleted = 1 WHERE id = :id")
+    suspend fun markDeleted(id: String)
+
     @Upsert
     suspend fun upsert(messages: List<GroupMessageEntity>)
 

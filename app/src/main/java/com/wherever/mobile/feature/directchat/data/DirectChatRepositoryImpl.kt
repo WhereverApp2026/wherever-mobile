@@ -10,6 +10,9 @@ import com.wherever.mobile.feature.directchat.domain.DirectChatRepository
 import com.wherever.mobile.feature.directchat.domain.DirectMessage
 import com.wherever.mobile.feature.directchat.domain.LastMessage
 import com.wherever.mobile.feature.directchat.domain.PlanInvite
+import com.wherever.mobile.feature.groups.data.ReactionDto
+import com.wherever.mobile.feature.groups.data.reactionBody
+import com.wherever.mobile.feature.groups.data.toDomain
 import com.wherever.mobile.feature.groups.domain.MessageStatus
 import javax.inject.Inject
 
@@ -20,9 +23,14 @@ class DirectChatRepositoryImpl @Inject constructor(private val api: DirectChatAp
     }
 
     override suspend fun open(userId: String): Result<Conversation> = safeApiCall {
-        val dto = api.open(OpenConversationDto(userId))
-        Conversation(dto.id, dto.other?.id, dto.other?.name, dto.other?.photoUrl?.takeIf(String::isNotBlank))
+        api.open(OpenConversationDto(userId)).toDomain()
     }
+
+    override suspend fun react(conversationId: String, messageId: String, emoji: String?): Result<DirectMessage> =
+        safeApiCall { api.react(conversationId, messageId, reactionBody(emoji)).toDomain() }
+
+    override suspend fun deleteMessage(conversationId: String, messageId: String): Result<Unit> =
+        safeApiCall { api.deleteMessage(conversationId, messageId) }
 
     override suspend fun messages(conversationId: String, cursor: String?): Result<PageResult<DirectMessage>> =
         safeApiCall {
@@ -48,6 +56,9 @@ class DirectChatRepositoryImpl @Inject constructor(private val api: DirectChatAp
 
     override suspend fun markRead(conversationId: String): Result<Unit> = safeApiCall { api.markRead(conversationId) }
 }
+
+private fun ConversationDto.toDomain() =
+    Conversation(id, other?.id, other?.name, other?.photoUrl?.takeIf(String::isNotBlank))
 
 internal fun ConversationDto.toSummary(): ConversationSummary {
     // Cuenta borrada (backend nv-104): llega sin `id` ni foto y con el nombre anónimo.
@@ -79,7 +90,8 @@ internal fun DirectMessageDto.toDomain() = DirectMessage(
     },
     deleted = deleted,
     sentAt = createdAt,
-    status = MessageStatus.SENT
+    status = MessageStatus.SENT,
+    reactions = reactions.map(ReactionDto::toDomain)
 )
 
 private fun String?.toInvite(): PlanInvite? = when (this) {

@@ -74,7 +74,8 @@ data class ChatMessage(
     val text: String,
     val deleted: Boolean,
     val sentAt: String,
-    val status: MessageStatus
+    val status: MessageStatus,
+    val reactions: List<Reaction> = emptyList()
 ) {
     /** Autor con cuenta borrada: nombre genérico sin id (backend nv-104); los pendientes propios no traen nombre. */
     val anonymous: Boolean
@@ -108,6 +109,12 @@ interface GroupsRepository {
     suspend fun send(groupId: String, text: String): Result<Unit>
 
     suspend fun retry(groupId: String, clientId: String): Result<Unit>
+
+    /** 118 (nv-87): mi reacción al mensaje; `null` la quita. */
+    suspend fun react(groupId: String, messageId: String, emoji: String?): Result<Unit>
+
+    /** 118 (nv-87): borra un mensaje propio; su texto no queda ni en el servidor ni en Room. */
+    suspend fun deleteMessage(groupId: String, messageId: String): Result<Unit>
 }
 
 /** Integrantes del grupo: crear, invitar, renombrar, salir y sacar (backend nv-37, nv-69). */
@@ -131,6 +138,9 @@ interface GroupMembersRepository {
 
     /** Sacar a un integrante (solo el organizador). */
     suspend fun removeMember(groupId: String, userId: String): Result<Unit>
+
+    /** Eliminar el grupo (solo el organizador); con saldos de La vaca sin liquidar, 409 (nv-88). */
+    suspend fun delete(group: Group): Result<Unit>
 }
 
 /** Votaciones del grupo (backend nv-39). */

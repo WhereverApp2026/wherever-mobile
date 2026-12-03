@@ -25,7 +25,9 @@ import com.wherever.mobile.feature.business.ui.BankAccountPreview
 import com.wherever.mobile.feature.business.ui.BusinessDataPreview
 import com.wherever.mobile.feature.business.ui.BusinessDeletePreview
 import com.wherever.mobile.feature.business.ui.BusinessDonePreview
+import com.wherever.mobile.feature.business.ui.BusinessEventsPreview
 import com.wherever.mobile.feature.business.ui.BusinessLocationPreview
+import com.wherever.mobile.feature.business.ui.BusinessMenuPreview
 import com.wherever.mobile.feature.business.ui.BusinessMissingPreview
 import com.wherever.mobile.feature.business.ui.BusinessMomentsPreview
 import com.wherever.mobile.feature.business.ui.BusinessOperationPreview
@@ -50,6 +52,8 @@ import com.wherever.mobile.feature.business.ui.CounterQrPreview
 import com.wherever.mobile.feature.business.ui.CouponFormPreview
 import com.wherever.mobile.feature.business.ui.CouponsEmptyPreview
 import com.wherever.mobile.feature.business.ui.CouponsPreview
+import com.wherever.mobile.feature.business.ui.DishFormPreview
+import com.wherever.mobile.feature.business.ui.EventFormPreview
 import com.wherever.mobile.feature.business.ui.GalleryPreview
 import com.wherever.mobile.feature.business.ui.PaymentsPreview
 import com.wherever.mobile.feature.business.ui.ReviewReplyPreview
@@ -68,6 +72,7 @@ import com.wherever.mobile.feature.directchat.ui.DirectChatJoinedPreview
 import com.wherever.mobile.feature.directchat.ui.DirectChatPreview
 import com.wherever.mobile.feature.directchat.ui.MessagesEmptyPreview
 import com.wherever.mobile.feature.directchat.ui.MessagesPreview
+import com.wherever.mobile.feature.events.ui.EventDetailPreview
 import com.wherever.mobile.feature.feed.ui.FriendPlanPreview
 import com.wherever.mobile.feature.feed.ui.FriendsFeedEmptyPreview
 import com.wherever.mobile.feature.feed.ui.FriendsFeedPreview
@@ -80,6 +85,7 @@ import com.wherever.mobile.feature.friends.ui.MyCodePreview
 import com.wherever.mobile.feature.friends.ui.MyCodeScanPreview
 import com.wherever.mobile.feature.groups.ui.CreateGroupPickPlanPreview
 import com.wherever.mobile.feature.groups.ui.CreateGroupPreview
+import com.wherever.mobile.feature.groups.ui.GroupAdminPreview
 import com.wherever.mobile.feature.groups.ui.GroupChatPreview
 import com.wherever.mobile.feature.groups.ui.GroupDetailPreview
 import com.wherever.mobile.feature.groups.ui.InvitePlanPreview
@@ -103,8 +109,10 @@ import com.wherever.mobile.feature.memories.ui.PostcardDetailPolaroidPreview
 import com.wherever.mobile.feature.memories.ui.PostcardDetailPreview
 import com.wherever.mobile.feature.memories.ui.PostcardEditorPreview
 import com.wherever.mobile.feature.memories.ui.PostcardGonePreview
+import com.wherever.mobile.feature.places.ui.DishDetailPreview
 import com.wherever.mobile.feature.places.ui.PlaceActionsPreview
 import com.wherever.mobile.feature.places.ui.PlaceMapCardPreview
+import com.wherever.mobile.feature.places.ui.PlaceMenuPreview
 import com.wherever.mobile.feature.places.ui.SealEmptyPreview
 import com.wherever.mobile.feature.places.ui.SealPreview
 import com.wherever.mobile.feature.plans.ui.ManualPlanPreview
@@ -142,7 +150,9 @@ import com.wherever.mobile.feature.reviews.ui.PlaceReviewsPreview
 import com.wherever.mobile.feature.reviews.ui.ReviewDetailPreview
 import com.wherever.mobile.feature.reviews.ui.ReviewFormPreview
 import com.wherever.mobile.feature.reviews.ui.ReviewPublishedPreview
+import com.wherever.mobile.feature.search.ui.SemanticSearchPreview
 import com.wherever.mobile.feature.settings.ui.DeleteAccountPreview
+import com.wherever.mobile.feature.settings.ui.NotificationChannelsPreview
 import com.wherever.mobile.feature.settings.ui.PrivacyPreview
 import com.wherever.mobile.feature.settings.ui.SettingsPreview
 import com.wherever.mobile.feature.status.ui.MaintenancePreview
@@ -206,6 +216,7 @@ class ScreenshotTest {
         "82_editar_perfil" to { ProfileEditorPreview() },
         "85_ajustes" to { SettingsPreview() },
         "28_priv_social" to { PrivacyPreview() },
+        "121_avisos_canal" to { NotificationChannelsPreview() },
         "eliminar_cuenta" to { DeleteAccountPreview() },
         "10_inicio" to { HomePreview() },
         "11_inicio_amigos" to { FriendsFeedPreview() },
@@ -219,6 +230,7 @@ class ScreenshotTest {
         "44_mis_grupos" to { MyGroupsPreview() },
         "45_grupo_chat" to { GroupChatPreview() },
         "46_grupo" to { GroupDetailPreview() },
+        "119_administrar_grupo" to { GroupAdminPreview() },
         "47_punto_medio" to { MeetingPointPreview() },
         "47_punto_medio_faltan" to { MeetingPointNeedLocationsPreview() },
         "32_exp_mapa_tarjeta" to { PlaceMapCardPreview() },
@@ -328,6 +340,13 @@ class ScreenshotTest {
         "52_neg_resp" to { ReviewReplyPreview() },
         "neg_momentos" to { BusinessMomentsPreview() },
         "58_neg_perfil" to { BusinessProfilePreview() },
+        "evento_detalle" to { EventDetailPreview() },
+        "116_neg_eventos" to { BusinessEventsPreview() },
+        "117_neg_evento" to { EventFormPreview() },
+        "112_menu_lugar" to { PlaceMenuPreview() },
+        "113_menu_producto" to { DishDetailPreview() },
+        "114_neg_menu" to { BusinessMenuPreview() },
+        "115_neg_producto" to { DishFormPreview() },
         "58_neg_perfil_eliminar" to { BusinessDeletePreview() },
         "neg_datos" to { BusinessDataPreview() },
         "87_neg_galeria" to { GalleryPreview() },
@@ -335,7 +354,8 @@ class ScreenshotTest {
         "38_cambiar_hora" to { ChangeTimeSheetPreview() },
         "57_neg_cobros" to { PaymentsPreview() },
         "89_neg_banco" to { BankAccountPreview() },
-        "90_neg_fiscal" to { TaxDataPreview() }
+        "90_neg_fiscal" to { TaxDataPreview() },
+        "120_buscar_significado" to { SemanticSearchPreview() }
     )
 
     @Test

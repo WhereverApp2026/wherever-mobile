@@ -20,7 +20,7 @@ Alcance:
 
 No-alcance:
 - Abrir en solo lectura una conversación de «Mensajes» con una cuenta borrada: sigue sin abrirse (nv-93, D-93), con avatar genérico.
-- Reproducción contra staging con dos cuentas: no se hizo por pedido de Osmar («hazlo sin pruebas»); queda en `docs/pruebas-telefono.md` #56.
+- Reproducción contra staging con dos cuentas: no se hizo por pedido de Osmar («hazlo sin pruebas»); queda en `docs/pruebas-telefono.md` #57.
 
 ## 3. Contratos (API y navegación)
 

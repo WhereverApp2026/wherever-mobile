@@ -245,6 +245,20 @@ private fun ProfileRows(
         )
         Divider()
         ProfileRow(
+            Icons.AutoMirrored.Outlined.List,
+            R.string.biz_menu_title,
+            "biz_profile_menu",
+            onClick = navigation.onMenu
+        )
+        Divider()
+        ProfileRow(
+            Icons.Outlined.DateRange,
+            R.string.biz_events_title,
+            "biz_profile_events",
+            onClick = navigation.onEvents
+        )
+        Divider()
+        ProfileRow(
             Icons.Outlined.ShoppingCart,
             R.string.biz_profile_payments,
             "biz_profile_payments_row",

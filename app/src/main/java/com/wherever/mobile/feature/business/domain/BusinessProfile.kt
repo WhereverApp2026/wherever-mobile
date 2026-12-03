@@ -2,6 +2,7 @@ package com.wherever.mobile.feature.business.domain
 
 import com.wherever.mobile.core.common.PageResult
 import com.wherever.mobile.core.common.Result
+import com.wherever.mobile.core.location.GeoPoint
 import java.time.LocalDate
 
 /** Estados en los que la galería no baja de 3 fotos. */
@@ -41,7 +42,9 @@ data class BusinessProfile(
     val version: Long,
     /** Del panel: cuenta de depósito (últimos 4) y si los datos fiscales están completos. */
     val depositAccount: DepositAccount? = null,
-    val taxDataComplete: Boolean? = null
+    val taxDataComplete: Boolean? = null,
+    /** Donde se publican sus eventos (specs/nv-86). */
+    val location: GeoPoint? = null
 ) {
     /** En revisión o aprobado no se puede bajar de 3 fotos. */
     val keepsMinPhotos: Boolean get() = paused || state in LIVE_STATES

@@ -122,6 +122,50 @@ class GroupFlowsViewModelsTest {
     }
 
     @Test
+    fun `119 el organizador elimina el grupo tras confirmar`() = runTest {
+        groups.groupResult = Result.Success(organizerGroup())
+        val vm = GroupDetailViewModel(SavedStateHandle(mapOf("id" to "g1")), groups, groups, groups, plans)
+        advanceUntilIdle()
+        vm.askDelete()
+        assertTrue(vm.state.value.confirmDelete)
+        vm.delete()
+        advanceUntilIdle()
+        assertTrue("delete:g1:0" in groups.calls)
+        assertFalse(vm.state.value.confirmDelete)
+        assertTrue(vm.state.value.gone)
+    }
+
+    @Test
+    fun `119 eliminar con saldos pendientes lo explica y con version vieja recarga`() = runTest {
+        groups.groupResult = Result.Success(organizerGroup())
+        val vm = GroupDetailViewModel(SavedStateHandle(mapOf("id" to "g1")), groups, groups, groups, plans)
+        advanceUntilIdle()
+        groups.actionResult = Result.Failure(
+            AppError.Conflict("saldos_pendientes: liquida La Vaca antes de disolver el grupo")
+        )
+        vm.delete()
+        advanceUntilIdle()
+        assertEquals(UiText.Res(R.string.group_admin_balances), vm.state.value.error)
+        assertFalse(vm.state.value.gone)
+
+        groups.actionResult = Result.Failure(AppError.Conflict("versión vieja"))
+        vm.delete()
+        advanceUntilIdle()
+        assertEquals(UiText.Res(R.string.group_detail_conflict), vm.state.value.error)
+    }
+
+    @Test
+    fun `119 un integrante no puede eliminar el grupo`() = runTest {
+        val vm = GroupDetailViewModel(SavedStateHandle(mapOf("id" to "g1")), groups, groups, groups, plans)
+        advanceUntilIdle()
+        vm.askDelete()
+        assertFalse(vm.state.value.confirmDelete)
+        vm.delete()
+        advanceUntilIdle()
+        assertTrue(groups.calls.none { it.startsWith("delete") })
+    }
+
+    @Test
     fun `quien no organiza no renombra y al salir se cierra`() = runTest {
         val vm = GroupDetailViewModel(SavedStateHandle(mapOf("id" to "g1")), groups, groups, groups, plans)
         advanceUntilIdle()

@@ -56,6 +56,10 @@ data object SessionsRoute
 @Serializable
 data object PrivacyRoute
 
+/** 121 «Avisos por canal y teléfono», desde 85_Ajustes (specs/nv-90). */
+@Serializable
+data object NotificationChannelsRoute
+
 @Serializable
 data object ChangePasswordRoute
 
@@ -90,6 +94,10 @@ data object FavoritesRoute
 /** 19_Buscar (nv-19). */
 @Serializable
 data class SearchRoute(val query: String = "")
+
+/** 120 «Buscar por significado» (nv-89). `query` la lee SemanticSearchViewModel de SavedStateHandle. */
+@Serializable
+data class SemanticSearchRoute(val query: String = "")
 
 /** `phrase` la lee CreatePlanViewModel de SavedStateHandle por su nombre. */
 @Serializable
@@ -178,6 +186,10 @@ data class StoryRoute(val authorId: String)
 /** 46_Grupo; GroupDetailViewModel lee `id` (specs/nv-25). */
 @Serializable
 data class GroupRoute(val id: String)
+
+/** 119 «Administrar grupo», solo el organizador; GroupDetailViewModel lee `id` (specs/nv-88). */
+@Serializable
+data class GroupAdminRoute(val id: String)
 
 /** 47_PuntoMedio del grupo; MeetingPointViewModel lee `id` (specs/nv-25). */
 @Serializable
@@ -273,6 +285,14 @@ data class ReviewFormRoute(
 /** 80_ResLugar (specs/nv-32). PlaceReviewsViewModel lee `placeId` y `placeName`. */
 @Serializable
 data class PlaceReviewsRoute(val placeId: String, val placeName: String = "")
+
+/** Detalle de un evento de Inicio (specs/nv-86). EventDetailViewModel lee `id`. */
+@Serializable
+data class EventRoute(val id: String)
+
+/** 112 y 113 (specs/nv-85). PlaceMenuViewModel lee `placeId` y `placeName`. */
+@Serializable
+data class PlaceMenuRoute(val placeId: String, val placeName: String = "")
 
 /** 73_Album, 74_RecPlan y 76_RecVacio (specs/nv-31). */
 @Serializable
