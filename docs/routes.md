@@ -57,6 +57,7 @@
 | `CreateGroupRoute(planId, groupId)` | 43_CrearGrupo: grupo del plan con hasta 11 amigos, o invitar a más (`groupId`) | ninguno | release | nv-25 |
 | `InvitePlanRoute(personId, personName, conversationId)` | InvitarPlan: invitar a un amigo a uno de mis próximos planes; desde ChatAmigo el plan queda compartido en el chat | ninguno | release | nv-25 |
 | `DirectChatRoute(personId, personName)` | ChatAmigo: chat 1 a 1 con un amigo, Invitar a un plan y tarjeta del plan con su invitación | ninguno | release | nv-25 |
+| `MessagesRoute` | Mensajes: conversaciones con amigos (vista previa y no leídos), desde el botón junto a la campana de Inicio; 24_Amigos abre ChatAmigo con la burbuja de cada amigo | ninguno | release | nv-93 |
 | `VacaRoute(id)` | La Vaca virtual del grupo: total, quién pagó y quién debe a quién (28_Vaca y variantes) | ninguno | release | nv-26 |
 | `AddExpenseRoute(id, mode)` | Agregar gasto en partes iguales o personalizado (45_AgregarGasto) | ninguno | release | nv-26 |
 | `AddFriendRoute` | Agregar amigos: buscar, código, sugerencias y mi usuario | ninguno | release | nv-53 |
@@ -138,5 +139,15 @@ Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-02). 
 | POST | `/api/v1/auth/google` → `{id_token, dispositivo{modelo, sistema, app_version}, fecha_nacimiento?, acepta_terminos?, version_terminos?, promociones_correo?}` → tokens (misma respuesta de login). Valida el `id_token` con las llaves de Google (`aud` = `GOOGLE_CLIENT_ID`, `iss`, `exp`, `email_verified`); cualquier falla = 401 igual. Entra por `google_id`; si no, vincula la cuenta del mismo correo (sin verificar: borra `password_hash` y cierra sus sesiones); correo ya vinculado a otro `google_id` = 409 `cuenta_vinculada`. Sin cuenta: crea solo con fecha (18+), términos aceptados y versión (201); si faltan, 422 `registro_incompleto` con los faltantes en `campos[]` y no guarda nada (D-1 camino B). Campo de más = 400. Sin `GOOGLE_CLIENT_ID` o Google caído = 503 | no | 10/min por IP (`auth_google`) | 200/201/400/401/409/422/429/503 | nv-72 (J1) |
 
 Uso en la app: el `id_token` sale de Credential Manager («Sign in with Google») pedido con el ID de cliente OAuth **web**, el mismo que el backend tiene en `GOOGLE_CLIENT_ID` (`internal/auth/google.go` valida `aud` contra ese valor con `idtoken`). El 422 llega como `{codigo: validacion, mensaje: registro_incompleto, campos[]}` (`internal/auth/google_service.go`): la app pide fecha y términos en la hoja «Completa tu registro» y reenvía el mismo token con `version_terminos` = `BuildConfig.TERMS_VERSION` y `promociones_correo: false`. Sin datos de registro, esos campos no se mandan (`explicitNulls = false`). El token vive en memoria del ViewModel: no va a la ruta, a Room, a preferencias ni a los logs.
+
+## Contrato de la lista de conversaciones (nv-93)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-02). Si cambia allá, se actualiza aquí y en `specs/nv-93`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| GET | `/api/v1/conversaciones` → `{items[{id, otro{id, nombre, nombre_usuario?, foto_url?} o null, ultimo_mensaje{texto, autor_id?, eliminado, creado_en} o null, no_leidos, creada_en}]}` con al menos un mensaje, la más reciente primero (hasta 100), `no_leidos` = mensajes de la otra persona después de `leido_hasta`; sin las de personas bloqueadas en cualquier sentido; `otro: null` si la otra cuenta ya no está activa | JWT, cuenta activa | global | 200/401/403 | nv-87 (J2) |
+
+Uso en la app: «Mensajes» lista las conversaciones y el botón de Inicio suma `no_leidos`; los dos se piden al volver a primer plano, sin sondeo. Con `otro: null` la fila dice «Cuenta eliminada», sin foto ni vista previa, y no abre nada (ChatAmigo se abre por persona con `POST /conversaciones`). Un mensaje borrado se ve como «Mensaje eliminado».
 
 Convención: rutas tipadas (`@Serializable`, en `navigation/Routes.kt`), sin parámetros sensibles (nunca tokens ni códigos). `email` en `CheckEmailRoute` y `NewPasswordRoute` es un dato personal: vive solo en la pila de navegación y se muestra enmascarado.

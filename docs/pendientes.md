@@ -39,11 +39,12 @@ Orden sugerido: nv-68 (pago) → nv-70 y nv-71 → nv-69 → el resto de Figma �
 | [nv-84](../specs/nv-84/spec.md) | Búsqueda: autocompletar, conteo de filtros, recientes y buscar en favoritos | Figma |
 | [nv-85](../specs/nv-85/spec.md) | Menú del negocio | Diseño validado |
 | [nv-86](../specs/nv-86/spec.md) | Eventos del negocio: lista, crear y detalle | Diseño validado |
-| [nv-87](../specs/nv-87/spec.md) | Mensajes: lista de conversaciones y opciones de un mensaje | Mixto |
+| [nv-87](../specs/nv-87/spec.md) | Mensajes: opciones de un mensaje (la lista pasó a nv-93) | Diseño validado |
 | [nv-88](../specs/nv-88/spec.md) | Administrar grupo | Diseño validado |
 | [nv-89](../specs/nv-89/spec.md) | Buscar por significado | Diseño validado |
 | [nv-90](../specs/nv-90/spec.md) | Avisos por canal y teléfono | Diseño validado |
 | [nv-91](../specs/nv-91/spec.md) | Administración de la plataforma (decidir dónde vive) | Nuevo |
+| [nv-93](../specs/nv-93/spec.md) | Mensajes con amigos a un toque: botón en Inicio con no leídos, lista de conversaciones y burbuja en Amigos (implementada en `feat/nv-93-mensajes-acceso`) | Pedido de Osmar |
 
 ## Lo que falta, por área (2026-11-25, para repartir)
 

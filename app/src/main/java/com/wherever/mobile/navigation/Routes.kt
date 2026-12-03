@@ -191,6 +191,10 @@ data class CreateGroupRoute(val planId: String, val groupId: String = "")
 @Serializable
 data class InvitePlanRoute(val personId: String, val personName: String = "", val conversationId: String = "")
 
+/** «Mensajes»: conversaciones con amigos, desde el botón de Inicio (specs/nv-93). */
+@Serializable
+data object MessagesRoute
+
 /** ChatAmigo: chat 1 a 1 con un amigo; DirectChatViewModel lee `personId` y `personName` (specs/nv-25). */
 @Serializable
 data class DirectChatRoute(val personId: String, val personName: String = "")

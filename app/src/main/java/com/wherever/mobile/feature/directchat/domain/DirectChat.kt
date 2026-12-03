@@ -34,8 +34,28 @@ data class DirectMessage(
 /** Conversación con un amigo; `otherId` falta si su cuenta ya no está activa. */
 data class Conversation(val id: String, val otherId: String?, val otherName: String?, val otherPhoto: String?)
 
+/** Último mensaje de una conversación; `fromOther` = lo escribió la otra persona. Borrado = sin texto. */
+data class LastMessage(val text: String, val fromOther: Boolean, val deleted: Boolean, val sentAt: String)
+
+/** Fila de «Mensajes» (specs/nv-93); `otherId` falta si la otra cuenta ya no está activa. */
+data class ConversationSummary(
+    val id: String,
+    val otherId: String?,
+    val otherName: String?,
+    val otherPhoto: String?,
+    val last: LastMessage?,
+    val unread: Int
+) {
+    /** Solo se abre con alguien activo: ChatAmigo se abre por persona. */
+    val canOpen: Boolean
+        get() = otherId != null
+}
+
 /** ChatAmigo: mensajes directos entre amigos (backend nv-87, `/conversaciones`). */
 interface DirectChatRepository {
+    /** «Mensajes»: conversaciones con al menos un mensaje, la más reciente primero. */
+    suspend fun conversations(): Result<List<ConversationSummary>>
+
     /** Trae o crea la conversación con un amigo (sin amistad aceptada: 404). */
     suspend fun open(userId: String): Result<Conversation>
 

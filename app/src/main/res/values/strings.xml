@@ -673,6 +673,20 @@
         <item quantity="many">Avisos: %1$d sin leer</item>
         <item quantity="other">Avisos: %1$d sin leer</item>
     </plurals>
+    <!-- nv-93: mensajes con amigos a un toque -->
+    <string name="messages_title">Mensajes</string>
+    <string name="messages_friends">Amigos</string>
+    <string name="messages_empty">Aún no tienes mensajes. Escríbele a un amigo y aquí verás la conversación.</string>
+    <string name="messages_see_friends">Ver amigos</string>
+    <string name="messages_deleted_account">Cuenta eliminada</string>
+    <string name="messages_deleted_message">Mensaje eliminado</string>
+    <string name="messages_mine">Tú: %1$s</string>
+    <string name="friends_send_message">Enviar mensaje a %1$s</string>
+    <plurals name="home_messages_unread">
+        <item quantity="one">Mensajes: %1$d sin leer</item>
+        <item quantity="many">Mensajes: %1$d sin leer</item>
+        <item quantity="other">Mensajes: %1$d sin leer</item>
+    </plurals>
     <string name="settings_quiet_hours">Horario silencioso</string>
     <string name="settings_quiet_detail">En este horario no te mandamos push, salvo los de tus reservaciones.</string>
     <string name="settings_quiet_off">Apagado</string>

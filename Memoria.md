@@ -635,3 +635,10 @@
 - A recordar: `validar` **canjea en el acto** (suma el uso); nunca llamarlo para probar un código. El backend manda el 409 de borrar con canjes como `codigo: conflicto` y `mensaje` que empieza con `con_canjes:` (`internal/cupones/service.go`), y el 409 de `validar` como `{valido: false, motivo}`, sin el error estándar.
 - A evitar: correr las compuertas de Gradle con Android Studio abierto en el mismo proyecto: dos veces se detuvo el daemon («stop command received») a mitad de la corrida.
 - A recordar: en el equipo de Borre el JDK 17 está en `C:\Users\alexa\.jdks\temurin-17.0.21`; con él corre detekt (`JAVA_HOME` solo para esa tarea; el resto va con el JBR de Android Studio).
+
+## nv-93 mensajes con amigos a un toque (2026-12-02)
+- Estado: `feat/nv-93-mensajes-acceso`. Botón de mensajes junto a la campana de 10_Inicio con la suma de `no_leidos` → «Mensajes» (`MessagesRoute`, `GET /conversaciones`) → ChatAmigo; burbuja «Enviar mensaje» en cada amigo de 24_Amigos. Antes el chat solo se abría desde el perfil (4 toques).
+- Decisión (Osmar, D-93a): el acceso va en Inicio y en Amigos, no como pestaña de 44_MisGrupos. Porqué: un toque desde que se abre la app y el número de no leídos a la vista. nv-87 se queda solo con las opciones de un mensaje (118).
+- Decisión: el contador sale de `GET /conversaciones` (no hay ruta de solo el número) y se pide al volver a Inicio, sin sondeo. Porqué: cuida la cuota del backend; hasta 100 conversaciones por respuesta.
+- Decisión: la conversación con `otro: null` no abre nada ni enseña su último mensaje. Porqué: ChatAmigo se abre por persona (`POST /conversaciones`) y sin `otherId` los mensajes de la otra persona se verían como míos (lo corrige nv-92 en el chat).
+- A recordar: si se fusiona nv-92 (#126) después, conservar ambos lados en `Routes.kt`, `WhereverNavHost.kt`, `strings.xml` y `DirectChat*`.
