@@ -64,6 +64,9 @@ class FakeGroupsRepository :
     VotesRepository {
     var groupsResult: Result<PageResult<Group>> = Result.Success(PageResult(listOf(sampleGroup()), null))
     var groupResult: Result<Group> = Result.Success(sampleGroup())
+
+    /** Grupo que ya tiene el plan (`null` = aún no tiene). */
+    var planGroupResult: Result<Group?> = Result.Success(null)
     var respondResult: Result<Group>? = null
     var refreshResult: Result<String?> = Result.Success(null)
     var olderResult: Result<String?> = Result.Success(null)
@@ -91,6 +94,8 @@ class FakeGroupsRepository :
         calls += "invite:$groupId:${userIds.sorted().joinToString(",")}"
         return inviteResult ?: Result.Success(sampleGroup(groupId))
     }
+
+    override suspend fun groupOfPlan(planId: String): Result<Group?> = planGroupResult
 
     override suspend fun inviteToPlan(planId: String, userIds: List<String>): Result<Group> {
         calls += "inviteToPlan:$planId:${userIds.joinToString(",")}"

@@ -125,6 +125,9 @@ interface GroupMembersRepository {
     /** Invitar a más amigos (solo el organizador). */
     suspend fun invite(groupId: String, userIds: List<String>): Result<Group>
 
+    /** El grupo del plan entre mis grupos, o `null` si aún no tiene (la API deja uno por plan). */
+    suspend fun groupOfPlan(planId: String): Result<Group?>
+
     /** InvitarPlan: invita al grupo del plan o lo crea si el plan aún no tiene grupo. */
     suspend fun inviteToPlan(planId: String, userIds: List<String>): Result<Group>
 

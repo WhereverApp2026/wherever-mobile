@@ -199,9 +199,12 @@ data class MeetingPointRoute(val id: String)
 @Serializable
 data class VoteRoute(val id: String)
 
-/** 43_CrearGrupo: con `groupId` invita a más amigos a ese grupo (specs/nv-25). */
+/**
+ * 43_CrearGrupo: con `groupId` invita a más amigos a ese grupo; sin `planId` («Nuevo grupo») primero se elige
+ * el plan; `fromPlan` = «Invitar amigos» de 39_Plan, sin nombre de grupo (specs/nv-25, D-25g y D-25h).
+ */
 @Serializable
-data class CreateGroupRoute(val planId: String, val groupId: String = "")
+data class CreateGroupRoute(val planId: String, val groupId: String = "", val fromPlan: Boolean = false)
 
 /** InvitarPlan a uno de mis planes; con `conversationId` el plan queda compartido en ChatAmigo (specs/nv-25). */
 @Serializable

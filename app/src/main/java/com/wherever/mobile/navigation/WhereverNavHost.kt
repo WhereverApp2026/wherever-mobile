@@ -478,7 +478,7 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
             PlanDetailScreen(
                 onBack = { navController.popOnResult(e) },
                 onOpenPlan = { id -> navController.navigateOnResult(e, PlanRoute(id)) },
-                onInviteFriends = { navController.navigateFrom(e, CreateGroupRoute(it)) },
+                onInviteFriends = { navController.navigateFrom(e, CreateGroupRoute(it, fromPlan = true)) },
                 onMap = { navController.navigateFrom(e, PlanMapRoute(it)) },
                 onStartPlan = { navController.navigateFrom(e, PlanTripRoute(it)) },
                 onDirections = { planId, stopId -> navController.navigateFrom(e, PlanArriveRoute(planId, stopId)) },
@@ -531,8 +531,8 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
             MyGroupsScreen(
                 onBack = { navController.popFrom(e) },
                 onGroup = { navController.navigateFrom(e, GroupChatRoute(it)) },
-                // Un grupo nace de un plan (POST /grupos con plan_id): se elige el plan en Planes.
-                onNewGroup = { navController.openTab(e, MainTab.PLANS) }
+                // Un grupo nace de un plan (POST /grupos con plan_id): 43_CrearGrupo pide elegirlo primero.
+                onNewGroup = { navController.navigateFrom(e, CreateGroupRoute(planId = "")) }
             )
         }
         composable<GroupChatRoute> { e ->
@@ -578,7 +578,12 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
             CreateGroupScreen(
                 onBack = { navController.popFrom(e) },
                 onDone = { groupId -> navController.groupReady(e, groupId) },
-                onAddFriends = { navController.navigateFrom(e, AddFriendRoute) }
+                onAddFriends = { navController.navigateFrom(e, AddFriendRoute) },
+                onCreatePlan = { navController.navigateFrom(e, CreatePlanRoute()) },
+                // Sin amigos no hay a quién invitar: Agregar amigos toma su lugar y atrás vuelve al plan.
+                onNoFriends = {
+                    navController.navigateFrom(e, AddFriendRoute) { popUpTo<CreateGroupRoute> { inclusive = true } }
+                }
             )
         }
         composable<InvitePlanRoute> { e ->

@@ -657,6 +657,12 @@
 - Decisión: el modo plan reusa 18_Navegando (`trip` en la ruta), no una pantalla nueva. 26_CheckinOk avisa con `TRIP_ADVANCE_KEY` en el `SavedStateHandle` de la entrada anterior al tocar «Ir a la siguiente parada»; volver sin registrar deja la misma parada. Porqué: la llegada de nv-30 se usa también desde 39_Plan, donde la llave no hace nada.
 - A recordar: 18 descarta la ruta que llega cuando ya se pasó a otra parada y no repite la consulta mientras una sigue en camino (`pending`).
 
+## nv-25 «Nuevo grupo» e «Invitar amigos» con grupo existente (2026-12-02, Diego)
+- Estado: `fix/nv-25-nuevo-grupo`. «Nuevo grupo» de 44_MisGrupos abre 43_CrearGrupo con el paso «¿Para qué plan es el grupo?»; 43 busca el grupo del plan antes de crear (D-25g). Probado en el Samsung SM-A346M con la cuenta de Diego (`docs/pruebas-telefono.md` #54).
+- Decisión: invitar al grupo que ya tiene el plan en lugar de crear otro. Porqué: la API deja un grupo por plan (409) y solo el dueño lo crea; antes «Invitar amigos» fallaba en cuanto el plan tenía grupo.
+- Decisión (D-25h): «Invitar amigos» de 39_Plan es invitar al plan (sin nombre de grupo) y sin amigos va directo a Agregar amigos. Porqué: lo pidió Diego al probarlo; «Nuevo grupo» con «¿Quién va?» confundía desde el plan.
+- A evitar: dejar un «mientras no exista X, lleva a Y» en la spec después de construir X: el atajo se quedó y «Nuevo grupo» parecía roto.
+
 ## nv-95 CI del PR en paralelo (2026-12-02)
 - Estado: `ci/nv-95-ci-rapido`. `ci-pr.yml` pasa de un job en serie (~16–21 min, run 46999513388) a jobs paralelos `guardrails`, `build`, `lint`, `unit`, `ui` y `semgrep`, más el agregador `gates (constitución §8)` (check requerido, mismo nombre). Una corrida por PR (`pull_request` + `push` a `main`), caché de Gradle que solo escribe `main`, cambios solo de documentos sin jobs pesados y MobSF solo en `main`. Duración medida: en la descripción del PR.
 - Decisión: D-95b, el orden de §8 se respeta dentro de cada job y en el reporte de `gates`, no entre jobs. Porqué: lo que protege la constitución es que todas pasen antes de fusionar; en serie un PR esperaba ~18 min y se juntaban PR en ramas de integración solo por eso. Excepción pendiente de firma de Osmar.
