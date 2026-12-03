@@ -712,3 +712,9 @@
 - Decisión: el rol se lee del claim `roles` del access token (`TokenSessionRoles`), sin guardarlo aparte. Porqué: la spec pide decidir con el token; el backend ya firma `roles` (`middleware.Claims`) y la respuesta de login no se guardaba.
 - A recordar: `GET /reservas?cuando=proximas` solo trae las de hora futura (`fecha_hora >= ahora`); una de hoy que ya pasó de hora está en `pasadas`. Para «hoy» hay que mirar las dos.
 - A recordar: en este equipo (Windows) `hiltJavaCompileDebugUnitTest` falla desde #120 con «@HiltAndroidApp base class must extend Application». La CI (Linux) pasa. Solución local: `-I %USERPROFILE%\.gradle\hilt-no-aggregating.init.gradle` (desactiva `enableAggregatingTask`). No es el JDK ni la caché.
+
+## Push fuera de la app (2026-12-02, #132)
+- Estado: canal `alertas` con importancia alta en lugar de `general`, y cada tipo de aviso abre su pantalla. En el Xiaomi el aviso salta con la app en segundo plano. Con el proceso muerto se probó el APK anterior y también llegó.
+- A recordar: en la Wi-Fi de la prueba la conexión del teléfono con FCM se quedaba muda y la push esperaba a que se reconectara (de 1 a 11 minutos). Antes de buscar el fallo en la app, mirar `dumpsys activity service com.google.android.gms/.gcm.GcmService`.
+- A recordar: la variante `.qa` no está registrada en Firebase y no recibe push.
+- Pendiente del backend: no hay tipo de aviso para «lugar favorito abierto»; los mensajes se agrupan (uno cada 5 min por grupo y cada 10 min por chat directo).

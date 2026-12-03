@@ -72,7 +72,7 @@ Archivos reales:
 - Unit: `EventsViewModelsTest`.
 - Data: `EventsIntegrationTest`.
 - Capturas en `ScreenshotTest`.
-- Teléfono: **pendiente** (`docs/pruebas-telefono.md` #60).
+- Teléfono: **pendiente** (`docs/pruebas-telefono.md` #61).
 
 ## 7. Plan de entrega
 

@@ -74,7 +74,7 @@ Archivos reales:
 - Unit: `MenuViewModelsTest`.
 - Data: `BusinessMenuIntegrationTest`.
 - Capturas en `ScreenshotTest`.
-- Teléfono: **pendiente** (`docs/pruebas-telefono.md` #59).
+- Teléfono: **pendiente** (`docs/pruebas-telefono.md` #60).
 
 ## 7. Plan de entrega
 

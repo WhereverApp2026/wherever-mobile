@@ -69,7 +69,7 @@ Archivos reales:
 - Data: `DirectChatIntegrationTest` y `GroupsIntegrationTest`.
 - Security: no se borra un mensaje ajeno (`MessageOptionsViewModelsTest`).
 - Capturas en `ScreenshotTest`.
-- Teléfono: **pendiente** (`docs/pruebas-telefono.md` #58).
+- Teléfono: **pendiente** (`docs/pruebas-telefono.md` #59).
 
 ## 7. Plan de entrega
 
