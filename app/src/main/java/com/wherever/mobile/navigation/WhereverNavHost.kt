@@ -84,6 +84,8 @@ import com.wherever.mobile.feature.plans.ui.PlanBookingRoute as PlanBookingScree
 import com.wherever.mobile.feature.plans.ui.PlanDetailRoute as PlanDetailScreen
 import com.wherever.mobile.feature.plans.ui.PlanMapRoute as PlanMapScreen
 import com.wherever.mobile.feature.plans.ui.PlanNavigateRoute as PlanNavigateScreen
+import com.wherever.mobile.feature.plans.ui.PlanTripRoute as PlanTripScreen
+import com.wherever.mobile.feature.plans.ui.TRIP_ADVANCE_KEY
 import com.wherever.mobile.feature.profile.ui.BadgesRoute as BadgesScreen
 import com.wherever.mobile.feature.profile.ui.EditProfileRoute as EditProfileScreen
 import com.wherever.mobile.feature.profile.ui.ProfileEditorRoute as ProfileEditorScreen
@@ -428,7 +430,17 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
         composable<PlanNavigateRoute> { e ->
             PlanNavigateScreen(
                 onExit = { navController.popFrom(e) },
-                onArrived = { target -> navController.navigateFrom(e, target.toRoute()) }
+                onArrived = { target -> navController.navigateFrom(e, target.toRoute()) },
+                onFinish = { navController.finishTrip(e) }
+            )
+        }
+        composable<PlanTripRoute> { e ->
+            val route = e.toRoute<PlanTripRoute>()
+            PlanTripScreen(
+                onBack = { navController.popFrom(e) },
+                onStart = { stopId, mode ->
+                    navController.navigateFrom(e, PlanNavigateRoute(route.id, stopId, mode.apiValue, trip = true))
+                }
             )
         }
         composable<PlanRoute> { e ->
@@ -437,6 +449,7 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                 onOpenPlan = { id -> navController.navigateOnResult(e, PlanRoute(id)) },
                 onInviteFriends = { navController.navigateFrom(e, CreateGroupRoute(it)) },
                 onMap = { navController.navigateFrom(e, PlanMapRoute(it)) },
+                onStartPlan = { navController.navigateFrom(e, PlanTripRoute(it)) },
                 onDirections = { planId, stopId -> navController.navigateFrom(e, PlanArriveRoute(planId, stopId)) },
                 onBookPlan = { navController.navigateFrom(e, PlanBookingRoute(it, book = true)) },
                 onArrived = { target ->
@@ -470,7 +483,7 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                     onPostcard = {
                         navController.navigateFrom(e, CameraRoute(route.placeId, route.placeName, route.planId))
                     },
-                    onNext = { navController.popFrom(e) }
+                    onNext = { navController.continueTrip(e) }
                 )
             )
         }
@@ -854,4 +867,15 @@ private fun NavGraphBuilder.memoriesGraph(navController: NavHostController) {
 }
 
 /** «Llegué» de 18_Navegando abre la misma llegada que «Ya llegué» de 39_Plan. */
+/** «Terminar plan» (specs/nv-94) vuelve a 39_Plan, no a «Tu recorrido». */
+private fun NavHostController.finishTrip(from: NavBackStackEntry) {
+    if (from.isActive() && !popBackStack<PlanTripRoute>(inclusive = true)) popBackStack()
+}
+
+/** «Ir a la siguiente parada» de 26_CheckinOk: en modo plan 18_Navegando pasa sola a la siguiente (D-94d). */
+private fun NavHostController.continueTrip(from: NavBackStackEntry) {
+    if (from.isActive()) previousBackStackEntry?.savedStateHandle?.set(TRIP_ADVANCE_KEY, true)
+    popFrom(from)
+}
+
 private fun ArrivalTarget.toRoute() = ArrivalRoute(placeId, placeName, planId, nextName.orEmpty(), nextMinutes ?: 0)

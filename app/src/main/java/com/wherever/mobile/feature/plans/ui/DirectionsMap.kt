@@ -41,7 +41,16 @@ private const val USER_RING = 0.25f
 /** Margen del encuadre en áreas táctiles: deja libres la píldora o la tarjeta de arriba y los botones. */
 private const val FRAME_TOUCH_TARGETS = 3
 
-/** Lo que dibuja el mapa de 15_Llegar y 18_Navegando. */
+/** Un tramo más del recorrido del plan (specs/nv-94): punteado si es estimado. */
+data class DirectionsMapLeg(val path: List<GeoPoint>, val dashed: Boolean)
+
+/** Pin numerado de otra parada del plan. */
+data class DirectionsMapPin(val point: GeoPoint, val number: Int)
+
+/**
+ * Lo que dibuja el mapa de 15_Llegar, 18_Navegando y «Tu recorrido». [legs] y [pins] son los demás tramos y
+ * paradas del plan completo (specs/nv-94); vacíos al ir a una sola parada.
+ */
 data class DirectionsMapState(
     val path: List<GeoPoint>,
     val dashed: Boolean,
@@ -49,7 +58,9 @@ data class DirectionsMapState(
     val destinationNumber: Int,
     val user: GeoPoint?,
     val following: Boolean = false,
-    val overview: Int = 0
+    val overview: Int = 0,
+    val legs: List<DirectionsMapLeg> = emptyList(),
+    val pins: List<DirectionsMapPin> = emptyList()
 )
 
 /**
@@ -88,12 +99,18 @@ fun DirectionsMap(state: DirectionsMapState, modifier: Modifier = Modifier, onMo
         update = { view ->
             view.overlays.clear()
             val path = state.path.map { OsmPoint(it.lat, it.lng) }
+            val legs = state.legs.map { leg -> leg.path.map { OsmPoint(it.lat, it.lng) } to leg.dashed }
+            legs.filter { it.first.size > 1 }.forEach { (leg, dashed) ->
+                view.overlays.add(routeLine(view, density, leg, dashed))
+            }
             if (path.size > 1) view.overlays.add(routeLine(view, density, path, state.dashed))
-            state.destination?.let { point ->
+            val pins = state.pins.map { it.point to it.number } +
+                listOfNotNull(state.destination?.let { it to state.destinationNumber })
+            pins.forEach { (point, number) ->
                 view.overlays.add(
                     Marker(view).apply {
                         position = OsmPoint(point.lat, point.lng)
-                        icon = numberPin(view.context, density, state.destinationNumber)
+                        icon = numberPin(view.context, density, number)
                         setAnchor(Marker.ANCHOR_CENTER, Marker.ANCHOR_CENTER)
                     }
                 )
@@ -108,7 +125,8 @@ fun DirectionsMap(state: DirectionsMapState, modifier: Modifier = Modifier, onMo
                 )
             }
             // La vista completa se da por hecha solo cuando hay ruta que encuadrar (al abrir llega después).
-            if (frame(view, state, path, shownOverview.intValue != state.overview, density)) {
+            val framed = path + legs.flatMap { it.first }
+            if (frame(view, state, framed, shownOverview.intValue != state.overview, density)) {
                 shownOverview.intValue = state.overview
             }
             view.invalidate()
