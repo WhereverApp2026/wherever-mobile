@@ -25,7 +25,7 @@ Que «Estoy en mi negocio» guarde el punto **real** del local y no uno desplaza
 - [ ] Se guarda el punto y la tarjeta dice qué tan preciso es: «Ubicación guardada (±17 m)». Las coordenadas no se muestran (D-98c).
 - [ ] Con solo la aproximada, o con precisión peor que 100 m: se guarda igual, pero la tarjeta avisa: «Ubicación aproximada: puede estar a más de 100 m de tu local. Activa la ubicación precisa para la app y vuelve a tocar el botón». Incluye «Abrir Ajustes», que lleva a los permisos de la app. «Continuar» no se bloquea (D-98d).
 - [ ] Sin posición en 20 s: el aviso de hoy, más «Revisa que estés al aire libre o cerca de una ventana». Nada se guarda.
-- [ ] Autollenado: el municipio sale de `subAdminArea` y, si falta, de `locality`. Si `subLocality` viene vacía y `locality` es distinta del municipio, «Colonia» toma `locality` (D-98e).
+- [ ] Autollenado: el municipio sale solo de `subAdminArea`; si no viene, «Municipio» queda vacío para que el dueño lo escriba. Si `subLocality` viene vacía y `locality` es distinta del municipio, «Colonia» toma `locality` (D-98e).
 - [ ] Cada toque de «Estoy en mi negocio» reemplaza la dirección con la del punto nuevo, aunque el dueño la haya editado. Un campo para el que el `Geocoder` no trae dato conserva lo que tenía. Sin resultado del `Geocoder`, no cambia nada (D-98f).
 
 ### Decisiones
@@ -35,7 +35,7 @@ Que «Estoy en mi negocio» guarde el punto **real** del local y no uno desplaza
 - **D-98g — contraste con la dirección escrita.** Si ya hay calle y municipio escritos, se geocodifica la dirección hacia adelante y se compara la distancia. Con más de 1 km se avisa. Sin `Geocoder` o sin resultado, no se avisa. Es una revisión: no corrige el punto ni bloquea.
 - **D-98c — precisión visible, coordenadas no.** `GeoPoint.accuracyM` ya existe. La tarjeta deja de mostrar latitud y longitud: no le sirven al dueño y así no aparecen en capturas.
 - **D-98d — umbral de 100 m, sin bloquear.** Con 100 m o menos, la ruta llega a la entrada de la cuadra. No se bloquea con la aproximada porque la app debe funcionar sin permisos. Si el revisor prefiere bloquear «Continuar», basta con cambiar `Address.complete`.
-- **D-98e — municipio.** `subAdminArea ?: locality` para municipio y `subLocality ?: locality` (si es distinta) para colonia. Así pasa en el ejemplo real: la localidad queda como colonia y el municipio en su campo.
+- **D-98e — municipio solo de `subAdminArea` (decidido por Borre, 2026-12-03).** Municipio = `subAdminArea`; si no viene, queda vacío y «Continuar» pide escribirlo. Colonia = `subLocality` o, si falta, `locality` cuando es distinta del municipio. En la prueba con GPS (±2 m), Google solo devolvió la localidad «San Marcos», C.P. y estado, sin calle ni municipio; Google Maps muestra lo mismo, así que el dato es de Google y no de la app. Se descartó usar `locality` como municipio: un campo lleno con una localidad pasa desapercibido; uno vacío obliga a revisarlo.
 - **D-98f — reemplazar todo (decidido por Borre, 2026-12-03).** El botón significa «esta es mi dirección»: cada toque sobrescribe los campos con lo que trae el `Geocoder`. Si un campo viene vacío del `Geocoder`, se conserva lo escrito para no borrar datos útiles, como el número. Lo que llenó la app sigue siendo editable después. El contraste de D-98g se hace antes de reemplazar. Reemplaza lo de «solo campos vacíos» de D-96c. Se descartó «solo lo autollenado» porque es más complejo y porque dejaba campos de una ubicación vieja junto a otros nuevos.
 
 ### No-alcance

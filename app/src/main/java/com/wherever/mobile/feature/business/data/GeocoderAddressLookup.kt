@@ -126,12 +126,13 @@ internal data class AddressParts(
 )
 
 /**
- * «Calle y número» juntos como los escribe el dueño; municipio de `subAdminArea` (o `locality`); colonia de
- * `subLocality` o, si falta, la localidad cuando no es el municipio. C.P. solo si son 5 dígitos. Sin nada útil, `null`.
+ * «Calle y número» juntos como los escribe el dueño; municipio solo de `subAdminArea`: sin él queda vacío y el dueño
+ * lo escribe, porque `locality` suele ser una localidad (D-98e). Colonia de `subLocality` o, si falta, la localidad
+ * cuando no es el municipio. C.P. solo si son 5 dígitos. Sin nada útil, `null`.
  */
 internal fun addressFromParts(parts: AddressParts): Address? {
     val locality = parts.locality.orEmpty().trim()
-    val city = parts.municipality.orEmpty().trim().ifEmpty { locality }
+    val city = parts.municipality.orEmpty().trim()
     val address = Address(
         street = joinStreetNumber(parts.street.orEmpty(), parts.number.orEmpty()),
         neighborhood = parts.neighborhood.orEmpty().trim().ifEmpty { locality.takeIf { it != city }.orEmpty() },

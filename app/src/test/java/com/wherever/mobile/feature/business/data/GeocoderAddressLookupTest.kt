@@ -10,7 +10,15 @@ class GeocoderAddressLookupTest {
     @Test
     fun `calle y numero juntos y el resto en su campo`() {
         val address = addressFromParts(
-            AddressParts("Rio Guadalquivir", "39", "Vista Hermosa", "Tepeji del Rio", null, "Hidalgo", "42852")
+            AddressParts(
+                "Rio Guadalquivir",
+                "39",
+                "Vista Hermosa",
+                "Tepeji del Rio",
+                "Tepeji del Rio",
+                "Hidalgo",
+                "42852"
+            )
         )
 
         assertEquals(
@@ -48,7 +56,7 @@ class GeocoderAddressLookupTest {
 
     @Test
     fun `sin numero ni colonia deja esos campos vacios y descarta un CP raro`() {
-        val address = addressFromParts(AddressParts("Hidalgo", null, null, "Tula", null, "Hidalgo", "4280"))!!
+        val address = addressFromParts(AddressParts("Hidalgo", null, null, "Tula", "Tula", "Hidalgo", "4280"))!!
 
         assertEquals("Hidalgo", address.street)
         assertEquals("", address.neighborhood)
@@ -59,6 +67,16 @@ class GeocoderAddressLookupTest {
     @Test
     fun `sin nada util no hay direccion`() {
         assertNull(addressFromParts(AddressParts(null, null, null, null, null, null, null)))
+    }
+
+    @Test
+    fun `sin municipio la localidad va a colonia y municipio queda vacio`() {
+        // Prueba en teléfono de nv-98 (D-98e): Google trae solo la localidad; no se inventa el municipio.
+        val address = addressFromParts(AddressParts(null, null, null, "San Marcos", null, "Hidalgo", "42836"))!!
+
+        assertEquals("San Marcos", address.neighborhood)
+        assertEquals("", address.city)
+        assertEquals("42836", address.zip)
     }
 
     @Test
