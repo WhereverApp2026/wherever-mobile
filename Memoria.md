@@ -376,7 +376,7 @@
 - Estado (2026-11-22): nv-34 Negocio, registro (Osmar, hecho por Claude con su autorización) en `feat/nv-34-business`: 43 a 47 en un asistente que retoma en `paso_alta`; entrada «Registrar mi negocio» en Ajustes. Sin probar contra staging. Decisiones D-34a a D-34d y bloqueos en `docs/revision-jorge.md`.
 - A evitar: un campo de un DTO de petición con valor por omisión no viaja (`ApiJson` no codifica los valores por omisión). Lo que la API exige va sin valor por omisión (`BizPointDto.type`).
 - A evitar: helpers de prueba con nombres genéricos (`sampleDraft`, `FakeLocationProvider`) ya existen en `testing/`; buscar antes de crear uno.
-- Estado (2026-11-22): nv-35 Negocio, panel, reservas y check-in (Osmar, hecho por Claude) en `feat/nv-35-business` (sale de nv-34). Modo negocio con `NavHost` y barra propios (Panel, Reservas); 48, 49, 50 y 56 contra la API real. Sin probar contra staging. Decisiones D-35a a D-35j y bloqueos en `docs/revision-jorge.md`; QR en el Issue #55.
+- Estado (2026-11-22): nv-35 Negocio, panel, reservas y check-in (Osmar, hecho por Claude) en `feat/nv-35-business` (sale de nv-34). Modo negocio con `NavHost` y barra propios (Panel, Reservas); 48, 49, 50 y 56 contra la API real. Sin probar contra staging. Decisiones D-35a a D-35j y bloqueos en `docs/revision-jorge.md`; QR en el Issue #54.
 - A recordar: los IDs de los frames de Figma salen de `get_metadata` del canvas `96:130` (respuesta enorme: filtrarla con Python por `name`); mapa de negocio en `docs/revision-jorge.md`.
 - A evitar: datos de ejemplo de las vistas previas dentro de cada pantalla: detekt marca cada número (MagicNumber). Juntarlos en un archivo `*Samples.kt` con la supresión justificada.
 - A evitar: en `strings.xml`, los `plurals` en español piden también `many` (lint `MissingQuantity`).
@@ -658,7 +658,7 @@
 - A recordar: 18 descarta la ruta que llega cuando ya se pasó a otra parada y no repite la consulta mientras una sigue en camino (`pending`).
 
 ## nv-25 «Nuevo grupo» e «Invitar amigos» con grupo existente (2026-12-02, Diego)
-- Estado: `fix/nv-25-nuevo-grupo`. «Nuevo grupo» de 44_MisGrupos abre 43_CrearGrupo con el paso «¿Para qué plan es el grupo?»; 43 busca el grupo del plan antes de crear (D-25g). Probado en el Samsung SM-A346M con la cuenta de Diego (`docs/pruebas-telefono.md` #55).
+- Estado: `fix/nv-25-nuevo-grupo`. «Nuevo grupo» de 44_MisGrupos abre 43_CrearGrupo con el paso «¿Para qué plan es el grupo?»; 43 busca el grupo del plan antes de crear (D-25g). Probado en el Samsung SM-A346M con la cuenta de Diego (`docs/pruebas-telefono.md` #54).
 - Decisión: invitar al grupo que ya tiene el plan en lugar de crear otro. Porqué: la API deja un grupo por plan (409) y solo el dueño lo crea; antes «Invitar amigos» fallaba en cuanto el plan tenía grupo.
 - Decisión (D-25h): «Invitar amigos» de 39_Plan es invitar al plan (sin nombre de grupo) y sin amigos va directo a Agregar amigos. Porqué: lo pidió Diego al probarlo; «Nuevo grupo» con «¿Quién va?» confundía desde el plan.
 - A evitar: dejar un «mientras no exista X, lleva a Y» en la spec después de construir X: el atajo se quedó y «Nuevo grupo» parecía roto.
