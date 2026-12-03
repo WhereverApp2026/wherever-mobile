@@ -66,6 +66,8 @@ import com.wherever.mobile.feature.coupons.ui.WalletCouponsPreview
 import com.wherever.mobile.feature.coupons.ui.WalletCouponsUsedPreview
 import com.wherever.mobile.feature.directchat.ui.DirectChatJoinedPreview
 import com.wherever.mobile.feature.directchat.ui.DirectChatPreview
+import com.wherever.mobile.feature.directchat.ui.MessagesEmptyPreview
+import com.wherever.mobile.feature.directchat.ui.MessagesPreview
 import com.wherever.mobile.feature.feed.ui.FriendPlanPreview
 import com.wherever.mobile.feature.feed.ui.FriendsFeedEmptyPreview
 import com.wherever.mobile.feature.feed.ui.FriendsFeedPreview
@@ -225,6 +227,8 @@ class ScreenshotTest {
         "invitar_plan" to { InvitePlanPreview() },
         "chat_amigo" to { DirectChatPreview() },
         "chat_amigo_se_unio" to { DirectChatJoinedPreview() },
+        "mensajes" to { MessagesPreview() },
+        "mensajes_vacio" to { MessagesEmptyPreview() },
         "25_mi_codigo_escanear" to { MyCodeScanPreview() },
         "89_sin_conexion" to { OfflinePreview() },
         "89_sin_conexion_aviso" to { OfflineNoticePreview() },

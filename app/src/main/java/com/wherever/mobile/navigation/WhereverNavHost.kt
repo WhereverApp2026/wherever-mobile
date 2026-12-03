@@ -37,6 +37,7 @@ import com.wherever.mobile.feature.checkin.ui.ArrivalRoute as ArrivalScreen
 import com.wherever.mobile.feature.coupons.ui.CouponDetailRoute as CouponDetailScreen
 import com.wherever.mobile.feature.coupons.ui.CouponsRoute as CouponsScreen
 import com.wherever.mobile.feature.directchat.ui.DirectChatRoute as DirectChatScreen
+import com.wherever.mobile.feature.directchat.ui.MessagesRoute as MessagesScreen
 import com.wherever.mobile.feature.feed.ui.FriendPlanNavigation
 import com.wherever.mobile.feature.feed.ui.FriendPlanRoute as FriendPlanScreen
 import com.wherever.mobile.feature.feed.ui.MomentDetailRoute
@@ -237,7 +238,8 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                     onPerson = { navController.navigateFrom(e, PersonRoute(it)) },
                     onAddFriends = { navController.navigateFrom(e, AddFriendRoute) },
                     onStory = { navController.navigateFrom(e, StoryRoute(it)) },
-                    onJoinFriendPlan = { navController.navigateFrom(e, FriendPlanRoute(it, join = true)) }
+                    onJoinFriendPlan = { navController.navigateFrom(e, FriendPlanRoute(it, join = true)) },
+                    onMessages = { navController.navigateFrom(e, MessagesRoute) }
                 )
             )
         }
@@ -537,6 +539,13 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                 onShared = { navController.popOnResult(e) }
             )
         }
+        composable<MessagesRoute> { e ->
+            MessagesScreen(
+                onBack = { navController.popFrom(e) },
+                onOpen = { navController.navigateFrom(e, DirectChatRoute(it.personId, it.personName)) },
+                onFriends = { navController.navigateFrom(e, FriendsRoute) }
+            )
+        }
         composable<DirectChatRoute> { e ->
             DirectChatScreen(
                 onBack = { navController.popFrom(e) },
@@ -576,7 +585,8 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                 onBack = { navController.popFrom(e) },
                 onAdd = { navController.navigateFrom(e, AddFriendRoute) },
                 onPerson = { navController.navigateFrom(e, PersonRoute(it)) },
-                onGroups = { navController.navigateFrom(e, MyGroupsRoute) }
+                onGroups = { navController.navigateFrom(e, MyGroupsRoute) },
+                onMessage = { id, name -> navController.navigateFrom(e, DirectChatRoute(id, name)) }
             )
         }
         composable<AddFriendRoute> { e ->
