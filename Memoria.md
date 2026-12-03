@@ -650,3 +650,10 @@
 - Decisión: el contador sale de `GET /conversaciones` (no hay ruta de solo el número) y se pide al volver a Inicio, sin sondeo. Porqué: cuida la cuota del backend; hasta 100 conversaciones por respuesta.
 - Decisión: la conversación con `otro: null` no abre nada ni enseña su último mensaje. Porqué: ChatAmigo se abre por persona (`POST /conversaciones`) y sin `otherId` los mensajes de la otra persona se verían como míos (lo corrige nv-92 en el chat).
 - Decisión: con nv-92 fusionada, una cuenta borrada llega como `otro{nombre: "Usuario de Wherever"}` sin `id` ni foto; en «Mensajes» se ve con ese nombre, `GenericAvatar`, sin vista previa y sin abrir nada. Porqué: lo mismo que el chat y el perfil de nv-92.
+
+## nv-94 iniciar el plan completo (2026-12-02)
+- Estado: `feat/nv-94-iniciar-plan`. 39_Plan tiene «Iniciar plan» → «Tu recorrido» (`PlanTripRoute`): un mapa con todos los tramos (tú → 1 → 2 → …), total y por tramo, pestañas A pie / Coche / Bus y Empezar → 18_Navegando en modo plan (`PlanNavigateRoute(trip = true)`): «Parada N de M», «Siguiente parada» y, al llegar a la última, «Terminar plan». Decisiones D-94a a D-94d aprobadas por Osmar el 2026-12-02. **Sin prueba en teléfono** (`docs/pruebas-telefono.md` #53).
+- Decisión: los tramos se piden uno por par y a la vez (`DirectionsRepository.trip`). Porqué: `GET /geo/ruta` solo acepta `desde` y `hasta` (backend nv-102/nv-103); con 4 paradas como máximo son 4 consultas de las 60 por hora. Solo se pide el modo elegido; si un tramo falla, error y Reintentar (no se dibuja un recorrido a medias).
+- Decisión: el modo plan reusa 18_Navegando (`trip` en la ruta), no una pantalla nueva. 26_CheckinOk avisa con `TRIP_ADVANCE_KEY` en el `SavedStateHandle` de la entrada anterior al tocar «Ir a la siguiente parada»; volver sin registrar deja la misma parada. Porqué: la llegada de nv-30 se usa también desde 39_Plan, donde la llave no hace nada.
+- A recordar: 18 descarta la ruta que llega cuando ya se pasó a otra parada y no repite la consulta mientras una sigue en camino (`pending`).
+

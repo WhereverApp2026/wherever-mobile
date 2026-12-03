@@ -121,7 +121,11 @@ import com.wherever.mobile.feature.plans.ui.PlanMapFullPreview
 import com.wherever.mobile.feature.plans.ui.PlanMapPreview
 import com.wherever.mobile.feature.plans.ui.PlanNavigateArrivedPreview
 import com.wherever.mobile.feature.plans.ui.PlanNavigatePreview
+import com.wherever.mobile.feature.plans.ui.PlanNavigateTripArrivedPreview
+import com.wherever.mobile.feature.plans.ui.PlanNavigateTripPreview
 import com.wherever.mobile.feature.plans.ui.PlanReadyPreview
+import com.wherever.mobile.feature.plans.ui.PlanTripEstimatedPreview
+import com.wherever.mobile.feature.plans.ui.PlanTripPreview
 import com.wherever.mobile.feature.plans.ui.PlanWordPreview
 import com.wherever.mobile.feature.profile.ui.BadgesPreview
 import com.wherever.mobile.feature.profile.ui.EditProfilePreview
@@ -278,6 +282,10 @@ class ScreenshotTest {
         "15_llegar_permiso" to { PlanArrivePermissionPreview() },
         "18_navegando" to { PlanNavigatePreview() },
         "18_navegando_llegada" to { PlanNavigateArrivedPreview() },
+        "tu_recorrido" to { PlanTripPreview() },
+        "tu_recorrido_estimado" to { PlanTripEstimatedPreview() },
+        "18_navegando_plan" to { PlanNavigateTripPreview() },
+        "18_navegando_plan_llegada" to { PlanNavigateTripArrivedPreview() },
         "generando_1" to { PlanGeneratingPreview() },
         "generando_3" to { PlanGeneratingStep3Preview() },
         "generando_4" to { PlanReadyPreview() },
