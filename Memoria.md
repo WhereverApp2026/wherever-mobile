@@ -687,3 +687,11 @@
 - Decisión: D-97b, `GroupMessageDao.replaceSent` en el refresco. Porqué: la API no manda el id de una cuenta borrada y no hay forma de encontrar sus mensajes viejos en Room.
 - A evitar: tratar «sin `autor_id`» como mío en ChatAmigo. El backend (`PurgeAuthor`) vacía los mensajes de una cuenta borrada y les quita el autor; solo un pendiente o fallido local es mío sin autor.
 - A recordar: `WhereverNavHost` está en el límite de complejidad de detekt (15); un destino con lógica propia va en una función `NavGraphBuilder.x()` aparte.
+
+## nv-98 ubicación precisa y municipio en el alta (2026-12-03, Borre)
+- Estado: `fix/nv-98-ubicacion-precisa-alta`. «Estoy en mi negocio» pide precisa y aproximada, toma GPS reciente (≤2 min) o espera 20 s; si no, la red como aproximada con aviso. La tarjeta muestra ±m, no coordenadas. Cada toque reemplaza la dirección. Probado en el Samsung (`docs/pruebas-telefono.md` #58).
+- Decisión: D-98b, la red nunca cuenta como precisa. Porqué: en la prueba la red (Wi-Fi) decía ±17 m y estaba a más de 10 km del teléfono; el módem estaba mal ubicado en la base de Google.
+- Decisión: D-98e, municipio solo de `subAdminArea`; sin él, vacío. Porqué: en México `locality` es la localidad; Google devolvió «San Marcos» (localidad) sin municipio y Maps muestra lo mismo. Un campo vacío obliga a revisarlo.
+- Decisión: D-98f, reemplazar todo en cada toque (decidido por Borre). Lo que Google no trae se conserva.
+- A evitar: nombrar `Geocoder.GeocodeListener` en una lambda o tipo compartido: en Android 12 o anterior la clase no existe y la app se cierra (`IllegalAccessError`). Va solo dentro de una función `@RequiresApi(33)`. Las pruebas JVM no lo detectan: probar en un teléfono con Android < 13.
+- A recordar: `docs/pruebas-telefono.md` tenía dos filas #56 (nv-96 y nv-97); nv-97 pasó a #57.

@@ -50,7 +50,7 @@ Por pedido de Osmar (2026-12-02, «hazlo sin pruebas») no se agregan pruebas nu
 - Unit: suites existentes de `AuthViewModelsTest` (04_RevisaCorreo con `FakeProfileRepository`), `ReservationsViewModelsTest`, `DirectChatViewModelTest`, `GroupChatViewModelTest`.
 - Data: `GroupsRepositoryImplTest` y `DirectChatRepositoryImplTest` existentes (MockWebServer).
 - Security: `ArchitectureTest`, `SourceSecurityTest`, `MessagesSecurityTest` y `DeletedAccountSecurityTest` existentes.
-- Deuda: pruebas de D-97a…c y la prueba en teléfono (#56).
+- Deuda: pruebas de D-97a…c y la prueba en teléfono (#57).
 
 ## 7. Plan de entrega
 
