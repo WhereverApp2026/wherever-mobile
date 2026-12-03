@@ -664,3 +664,11 @@
 - A evitar: agregar un job bloqueante sin ponerlo en `needs` y en el reporte de `gates`: el PR pasaría sin esperarlo.
 - A evitar: renombrar el job `gates (constitución §8)`: el ruleset de `main` exige ese nombre exacto y el PR quedaría esperando un check que nunca llega.
 - A recordar: la caché de Gradle de un job nuevo se escribe en el primer `push` a `main`; antes de eso los PR solo leen las entradas comunes (dependencias, wrapper), así que la primera medición es en frío.
+
+## nv-96 verificar el correo al registrarse y cuenta borrada en los chats (2026-12-02)
+- Estado: `feat/nv-96-verificar-correo-cuenta-borrada`. 05_Registro con correo → 04_RevisaCorreo (`CheckEmailRoute(email, onboarding = true)`) → Gustos; «Verificar correo» en Datos personales y en Reservar con 403 `correo_no_verificado`. Chat de grupo: la primera página reemplaza lo enviado en Room. ChatAmigo: cuenta borrada con avatar genérico, campo cerrado y sus mensajes vaciados del lado de la otra persona. Compuertas locales verdes. **Sin pruebas nuevas ni reproducción en staging, por pedido de Osmar**; prueba en teléfono #54 abierta.
+- Decisión: D-96a, 04_RevisaCorreo entre Registro y Gustos con «Hacerlo después» (la maqueta va de 05 a Gustos y 04 no tiene esa salida). Porqué: el correo puede tardar y el backend solo exige verificar para reservar. Pendiente de validar con Osmar.
+- Decisión: D-96b, `GroupMessageDao.replaceSent` en el refresco. Porqué: la API no manda el id de una cuenta borrada y no hay forma de encontrar sus mensajes viejos en Room.
+- A evitar: tratar «sin `autor_id`» como mío en ChatAmigo. El backend (`PurgeAuthor`) vacía los mensajes de una cuenta borrada y les quita el autor; solo un pendiente o fallido local es mío sin autor.
+- A recordar: `WhereverNavHost` está en el límite de complejidad de detekt (15); un destino con lógica propia va en una función `NavGraphBuilder.x()` aparte.
+

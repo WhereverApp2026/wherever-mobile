@@ -40,6 +40,7 @@ import java.util.Locale
 fun ReserveRoute(
     onBack: () -> Unit,
     onCreated: (id: String, pay: Boolean) -> Unit,
+    onVerifyEmail: () -> Unit = {},
     viewModel: ReserveViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -102,6 +103,13 @@ fun ReserveRoute(
             }
         }
         state.error?.let { ErrorBanner(it.asString()) }
+        if (state.needsEmailVerification) {
+            WhereverTextLink(
+                stringResource(R.string.verify_email_action),
+                onVerifyEmail,
+                modifier = Modifier.testTag("reserve_verify_email")
+            )
+        }
     }
 }
 

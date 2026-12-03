@@ -9,7 +9,7 @@
 | `LoginRoute` | Iniciar sesión | ninguno | release | nv-07 |
 | `RegisterRoute` | Registro | ninguno | release | nv-09 |
 | `RecoverRoute` | Recuperar contraseña | ninguno | release | nv-08 |
-| `CheckEmailRoute(email)` | Revisa tu correo: verificar con el código de 6 dígitos | ninguno | release | nv-08, nv-58 |
+| `CheckEmailRoute(email, onboarding)` | Revisa tu correo: verificar con el código de 6 dígitos. Tras 05_Registro con `onboarding = true` (verificar o «Hacerlo después» → Gustos); desde Perfil, Datos personales y Reservar (403 `correo_no_verificado`, sin `email`: lo toma del perfil) | ninguno | release | nv-08, nv-58, nv-96 |
 | `TastesRoute(fromSettings)` | Gustos | ninguno | release | nv-10 |
 | `PermissionsRoute` | Permisos (paso 3 de 3) | ninguno | release | nv-11 |
 | `HomeRoute` | Inicio con recomendaciones, clima y eventos | ubicación aproximada (opcional, en contexto) | release | nv-47 |

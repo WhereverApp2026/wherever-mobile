@@ -11,6 +11,7 @@ import com.wherever.mobile.core.ui.UiText
 import com.wherever.mobile.core.ui.launchCountdown
 import com.wherever.mobile.core.ui.toUiText
 import com.wherever.mobile.feature.auth.domain.AuthRepository
+import com.wherever.mobile.feature.profile.domain.ProfileRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
 import kotlinx.coroutines.Job
@@ -18,6 +19,7 @@ import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -33,7 +35,9 @@ data class CheckEmailUiState(
     val secondsLeft: Long = 0,
     val sending: Boolean = false,
     val resent: Boolean = false,
-    val error: UiText? = null
+    val error: UiText? = null,
+    /** Recién registrado (specs/nv-96): «Hacerlo después» sigue a Gustos sin verificar. */
+    val onboarding: Boolean = false
 ) {
     val canVerify: Boolean
         get() = isCompleteCode(code) && !verifying && !locked && !verified
@@ -44,17 +48,21 @@ data class CheckEmailUiState(
 
 /**
  * 04_RevisaCorreo (specs/nv-58): verificar el correo con el código de 6 dígitos (`POST /auth/verificar-correo`).
- * Se abre desde el aviso de Perfil; el registro y el cambio de correo ya mandaron el código, así que al abrir
- * no se manda otro.
+ * Se abre al terminar el registro con correo (specs/nv-96), desde el aviso de Perfil, desde Datos personales y
+ * desde Reservar con 403 `correo_no_verificado`. El registro y el cambio de correo ya mandaron el código, así que
+ * al abrir no se manda otro. Sin correo en la ruta (Reservar) se toma el del perfil guardado.
  */
 @HiltViewModel
 class CheckEmailViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
-    private val repository: AuthRepository
+    private val repository: AuthRepository,
+    private val profiles: ProfileRepository
 ) : ViewModel() {
     private val email: String = savedStateHandle["email"] ?: ""
 
-    private val mutableState = MutableStateFlow(CheckEmailUiState(maskEmail(email)))
+    private val mutableState = MutableStateFlow(
+        CheckEmailUiState(maskEmail(email), onboarding = savedStateHandle["onboarding"] ?: false)
+    )
     val state: StateFlow<CheckEmailUiState> = mutableState.asStateFlow()
 
     private val verifiedChannel = Channel<Unit>(Channel.BUFFERED)
@@ -63,6 +71,15 @@ class CheckEmailViewModel @Inject constructor(
     val verified = verifiedChannel.receiveAsFlow()
 
     private var timer: Job? = null
+
+    init {
+        if (email.isBlank()) {
+            viewModelScope.launch {
+                val saved = profiles.observeProfile().first()?.email.orEmpty()
+                mutableState.update { it.copy(maskedEmail = maskEmail(saved)) }
+            }
+        }
+    }
 
     fun onCodeChange(value: String) = mutableState.update {
         it.copy(code = sanitizeCode(value), codeError = null, error = null)
@@ -76,6 +93,8 @@ class CheckEmailViewModel @Inject constructor(
             when (val result = repository.verifyEmail(current.code)) {
                 is Result.Success -> {
                     mutableState.update { it.copy(verifying = false, verified = true) }
+                    // Perfil, Datos personales y Reservar leen `correo_verificado` del perfil guardado.
+                    profiles.refresh()
                     verifiedChannel.send(Unit)
                 }
                 is Result.Failure -> onVerifyFailure(result.error)

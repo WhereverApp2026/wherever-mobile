@@ -9,6 +9,7 @@ import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.ui.UiText
 import com.wherever.mobile.core.ui.toUiText
 import com.wherever.mobile.feature.directchat.domain.Conversation
+import com.wherever.mobile.feature.directchat.domain.ConversationSummary
 import com.wherever.mobile.feature.directchat.domain.DirectChatRepository
 import com.wherever.mobile.feature.directchat.domain.DirectMessage
 import com.wherever.mobile.feature.directchat.domain.PlanInvite
@@ -46,8 +47,16 @@ data class DirectChatUiState(
     /** Escribir dio 404: la otra cuenta se borró; el historial se lee, pero ya no se envía (specs/nv-92 D-92e). */
     val closed: Boolean = false
 ) {
+    /** La API ya no manda el id de la otra persona: su cuenta se borró (backend nv-104, specs/nv-96). */
+    val otherDeleted: Boolean
+        get() = conversation != null && conversation.otherId == null
+
+    /** Solo se lee el historial: escribir dio 404 o la otra cuenta ya no existe. */
+    val readOnly: Boolean
+        get() = closed || otherDeleted
+
     val canSend: Boolean
-        get() = draft.isNotBlank() && draft.trim().length <= MAX_MESSAGE_LENGTH && conversation != null && !closed
+        get() = draft.isNotBlank() && draft.trim().length <= MAX_MESSAGE_LENGTH && conversation != null && !readOnly
 
     val empty: Boolean
         get() = !loading && loadError == null && messages.isEmpty()
@@ -56,11 +65,15 @@ data class DirectChatUiState(
         get() = conversation?.otherName ?: personName
 
     /**
-     * Mío si no lo escribió la otra persona (los pendientes aún no tienen autor). Si la API ya no manda su id
-     * (cuenta borrada), se usa el de la ruta, que es el de la otra persona.
+     * Mío si no lo escribió la otra persona. Sin autor: mío solo si aún no llega al servidor (pendiente o
+     * fallido); uno ya enviado sin autor es de una cuenta borrada, que la API vacía y deja sin `autor_id`
+     * (specs/nv-96). Si la API ya no manda el id de la otra persona, se usa el de la ruta.
      */
-    fun isMine(message: DirectMessage): Boolean =
-        message.authorId == null || message.authorId != (conversation?.otherId ?: personId)
+    fun isMine(message: DirectMessage): Boolean = if (message.authorId == null) {
+        message.status != MessageStatus.SENT
+    } else {
+        message.authorId != (conversation?.otherId ?: personId)
+    }
 }
 
 /** ChatAmigo (specs/nv-25): chat 1 a 1 con un amigo, envío optimista y planes compartidos con su invitación. */
@@ -207,7 +220,7 @@ class DirectChatViewModel @Inject constructor(
     }
 
     fun retry(message: DirectMessage) {
-        if (message.status != MessageStatus.FAILED || state.value.closed) return
+        if (message.status != MessageStatus.FAILED || state.value.readOnly) return
         replace(message.id) { it.copy(status = MessageStatus.PENDING) }
         deliver(message)
     }
@@ -227,6 +240,17 @@ class DirectChatViewModel @Inject constructor(
                             it.copy(closed = true, error = null)
                         } else {
                             it.copy(error = sendError(result.error))
+                        }
+                    }
+                    if (result.error is AppError.NotFound) {
+                        val deleted = chats.deletedOther(conversation.id) ?: return@launch
+                        mutableState.update {
+                            val other = it.conversation?.copy(
+                                otherId = null,
+                                otherName = deleted.otherName ?: it.conversation.otherName,
+                                otherPhoto = null
+                            )
+                            it.copy(conversation = other)
                         }
                     }
                 }
@@ -268,4 +292,14 @@ private fun String.toInstantOrMin(): Instant = try {
     Instant.parse(this)
 } catch (_: DateTimeParseException) {
     Instant.MIN
+}
+
+/**
+ * Escribir dio 404: si la otra cuenta se borró, `GET /conversaciones` ya la manda sin `id` ni foto, y la cabecera
+ * pasa a «Usuario de Wherever» con el avatar genérico (specs/nv-96). Sin red o si la persona sigue activa
+ * (solo dejaron de ser amigos), `null`.
+ */
+private suspend fun DirectChatRepository.deletedOther(conversationId: String): ConversationSummary? {
+    val summary = (conversations() as? Result.Success)?.data?.firstOrNull { it.id == conversationId }
+    return summary?.takeIf { it.otherId == null }
 }

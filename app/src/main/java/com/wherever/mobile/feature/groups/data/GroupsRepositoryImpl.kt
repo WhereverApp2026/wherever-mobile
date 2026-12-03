@@ -45,7 +45,7 @@ class GroupsRepositoryImpl @Inject constructor(
 
     override suspend fun refreshMessages(groupId: String): Result<String?> = safeApiCall {
         val page = api.messages(groupId)
-        dao.upsert(page.items.map { it.toEntity(groupId) })
+        dao.replaceSent(groupId, page.items.map { it.toEntity(groupId) })
         page.nextCursor
     }
 

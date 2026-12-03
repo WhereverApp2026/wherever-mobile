@@ -173,7 +173,12 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
         composable<RegisterRoute> { e ->
             RegisterScreen(
                 onBack = { navController.popFrom(e) },
-                onRegistered = { navController.navigateOnResult(e, TastesRoute()) { clearStack(navController) } },
+                // Con correo y contraseña se verifica el correo antes de Gustos (specs/nv-96); Google llega verificado.
+                onRegistered = { email ->
+                    navController.navigateOnResult(e, CheckEmailRoute(email, onboarding = true)) {
+                        clearStack(navController)
+                    }
+                },
                 // Entrar con Google desde 05_Registro sigue el destino del login (specs/nv-70).
                 onGoogleSignedIn = { destination ->
                     navController.navigateOnResult(e, destination.route()) { clearStack(navController) }
@@ -187,17 +192,7 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                 onSent = { email -> navController.navigateOnResult(e, NewPasswordRoute(email)) }
             )
         }
-        composable<CheckEmailRoute>(
-            enterTransition = { NavMotion.resultEnter(motion) },
-            exitTransition = { NavMotion.resultExit(motion) },
-            popEnterTransition = { NavMotion.resultEnter(motion) },
-            popExitTransition = { NavMotion.resultExit(motion) }
-        ) { e ->
-            CheckEmailScreen(
-                onBack = { navController.popFrom(e) },
-                onVerified = { navController.popOnResult(e) }
-            )
-        }
+        checkEmail(navController, motion)
         composable<NewPasswordRoute> { e ->
             NewPasswordScreen(
                 onBack = { navController.popFrom(e) },
@@ -354,6 +349,8 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
         composable<ReserveRoute> { e ->
             ReserveScreen(
                 onBack = { navController.popFrom(e) },
+                // 403 `correo_no_verificado` (specs/nv-96): el correo lo toma 04_RevisaCorreo del perfil.
+                onVerifyEmail = { navController.navigateFrom(e, CheckEmailRoute()) },
                 // La confirmación (o la pasarela, con anticipo) reemplaza a Reservar: regresar vuelve a la ficha.
                 onCreated = { id, pay ->
                     navController.navigateOnResult(e, if (pay) PaymentRoute(id) else ReservationRoute(id)) {
@@ -674,6 +671,7 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
         composable<EditProfileRoute> { e ->
             EditProfileScreen(
                 onBack = { navController.popFrom(e) },
+                onVerifyEmail = { navController.navigateFrom(e, CheckEmailRoute(it)) },
                 onDeleteAccount = { navController.navigateFrom(e, DeleteAccountRoute) }
             )
         }
@@ -790,6 +788,25 @@ private fun NavHostController.openTab(from: NavBackStackEntry, tab: MainTab) {
         popUpTo<HomeRoute> { saveState = true }
         launchSingleTop = true
         restoreState = true
+    }
+}
+
+/** 04_RevisaCorreo (specs/nv-58, nv-96): en el alta, verificar o «Hacerlo después» sigue a Gustos como raíz. */
+private fun NavGraphBuilder.checkEmail(navController: NavHostController, motion: Boolean) {
+    composable<CheckEmailRoute>(
+        enterTransition = { NavMotion.resultEnter(motion) },
+        exitTransition = { NavMotion.resultExit(motion) },
+        popEnterTransition = { NavMotion.resultEnter(motion) },
+        popExitTransition = { NavMotion.resultExit(motion) }
+    ) { e ->
+        val onboarding = e.toRoute<CheckEmailRoute>().onboarding
+        // En el alta, verificar o «Hacerlo después» sigue a Gustos como raíz (paso 1 de 3).
+        val toTastes = { navController.navigateOnResult(e, TastesRoute()) { clearStack(navController) } }
+        CheckEmailScreen(
+            onBack = { navController.popFrom(e) },
+            onVerified = { if (onboarding) toTastes() else navController.popOnResult(e) },
+            onLater = { if (onboarding) toTastes() else navController.popFrom(e) }
+        )
     }
 }
 
