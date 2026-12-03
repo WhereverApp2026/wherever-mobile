@@ -1682,11 +1682,16 @@
     <string name="create_group_name">Nombre del grupo</string>
     <string name="create_group_name_optional">Opcional. Si no le pones nombre, usamos el del plan.</string>
     <string name="create_group_who">¿Quién va?</string>
+    <string name="create_group_who_invite">¿A quién invitas?</string>
     <string name="create_group_search">Buscar entre tus amigos</string>
     <string name="create_group_seats">%1$d de %2$d lugares</string>
     <string name="create_group_already_in">Ya está en el grupo</string>
     <string name="create_group_no_friends">Aún no tienes amigos en Wherever. Agrégalos para armar el grupo.</string>
     <string name="create_group_submit">Crear grupo</string>
+    <string name="create_group_pick_plan">¿Para qué plan es el grupo?</string>
+    <string name="create_group_pick_plan_body">El grupo se arma alrededor de un plan: ahí chatean, votan y dividen la cuenta.</string>
+    <string name="create_group_other_organizer">Este plan ya tiene grupo. Solo quien lo organiza puede invitar a más amigos.</string>
+    <string name="create_group_not_owner">Este plan es de otra persona. Solo quien lo armó puede crear su grupo.</string>
     <plurals name="create_group_send_invites">
         <item quantity="one">Invitar a %1$d amigo</item>
         <item quantity="many">Invitar a %1$d amigos</item>
