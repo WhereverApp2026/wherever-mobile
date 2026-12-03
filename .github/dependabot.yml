@@ -20,3 +20,8 @@ updates:
     cooldown:
       default-days: 7
     open-pull-requests-limit: 5
+    # `init` y `analyze` de CodeQL deben ir en la misma versión: separados, cada PR falla (#136, #137).
+    groups:
+      codeql-action:
+        patterns:
+          - "github/codeql-action*"

@@ -738,3 +738,7 @@
 - Decisión: D-98f, reemplazar todo en cada toque (decidido por Borre). Lo que Google no trae se conserva.
 - A evitar: nombrar `Geocoder.GeocodeListener` en una lambda o tipo compartido: en Android 12 o anterior la clase no existe y la app se cierra (`IllegalAccessError`). Va solo dentro de una función `@RequiresApi(33)`. Las pruebas JVM no lo detectan: probar en un teléfono con Android < 13.
 - A recordar: `docs/pruebas-telefono.md` tenía dos filas #56 (nv-96 y nv-97); nv-97 pasó a #57.
+
+## CodeQL 4.39.5 y grupo de Dependabot (2026-12-03, Borre)
+- Estado: `init` y `analyze` de `github/codeql-action` suben juntos a v4.39.5 (`915412ff…`, verificado contra la etiqueta). Reemplaza los PR #136 y #137 de Dependabot, que se cierran.
+- A evitar: fusionar por separado los PR de Dependabot de `codeql-action/init` y `/analyze`: CodeQL exige la misma versión en todos sus pasos («Loaded a configuration file for version '4.39.2', but running version '4.39.5'») y cada uno falla solo. Por eso `dependabot.yml` los agrupa en `codeql-action`.
