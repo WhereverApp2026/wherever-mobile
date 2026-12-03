@@ -643,3 +643,11 @@
 - A evitar: dar por obligatorio el `id` de una persona en un DTO de autor. El backend lo omite en cuentas borradas, y un campo obligatorio que falta tira la página entera (antes de nv-92, el chat de grupo no se leía).
 - A recordar: el 409 de la API es `{codigo: "conflicto", mensaje: "<código del módulo>"}`; el código específico (`reservas_futuras`) llega en `AppError.apiMessage`.
 - A recordar: `ApiDoc` lee los ejemplos de `docs/contexto_api_sprint1.md`; si el backend cambia un contrato, se actualiza ese documento junto con las pruebas Data.
+
+## nv-95 CI del PR en paralelo (2026-12-02)
+- Estado: `ci/nv-95-ci-rapido`. `ci-pr.yml` pasa de un job en serie (~16–21 min, run 46999513388) a jobs paralelos `guardrails`, `build`, `lint`, `unit`, `ui` y `semgrep`, más el agregador `gates (constitución §8)` (check requerido, mismo nombre). Una corrida por PR (`pull_request` + `push` a `main`), caché de Gradle que solo escribe `main`, cambios solo de documentos sin jobs pesados y MobSF solo en `main`. Duración medida: en la descripción del PR.
+- Decisión: D-95b, el orden de §8 se respeta dentro de cada job y en el reporte de `gates`, no entre jobs. Porqué: lo que protege la constitución es que todas pasen antes de fusionar; en serie un PR esperaba ~18 min y se juntaban PR en ramas de integración solo por eso. Excepción pendiente de firma de Osmar.
+- Decisión: D-95e, MobSF advisory solo en `main` y a mano. Porqué: no bloqueaba nada y ocupaba un runner ~5 min en cada corrida.
+- A evitar: agregar un job bloqueante sin ponerlo en `needs` y en el reporte de `gates`: el PR pasaría sin esperarlo.
+- A evitar: renombrar el job `gates (constitución §8)`: el ruleset de `main` exige ese nombre exacto y el PR quedaría esperando un check que nunca llega.
+- A recordar: la caché de Gradle de un job nuevo se escribe en el primer `push` a `main`; antes de eso los PR solo leen las entradas comunes (dependencias, wrapper), así que la primera medición es en frío.
