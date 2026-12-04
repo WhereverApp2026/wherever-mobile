@@ -754,3 +754,10 @@
 - Decisión: el nombre del grupo en «Mis cuentas» sale de la primera página de `GET /grupos`; si no está, dice «Grupo». La API de deudas no trae el nombre.
 - A evitar: listas no nulas en DTO sin valor nulo: staging manda `montos_personalizados: null` en partes iguales y `ApiJson` no usa `coerceInputValues`, así que la lectura truena. Van como `List<…>? = null` y `.orEmpty()` al mapear.
 - A recordar: `ConnectionIntegrationTest` (certificado no confiable) volvió a fallar en la corrida completa y pasa sola: es el problema de orden con Conscrypt ya anotado arriba.
+
+## nv-83 recuerdo del plan y editar o borrar momentos y postales (2026-12-04, Diego)
+- Estado: 39_Plan de un plan que ya pasó ofrece «Crear recuerdo» («Actualizar recuerdo» si ya existe) y abre Recuerdos en «Por plan» (`AlbumRoute(byPlan = true)`); 74_RecPlan borra el recuerdo con confirmación; 17_PostDetalle propio edita el texto del momento o lo borra; 75_PostalVer edita el texto. Teléfono pendiente (`docs/pruebas-telefono.md` #66).
+- Decisión: «plan pasado» en la app = la última parada más su estancia ya pasó (sin paradas, el día siguiente a la fecha). El backend decide al final: un plan que no ha pasado da 422 y la app muestra el error.
+- Decisión (D-83a, propuesta para Osmar): la postal no cambia de estilo después de creada; la app no guarda la foto original y redibujar sobre la publicada pondría dos marcos.
+- A recordar: `AlbumRoute` pasó de `data object` a `data class AlbumRoute(val byPlan: Boolean = false)`: se navega con `AlbumRoute()`.
+- A recordar: el momento de QA A «Prueba nv-83» (id en el PR) se creó en staging para la prueba en teléfono; borrarlo al terminar.

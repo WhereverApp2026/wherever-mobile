@@ -301,9 +301,9 @@ data class EventRoute(val id: String)
 @Serializable
 data class PlaceMenuRoute(val placeId: String, val placeName: String = "")
 
-/** 73_Album, 74_RecPlan y 76_RecVacio (specs/nv-31). */
+/** 73_Album, 74_RecPlan y 76_RecVacio (specs/nv-31). `byPlan` abre en «Por plan» (specs/nv-83). */
 @Serializable
-data object AlbumRoute
+data class AlbumRoute(val byPlan: Boolean = false)
 
 /** 71_Camara (specs/nv-31). Desde el check-in (nv-30) llegará con el lugar y el plan. */
 @Serializable

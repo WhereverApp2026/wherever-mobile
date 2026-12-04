@@ -9,6 +9,7 @@ import com.wherever.mobile.feature.plans.domain.Mobility
 import com.wherever.mobile.feature.plans.domain.PlansTab
 import com.wherever.mobile.feature.profile.domain.Tastes
 import com.wherever.mobile.testing.FakeLocationProvider
+import com.wherever.mobile.testing.FakeMemoriesRepository
 import com.wherever.mobile.testing.FakePlacesRepository
 import com.wherever.mobile.testing.FakePlanAssistantRepository
 import com.wherever.mobile.testing.FakePlansRepository
@@ -16,6 +17,7 @@ import com.wherever.mobile.testing.FakeProfileRepository
 import com.wherever.mobile.testing.MainDispatcherRule
 import com.wherever.mobile.testing.TEST_POINT
 import com.wherever.mobile.testing.sampleDraft
+import com.wherever.mobile.testing.sampleMemory
 import com.wherever.mobile.testing.samplePlan
 import com.wherever.mobile.testing.sampleProfile
 import com.wherever.mobile.testing.sampleStop
@@ -50,6 +52,7 @@ class PlansViewModelsTest {
     private val clock = Clock.fixed(Instant.parse("2026-11-18T18:00:00Z"), ZoneId.of("America/Mexico_City"))
     private val assistant = FakePlanAssistantRepository()
     private val plans = FakePlansRepository()
+    private val memories = FakeMemoriesRepository()
     private val location = FakeLocationProvider(granted = true)
     private val profiles = FakeProfileRepository(sampleProfile())
 
@@ -71,7 +74,13 @@ class PlansViewModelsTest {
     }
 
     private fun TestScope.detail(): PlanDetailViewModel {
-        val vm = PlanDetailViewModel(plans, FakePlacesRepository(), clock, SavedStateHandle(mapOf("id" to "plan1")))
+        val vm = PlanDetailViewModel(
+            plans,
+            FakePlacesRepository(),
+            clock,
+            SavedStateHandle(mapOf("id" to "plan1")),
+            memories
+        )
         advanceUntilIdle()
         return vm
     }
@@ -503,4 +512,50 @@ class PlansViewModelsTest {
     }
 
     private fun PlanDetailViewModel.stops() = checkNotNull(state.value.plan).stops
+
+    // --- nv-83: «Crear recuerdo» en un plan que ya pasó ---
+
+    private fun pastPlan() = samplePlan().copy(
+        stops = listOf(sampleStop("s1", "n1", "2026-11-17T22:00:00Z"), sampleStop("s2", "n2", "2026-11-17T23:15:00Z"))
+    )
+
+    @Test
+    fun `un plan que no ha pasado no ofrece recuerdo`() = runTest(mainDispatcher.dispatcher) {
+        val vm = detail()
+
+        assertFalse(vm.state.value.past)
+        assertFalse(memories.calls.any { it.startsWith("planMemory") })
+        vm.createMemory()
+        assertFalse(memories.calls.any { it.startsWith("createMemory") })
+    }
+
+    @Test
+    fun `plan pasado crea el recuerdo y abre Por plan`() = runTest(mainDispatcher.dispatcher) {
+        plans.getResult = Result.Success(pastPlan())
+        val vm = detail()
+        assertTrue(vm.state.value.past)
+        assertFalse(vm.state.value.hasMemory)
+
+        vm.createMemory()
+        advanceUntilIdle()
+
+        assertTrue("createMemory:plan1" in memories.calls)
+        assertTrue(vm.state.value.hasMemory)
+        assertEquals(PlanEvent.MemoryReady, vm.events.first())
+    }
+
+    @Test
+    fun `plan pasado con recuerdo dice actualizar y un error se avisa`() = runTest(mainDispatcher.dispatcher) {
+        plans.getResult = Result.Success(pastPlan())
+        memories.planMemoryResult = Result.Success(sampleMemory())
+        memories.createMemoryResult = Result.Failure(AppError.Network)
+        val vm = detail()
+        assertTrue(vm.state.value.hasMemory)
+
+        vm.createMemory()
+        advanceUntilIdle()
+
+        assertNotNull(vm.state.value.message)
+        assertFalse(vm.state.value.creatingMemory)
+    }
 }

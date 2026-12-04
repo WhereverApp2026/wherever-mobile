@@ -198,4 +198,51 @@ class MemoriesRepositoryImplTest {
         assertEquals(setOf("postal_id", "visibilidad", "etiquetados"), body.keys)
         assertEquals(2, body["etiquetados"]!!.jsonArray.size)
     }
+
+    @Test
+    fun `recuerdo del plan - sin recuerdo es null, crear manda cuerpo vacio y borrar (nv-83)`() = runTest {
+        respond("GET /planes/p1/recuerdo", 404, """{"codigo":"no_encontrado","mensaje":"recuerdo no encontrado"}""")
+        respond(
+            "POST /planes/p1/recuerdo",
+            201,
+            """{"id":"r1","plan_id":"p1","titulo":"Plan de la tarde","fecha":"2026-12-03T06:00:00Z",
+            "paradas":[{"nombre":"Antojito","hora":"2026-12-03T19:40:00Z","foto_url":"https://img/a.jpg"}],
+            "postales_ids":[],"gasto_total":60000}"""
+        )
+        respond("DELETE /recuerdos/r1", 204)
+
+        assertNull((repository.planMemory("p1") as Result.Success).data)
+        val memory = (repository.createMemory("p1") as Result.Success).data
+        assertTrue(repository.deleteMemory("r1") is Result.Success)
+
+        assertEquals("Plan de la tarde", memory.title)
+        assertEquals("Antojito", memory.stops.single().name)
+        val sent = requests()
+        assertEquals("{}", sent.single { it.method == "POST" }.body!!.utf8())
+        assertTrue(sent.any { it.method == "DELETE" && it.url.encodedPath == "/recuerdos/r1" })
+    }
+
+    @Test
+    fun `plan que aun no pasa es 422 al crear el recuerdo`() = runTest {
+        respond(
+            "POST /planes/p2/recuerdo",
+            422,
+            """{"codigo":"validacion","mensaje":"datos inválidos","campos":[{"campo":"plan",
+            "mensaje":"el plan aún no ha pasado"}]}"""
+        )
+
+        assertTrue((repository.createMemory("p2") as Result.Failure).error is AppError.Validation)
+    }
+
+    @Test
+    fun `editar el texto de la postal manda If-Match y solo el texto`() = runTest {
+        respond("PATCH /postales/c1", 200, postcardJson("c1", "lista"))
+
+        val result = repository.updatePostcardText(samplePostcard(version = 5), " Hola ")
+
+        assertTrue(result is Result.Success)
+        val request = requests().single()
+        assertEquals("\"5\"", request.headers["If-Match"])
+        assertEquals("""{"texto":"Hola"}""", request.body!!.utf8())
+    }
 }

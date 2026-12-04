@@ -287,4 +287,70 @@ class FeedViewModelsTest {
         assertEquals("2026-11-21", plans.clonedTo)
         assertEquals("plan2", vm.copied.first())
     }
+
+    // --- nv-83: la autora edita el texto o borra su momento ---
+
+    private fun mine() = moment("m1").copy(own = true, momentText = "Texto m1", version = 3)
+
+    @Test
+    fun `la autora edita el texto con la version del momento`() = runTest(mainRule.dispatcher) {
+        feed.momentResult = Result.Success(mine())
+        val vm = MomentDetailViewModel(feed, friends, places, NOW, SavedStateHandle(mapOf("id" to "m1")))
+        advanceUntilIdle()
+
+        vm.startEdit()
+        assertEquals("Texto m1", vm.state.value.editText)
+        vm.onEditText("Ya llegamos")
+        vm.saveEdit()
+        advanceUntilIdle()
+
+        assertTrue("update:m1:v3:Ya llegamos" in feed.calls)
+        assertNull(vm.state.value.editText)
+        assertEquals("Ya llegamos", vm.state.value.item?.moment?.text)
+        assertEquals(UiText.Res(R.string.moment_text_saved), vm.state.value.message)
+    }
+
+    @Test
+    fun `un momento ajeno no se edita ni se borra`() = runTest(mainRule.dispatcher) {
+        feed.momentResult = Result.Success(moment("m1"))
+        val vm = MomentDetailViewModel(feed, friends, places, NOW, SavedStateHandle(mapOf("id" to "m1")))
+        advanceUntilIdle()
+
+        vm.startEdit()
+        vm.askDelete()
+
+        assertNull(vm.state.value.editText)
+        assertFalse(vm.state.value.confirmDelete)
+    }
+
+    @Test
+    fun `borrar pide confirmacion y cierra la pantalla`() = runTest(mainRule.dispatcher) {
+        feed.momentResult = Result.Success(mine())
+        val vm = MomentDetailViewModel(feed, friends, places, NOW, SavedStateHandle(mapOf("id" to "m1")))
+        advanceUntilIdle()
+
+        vm.askDelete()
+        assertTrue(vm.state.value.confirmDelete)
+        vm.delete()
+        advanceUntilIdle()
+
+        assertTrue("delete:m1:v3" in feed.calls)
+        assertEquals(Unit, vm.deleted.first())
+    }
+
+    @Test
+    fun `version vieja avisa y recarga el momento`() = runTest(mainRule.dispatcher) {
+        feed.momentResult = Result.Success(mine())
+        feed.updateResult = Result.Failure(AppError.Conflict())
+        val vm = MomentDetailViewModel(feed, friends, places, NOW, SavedStateHandle(mapOf("id" to "m1")))
+        advanceUntilIdle()
+
+        vm.startEdit()
+        vm.onEditText("Otro")
+        vm.saveEdit()
+        advanceUntilIdle()
+
+        assertEquals(UiText.Res(R.string.moment_changed), vm.state.value.message)
+        assertEquals(2, feed.calls.count { it == "moment:m1" })
+    }
 }

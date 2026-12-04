@@ -2,7 +2,11 @@ package com.wherever.mobile.feature.feed.data
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
+import retrofit2.http.Header
+import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
@@ -33,7 +37,8 @@ data class MomentDto(
     @SerialName("creado_en") val createdAt: String = "",
     /** nv-83: me gusta y comentarios publicados. */
     @SerialName("reacciones_total") val likes: Int = 0,
-    @SerialName("comentarios_total") val comments: Int = 0
+    @SerialName("comentarios_total") val comments: Int = 0,
+    @SerialName("version") val version: Long = 0
 )
 
 @Serializable
@@ -95,6 +100,10 @@ data class FriendPlanPageDto(
 @Serializable
 data class JoinedGroupDto(@SerialName("id") val id: String = "")
 
+/** Cuerpo de `PATCH /momentos/{id}`: solo el texto (nv-83). */
+@Serializable
+data class MomentPatchDto(@SerialName("texto") val text: String)
+
 interface FeedApi {
     @GET("momentos/feed")
     suspend fun feed(@Query("cursor") cursor: String?, @Query("limite") limit: Int): MomentPageDto
@@ -107,4 +116,14 @@ interface FeedApi {
 
     @POST("planes/{id}/me-apunto")
     suspend fun joinPlan(@Path("id") planId: String): JoinedGroupDto
+
+    @PATCH("momentos/{id}")
+    suspend fun updateMoment(
+        @Path("id") id: String,
+        @Header("If-Match") ifMatch: String,
+        @Body body: MomentPatchDto
+    ): MomentDto
+
+    @DELETE("momentos/{id}")
+    suspend fun deleteMoment(@Path("id") id: String, @Header("If-Match") ifMatch: String)
 }

@@ -24,7 +24,7 @@
 | `CouponDetailRoute(id)` | Detalle del cupón con código de canje, Reservar y Ver lugar (47_DetCupon) | ninguno | release | nv-29 |
 | `ReviewFormRoute(checkinId, placeId, placeName, day, reviewId)` | Reseñar o editar: 68_PostVisita, 78_ResCom y 69_Publicado | ninguno (fotos con el selector del sistema) | release | nv-32 |
 | `PlaceReviewsRoute(placeId, placeName)` | Reseñas del lugar con filtros, Útil y Reportar (80_ResLugar) | ninguno | release | nv-32 |
-| `AlbumRoute` | Recuerdos: Todas, Por plan y vacío (73_Album, 74_RecPlan, 76_RecVacio) | ninguno | release | nv-31 |
+| `AlbumRoute(byPlan)` | Recuerdos: Todas, Por plan y vacío (73_Album, 74_RecPlan, 76_RecVacio); `byPlan` abre en «Por plan» al crear el recuerdo desde el plan | ninguno | release | nv-31, nv-83 |
 | `CameraRoute(placeId, placeName, planId)` | Tomar una postal (71_Camara), cámara del sistema o galería | cámara (en contexto, al tocar el disparador; sin ella, galería) | release | nv-31 |
 | `PostcardEditorRoute(source, placeId, placeName, planId, date)` | Tu postal: estilo, texto, guardar y compartir (72_Postal) | ninguno | release | nv-31 |
 | `PostcardRoute(id)` | Postal con lugar y plan, compartir, descargar y eliminar (75_PostalVer) | ninguno | release | nv-31 |
@@ -231,3 +231,18 @@ Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-04). 
 | DELETE | `/api/v1/gastos/{id}?confirmar=` con `If-Match` → 204 | JWT, quien lo capturó u organizador (otro = 403) | global | 204/401/403/404/409 | nv-58 |
 
 Uso en la app: versión vieja = 409 «el gasto cambió», la app recarga el gasto; si el grupo ya tiene deudas pagadas y falta `confirmar`, 409 `deudas_pagadas: …` y la app pide confirmar antes de repetir con `confirmar=true`. Solo quien capturó el gasto o el organizador ven la fila como editable.
+
+## Contrato del recuerdo del plan y editar o borrar momentos y postales (nv-83)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-04). Si cambia allá, se actualiza aquí y en `specs/nv-83`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| GET | `/api/v1/planes/{id}/recuerdo` → el recuerdo propio del plan; sin recuerdo o plan ajeno = 404 | JWT, dueño o integrante confirmado | global | 200/401/403/404 | nv-63 (J8) |
+| POST | `/api/v1/planes/{id}/recuerdo` con `{tarjeta_imagen_id?}` → 201 nuevo o 200 al regenerar (reemplaza la copia); solo planes pasados (si no, 422 `plan`: «el plan aún no ha pasado»); copia paradas, postales propias del plan y costo en centavos | JWT, dueño o integrante confirmado | global | 200/201/401/403/404/422 | nv-63 (J8) |
+| DELETE | `/api/v1/recuerdos/{id}` → 204; las postales se quedan; ajeno o repetido = 404 | JWT, dueño | global | 204/401/403/404 | nv-63 (J8) |
+| PATCH | `/api/v1/momentos/{id}` con `If-Match` y `{texto?, etiquetados[]?, visibilidad?}` → el momento; texto nuevo vuelve a moderarse | JWT, autor | global | 200/400/401/403/404/409/422 | nv-63 (J8) |
+| DELETE | `/api/v1/momentos/{id}` con `If-Match` → 204; la postal se queda | JWT, autor | global | 204/400/401/403/404/409 | nv-63 (J8) |
+| PATCH | `/api/v1/postales/{id}` con `If-Match` y `{imagen_id?, estilo?, texto?, visibilidad?}` → la postal; cambiar el estilo es subir otra imagen y mandar su id; texto nuevo vuelve a moderarse; versión vieja = 409 | JWT, dueño | global | 200/400/401/403/404/409/422 | nv-63 (J8) |
+
+Uso en la app: el plan pasado ofrece «Crear recuerdo» (o «Actualizar recuerdo» si `GET` lo encuentra) y abre 74_RecPlan; «Borrar recuerdo» en cada tarjeta de 74_RecPlan. 17_PostDetalle propio: «Editar texto» y «Borrar» con la `version` del momento en `If-Match`. 75_PostalVer: «Editar texto» con la `version` de la postal; el estilo no se cambia (D-83a).

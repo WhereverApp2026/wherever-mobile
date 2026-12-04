@@ -2262,4 +2262,23 @@
     <string name="plan_map_start">Iniciar ruta</string>
     <string name="plan_map_steps">Ver pasos</string>
     <string name="plan_map_open">Ver mapa</string>
+    <!-- nv-83: recuerdo del plan y editar o borrar momentos y postales -->
+    <string name="plan_create_memory">Crear recuerdo</string>
+    <string name="plan_update_memory">Actualizar recuerdo</string>
+    <string name="memories_memory_delete">Borrar recuerdo</string>
+    <string name="memories_memory_delete_title">¿Borrar este recuerdo?</string>
+    <string name="memories_memory_delete_body">Tus postales se quedan en el álbum. Puedes volver a crearlo desde el plan.</string>
+    <string name="memories_memory_deleted">Listo: borramos el recuerdo. Tus postales siguen aquí.</string>
+    <string name="memories_edit_text">Editar texto</string>
+    <string name="memories_text_review">Lo revisamos antes de que lo vean los demás.</string>
+    <string name="memories_text_saved">Guardamos el texto de la postal.</string>
+    <string name="memories_postcard_changed">La postal cambió en otro lado. Ya cargamos lo más reciente.</string>
+    <string name="moment_edit_text">Editar texto</string>
+    <string name="moment_text_label">Texto del momento</string>
+    <string name="moment_text_hint">Cuenta algo de este momento</string>
+    <string name="moment_text_saved">Guardamos el texto. Lo revisamos antes de que lo vean los demás.</string>
+    <string name="moment_changed">El momento cambió en otro lado. Ya cargamos lo más reciente.</string>
+    <string name="moment_delete">Borrar</string>
+    <string name="moment_delete_title">¿Borrar este momento?</string>
+    <string name="moment_delete_body">Se quita de Inicio y de tu perfil. La postal se queda en tu álbum.</string>
 </resources>

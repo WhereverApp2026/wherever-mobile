@@ -16,7 +16,11 @@ data class Moment(
     val createdAt: String,
     val own: Boolean,
     val likes: Int = 0,
-    val comments: Int = 0
+    val comments: Int = 0,
+    /** Texto del momento, sin el de su postal: lo que se edita (nv-83). */
+    val momentText: String? = null,
+    /** Versión para `If-Match` al editar o borrar (nv-83). */
+    val version: Long = 0
 )
 
 data class MomentPage(val items: List<Moment>, val nextCursor: String?)
@@ -59,4 +63,10 @@ interface FeedRepository {
 
     /** `POST /planes/{id}/me-apunto`: entra confirmado al grupo del plan público de un amigo. */
     suspend fun joinPlan(planId: String): Result<Unit>
+
+    /** `PATCH /momentos/{id}` con `If-Match`: el texto vuelve a moderarse (nv-83). Solo la autora. */
+    suspend fun updateMomentText(moment: Moment, text: String): Result<Moment>
+
+    /** `DELETE /momentos/{id}` con `If-Match`: la postal se queda (nv-83). Solo la autora. */
+    suspend fun deleteMoment(moment: Moment): Result<Unit>
 }

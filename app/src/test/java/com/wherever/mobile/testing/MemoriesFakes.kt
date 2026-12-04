@@ -38,6 +38,10 @@ class FakeMemoriesRepository : MemoriesRepository {
     var momentResult: Result<Unit> = Result.Success(Unit)
     val created = mutableListOf<NewPostcard>()
     val moments = mutableListOf<MomentDraft>()
+    var updateTextResult: Result<Postcard>? = null
+    var planMemoryResult: Result<Memory?> = Result.Success(null)
+    var createMemoryResult: Result<Memory> = Result.Success(sampleMemory())
+    var deleteMemoryResult: Result<Unit> = Result.Success(Unit)
 
     override suspend fun postcards(cursor: String?): Result<PageResult<Postcard>> {
         calls += "postcards:$cursor"
@@ -64,7 +68,21 @@ class FakeMemoriesRepository : MemoriesRepository {
         moments += draft
         return momentResult
     }
+
+    override suspend fun updatePostcardText(postcard: Postcard, text: String): Result<Postcard> {
+        calls += "text:${postcard.id}:v${postcard.version}:$text"
+        return updateTextResult ?: Result.Success(postcard.copy(text = text, version = postcard.version + 1))
+    }
+
+    override suspend fun planMemory(planId: String) = planMemoryResult.also { calls += "planMemory:$planId" }
+
+    override suspend fun createMemory(planId: String) = createMemoryResult.also { calls += "createMemory:$planId" }
+
+    override suspend fun deleteMemory(id: String) = deleteMemoryResult.also { calls += "deleteMemory:$id" }
 }
+
+fun sampleMemory(id: String = "r1", planId: String = "plan1") =
+    Memory(id, planId, "Plan de la tarde", "2026-12-03", emptyList(), emptyList())
 
 class FakePostcardRenderer(var result: Result<String> = Result.Success("file:///cache/fotos/postal.jpg")) :
     PostcardRenderer {

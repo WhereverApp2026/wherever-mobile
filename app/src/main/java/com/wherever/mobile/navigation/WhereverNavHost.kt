@@ -483,6 +483,7 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                 onStartPlan = { navController.navigateFrom(e, PlanTripRoute(it)) },
                 onDirections = { planId, stopId -> navController.navigateFrom(e, PlanArriveRoute(planId, stopId)) },
                 onBookPlan = { navController.navigateFrom(e, PlanBookingRoute(it, book = true)) },
+                onMemories = { navController.navigateFrom(e, AlbumRoute(byPlan = true)) },
                 onArrived = { target ->
                     navController.navigateFrom(
                         e,
@@ -699,7 +700,7 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                     onBadges = { navController.navigateFrom(e, BadgesRoute) },
                     onReservations = { navController.navigateFrom(e, MyReservationsRoute) },
                     onFavorites = { navController.navigateFrom(e, FavoritesRoute) },
-                    onMemories = { navController.navigateFrom(e, AlbumRoute) },
+                    onMemories = { navController.navigateFrom(e, AlbumRoute()) },
                     onMyReviews = { navController.navigateFrom(e, MyReviewsRoute) },
                     onCoupons = { navController.navigateFrom(e, CouponsRoute) },
                     onPendingReviews = { navController.navigateFrom(e, PendingReviewsRoute) },
@@ -925,7 +926,7 @@ private fun NavGraphBuilder.memoriesGraph(navController: NavHostController) {
         PostcardEditorScreen(
             onBack = { navController.popFrom(e) },
             onSaved = {
-                navController.navigateOnResult(e, AlbumRoute) {
+                navController.navigateOnResult(e, AlbumRoute()) {
                     popUpTo<PostcardEditorRoute> { inclusive = true }
                     launchSingleTop = true
                 }

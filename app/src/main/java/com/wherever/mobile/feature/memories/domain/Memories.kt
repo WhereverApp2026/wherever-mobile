@@ -104,6 +104,18 @@ interface MemoriesRepository {
     suspend fun deleteImage(imageId: String): Result<Unit>
 
     suspend fun createMoment(draft: MomentDraft): Result<Unit>
+
+    /** `PATCH /postales/{id}` con `If-Match`: cambia el texto; vuelve a moderarse (nv-83). */
+    suspend fun updatePostcardText(postcard: Postcard, text: String): Result<Postcard>
+
+    /** `GET /planes/{id}/recuerdo`; sin recuerdo, `null` (nv-83). */
+    suspend fun planMemory(planId: String): Result<Memory?>
+
+    /** `POST /planes/{id}/recuerdo`: lo crea o lo regenera (solo planes pasados). */
+    suspend fun createMemory(planId: String): Result<Memory>
+
+    /** `DELETE /recuerdos/{id}`: las postales se quedan. */
+    suspend fun deleteMemory(id: String): Result<Unit>
 }
 
 /** Dibuja la postal (marco, texto y sello) sobre la foto y deja un JPEG sin metadatos listo para subir. */

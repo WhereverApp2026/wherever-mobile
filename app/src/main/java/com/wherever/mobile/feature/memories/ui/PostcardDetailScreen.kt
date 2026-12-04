@@ -41,6 +41,7 @@ import com.wherever.mobile.core.designsystem.ConfirmDialog
 import com.wherever.mobile.core.designsystem.ErrorBanner
 import com.wherever.mobile.core.designsystem.ErrorState
 import com.wherever.mobile.core.designsystem.FormScreen
+import com.wherever.mobile.core.designsystem.LabeledTextField
 import com.wherever.mobile.core.designsystem.LoadingState
 import com.wherever.mobile.core.designsystem.Radius
 import com.wherever.mobile.core.designsystem.ScreenPadding
@@ -48,9 +49,11 @@ import com.wherever.mobile.core.designsystem.Sizes
 import com.wherever.mobile.core.designsystem.Spacing
 import com.wherever.mobile.core.designsystem.SurfaceCard
 import com.wherever.mobile.core.designsystem.TopTitleRow
+import com.wherever.mobile.core.designsystem.WhereverDialog
 import com.wherever.mobile.core.designsystem.WhereverOutlinedButton
 import com.wherever.mobile.core.designsystem.WhereverPrimaryButton
 import com.wherever.mobile.core.designsystem.WhereverSnackbarHost
+import com.wherever.mobile.core.designsystem.WhereverTextButton
 import com.wherever.mobile.core.designsystem.WhereverTextLink
 import com.wherever.mobile.core.designsystem.WhereverTheme
 import com.wherever.mobile.feature.memories.domain.PlaceInfo
@@ -83,12 +86,52 @@ fun PostcardDetailRoute(onBack: () -> Unit, viewModel: PostcardDetailViewModel =
                 onShare = { state.view?.postcard?.imageUrl?.let { context.shareLink(it) } },
                 onDownload = viewModel::download,
                 onDelete = viewModel::askDelete,
-                onRetry = viewModel::load
+                onRetry = viewModel::load,
+                onEditText = viewModel::startEdit
             )
         )
         WhereverSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(ScreenPadding))
     }
     if (state.confirmDelete) DeletePostcardDialog(viewModel::confirmDelete, viewModel::cancelDelete)
+    state.editText?.let { text ->
+        EditPostcardTextDialog(
+            text = text,
+            saving = state.savingText,
+            onText = viewModel::onEditText,
+            onSave = viewModel::saveEdit,
+            onDismiss = viewModel::cancelEdit
+        )
+    }
+}
+
+/** «Editar texto» de la postal (specs/nv-83): el estilo no se cambia aquí (D-83a). */
+@Composable
+private fun EditPostcardTextDialog(
+    text: String,
+    saving: Boolean,
+    onText: (String) -> Unit,
+    onSave: () -> Unit,
+    onDismiss: () -> Unit
+) {
+    WhereverDialog(
+        onDismissRequest = onDismiss,
+        title = { Text(stringResource(R.string.memories_edit_text)) },
+        text = {
+            LabeledTextField(
+                label = stringResource(R.string.memories_text_label),
+                value = text,
+                onValueChange = onText,
+                supporting = stringResource(R.string.memories_text_review),
+                tag = "postcard_edit_field"
+            )
+        },
+        confirmButton = {
+            WhereverTextButton(onClick = onSave, enabled = !saving) { Text(stringResource(R.string.common_save)) }
+        },
+        dismissButton = {
+            WhereverTextButton(onClick = onDismiss) { Text(stringResource(R.string.common_cancel)) }
+        }
+    )
 }
 
 @Composable
@@ -153,13 +196,21 @@ private fun PostcardBody(view: PostcardView, state: PostcardDetailUiState, actio
                     tag = "postcard_download"
                 )
             }
-            WhereverTextLink(
-                stringResource(R.string.memories_delete),
-                actions.onDelete,
-                enabled = !state.deleting,
-                color = MaterialTheme.colorScheme.error,
-                modifier = Modifier.testTag("postcard_delete")
-            )
+            Row(horizontalArrangement = Arrangement.spacedBy(Spacing.L)) {
+                WhereverTextLink(
+                    stringResource(R.string.memories_edit_text),
+                    actions.onEditText,
+                    enabled = !state.savingText && !state.deleting,
+                    modifier = Modifier.testTag("postcard_edit")
+                )
+                WhereverTextLink(
+                    stringResource(R.string.memories_delete),
+                    actions.onDelete,
+                    enabled = !state.deleting,
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.testTag("postcard_delete")
+                )
+            }
         }
     ) {
         TopTitleRow(stringResource(R.string.memories_postcard_title), actions.onBack)

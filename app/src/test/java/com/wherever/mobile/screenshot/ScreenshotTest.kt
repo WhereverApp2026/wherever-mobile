@@ -77,6 +77,7 @@ import com.wherever.mobile.feature.events.ui.EventDetailPreview
 import com.wherever.mobile.feature.feed.ui.FriendPlanPreview
 import com.wherever.mobile.feature.feed.ui.FriendsFeedEmptyPreview
 import com.wherever.mobile.feature.feed.ui.FriendsFeedPreview
+import com.wherever.mobile.feature.feed.ui.MomentDetailOwnPreview
 import com.wherever.mobile.feature.feed.ui.MomentDetailPreview
 import com.wherever.mobile.feature.feed.ui.MomentSocialPreview
 import com.wherever.mobile.feature.feed.ui.StoriesRowPreview
@@ -226,6 +227,7 @@ class ScreenshotTest {
         "11_inicio_amigos" to { FriendsFeedPreview() },
         "11_inicio_amigos_vacio" to { FriendsFeedEmptyPreview() },
         "17_post_detalle" to { MomentDetailPreview() },
+        "17_post_detalle_propio" to { MomentDetailOwnPreview() },
         "33_detalle_acciones" to { PlaceActionsPreview() },
         "29_plan_amigo" to { FriendPlanPreview() },
         "25_mi_codigo" to { MyCodePreview() },
