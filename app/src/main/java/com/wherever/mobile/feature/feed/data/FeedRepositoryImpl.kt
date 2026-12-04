@@ -28,6 +28,8 @@ class FeedRepositoryImpl @Inject constructor(private val api: FeedApi) : FeedRep
 
     override suspend fun joinPlan(planId: String): Result<Unit> = safeApiCall { api.joinPlan(planId) }.map { }
 
+    override suspend fun leavePlan(planId: String): Result<Unit> = safeApiCall { api.leavePlan(planId) }
+
     override suspend fun updateMomentText(moment: Moment, text: String): Result<Moment> = safeApiCall {
         api.updateMoment(moment.id, moment.ifMatch(), MomentPatchDto(text.trim())).toDomain()
     }

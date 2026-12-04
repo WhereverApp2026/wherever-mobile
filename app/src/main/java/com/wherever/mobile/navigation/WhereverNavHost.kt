@@ -279,7 +279,8 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
             FriendPlanScreen(
                 FriendPlanNavigation(
                     onBack = { navController.popFrom(e) },
-                    onMyCopy = { navController.navigateFrom(e, PlanRoute(it)) }
+                    onMyCopy = { navController.navigateFrom(e, PlanRoute(it)) },
+                    onPerson = { navController.navigateFrom(e, PersonRoute(it)) }
                 )
             )
         }
@@ -484,6 +485,7 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                 onDirections = { planId, stopId -> navController.navigateFrom(e, PlanArriveRoute(planId, stopId)) },
                 onBookPlan = { navController.navigateFrom(e, PlanBookingRoute(it, book = true)) },
                 onMemories = { navController.navigateFrom(e, AlbumRoute(byPlan = true)) },
+                onPerson = { navController.navigateFrom(e, PersonRoute(it)) },
                 onArrived = { target ->
                     navController.navigateFrom(
                         e,

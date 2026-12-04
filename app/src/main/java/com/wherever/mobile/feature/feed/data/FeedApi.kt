@@ -117,6 +117,10 @@ interface FeedApi {
     @POST("planes/{id}/me-apunto")
     suspend fun joinPlan(@Path("id") planId: String): JoinedGroupDto
 
+    /** «Ya no voy» (specs/nv-74): 204; el organizador recibe 409 (que disuelva el plan). */
+    @DELETE("planes/{id}/me-apunto")
+    suspend fun leavePlan(@Path("id") planId: String)
+
     @PATCH("momentos/{id}")
     suspend fun updateMoment(
         @Path("id") id: String,

@@ -49,6 +49,9 @@ data class FriendsFeedUiState(
     val sending: Set<String> = emptySet(),
     /** Planes de amistades (`GET /planes/amigos`), con el nombre de cada parada ya resuelto. */
     val plans: List<FriendPlanPost> = emptyList(),
+    /** Siguiente página de `GET /planes/amigos` (specs/nv-74); nula, ya no hay más. */
+    val plansCursor: String? = null,
+    val loadingMorePlans: Boolean = false,
     /** Plan que se está copiando con «Hacer mi versión». */
     val copying: String? = null
 ) {
@@ -171,15 +174,41 @@ class FriendsFeedViewModel @Inject constructor(
     /** Sin planes no se muestra la sección: su error no tapa el feed de momentos. */
     private suspend fun loadPlans() {
         val page = (feed.friendPlans() as? Result.Success)?.data ?: return
-        val stops = page.items.flatMap { it.stops }
-        resolvePlaces(stops.filter { it.placeName == null }.mapNotNull { it.placeId })
-        val plans = page.items.map { plan ->
-            val named = plan.stops.map { stop ->
-                stop.copy(placeName = stop.placeName ?: stop.placeId?.let(placeNames::get))
+        val plans = named(page.items)
+        mutableState.update { it.copy(plans = plans, plansCursor = page.nextCursor) }
+    }
+
+    /** «Ver más planes»: la siguiente página de `GET /planes/amigos`, sin repetir planes. */
+    fun loadMorePlans() {
+        val current = state.value
+        val cursor = current.plansCursor ?: return
+        if (current.loadingMorePlans) return
+        mutableState.update { it.copy(loadingMorePlans = true) }
+        viewModelScope.launch {
+            when (val page = feed.friendPlans(cursor)) {
+                is Result.Success -> {
+                    val plans = named(page.data.items)
+                    mutableState.update {
+                        it.copy(
+                            loadingMorePlans = false,
+                            plans = (it.plans + plans).distinctBy(FriendPlanPost::id),
+                            plansCursor = page.data.nextCursor
+                        )
+                    }
+                }
+                is Result.Failure -> mutableState.update {
+                    it.copy(loadingMorePlans = false, error = page.error.toUiText())
+                }
             }
-            plan.copy(stops = named)
         }
-        mutableState.update { it.copy(plans = plans) }
+    }
+
+    /** Pone el nombre a las paradas que llegan sin él. */
+    private suspend fun named(items: List<FriendPlanPost>): List<FriendPlanPost> {
+        resolvePlaces(items.flatMap { it.stops }.filter { it.placeName == null }.mapNotNull { it.placeId })
+        return items.map { plan ->
+            plan.copy(stops = plan.stops.map { it.copy(placeName = it.placeName ?: it.placeId?.let(placeNames::get)) })
+        }
     }
 
     /** Nombre de cada lugar, una vez por lugar (el feed y `planes/amigos` pueden traerlo vacío). */
@@ -233,5 +262,7 @@ data class FriendsFeedActions(
     val onAddFriends: () -> Unit,
     val onRequest: (Person) -> Unit,
     val onRetry: () -> Unit,
-    val onLoadMore: () -> Unit
+    val onLoadMore: () -> Unit,
+    /** «Ver más planes» (specs/nv-74). */
+    val onMorePlans: () -> Unit = {}
 )

@@ -784,6 +784,14 @@
 - A recordar: la moderación de texto de staging no es estable: el mismo texto a veces pasa y a veces da 422 con `campos[texto]`.
 - Visto de paso: los criterios del Sello (nv-36) muestran las claves de la API sin traducir.
 
+## nv-74 planes de amigos: me gusta, comentarios y «Ya no voy» (2026-12-04, Diego)
+- Estado: 29_PlanAmigo y 39_Plan tienen me gusta, comentarios y 13_Reacciones con los componentes de 17_PostDetalle; 29_PlanAmigo cambia «Me apunto» por «Ya no voy» (con confirmación) si ya voy; Inicio pagina los planes de amigos («Ver más planes») y la publicación cuenta me gusta y comentarios. La lista y abrir el plan desde un momento ya los hacía nv-17. Teléfono pendiente (`docs/pruebas-telefono.md` #70).
+- Decisión: `MomentSocialApi` usa `{tipo}/{id}/…` con `tipo` = `momentos` o `planes`; `SocialViewModel` es la base y `MomentSocialViewModel` y `PlanSocialViewModel` solo eligen el tipo. Porqué: el backend dice que las rutas de planes son «como el de momentos».
+- Decisión: D-74a, si di me gusta o voy se lee de `reacciones?pestana=todos` (`relacion: yo`), porque `GET /planes/{id}` no lo trae. D-74b, «Ya no voy» solo en 29_PlanAmigo.
+- A recordar: el plan desechable «Prueba nv-74 (desechable)» de QA B (`6b131808a14f36976b54db08`) tiene un me gusta y un comentario de QA A; borrarlo (`DELETE /planes/{id}` con `If-Match`) después de la prueba en teléfono.
+- Decisión: `ArchitectureTest` acepta una base abstracta de ViewModel sin `@HiltViewModel` (termina en `ViewModel` y vive en `ui`) y ahora también revisa a las hijas de esas bases. Porqué: Hilt no inyecta clases abstractas; lo piden las concretas.
+- A recordar: el fake social de pruebas pasó a `testing/FakeMomentSocial.kt` (con `comment()`); las llamadas de planes llevan `plan:` delante.
+
 ## nv-99 publicar el negocio y consentimiento que se puede desmarcar (2026-12-03, Borre)
 - Estado: `feat/nv-99-publicar-consentimiento`. «Publicar mi negocio» llama a `POST /negocios/{id}/publicar` (el backend retiró `enviar-revision` en su nv-105 y daba 404 «Recurso no encontrado»); 47_NegListo dice «¡Tu negocio ya está publicado!». La casilla de consentimiento de 46 es local hasta el primer documento. Verificado: `assembleDebug`, `ktlintCheck`, `lintDebug`, `testDebugUnitTest` (1128, 0 fallos), `koverVerify` (82,62 %), `detekt` (JDK 17) y los scripts de puerta. Probado en el Samsung SM-A315G el 2026-12-04 (`docs/pruebas-telefono.md` #71): la casilla se desmarca antes de subir y se bloquea después, y «Publicar mi negocio» abre 47 publicado.
 - Decisión: D-99a, publicar al momento como el backend (sin revisión de un administrador); en revisión y rechazado se quedan para negocios de antes. D-99b, el consentimiento `datos_negocio` se registra al subir el primer documento, no al marcar la casilla. Porqué: la API solo agrega consentimientos y no deja retirarlos; así el dueño puede cambiar de opinión antes de entregar nada.

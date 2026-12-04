@@ -14,6 +14,7 @@ import com.wherever.mobile.feature.feed.domain.MomentSocialRepository
 import com.wherever.mobile.feature.feed.domain.ReactionPerson
 import com.wherever.mobile.feature.feed.domain.ReactionTab
 import com.wherever.mobile.feature.feed.domain.Reactions
+import com.wherever.mobile.feature.feed.domain.SocialTarget
 import com.wherever.mobile.feature.friends.domain.FriendsRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import javax.inject.Inject
@@ -63,18 +64,31 @@ data class MomentSocialUiState(
 @HiltViewModel
 class MomentSocialViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
+    social: MomentSocialRepository,
+    friends: FriendsRepository
+) : SocialViewModel(SocialTarget.MOMENT, checkNotNull(savedStateHandle["id"]), social, friends, ReactionTab.LIKES)
+
+/**
+ * Lo social de un momento o de un plan (specs/nv-74): las rutas son las mismas bajo `momentos/{id}` o
+ * `planes/{id}`. `firstTab` es la pestaña con la que se sabe si yo di me gusta: en los planes «Todos», porque
+ * también dice si voy.
+ */
+@Suppress("TooManyFunctions") // Un evento por control de la parte social.
+abstract class SocialViewModel(
+    private val target: SocialTarget,
+    private val objectId: String,
     private val social: MomentSocialRepository,
-    private val friends: FriendsRepository
+    private val friends: FriendsRepository,
+    firstTab: ReactionTab
 ) : ViewModel() {
-    private val momentId: String = checkNotNull(savedStateHandle["id"])
     private val mutableState = MutableStateFlow(MomentSocialUiState())
     val state: StateFlow<MomentSocialUiState> = mutableState.asStateFlow()
 
     init {
         loadComments()
-        // La API no dice en el momento si yo di me gusta: se lee de las reacciones (me marca con `yo`).
+        // La API no dice en el objeto si yo di me gusta: se lee de las reacciones (me marca con `yo`).
         viewModelScope.launch {
-            (social.reactions(momentId, ReactionTab.LIKES) as? Result.Success)?.data?.let { reactions ->
+            (social.reactions(objectId, firstTab, target) as? Result.Success)?.data?.let { reactions ->
                 mutableState.update { it.copy(liked = reactions.likedByMe, likes = reactions.likes) }
             }
         }
@@ -93,7 +107,7 @@ class MomentSocialViewModel @Inject constructor(
             it.copy(liked = liked, likes = ((it.likes ?: 0) + delta).coerceAtLeast(0), liking = true)
         }
         viewModelScope.launch {
-            val result = social.setLiked(momentId, liked)
+            val result = social.setLiked(objectId, liked, target)
             mutableState.update {
                 when (result) {
                     is Result.Success -> it.copy(liking = false)
@@ -111,7 +125,7 @@ class MomentSocialViewModel @Inject constructor(
     fun loadComments() {
         mutableState.update { it.copy(commentsLoading = it.comments.isEmpty(), commentsError = null) }
         viewModelScope.launch {
-            val result = social.comments(momentId)
+            val result = social.comments(objectId, target = target)
             mutableState.update {
                 when (result) {
                     is Result.Success -> it.copy(
@@ -128,7 +142,7 @@ class MomentSocialViewModel @Inject constructor(
     fun loadMoreComments() {
         val cursor = state.value.commentsCursor ?: return
         viewModelScope.launch {
-            (social.comments(momentId, cursor) as? Result.Success)?.data?.let { page ->
+            (social.comments(objectId, cursor, target) as? Result.Success)?.data?.let { page ->
                 mutableState.update {
                     it.copy(
                         comments = (it.comments + page.items).distinctBy(Comment::id),
@@ -150,7 +164,7 @@ class MomentSocialViewModel @Inject constructor(
         if (!current.canSend) return
         mutableState.update { it.copy(sending = true, error = null) }
         viewModelScope.launch {
-            val result = social.addComment(momentId, current.draft, current.replyTo?.id)
+            val result = social.addComment(objectId, current.draft, current.replyTo?.id, target)
             mutableState.update {
                 when (result) {
                     is Result.Success -> it.copy(
@@ -194,7 +208,7 @@ class MomentSocialViewModel @Inject constructor(
     fun openReactions(tab: ReactionTab = ReactionTab.ALL) {
         mutableState.update { it.copy(sheet = ReactionsSheet(tab)) }
         viewModelScope.launch {
-            val result = social.reactions(momentId, tab)
+            val result = social.reactions(objectId, tab, target)
             mutableState.update {
                 if (it.sheet?.tab != tab) return@update it
                 when (result) {
@@ -250,7 +264,21 @@ internal fun List<Comment>.withComment(comment: Comment): List<Comment> {
 internal fun List<Comment>.without(id: String): List<Comment> =
     filterNot { it.id == id }.map { c -> c.copy(replies = c.replies.filterNot { it.id == id }) }
 
-/** Lo que hace la parte social de 17_PostDetalle. */
+/** Los eventos de la parte social conectados a su ViewModel; `onPerson` abre un perfil. */
+internal fun SocialViewModel.actions(onPerson: (String) -> Unit) = MomentSocialActions(
+    onLike = ::toggleLike,
+    onReactions = ::openReactions,
+    onCloseReactions = ::closeReactions,
+    onReply = ::replyTo,
+    onCancelReply = ::cancelReply,
+    onDelete = ::delete,
+    onMoreComments = ::loadMoreComments,
+    onRetryComments = ::loadComments,
+    onPerson = onPerson,
+    onAddFriend = ::requestFriend
+)
+
+/** Lo que hace la parte social de 17_PostDetalle, 29_PlanAmigo y 39_Plan. */
 data class MomentSocialActions(
     val onLike: () -> Unit = {},
     val onReactions: (ReactionTab) -> Unit = {},
