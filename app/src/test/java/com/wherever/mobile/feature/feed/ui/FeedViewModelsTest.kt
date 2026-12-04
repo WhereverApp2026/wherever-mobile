@@ -3,8 +3,10 @@ package com.wherever.mobile.feature.feed.ui
 import androidx.lifecycle.SavedStateHandle
 import com.wherever.mobile.R
 import com.wherever.mobile.core.common.AppError
+import com.wherever.mobile.core.common.FieldError
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.ui.UiText
+import com.wherever.mobile.core.ui.fieldErrors
 import com.wherever.mobile.feature.feed.domain.FriendPlanPage
 import com.wherever.mobile.feature.feed.domain.Moment
 import com.wherever.mobile.feature.feed.domain.MomentAuthor
@@ -352,5 +354,27 @@ class FeedViewModelsTest {
 
         assertEquals(UiText.Res(R.string.moment_changed), vm.state.value.message)
         assertEquals(2, feed.calls.count { it == "moment:m1" })
+    }
+
+    @Test
+    fun `texto rechazado por moderacion muestra el motivo en el dialogo abierto`() = runTest(mainRule.dispatcher) {
+        val rejected = AppError.Validation(listOf(FieldError("texto", "el texto no cumple las normas de la comunidad")))
+        feed.momentResult = Result.Success(mine())
+        feed.updateResult = Result.Failure(rejected)
+        val vm = MomentDetailViewModel(feed, friends, places, NOW, SavedStateHandle(mapOf("id" to "m1")))
+        advanceUntilIdle()
+
+        vm.startEdit()
+        vm.onEditText("Otro")
+        vm.saveEdit()
+        advanceUntilIdle()
+
+        assertEquals("Otro", vm.state.value.editText)
+        assertEquals(rejected.fieldErrors()["texto"], vm.state.value.editError)
+        assertNull(vm.state.value.message)
+        assertFalse(vm.state.value.busy)
+
+        vm.onEditText("Otro texto")
+        assertNull(vm.state.value.editError)
     }
 }

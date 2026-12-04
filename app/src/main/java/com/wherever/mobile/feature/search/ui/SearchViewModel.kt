@@ -65,10 +65,13 @@ data class SearchUiState(
 
     val hasQuery: Boolean get() = query.trim().length >= MIN_QUERY
 
-    /** Sugerencias que no están ya en los resultados (los resultados las repetirían). */
+    /**
+     * Sugerencias de lugares (D-84d): se quedan aunque también estén en los resultados. Quitarlas las hacía
+     * desaparecer al llegar la búsqueda, y con un texto común («caf») no quedaba ninguna.
+     */
     val visibleSuggestions: List<PlaceSuggestion>
         get() = if (tab == SearchTab.PLACES && hasQuery) {
-            suggestions.filter { s -> places.none { it.id == s.id } }.take(MAX_SUGGESTIONS)
+            suggestions.take(MAX_SUGGESTIONS)
         } else {
             emptyList()
         }

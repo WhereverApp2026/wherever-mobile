@@ -235,8 +235,16 @@ internal fun MomentCard(item: FeedItem, actions: FriendsFeedActions, modifier: M
 /** "Mariana estuvo aquí · Hace 2 h" sobre la foto. */
 @Composable
 internal fun AuthorLine(item: FeedItem, modifier: Modifier = Modifier, onPhoto: Boolean = true) {
+    val own = item.moment.own
     val name = item.authorName ?: item.moment.author.username?.let { stringResource(R.string.friends_username_at, it) }
-        ?: stringResource(R.string.feed_a_friend)
+        ?: stringResource(if (own) R.string.feed_you else R.string.feed_a_friend)
+    // El propio (nv-83, 17_PostDetalle desde Avisos): «Compartiste un momento», no «Tu amigo compartió…».
+    val headline = when {
+        own && item.placeName != null -> stringResource(R.string.feed_you_were_here)
+        own -> stringResource(R.string.feed_you_shared)
+        item.placeName != null -> stringResource(R.string.feed_was_here, name)
+        else -> stringResource(R.string.feed_shared, name)
+    }
     val color = if (onPhoto) Color.White else MaterialTheme.colorScheme.onSurface
     Row(
         verticalAlignment = Alignment.CenterVertically,
@@ -246,7 +254,7 @@ internal fun AuthorLine(item: FeedItem, modifier: Modifier = Modifier, onPhoto: 
         ProfileAvatar(name, item.authorPhoto, size = Sizes.IconXXL)
         Column {
             Text(
-                stringResource(if (item.placeName != null) R.string.feed_was_here else R.string.feed_shared, name),
+                headline,
                 style = MaterialTheme.typography.titleSmall,
                 fontWeight = FontWeight.Bold,
                 color = color,

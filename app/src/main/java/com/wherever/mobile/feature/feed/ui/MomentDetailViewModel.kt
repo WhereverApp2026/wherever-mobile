@@ -7,6 +7,7 @@ import com.wherever.mobile.R
 import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.ui.UiText
+import com.wherever.mobile.core.ui.fieldErrors
 import com.wherever.mobile.core.ui.toUiText
 import com.wherever.mobile.feature.feed.domain.FeedRepository
 import com.wherever.mobile.feature.feed.domain.Moment
@@ -26,6 +27,8 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+private const val TEXT_FIELD = "texto"
+
 data class MomentDetailUiState(
     val loading: Boolean = true,
     val item: FeedItem? = null,
@@ -34,6 +37,8 @@ data class MomentDetailUiState(
     val gone: Boolean = false,
     /** «Editar texto» abierto con lo que se escribe (nv-83); nulo, cerrado. */
     val editText: String? = null,
+    /** Motivo por el que no se guardó el texto (moderación o validación), dentro del diálogo. */
+    val editError: UiText? = null,
     val confirmDelete: Boolean = false,
     val busy: Boolean = false,
     val message: UiText? = null
@@ -99,14 +104,14 @@ class MomentDetailViewModel @Inject constructor(
     /** «Editar texto»: empieza con el texto del momento, no con el de la postal. */
     fun startEdit() = mutableState.update { state ->
         val moment = state.item?.moment?.takeIf { it.own } ?: return@update state
-        state.copy(editText = moment.momentText.orEmpty(), message = null)
+        state.copy(editText = moment.momentText.orEmpty(), editError = null, message = null)
     }
 
     fun onEditText(value: String) = mutableState.update {
-        if (it.editText == null) it else it.copy(editText = value.take(MOMENT_TEXT_MAX))
+        if (it.editText == null) it else it.copy(editText = value.take(MOMENT_TEXT_MAX), editError = null)
     }
 
-    fun cancelEdit() = mutableState.update { it.copy(editText = null) }
+    fun cancelEdit() = mutableState.update { it.copy(editText = null, editError = null) }
 
     fun saveEdit() {
         val current = state.value
@@ -157,8 +162,16 @@ class MomentDetailViewModel @Inject constructor(
         }
     }
 
-    /** 409: alguien lo cambió en otro teléfono; se recarga. 404: ya no existe. Lo demás, el error de la API. */
+    /**
+     * 409: alguien lo cambió en otro teléfono; se recarga. 404: ya no existe. 422 al editar (p. ej. moderación): el
+     * motivo de `campos[texto]` sale en el diálogo, que se queda abierto. Lo demás, el error de la API.
+     */
     private fun failed(error: AppError) {
+        if (error is AppError.Validation && state.value.editText != null) {
+            val reason = error.fieldErrors()[TEXT_FIELD] ?: error.toUiText()
+            mutableState.update { it.copy(busy = false, editError = reason) }
+            return
+        }
         val message = when (error) {
             is AppError.Conflict -> UiText.Res(R.string.moment_changed)
             is AppError.NotFound -> UiText.Res(R.string.feed_moment_gone)

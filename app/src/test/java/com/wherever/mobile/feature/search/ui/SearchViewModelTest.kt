@@ -192,7 +192,7 @@ class SearchViewModelTest {
     }
 
     @Test
-    fun `una sugerencia que ya esta en los resultados no se repite`() = runTest {
+    fun `las sugerencias se quedan aunque esten en los resultados (D-84d)`() = runTest {
         places.suggestionsResult = Result.Success(
             listOf(PlaceSuggestion("p1", "Café Andrade", "cafeteria"), PlaceSuggestion("p9", "Benza", "cafeteria"))
         )
@@ -200,7 +200,8 @@ class SearchViewModelTest {
         vm.onQueryChange("caf")
         advanceUntilIdle()
 
-        assertEquals(listOf("p9"), vm.state.value.visibleSuggestions.map { it.id })
+        assertTrue(vm.state.value.places.any { it.id == "p1" })
+        assertEquals(listOf("p1", "p9"), vm.state.value.visibleSuggestions.map { it.id })
     }
 
     @Test
