@@ -22,6 +22,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
 import java.time.LocalTime
+import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import javax.inject.Inject
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -158,7 +159,7 @@ class MeetingPointViewModel @Inject constructor(
     /** La hora que ya tiene el punto; si no, la llegada a la primera parada; si no, las 19:00 del día del plan. */
     private fun meetingTime(state: MeetingPointUiState): String = state.group?.meetingPoint?.at
         ?: state.plan?.stops?.minOfOrNull { it.arrives }
-        ?: planDay(state.plan?.date).atTime(DEFAULT_MEETING_TIME).atZone(clock.zone).toOffsetDateTime().toString()
+        ?: planDay(state.plan?.date).atTime(DEFAULT_MEETING_TIME).atZone(clock.zone).format(API_DATE_TIME)
 
     private fun planDay(date: String?): LocalDate = date?.let {
         try {
@@ -173,5 +174,8 @@ class MeetingPointViewModel @Inject constructor(
     private companion object {
         const val DATE_LENGTH = 10
         val DEFAULT_MEETING_TIME: LocalTime = LocalTime.of(19, 0)
+
+        /** RFC 3339 con segundos: `toString()` omite «:00» y la API responde 422 (specs/nv-60). */
+        val API_DATE_TIME: DateTimeFormatter = DateTimeFormatter.ofPattern("yyyy-MM-dd'T'HH:mm:ssXXX")
     }
 }
