@@ -259,7 +259,7 @@ Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-04). 
 | DELETE | `/api/v1/lugares/recientes` → 204; borra todas las vistas de la persona (no toca búsquedas) | JWT | global | 204/401/403/429 | nv-66 (A2) |
 | GET | `/api/v1/favoritos/buscar` con `?q=&tipo=` → `{items[favorito]}`; prefijo del nombre sin acentos, `q` de 2 a 60 | JWT consumidor | global | 200/401/403/422 | nv-54 (A3) |
 
-Uso en la app: 19_Buscar (Lugares) pide sugerencias 300 ms después de la última tecla, desde 2 letras, y las muestra arriba de los resultados sin repetir las que ya salieron; tocar una abre la ficha. «Filtros» en Explorar abre 31_Filtros: al abrir y en cada cambio (300 ms) cuenta con los filtros armados, la ubicación y el radio de la lista; «Ver N lugares» los aplica. Con texto escrito no se cuenta (la lista viene de `GET /lugares/buscar`). «Borrar vistos» está junto a «Vistos recientemente» de Explorar (D-84a). 35_Favoritos busca desde 2 letras con `tipo=negocio`.
+Uso en la app: 19_Buscar (Lugares) pide sugerencias 300 ms después de la última tecla, desde 2 letras, y las muestra arriba de los resultados aunque también estén en ellos (D-84d); tocar una abre la ficha. «Filtros» en Explorar abre 31_Filtros: al abrir y en cada cambio (300 ms) cuenta con los filtros armados, la ubicación y el radio de la lista; «Ver N lugares» los aplica. Con texto escrito no se cuenta (la lista viene de `GET /lugares/buscar`). «Borrar vistos» está junto a «Vistos recientemente» de Explorar (D-84a). 35_Favoritos busca desde 2 letras con `tipo=negocio`.
 
 ## Contrato de cupo por hora, cobros, documentos e insignia del Sello (nv-73)
 

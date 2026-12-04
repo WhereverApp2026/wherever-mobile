@@ -97,6 +97,7 @@ fun PostcardDetailRoute(onBack: () -> Unit, viewModel: PostcardDetailViewModel =
         EditPostcardTextDialog(
             text = text,
             saving = state.savingText,
+            error = state.editError?.asString(),
             onText = viewModel::onEditText,
             onSave = viewModel::saveEdit,
             onDismiss = viewModel::cancelEdit
@@ -109,6 +110,7 @@ fun PostcardDetailRoute(onBack: () -> Unit, viewModel: PostcardDetailViewModel =
 private fun EditPostcardTextDialog(
     text: String,
     saving: Boolean,
+    error: String?,
     onText: (String) -> Unit,
     onSave: () -> Unit,
     onDismiss: () -> Unit
@@ -122,6 +124,7 @@ private fun EditPostcardTextDialog(
                 value = text,
                 onValueChange = onText,
                 supporting = stringResource(R.string.memories_text_review),
+                error = error,
                 tag = "postcard_edit_field"
             )
         },

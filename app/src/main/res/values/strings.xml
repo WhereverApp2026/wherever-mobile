@@ -1051,6 +1051,9 @@
     <string name="feed_a_friend">Tu amigo</string>
     <string name="feed_was_here">%1$s estuvo aquí</string>
     <string name="feed_shared">%1$s compartió un momento</string>
+    <string name="feed_you">Tú</string>
+    <string name="feed_you_were_here">Estuviste aquí</string>
+    <string name="feed_you_shared">Compartiste un momento</string>
     <string name="feed_suggestions">Personas que quizá conozcas</string>
     <string name="feed_see_more">Ver más</string>
     <plurals name="feed_mutual">

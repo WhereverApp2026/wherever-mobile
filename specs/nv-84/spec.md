@@ -15,7 +15,7 @@ La app no usa `GET /lugares/autocompletar`, `GET /lugares/conteo`, `DELETE /luga
 
 ### Historias y criterios de aceptación
 
-- [x] 19_Buscar sugiere lugares desde 2 letras (con espera de 300 ms) con `lugares/autocompletar`. Salen arriba de los resultados, sin repetir los que ya están, y abren la ficha.
+- [x] 19_Buscar sugiere lugares desde 2 letras (con espera de 300 ms) con `lugares/autocompletar`. Salen arriba de los resultados, aunque también estén en ellos (D-84d), y abren la ficha.
 - [x] 31_Filtros actualiza «Ver N lugares» con `lugares/conteo` al cambiar un filtro (D-84b).
 - [x] «Borrar vistos» llama `DELETE /lugares/recientes`; está en Explorar, junto a «Vistos recientemente» (D-84a).
 - [x] 35_Favoritos tiene buscador con `favoritos/buscar`.
@@ -25,6 +25,8 @@ La app no usa `GET /lugares/autocompletar`, `GET /lugares/conteo`, `DELETE /luga
 **D-84b:** 31_Filtros no existía: Explorar aplicaba cada pastilla al momento. Se agrega la hoja desde una pastilla «Filtros» (dice «Filtros · N» con N puestos) con distancia, tipo, presupuesto, «Abierto ahora» y «Con Sello». Lo que se arma no cambia la lista hasta «Ver N lugares»; «Limpiar» deja el orden; cerrar descarta. Las pastillas rápidas se quedan. Fuera: el filtro de cupón (nv-79) y «Ver en mapa» de la maqueta (32_ExpMapa ya se abre con «Ver mapa»).
 
 **D-84c:** con texto escrito en Explorar la lista viene de `GET /lugares/buscar` y los filtros se aplican sobre esa página; el conteo daría otro número, así que no se cuenta y el botón dice «Ver lugares».
+
+**D-84d (tras el teléfono, 2026-12-04):** las sugerencias ya no se quitan cuando también están en los resultados. Con un texto común («caf») las 8 sugerencias venían en los 20 resultados y no salía ninguna; además desaparecían justo al llegar la búsqueda. Se muestran hasta 5, siempre que haya texto de 2 letras o más.
 
 ### No-alcance
 
@@ -57,7 +59,7 @@ El texto de búsqueda no se registra en logs: `RedactedLoggingInterceptor` solo 
 
 ## 6. Tests / Gates
 
-- Unit: `SearchViewModelTest` (espera, cancelación y sugerencias sin repetir), `SearchFiltersViewModelsTest` (conteo con espera, aplicar, limpiar, sin conteo con texto, 1000+, borrar vistos y buscador de favoritos).
+- Unit: `SearchViewModelTest` (espera, cancelación y sugerencias que se quedan aunque estén en los resultados), `SearchFiltersViewModelsTest` (conteo con espera, aplicar, limpiar, sin conteo con texto, 1000+, borrar vistos y buscador de favoritos).
 - Data: `PlacesIntegrationTest` con MockWebServer (las cuatro rutas; el conteo sin `orden`, `cursor` ni `limite`).
 - Security: `ArchitectureTest` y `SourceSecurityTest`.
 - Teléfono: pendiente (`docs/pruebas-telefono.md` #68): buscar «caf» en Tula.

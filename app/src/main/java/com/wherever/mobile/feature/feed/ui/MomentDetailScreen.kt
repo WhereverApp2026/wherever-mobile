@@ -116,6 +116,7 @@ private fun MomentOwnerDialogs(state: MomentDetailUiState, actions: MomentOwnerA
                     onValueChange = actions.onEditText,
                     placeholder = stringResource(R.string.moment_text_hint),
                     singleLine = false,
+                    error = state.editError?.asString(),
                     tag = "moment_edit_field"
                 )
             },

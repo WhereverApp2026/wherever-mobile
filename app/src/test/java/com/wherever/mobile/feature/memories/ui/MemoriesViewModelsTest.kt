@@ -8,6 +8,7 @@ import com.wherever.mobile.core.common.FieldError
 import com.wherever.mobile.core.common.PageResult
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.ui.UiText
+import com.wherever.mobile.core.ui.fieldErrors
 import com.wherever.mobile.feature.friends.domain.Friendship
 import com.wherever.mobile.feature.friends.domain.FriendshipList
 import com.wherever.mobile.feature.friends.domain.FriendshipPage
@@ -377,5 +378,25 @@ class MemoriesViewModelsTest {
 
         assertEquals(UiText.Res(R.string.memories_postcard_changed), viewModel.state.value.message)
         assertEquals(2, repository.calls.count { it == "postcard:c1" })
+    }
+
+    @Test
+    fun `texto de la postal rechazado muestra el motivo en el dialogo abierto`() = runTest {
+        val rejected = AppError.Validation(listOf(FieldError("texto", "el texto no cumple las normas de la comunidad")))
+        repository.updateTextResult = Result.Failure(rejected)
+        val viewModel = detail()
+        advanceUntilIdle()
+
+        viewModel.startEdit()
+        viewModel.onEditText("Otro")
+        viewModel.saveEdit()
+        advanceUntilIdle()
+
+        assertEquals("Otro", viewModel.state.value.editText)
+        assertEquals(rejected.fieldErrors()["texto"], viewModel.state.value.editError)
+        assertNull(viewModel.state.value.message)
+
+        viewModel.cancelEdit()
+        assertNull(viewModel.state.value.editError)
     }
 }

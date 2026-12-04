@@ -21,6 +21,10 @@ La app lista recuerdos, pero no genera ni borra el de un plan (`GET`/`POST /plan
 
 **D-83a (propuesta, la decide Osmar):** cambiar el estilo de una postal es subir otra imagen (`imagen_id`) dibujada sobre la foto original, y la app no guarda la foto original: solo la imagen ya publicada, que trae el marco del estilo anterior. Redibujar encima pondría dos marcos. Por eso 75_PostalVer edita solo el texto; para otro estilo se toma otra postal. Si se quiere, una spec posterior guarda la foto original (o pide al backend la imagen sin marco).
 
+**D-83b (tras el teléfono, 2026-12-04):** si la API rechaza el texto nuevo (422, p. ej. moderación con `campos[texto]`), el motivo sale debajo del campo en el diálogo de «Editar texto» del momento y de la postal, y el diálogo se queda abierto; antes salía «Datos inválidos» detrás del diálogo. El momento propio dice «Compartiste un momento» / «Estuviste aquí» con «Tú» en la foto, no «Tu amigo…».
+
+**Depende del backend:** abrir el momento propio desde Perfil → Publicaciones. Ese tab lista postales (`GET /postales`, sin id del momento) y `GET /personas/{id}/momentos` da 404 con la cuenta propia; hoy el momento propio se abre desde Avisos. Hace falta `momento_id` en la postal o una lista de momentos propios.
+
 ### No-alcance
 
 - Video del recuerdo.
@@ -59,7 +63,7 @@ Solo el autor edita o borra; el texto editado pasa por la moderación del servid
 
 Archivos reales:
 
-- Unit: `PlansViewModelsTest` (plan pasado o no, crear, actualizar y error), `MemoriesViewModelsTest` (borrar recuerdo, abrir en «Por plan», editar texto de la postal y 409), `FeedViewModelsTest` (editar y borrar el momento propio, ajeno sin acciones, 409).
+- Unit: `PlansViewModelsTest` (plan pasado o no, crear, actualizar y error), `MemoriesViewModelsTest` (borrar recuerdo, abrir en «Por plan», editar texto de la postal y 409), `FeedViewModelsTest` (editar y borrar el momento propio, ajeno sin acciones, 409 y texto rechazado con el motivo en el diálogo); `MemoriesViewModelsTest` también cubre el texto de la postal rechazado.
 - Data: `MemoriesRepositoryImplTest` (recuerdo 404 = null, `{}`, 422, borrar, `PATCH` de la postal) y `FeedIntegrationTest` (`PATCH`/`DELETE /momentos/{id}` con `If-Match`).
 - Capturas en `ScreenshotTest`: `17_post_detalle_propio` nueva; `74_rec_plan` y `75_postal_ver` (y sus variantes) cambian por los enlaces nuevos.
 - Teléfono: pendiente (`docs/pruebas-telefono.md` #66).

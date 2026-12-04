@@ -760,10 +760,10 @@
 - Decisión: «plan pasado» en la app = la última parada más su estancia ya pasó (sin paradas, el día siguiente a la fecha). El backend decide al final: un plan que no ha pasado da 422 y la app muestra el error.
 - Decisión (D-83a, propuesta para Osmar): la postal no cambia de estilo después de creada; la app no guarda la foto original y redibujar sobre la publicada pondría dos marcos.
 - A recordar: `AlbumRoute` pasó de `data object` a `data class AlbumRoute(val byPlan: Boolean = false)`: se navega con `AlbumRoute()`.
-- A recordar: el momento de QA A «Prueba nv-83» (id en el PR) se creó en staging para la prueba en teléfono; borrarlo al terminar.
+- A recordar: el momento de QA A «Prueba nv-83» se creó en staging para la prueba en teléfono y se borró desde la app el 2026-12-04.
 
 ## nv-84 autocompletar, 31_Filtros con conteo, borrar vistos y buscar en favoritos (2026-12-04, Diego)
-- Estado: 19_Buscar (Lugares) sugiere lugares con `GET /lugares/autocompletar` 300 ms después de la última tecla, arriba de los resultados y sin repetirlos. Explorar tiene la pastilla «Filtros» que abre 31_Filtros (hoja nueva) con «Ver N lugares» de `GET /lugares/conteo`; «Borrar vistos» (`DELETE /lugares/recientes`) junto a «Vistos recientemente»; 35_Favoritos busca con `GET /favoritos/buscar`. Teléfono pendiente (`docs/pruebas-telefono.md` #68).
+- Estado: 19_Buscar (Lugares) sugiere lugares con `GET /lugares/autocompletar` 300 ms después de la última tecla, arriba de los resultados (desde D-84d, aunque también estén en ellos). Explorar tiene la pastilla «Filtros» que abre 31_Filtros (hoja nueva) con «Ver N lugares» de `GET /lugares/conteo`; «Borrar vistos» (`DELETE /lugares/recientes`) junto a «Vistos recientemente»; 35_Favoritos busca con `GET /favoritos/buscar`. Teléfono pendiente (`docs/pruebas-telefono.md` #68).
 - Decisión: D-84a, «Borrar vistos» va en Explorar porque ahí están los vistos; 19_Buscar solo tiene búsquedas recientes.
 - Decisión: D-84b, la hoja arma un borrador que no toca la lista hasta «Ver N lugares»; las pastillas rápidas siguen aplicando al momento. El cupón es de nv-79.
 - Decisión: D-84c, con texto escrito no se cuenta: la lista viene de `/lugares/buscar` y el número no coincidiría.
@@ -776,3 +776,10 @@
 - Decisión: D-73b, los cobros van en pantalla aparte desde 57; 57 ya tiene saldo y depósitos.
 - Decisión: D-73c, la insignia usa `ReportSaver` (MediaStore, Descargas) en vez del selector de archivos que decía la spec: sin permisos y con el mismo camino que el PDF de 56. `ReportSaver.save` ahora recibe el tipo MIME.
 - A recordar: el negocio de QA no tiene Sello, así que en staging la insignia da 404 («Tu negocio aún no tiene el Sello de Excelencia»); el botón solo sale con Sello.
+
+## Hallazgos del teléfono de nv-83 y nv-84 (2026-12-04, Diego)
+- Estado: probadas en el Samsung (`docs/pruebas-telefono.md` #65, #66, #68 y #69 con nv-82 y nv-73). Corregido: el texto rechazado (moderación) muestra el motivo en el diálogo de editar del momento y de la postal (D-83b); el momento propio dice «Compartiste un momento» / «Estuviste aquí»; las sugerencias de búsqueda ya no se quitan si están en los resultados (D-84d).
+- Pendiente del backend: abrir el momento propio desde Perfil → Publicaciones (la postal no trae `momento_id` y `GET /personas/{id}/momentos` da 404 con la cuenta propia).
+- A evitar: mostrar un 422 al editar con `toUiText()` (sale «Datos inválidos»); usar `fieldErrors()[campo] ?: toUiText()` y dejar el diálogo abierto.
+- A recordar: la moderación de texto de staging no es estable: el mismo texto a veces pasa y a veces da 422 con `campos[texto]`.
+- Visto de paso: los criterios del Sello (nv-36) muestran las claves de la API sin traducir.

@@ -7,6 +7,7 @@ import com.wherever.mobile.R
 import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.ui.UiText
+import com.wherever.mobile.core.ui.fieldErrors
 import com.wherever.mobile.core.ui.toUiText
 import com.wherever.mobile.feature.memories.domain.MemoriesRepository
 import com.wherever.mobile.feature.memories.domain.POSTCARD_TEXT_MAX
@@ -23,6 +24,8 @@ import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 
+private const val TEXT_FIELD = "texto"
+
 data class PostcardDetailUiState(
     val loading: Boolean = true,
     val view: PostcardView? = null,
@@ -35,6 +38,8 @@ data class PostcardDetailUiState(
     val message: UiText? = null,
     /** «Editar texto» abierto con lo que se escribe (nv-83); nulo, cerrado. */
     val editText: String? = null,
+    /** Motivo por el que no se guardó el texto (moderación o validación), dentro del diálogo. */
+    val editError: UiText? = null,
     val savingText: Boolean = false
 )
 
@@ -118,14 +123,14 @@ class PostcardDetailViewModel @Inject constructor(
 
     fun startEdit() = mutableState.update { state ->
         val card = state.view?.postcard ?: return@update state
-        state.copy(editText = card.text)
+        state.copy(editText = card.text, editError = null)
     }
 
     fun onEditText(value: String) = mutableState.update {
-        if (it.editText == null) it else it.copy(editText = value.take(POSTCARD_TEXT_MAX))
+        if (it.editText == null) it else it.copy(editText = value.take(POSTCARD_TEXT_MAX), editError = null)
     }
 
-    fun cancelEdit() = mutableState.update { it.copy(editText = null) }
+    fun cancelEdit() = mutableState.update { it.copy(editText = null, editError = null) }
 
     /** El texto nuevo vuelve a moderarse en el servidor. 409: alguien la cambió; se recarga. */
     fun saveEdit() {
@@ -153,6 +158,13 @@ class PostcardDetailViewModel @Inject constructor(
                 }
                 is Result.Failure -> {
                     val conflict = result.error is AppError.Conflict
+                    val invalid = result.error as? AppError.Validation
+                    if (invalid != null) {
+                        // 422 (p. ej. moderación): el motivo sale en el diálogo, que se queda abierto.
+                        val reason = invalid.fieldErrors()[TEXT_FIELD] ?: invalid.toUiText()
+                        mutableState.update { it.copy(savingText = false, editError = reason) }
+                        return@launch
+                    }
                     mutableState.update {
                         it.copy(
                             savingText = false,
