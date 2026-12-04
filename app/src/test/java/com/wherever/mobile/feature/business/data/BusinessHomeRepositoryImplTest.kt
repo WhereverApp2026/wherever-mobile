@@ -28,7 +28,7 @@ import org.junit.Test
 class BusinessHomeRepositoryImplTest {
     private val server = MockWebServer()
     private val saved = mutableMapOf<String, ByteArray>()
-    private val saver = ReportSaver { name, input ->
+    private val saver = ReportSaver { name, _, input ->
         saved[name] = ByteArrayOutputStream().also { input.copyTo(it) }.toByteArray()
         true
     }

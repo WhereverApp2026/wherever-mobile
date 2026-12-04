@@ -10,6 +10,7 @@ import com.wherever.mobile.core.ui.UiText
 import com.wherever.mobile.core.ui.toUiText
 import com.wherever.mobile.feature.places.domain.Category
 import com.wherever.mobile.feature.places.domain.PlaceCard
+import com.wherever.mobile.feature.places.domain.PlaceCount
 import com.wherever.mobile.feature.places.domain.PlaceFilters
 import com.wherever.mobile.feature.places.domain.PlacesRepository
 import com.wherever.mobile.feature.places.domain.RecentSearch
@@ -28,8 +29,28 @@ internal const val SEARCH_DEBOUNCE_MILLIS = 400L
 internal const val MIN_QUERY_LENGTH = 2
 internal const val NEARBY_RADIUS_METERS = 2_000
 
+/** Espera entre cambios de 31_Filtros antes de contar (nv-84). */
+internal const val COUNT_DEBOUNCE_MILLIS = 300L
+
 /** Filtros de sí o no de Explorar. */
 enum class FilterFlag { OPEN_NOW, SEAL }
+
+/**
+ * 31_Filtros abierta (nv-84): los filtros que se están armando y cuántos lugares dejan. `count` nulo con
+ * `counting` falso = no se pudo contar; el botón dice «Ver lugares» sin número.
+ */
+data class FilterSheet(val draft: PlaceFilters, val count: PlaceCount? = null, val counting: Boolean = true)
+
+/** Lo que 31_Filtros le pide a Explorar. */
+data class FilterSheetActions(
+    val onClose: () -> Unit,
+    val onClear: () -> Unit,
+    val onNearby: () -> Unit,
+    val onCategory: (String) -> Unit,
+    val onMaxPrice: (Int) -> Unit,
+    val onToggle: (FilterFlag) -> Unit,
+    val onApply: () -> Unit
+)
 
 data class ExploreUiState(
     val query: String = "",
@@ -42,7 +63,10 @@ data class ExploreUiState(
     val error: UiText? = null,
     val recentSearches: List<RecentSearch> = emptyList(),
     val recentlyViewed: List<PlaceCard> = emptyList(),
-    val hasLocation: Boolean = false
+    val hasLocation: Boolean = false,
+    val filterSheet: FilterSheet? = null,
+    /** Aviso de una acción que falló sin vaciar la lista (p. ej. «Borrar vistos»). */
+    val notice: UiText? = null
 ) {
     val searching: Boolean get() = query.trim().length >= MIN_QUERY_LENGTH
 
@@ -50,7 +74,11 @@ data class ExploreUiState(
     val showEmpty: Boolean get() = !loading && error == null && results.isEmpty()
 }
 
-/** Explorar: lista con filtros (US-028), búsqueda (US-027), recientes (US-034) y vacío útil (US-187). */
+/**
+ * Explorar: lista con filtros (US-028), búsqueda (US-027), recientes (US-034) y vacío útil (US-187); 31_Filtros con
+ * «Ver N lugares» y «Borrar vistos» (nv-84).
+ */
+@Suppress("TooManyFunctions")
 @HiltViewModel
 class ExploreViewModel @Inject constructor(
     private val repository: PlacesRepository,
@@ -70,6 +98,7 @@ class ExploreViewModel @Inject constructor(
 
     private var near: GeoPoint? = null
     private var loadJob: Job? = null
+    private var countJob: Job? = null
 
     init {
         viewModelScope.launch {
@@ -123,6 +152,54 @@ class ExploreViewModel @Inject constructor(
         viewModelScope.launch { repository.clearRecentSearches() }
     }
 
+    /** «Borrar vistos» (nv-84): se quita de inmediato y vuelve si la API falla. */
+    fun clearRecentlyViewed() {
+        val before = state.value.recentlyViewed
+        mutableState.update { it.copy(recentlyViewed = emptyList(), notice = null) }
+        viewModelScope.launch {
+            val result = repository.clearRecentlyViewed()
+            if (result is Result.Failure) {
+                mutableState.update { it.copy(recentlyViewed = before, notice = result.error.toUiText()) }
+            }
+        }
+    }
+
+    fun openFilters() {
+        mutableState.update { it.copy(filterSheet = FilterSheet(draft = it.filters)) }
+        recount(debounce = false)
+    }
+
+    fun closeFilters() {
+        countJob?.cancel()
+        mutableState.update { it.copy(filterSheet = null) }
+    }
+
+    fun draftCategory(id: String) = updateDraft { it.copy(category = id.takeIf { c -> c != it.category }) }
+
+    fun draftMaxPrice(level: Int) = updateDraft { it.copy(maxPriceLevel = level.takeIf { l -> l != it.maxPriceLevel }) }
+
+    fun draftToggle(flag: FilterFlag) = updateDraft {
+        when (flag) {
+            FilterFlag.OPEN_NOW -> it.copy(openNow = !it.openNow)
+            FilterFlag.SEAL -> it.copy(seal = !it.seal)
+        }
+    }
+
+    fun draftNearby() = updateDraft {
+        it.copy(radiusMeters = NEARBY_RADIUS_METERS.takeIf { _ -> it.radiusMeters == null })
+    }
+
+    /** «Limpiar» de 31_Filtros: deja el orden, que no es un filtro. */
+    fun clearDraft() = updateDraft { PlaceFilters(order = it.order) }
+
+    /** «Ver N lugares»: aplica lo armado y cierra la hoja. */
+    fun applyFilters() {
+        val draft = state.value.filterSheet?.draft ?: return
+        countJob?.cancel()
+        mutableState.update { it.copy(filters = draft, filterSheet = null) }
+        reload(debounce = false)
+    }
+
     fun retry() = reload(debounce = false)
 
     fun loadMore() {
@@ -149,6 +226,34 @@ class ExploreViewModel @Inject constructor(
     private fun updateFilters(change: (PlaceFilters) -> PlaceFilters) {
         mutableState.update { it.copy(filters = change(it.filters)) }
         reload(debounce = false)
+    }
+
+    private fun updateDraft(change: (PlaceFilters) -> PlaceFilters) {
+        mutableState.update { s -> s.copy(filterSheet = s.filterSheet?.let { it.copy(draft = change(it.draft)) }) }
+        recount(debounce = true)
+    }
+
+    /**
+     * `GET /lugares/conteo` con lo armado, la misma ubicación y el mismo radio que la lista. Con texto escrito la
+     * lista viene de `GET /lugares/buscar` y el conteo no coincidiría: no se cuenta.
+     */
+    private fun recount(debounce: Boolean) {
+        countJob?.cancel()
+        val sheet = state.value.filterSheet ?: return
+        if (state.value.searching) {
+            mutableState.update { it.copy(filterSheet = sheet.copy(count = null, counting = false)) }
+            return
+        }
+        mutableState.update { it.copy(filterSheet = sheet.copy(counting = true)) }
+        countJob = viewModelScope.launch {
+            if (debounce) delay(COUNT_DEBOUNCE_MILLIS)
+            val result = repository.count(sheet.draft, near)
+            mutableState.update { s ->
+                s.copy(
+                    filterSheet = s.filterSheet?.copy(count = (result as? Result.Success)?.data, counting = false)
+                )
+            }
+        }
     }
 
     private fun loadRecents() {

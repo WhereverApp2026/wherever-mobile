@@ -138,6 +138,7 @@ internal fun BusinessProfileContent(
                     )
                 }
                 ProfileRows(profile, state, navigation, actions)
+                state.documents?.let { BusinessDocumentsCard(it) }
                 InfoBanner(
                     stringResource(
                         if (profile.paymentsConnected) {
@@ -365,7 +366,11 @@ private fun ProfileRow(
 internal fun BusinessProfilePreview() {
     WhereverTheme {
         BusinessProfileContent(
-            BusinessProfileUiState(loading = false, profile = sampleBusinessProfile()),
+            BusinessProfileUiState(
+                loading = false,
+                profile = sampleBusinessProfile(),
+                documents = sampleDocuments()
+            ),
             ProfileNavigation(),
             BusinessProfileActions()
         )

@@ -7,7 +7,10 @@ import com.wherever.mobile.feature.business.domain.CapacityConfig
 import com.wherever.mobile.feature.business.domain.Coupon
 import com.wherever.mobile.feature.business.domain.CouponStatus
 import com.wherever.mobile.feature.business.domain.CouponType
+import com.wherever.mobile.feature.business.domain.Crowd
+import com.wherever.mobile.feature.business.domain.HourSeats
 import com.wherever.mobile.feature.business.domain.HourSlot
+import com.wherever.mobile.feature.business.domain.HourlyCapacity
 import java.time.LocalDate
 
 internal val SAMPLE_TODAY: LocalDate = LocalDate.of(2026, 10, 17)
@@ -74,6 +77,26 @@ internal fun sampleCouponForm() = CouponFormUiState(
     end = SAMPLE_TODAY.plusDays(30),
     usageLimit = 50
 )
+
+/** 55_NegHoras con la tabla de cupo por hora del día elegido (nv-73); 14:00 cerrada y 13:00 con un cambio. */
+internal fun sampleCapacityGridState() = sampleCapacityState().let { base ->
+    val day = base.weekday ?: 0
+    base.copy(
+        grid = HourlyCapacity(
+            days = mapOf(
+                day to listOf(
+                    HourSeats("12:00", 12, Crowd.LOW),
+                    HourSeats("13:00", 12, Crowd.PEAK),
+                    HourSeats("14:00", 0, Crowd.MODERATE),
+                    HourSeats("15:00", 12, null)
+                )
+            ),
+            general = 12,
+            version = 4
+        ),
+        seatEdits = mapOf((day to "13:00") to 16)
+    )
+}
 
 internal fun sampleCapacityState() = CapacityUiState(
     loading = false,

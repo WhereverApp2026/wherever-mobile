@@ -89,6 +89,21 @@ class MemoriesRepositoryImpl @Inject constructor(private val api: MemoriesApi) :
 
     override suspend fun deleteImage(imageId: String): Result<Unit> = safeApiCall { api.deleteImage(imageId) }
 
+    override suspend fun updatePostcardText(postcard: Postcard, text: String): Result<Postcard> = safeApiCall {
+        api.updatePostcard(postcard.id, "\"${postcard.version}\"", PostcardPatchDto(text.trim())).toDomain()
+    }
+
+    override suspend fun planMemory(planId: String): Result<Memory?> =
+        when (val result = safeApiCall { api.planMemory(planId).toDomain() }) {
+            is Result.Success -> result
+            is Result.Failure -> if (result.error is AppError.NotFound) Result.Success(null) else result
+        }
+
+    override suspend fun createMemory(planId: String): Result<Memory> =
+        safeApiCall { api.createMemory(planId, MemoryCreateDto()).toDomain() }
+
+    override suspend fun deleteMemory(id: String): Result<Unit> = safeApiCall { api.deleteMemory(id) }
+
     override suspend fun createMoment(draft: MomentDraft): Result<Unit> = safeApiCall {
         api.createMoment(
             MomentCreateDto(

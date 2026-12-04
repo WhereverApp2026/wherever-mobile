@@ -183,6 +183,21 @@ data class ViewDto(@SerialName("origen") val origin: String)
 @Serializable
 data class ReportDto(@SerialName("motivo") val reason: String, @SerialName("detalle") val detail: String? = null)
 
+/** `GET /lugares/conteo` (nv-84): `exacto: false` = 1000 o más. */
+@Serializable
+data class PlaceCountDto(@SerialName("total") val total: Int = 0, @SerialName("exacto") val exact: Boolean = true)
+
+@Serializable
+data class SuggestionDto(
+    @SerialName("id") val id: String,
+    @SerialName("nombre") val name: String = "",
+    @SerialName("categoria") val category: String = ""
+)
+
+/** `GET /lugares/autocompletar` (nv-84). */
+@Serializable
+data class SuggestionsDto(@SerialName("items") val items: List<SuggestionDto> = emptyList())
+
 @Serializable
 data class FavoriteIdsDto(@SerialName("ids") val ids: List<String> = emptyList())
 

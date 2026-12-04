@@ -8,6 +8,8 @@ import com.wherever.mobile.feature.business.data.BusinessMenuApi
 import com.wherever.mobile.feature.business.data.BusinessMenuRepositoryImpl
 import com.wherever.mobile.feature.business.data.BusinessOnboardingApi
 import com.wherever.mobile.feature.business.data.BusinessOnboardingRepositoryImpl
+import com.wherever.mobile.feature.business.data.BusinessOpsApi
+import com.wherever.mobile.feature.business.data.BusinessOpsRepositoryImpl
 import com.wherever.mobile.feature.business.data.BusinessProfileApi
 import com.wherever.mobile.feature.business.data.BusinessProfileRepositoryImpl
 import com.wherever.mobile.feature.business.data.BusinessReviewsApi
@@ -21,6 +23,7 @@ import com.wherever.mobile.feature.business.domain.BusinessCouponsRepository
 import com.wherever.mobile.feature.business.domain.BusinessHomeRepository
 import com.wherever.mobile.feature.business.domain.BusinessMenuRepository
 import com.wherever.mobile.feature.business.domain.BusinessOnboardingRepository
+import com.wherever.mobile.feature.business.domain.BusinessOpsRepository
 import com.wherever.mobile.feature.business.domain.BusinessProfileRepository
 import com.wherever.mobile.feature.business.domain.BusinessReviewsRepository
 import com.wherever.mobile.feature.business.domain.SessionRoles
@@ -53,6 +56,9 @@ abstract class BusinessModule {
     abstract fun bindMenu(impl: BusinessMenuRepositoryImpl): BusinessMenuRepository
 
     @Binds
+    abstract fun bindOps(impl: BusinessOpsRepositoryImpl): BusinessOpsRepository
+
+    @Binds
     abstract fun bindReportSaver(impl: MediaStoreReportSaver): ReportSaver
 
     @Binds
@@ -77,6 +83,9 @@ abstract class BusinessModule {
 
         @Provides
         fun provideMenuApi(retrofit: Retrofit): BusinessMenuApi = retrofit.create(BusinessMenuApi::class.java)
+
+        @Provides
+        fun provideOpsApi(retrofit: Retrofit): BusinessOpsApi = retrofit.create(BusinessOpsApi::class.java)
 
         @Provides
         fun provideHomeApi(retrofit: Retrofit): BusinessHomeApi = retrofit.create(BusinessHomeApi::class.java)

@@ -1,6 +1,7 @@
 package com.wherever.mobile.feature.vaca.ui
 
 import android.content.res.Configuration
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.IntrinsicSize
@@ -60,7 +61,12 @@ import com.wherever.mobile.feature.vaca.domain.VacaSummary
 
 /** 28_Vaca y `Vaca · *` (specs/nv-26). Se recalcula al volver de 45_AgregarGasto. */
 @Composable
-fun VacaRoute(onBack: () -> Unit, onAddExpense: (String, String) -> Unit, viewModel: VacaViewModel = hiltViewModel()) {
+fun VacaRoute(
+    onBack: () -> Unit,
+    onAddExpense: (String, String) -> Unit,
+    onEditExpense: (String, String) -> Unit,
+    viewModel: VacaViewModel = hiltViewModel()
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     LifecycleResumeEffect(viewModel) {
         viewModel.load()
@@ -74,6 +80,7 @@ fun VacaRoute(onBack: () -> Unit, onAddExpense: (String, String) -> Unit, viewMo
             onMode = viewModel::onMode,
             onPay = viewModel::markPaid,
             onAdd = { onAddExpense(viewModel.groupId, state.mode.apiValue) },
+            onEdit = { expenseId -> onEditExpense(viewModel.groupId, expenseId) },
             onMessageShown = viewModel::messageShown
         )
     )
@@ -139,7 +146,7 @@ private fun VacaBody(summary: VacaSummary, state: VacaUiState, actions: VacaActi
         onSelect = { actions.onMode(SplitMode.entries[it]) },
         modifier = Modifier.testTag("vaca_mode")
     )
-    PaidCard(summary, state)
+    PaidCard(summary, state, actions)
     if (summary.expenses.isNotEmpty()) DebtsCard(summary, state, actions)
 }
 
@@ -155,7 +162,7 @@ private fun TotalsCard(total: Long, perPerson: Long) {
 }
 
 @Composable
-private fun Total(value: String, label: String, color: androidx.compose.ui.graphics.Color?, modifier: Modifier) {
+internal fun Total(value: String, label: String, color: androidx.compose.ui.graphics.Color?, modifier: Modifier) {
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = modifier) {
         Text(
             value,
@@ -169,7 +176,7 @@ private fun Total(value: String, label: String, color: androidx.compose.ui.graph
 
 /** «Quién pagó»: cada gasto con quien lo pagó y en qué. */
 @Composable
-private fun PaidCard(summary: VacaSummary, state: VacaUiState) {
+private fun PaidCard(summary: VacaSummary, state: VacaUiState, actions: VacaActions) {
     SurfaceCard(modifier = Modifier.testTag("vaca_paid")) {
         Column(modifier = Modifier.padding(Spacing.L), verticalArrangement = Arrangement.spacedBy(Spacing.M)) {
             Text(
@@ -185,16 +192,31 @@ private fun PaidCard(summary: VacaSummary, state: VacaUiState) {
                     modifier = Modifier.testTag("vaca_empty")
                 )
             }
-            summary.expenses.forEach { expense -> ExpenseRow(expense, summary.people, state) }
+            summary.expenses.forEach { expense -> ExpenseRow(expense, summary.people, state, actions) }
         }
     }
 }
 
 @Composable
-private fun ExpenseRow(expense: Expense, people: List<PersonBalance>, state: VacaUiState) {
+private fun ExpenseRow(expense: Expense, people: List<PersonBalance>, state: VacaUiState, actions: VacaActions) {
     val index = people.indexOfFirst { it.userId == expense.paidBy }.coerceAtLeast(0)
     val name = if (expense.paidBy == state.myId) stringResource(R.string.vaca_you) else state.nameOf(expense.paidBy)
-    Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.heightIn(min = Sizes.TouchTarget)) {
+    // Quien lo creó o el organizador lo edita o borra (nv-82); a los demás el backend responde 403.
+    val editable = state.canEdit(expense)
+    val editLabel = stringResource(R.string.vaca_edit_expense_title)
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = Modifier
+            .heightIn(min = Sizes.TouchTarget)
+            .then(
+                if (editable) {
+                    Modifier.clickable(onClickLabel = editLabel) { actions.onEdit(expense.id) }
+                } else {
+                    Modifier
+                }
+            )
+            .testTag("vaca_expense_${expense.id}")
+    ) {
         MemberAvatar(name, avatarColor(index), Sizes.IconL)
         Spacer(Modifier.width(Spacing.M))
         Text(

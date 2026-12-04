@@ -8,6 +8,8 @@ import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.ui.UiText
 import com.wherever.mobile.core.ui.toUiText
 import com.wherever.mobile.feature.auth.domain.AuthRepository
+import com.wherever.mobile.feature.business.domain.BusinessDocument
+import com.wherever.mobile.feature.business.domain.BusinessOpsRepository
 import com.wherever.mobile.feature.business.domain.BusinessProfile
 import com.wherever.mobile.feature.business.domain.BusinessProfileRepository
 import com.wherever.mobile.feature.business.domain.PAUSE_REASON_MAX
@@ -16,6 +18,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.LocalDate
 import javax.inject.Inject
+import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -44,19 +47,25 @@ data class BusinessProfileUiState(
     val pauseReason: String = "",
     val deleteOpen: Boolean = false,
     val deleteText: String = "",
-    val deleteError: UiText? = null
+    val deleteError: UiText? = null,
+    /** Documentos del expediente (`GET documentos`, nv-73); `null` si la API no respondió: se oculta. */
+    val documents: List<BusinessDocument>? = null
 ) {
     /** Eliminar solo con el nombre exacto (la API vuelve a revisarlo). */
     val canDelete: Boolean get() = !working && profile != null && deleteText == profile.name
 }
 
-/** 58_NegPerfil (specs/nv-38): perfil, recibir reservaciones, pausa, volver a explorar y eliminar. */
+/**
+ * 58_NegPerfil (specs/nv-38): perfil, recibir reservaciones, pausa, volver a explorar y eliminar; estado de los
+ * documentos del expediente (nv-73).
+ */
 @Suppress("TooManyFunctions") // Una acción por control de 58 y de sus dos hojas.
 @HiltViewModel
 class BusinessProfileViewModel @Inject constructor(
     private val repository: BusinessProfileRepository,
     private val auth: AuthRepository,
-    private val clock: Clock
+    private val clock: Clock,
+    private val ops: BusinessOpsRepository
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(BusinessProfileUiState())
     val state: StateFlow<BusinessProfileUiState> = mutableState.asStateFlow()
@@ -75,8 +84,15 @@ class BusinessProfileViewModel @Inject constructor(
         val id = businessId ?: return
         mutableState.update { it.copy(loading = it.profile == null, error = null) }
         viewModelScope.launch {
+            val documents = async { ops.documents(id) }
             when (val result = repository.profile(id)) {
-                is Result.Success -> mutableState.update { it.copy(loading = false, profile = result.data) }
+                is Result.Success -> mutableState.update {
+                    it.copy(
+                        loading = false,
+                        profile = result.data,
+                        documents = (documents.await() as? Result.Success)?.data
+                    )
+                }
                 is Result.Failure -> mutableState.update { it.copy(loading = false, error = result.error.toUiText()) }
             }
         }

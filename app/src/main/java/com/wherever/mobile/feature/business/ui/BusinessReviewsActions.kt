@@ -9,5 +9,8 @@ internal data class BusinessReviewsActions(
     val onRetry: () -> Unit = {},
     val onReply: (PlaceReview) -> Unit = {},
     val onMoments: () -> Unit = {},
-    val onMessageShown: () -> Unit = {}
+    val onMessageShown: () -> Unit = {},
+    /** «Descargar insignia» del Sello (nv-73) y su aviso. */
+    val onDownloadBadge: () -> Unit = {},
+    val onStateMessageShown: () -> Unit = {}
 )

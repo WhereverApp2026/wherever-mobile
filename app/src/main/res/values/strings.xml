@@ -1052,6 +1052,9 @@
     <string name="feed_a_friend">Tu amigo</string>
     <string name="feed_was_here">%1$s estuvo aquí</string>
     <string name="feed_shared">%1$s compartió un momento</string>
+    <string name="feed_you">Tú</string>
+    <string name="feed_you_were_here">Estuviste aquí</string>
+    <string name="feed_you_shared">Compartiste un momento</string>
     <string name="feed_suggestions">Personas que quizá conozcas</string>
     <string name="feed_see_more">Ver más</string>
     <plurals name="feed_mutual">
@@ -1485,6 +1488,24 @@
     <string name="vaca_fill_equally">Repartir en partes iguales</string>
     <string name="vaca_amount_of">Monto de %1$s</string>
     <string name="vaca_save_expense">Guardar gasto</string>
+    <string name="vaca_edit_expense_title">Editar gasto</string>
+    <string name="vaca_save_changes">Guardar cambios</string>
+    <string name="vaca_delete_expense">Borrar gasto</string>
+    <string name="vaca_delete_title">¿Borrar este gasto?</string>
+    <string name="vaca_delete_message">La vaca se recalcula para todo el grupo. No se puede deshacer.</string>
+    <string name="vaca_paid_debts_title">Ya hay deudas pagadas</string>
+    <string name="vaca_paid_debts_message">Este grupo ya tiene deudas marcadas como pagadas. Si sigues, la vaca se recalcula y esas marcas pueden cambiar.</string>
+    <string name="vaca_expense_gone">Ese gasto ya no existe. Alguien más lo borró.</string>
+    <string name="vaca_expense_conflict">Alguien cambió este gasto mientras lo editabas. Ya cargamos lo más reciente; revisa y vuelve a guardar.</string>
+    <string name="my_debts_title">Mis cuentas</string>
+    <string name="my_debts_hint">Lo que debes y te deben en todos tus grupos.</string>
+    <string name="my_debts_pending">Pendientes</string>
+    <string name="my_debts_paid">Pagadas</string>
+    <string name="my_debts_owe">Debes</string>
+    <string name="my_debts_owed">Te deben</string>
+    <string name="my_debts_empty">Estás a mano en todos tus grupos.</string>
+    <string name="my_debts_empty_paid">Aún no hay deudas pagadas.</string>
+    <string name="my_debts_group">Grupo</string>
 
     <!-- Modo negocio: panel, reservas, estadísticas y check-in (specs/nv-35) -->
     <string name="settings_business_mode">Modo negocio</string>
@@ -1946,6 +1967,11 @@
     <string name="plan_stop_duration">La duración en %1$s no es válida.</string>
     <string name="plan_stop_price">El precio de %1$s no es válido.</string>
     <string name="plan_stop_unavailable">%1$s ya no está disponible. Elige otro lugar.</string>
+    <string name="plan_stop_closed_any">Uno de los lugares está cerrado a esa hora. Cambia la hora de inicio o el lugar.</string>
+    <string name="plan_stop_overlap_any">Uno de los lugares no cabe en el horario del plan. Ajusta las horas o quita una parada.</string>
+    <string name="plan_stop_duration_any">La duración de una de las paradas no es válida.</string>
+    <string name="plan_stop_price_any">El precio de una de las paradas no es válido.</string>
+    <string name="plan_stop_unavailable_any">Uno de los lugares ya no está disponible. Elige otro lugar.</string>
     <!-- Me gusta, comentarios y 13_Reacciones (backend nv-83) -->
     <string name="moment_like">Me gusta</string>
     <string name="moment_unlike">Quitar me gusta</string>
@@ -2243,4 +2269,92 @@
     <string name="plan_map_start">Iniciar ruta</string>
     <string name="plan_map_steps">Ver pasos</string>
     <string name="plan_map_open">Ver mapa</string>
+    <!-- nv-83: recuerdo del plan y editar o borrar momentos y postales -->
+    <string name="plan_create_memory">Crear recuerdo</string>
+    <string name="plan_update_memory">Actualizar recuerdo</string>
+    <string name="memories_memory_delete">Borrar recuerdo</string>
+    <string name="memories_memory_delete_title">¿Borrar este recuerdo?</string>
+    <string name="memories_memory_delete_body">Tus postales se quedan en el álbum. Puedes volver a crearlo desde el plan.</string>
+    <string name="memories_memory_deleted">Listo: borramos el recuerdo. Tus postales siguen aquí.</string>
+    <string name="memories_edit_text">Editar texto</string>
+    <string name="memories_text_review">Lo revisamos antes de que lo vean los demás.</string>
+    <string name="memories_text_saved">Guardamos el texto de la postal.</string>
+    <string name="memories_postcard_changed">La postal cambió en otro lado. Ya cargamos lo más reciente.</string>
+    <string name="moment_edit_text">Editar texto</string>
+    <string name="moment_text_label">Texto del momento</string>
+    <string name="moment_text_hint">Cuenta algo de este momento</string>
+    <string name="moment_text_saved">Guardamos el texto. Lo revisamos antes de que lo vean los demás.</string>
+    <string name="moment_changed">El momento cambió en otro lado. Ya cargamos lo más reciente.</string>
+    <string name="moment_delete">Borrar</string>
+    <string name="moment_delete_title">¿Borrar este momento?</string>
+    <string name="moment_delete_body">Se quita de Inicio y de tu perfil. La postal se queda en tu álbum.</string>
+
+    <!-- nv-84: autocompletar, 31_Filtros con conteo, borrar vistos y buscar en favoritos -->
+    <string name="explore_clear_viewed">Borrar vistos</string>
+    <string name="explore_filters">Filtros</string>
+    <string name="explore_filters_active">Filtros · %1$d</string>
+    <string name="explore_filters_title">Filtros</string>
+    <string name="explore_filters_clear">Limpiar</string>
+    <string name="explore_filters_distance">Distancia</string>
+    <string name="explore_filters_type">Tipo de lugar</string>
+    <string name="explore_filters_budget">Presupuesto</string>
+    <string name="explore_filters_show">Ver lugares</string>
+    <string name="explore_filters_show_many">Ver %1$d+ lugares</string>
+    <string name="explore_filters_none">Ningún lugar con estos filtros</string>
+    <plurals name="explore_filters_show_count">
+        <item quantity="one">Ver %1$d lugar</item>
+        <item quantity="many">Ver %1$d lugares</item>
+        <item quantity="other">Ver %1$d lugares</item>
+    </plurals>
+    <string name="favorites_search_label">Buscar en mis favoritos</string>
+    <string name="favorites_search_hint">Nombre del lugar</string>
+    <string name="favorites_no_matches">Ningún favorito empieza con «%1$s».</string>
+    <!-- nv-73: cupo por hora, cobros, documentos e insignia del Sello -->
+    <string name="capacity_grid_title">Lugares por hora</string>
+    <string name="capacity_grid_hint">Ajusta los lugares de cada hora del día que elegiste. Se repite cada semana.</string>
+    <string name="capacity_grid_closed_day">Ese día no abres. Cambia el horario en tu perfil para recibir reservas.</string>
+    <string name="capacity_grid_closed">Sin reservas</string>
+    <string name="capacity_grid_save">Guardar lugares por hora</string>
+    <string name="capacity_grid_saved">Guardamos los lugares por hora.</string>
+    <string name="charges_open">Ver cobros de reservas</string>
+    <string name="charges_title">Cobros</string>
+    <string name="charges_status_all">Todos</string>
+    <plurals name="charges_paid_count">
+        <item quantity="one">%1$d pago cobrado</item>
+        <item quantity="many">%1$d pagos cobrados</item>
+        <item quantity="other">%1$d pagos cobrados</item>
+    </plurals>
+    <string name="charges_deposit">Anticipo</string>
+    <string name="charges_refunds">Reembolsos</string>
+    <string name="charges_fee">Comisión</string>
+    <string name="charges_net">Neto</string>
+    <string name="charges_empty">No hay cobros con estos filtros.</string>
+    <string name="charges_more">Ver más cobros</string>
+    <string name="charges_reservation">Reserva del %1$s a las %2$s</string>
+    <string name="charges_card">%1$s terminada en %2$s</string>
+    <string name="charges_period_all">Todo</string>
+    <string name="charges_period_week">Últimos 7 días</string>
+    <string name="charges_period_month">Este mes</string>
+    <string name="charges_period_last_month">Mes pasado</string>
+    <string name="charges_status_pending">Por pagar</string>
+    <string name="charges_status_processing">Procesando</string>
+    <string name="charges_status_paid">Cobrado</string>
+    <string name="charges_status_declined">Rechazado</string>
+    <string name="charges_status_partly_refunded">Reembolso parcial</string>
+    <string name="charges_status_refunded">Reembolsado</string>
+    <string name="biz_documents_title">Documentos</string>
+    <string name="biz_documents_empty">Todavía no hay documentos en tu expediente.</string>
+    <string name="biz_documents_current">Vigente</string>
+    <string name="biz_documents_old">Sustituido</string>
+    <string name="biz_documents_uploaded">Subido el %1$s</string>
+    <string name="biz_documents_delete_after">Se borra el %1$s</string>
+    <string name="biz_documents_ine_front">INE (frente)</string>
+    <string name="biz_documents_ine_back">INE (reverso)</string>
+    <string name="biz_documents_address">Comprobante de domicilio</string>
+    <string name="biz_documents_tax">Datos fiscales</string>
+    <string name="biz_documents_bank">Cuenta de depósito</string>
+    <string name="biz_documents_other">Otro documento</string>
+    <string name="biz_badge_download">Descargar insignia</string>
+    <string name="biz_badge_saved">Guardamos %1$s en Descargas.</string>
+    <string name="biz_badge_no_seal">Tu negocio aún no tiene el Sello de Excelencia.</string>
 </resources>

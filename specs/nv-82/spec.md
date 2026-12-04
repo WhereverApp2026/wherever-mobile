@@ -1,7 +1,7 @@
 # NV-82 — Vaca: mis deudas y editar o borrar gastos
 
 > Rector: `.specify/memory/constitution.md`. Plantilla: `.specify/templates/spec-template.md`. Arquitectura: `specs/nv-04/spec.md`.
-> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Figma (Boceto 2).** Frames: 28_Vaca (deudas), `Vaca · *` y 45_AgregarGasto. Rama `feat/nv-82-vaca-deudas-gastos`. **Sin ejecutar.**
+> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Figma (Boceto 2).** Frames: 28_Vaca (deudas), `Vaca · *` y 45_AgregarGasto. Rama `feat/nv-82-vaca-deudas-gastos`. **Implementada el 2026-12-04.**
 
 ## 1. Objetivo
 
@@ -15,9 +15,9 @@ La app agrega gastos y marca pagos, pero no usa `GET /vaca/mis-deudas` ni `PATCH
 
 ### Historias y criterios de aceptación
 
-- [ ] Desde Perfil o 44_MisGrupos, «Mis cuentas» muestra `debo` y `me_deben` con totales.
-- [ ] Quien capturó un gasto (o el organizador) lo edita en 45_AgregarGasto con `If-Match`.
-- [ ] Borrar pide confirmación; si ya hay deudas pagadas, la API pide `confirmar` y la app lo explica.
+- [x] Desde 44_MisGrupos, «Mis cuentas» muestra `debo` y `me_deben` con totales, pendientes o pagadas; cada deuda abre la vaca de su grupo. (Perfil queda fuera: una sola entrada, junto a los grupos.)
+- [x] Quien capturó un gasto (o el organizador) lo edita en 45_AgregarGasto con `If-Match`; a los demás la fila no se puede tocar.
+- [x] Borrar pide confirmación; si ya hay deudas pagadas, la API pide `confirmar` y la app lo explica antes de repetir.
 
 ### No-alcance
 
@@ -37,7 +37,9 @@ Ninguna.
 - `PATCH /api/v1/gastos/{id}` e `If-Match`.
 - `DELETE /api/v1/gastos/{id}?confirmar=` e `If-Match`.
 
-Fuente: `docs/endpoints.md` del backend; se copian a `docs/routes.md` al programar.
+Fuente: `docs/endpoints.md` del backend; copiadas en `docs/routes.md` («Contrato de mis deudas y editar o borrar gastos»). Navegación: `MyDebtsRoute` y `AddExpenseRoute(id, mode, expenseId)`.
+
+Visto en staging (2026-12-04): la lista de gastos trae `creado_por` y `version`; en partes iguales `montos_personalizados` llega `null` (la app lo acepta); versión vieja = 409 «el gasto cambió…».
 
 ## 4. Modelo de datos
 
@@ -54,6 +56,13 @@ Solo quien capturó o el organizador editan; la app oculta la acción a los dem�
 - Security: `ArchitectureTest` y `SourceSecurityTest`.
 - Teléfono: grupo de QA A y B.
 
+Archivos reales:
+
+- Unit: `VacaViewModelsTest` (quién edita, editar con versión, 409 de versión, confirmar por deudas pagadas, borrar, gasto que ya no existe, mis cuentas y sin red).
+- Data: `VacaRepositoryImplTest` (mis deudas, `If-Match`, `confirmar`, `montos_personalizados: null`).
+- Capturas en `ScreenshotTest`: `45_editar_gasto`, `mis_cuentas`, `mis_cuentas_vacia` y `44_mis_grupos` (nueva tarjeta).
+- Teléfono: ver `docs/pruebas-telefono.md` #65.
+
 ## 7. Plan de entrega
 
 Un PR: "feat(nv-82): vaca: mis deudas y editar o borrar gastos". Ver `plan.md`, `task.md` y `checklists/gates.md`.
@@ -63,4 +72,4 @@ Un PR: "feat(nv-82): vaca: mis deudas y editar o borrar gastos". Ver `plan.md`, 
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador (Osmar, 2026-12-02), sin ejecutar.
+**Estado:** Borrador con evidencia (2026-12-04): implementada; compuertas locales y contrato contra staging; falta la revisión de Osmar.

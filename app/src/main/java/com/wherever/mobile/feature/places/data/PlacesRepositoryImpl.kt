@@ -11,9 +11,11 @@ import com.wherever.mobile.feature.places.domain.FavoritesRepository
 import com.wherever.mobile.feature.places.domain.MenuItem
 import com.wherever.mobile.feature.places.domain.MenuSection
 import com.wherever.mobile.feature.places.domain.PlaceCard
+import com.wherever.mobile.feature.places.domain.PlaceCount
 import com.wherever.mobile.feature.places.domain.PlaceDetail
 import com.wherever.mobile.feature.places.domain.PlaceFilters
 import com.wherever.mobile.feature.places.domain.PlacePage
+import com.wherever.mobile.feature.places.domain.PlaceSuggestion
 import com.wherever.mobile.feature.places.domain.PlacesRepository
 import com.wherever.mobile.feature.places.domain.RecentSearch
 import com.wherever.mobile.feature.places.domain.ReportReason
@@ -28,6 +30,7 @@ private const val PAGE_SIZE = 20
 private const val SEARCH_LIMIT = 20
 private const val RECENT_LIMIT = 10
 private const val REVIEW_PAGE = 10
+private const val SUGGESTION_LIMIT = 6
 
 class PlacesRepositoryImpl @Inject constructor(private val api: PlacesApi) : PlacesRepository {
     override suspend fun categories(): Result<List<Category>> = safeApiCall {
@@ -64,6 +67,24 @@ class PlacesRepositoryImpl @Inject constructor(private val api: PlacesApi) : Pla
 
     override suspend fun recentlyViewed(): Result<List<PlaceCard>> = safeApiCall {
         api.recentlyViewed(RECENT_LIMIT).items.map { it.toDomain() }
+    }
+
+    override suspend fun clearRecentlyViewed(): Result<Unit> = safeApiCall { api.clearRecentlyViewed() }
+
+    override suspend fun suggestions(query: String): Result<List<PlaceSuggestion>> = safeApiCall {
+        api.autocomplete(query.trim(), SUGGESTION_LIMIT).items.map { PlaceSuggestion(it.id, it.name, it.category) }
+    }
+
+    override suspend fun count(filters: PlaceFilters, near: GeoPoint?): Result<PlaceCount> = safeApiCall {
+        api.count(
+            category = filters.category,
+            maxPriceLevel = filters.maxPriceLevel,
+            openNow = filters.openNow.takeIf { it },
+            seal = filters.seal.takeIf { it },
+            lat = near?.lat,
+            lng = near?.lng,
+            radiusMeters = filters.radiusMeters.takeIf { near != null }
+        ).let { PlaceCount(it.total, it.exact) }
     }
 
     override suspend fun detail(id: String): Result<PlaceDetail> = safeApiCall { api.detail(id).toDomain() }
@@ -122,17 +143,21 @@ class FavoritesRepositoryImpl @Inject constructor(private val favoritesApi: Favo
     }
 
     override suspend fun favorites(): Result<List<FavoritePlace>> = safeApiCall {
-        favoritesApi.favorites().items.map {
-            FavoritePlace(
-                id = it.targetId,
-                name = it.summary?.name.orEmpty(),
-                category = it.summary?.category,
-                photoUrl = it.summary?.photoUrl?.takeIf { url -> url.isNotBlank() },
-                openNow = it.openNow
-            )
-        }
+        favoritesApi.favorites().items.map { it.toDomain() }
+    }
+
+    override suspend fun searchFavorites(query: String): Result<List<FavoritePlace>> = safeApiCall {
+        favoritesApi.searchFavorites(query.trim()).items.map { it.toDomain() }
     }
 }
+
+private fun FavoriteDto.toDomain() = FavoritePlace(
+    id = targetId,
+    name = summary?.name.orEmpty(),
+    category = summary?.category,
+    photoUrl = summary?.photoUrl?.takeIf { url -> url.isNotBlank() },
+    openNow = openNow
+)
 
 fun PlaceCardDto.toDomain(): PlaceCard = PlaceCard(
     id = id,

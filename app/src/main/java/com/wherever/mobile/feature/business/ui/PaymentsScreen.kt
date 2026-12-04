@@ -48,6 +48,7 @@ import com.wherever.mobile.core.designsystem.GoldTint
 import com.wherever.mobile.core.designsystem.Ink
 import com.wherever.mobile.core.designsystem.ListSkeleton
 import com.wherever.mobile.core.designsystem.MintTint
+import com.wherever.mobile.core.designsystem.NavRow
 import com.wherever.mobile.core.designsystem.RouteBlue
 import com.wherever.mobile.core.designsystem.Sizes
 import com.wherever.mobile.core.designsystem.Spacing
@@ -66,6 +67,7 @@ internal fun PaymentsRoute(
     businessId: String,
     onBack: () -> Unit,
     onBank: (String?) -> Unit,
+    onCharges: () -> Unit = {},
     viewModel: PaymentsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -92,6 +94,7 @@ internal fun PaymentsRoute(
             onMore = viewModel::loadMore,
             onConnect = viewModel::connect,
             onBank = { onBank(state.account?.lastFour) },
+            onCharges = onCharges,
             onMessageShown = viewModel::messageShown
         )
     )
@@ -195,6 +198,10 @@ internal fun PaymentsContent(state: PaymentsUiState, actions: PaymentsActions) {
                     onClick = actions.onBank,
                     modifier = Modifier.testTag("payments_bank")
                 )
+                // Cobros de reservas uno por uno, con anticipo, reembolsos, comisión y neto (nv-73).
+                SurfaceCard {
+                    NavRow(stringResource(R.string.charges_open), actions.onCharges, tag = "payments_charges")
+                }
                 Deposits(state, actions)
             }
         }

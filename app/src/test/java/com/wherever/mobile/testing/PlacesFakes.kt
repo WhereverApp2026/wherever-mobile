@@ -17,9 +17,11 @@ import com.wherever.mobile.feature.places.domain.FavoritePlace
 import com.wherever.mobile.feature.places.domain.FavoritesRepository
 import com.wherever.mobile.feature.places.domain.MenuSection
 import com.wherever.mobile.feature.places.domain.PlaceCard
+import com.wherever.mobile.feature.places.domain.PlaceCount
 import com.wherever.mobile.feature.places.domain.PlaceDetail
 import com.wherever.mobile.feature.places.domain.PlaceFilters
 import com.wherever.mobile.feature.places.domain.PlacePage
+import com.wherever.mobile.feature.places.domain.PlaceSuggestion
 import com.wherever.mobile.feature.places.domain.PlacesRepository
 import com.wherever.mobile.feature.places.domain.RecentSearch
 import com.wherever.mobile.feature.places.domain.ReportReason
@@ -157,7 +159,33 @@ class FakePlacesRepository :
         return Result.Success(Unit)
     }
 
-    override suspend fun recentlyViewed(): Result<List<PlaceCard>> = Result.Success(emptyList())
+    var recentlyViewedResult: Result<List<PlaceCard>> = Result.Success(emptyList())
+    var clearViewedResult: Result<Unit> = Result.Success(Unit)
+    var viewedCleared = 0
+
+    override suspend fun recentlyViewed(): Result<List<PlaceCard>> = recentlyViewedResult
+
+    override suspend fun clearRecentlyViewed(): Result<Unit> {
+        viewedCleared++
+        return clearViewedResult
+    }
+
+    var suggestionsResult: Result<List<PlaceSuggestion>> =
+        Result.Success(listOf(PlaceSuggestion("p9", "Cafetería Benza", "cafeteria")))
+    val suggestionQueries = mutableListOf<String>()
+
+    override suspend fun suggestions(query: String): Result<List<PlaceSuggestion>> {
+        suggestionQueries += query
+        return suggestionsResult
+    }
+
+    var countResult: Result<PlaceCount> = Result.Success(PlaceCount(24, exact = true))
+    val countCalls = mutableListOf<Pair<PlaceFilters, GeoPoint?>>()
+
+    override suspend fun count(filters: PlaceFilters, near: GeoPoint?): Result<PlaceCount> {
+        countCalls += filters to near
+        return countResult
+    }
 
     val detailCalls = mutableListOf<String>()
 
@@ -199,6 +227,15 @@ class FakePlacesRepository :
 
     override suspend fun favorites(): Result<List<FavoritePlace>> =
         Result.Success(listOf(FavoritePlace("p1", "Café Andrade", "cafeteria", null, true)))
+
+    var searchFavoritesResult: Result<List<FavoritePlace>> =
+        Result.Success(listOf(FavoritePlace("p1", "Café Andrade", "cafeteria", null, true)))
+    val favoriteSearches = mutableListOf<String>()
+
+    override suspend fun searchFavorites(query: String): Result<List<FavoritePlace>> {
+        favoriteSearches += query
+        return searchFavoritesResult
+    }
 }
 
 class FakeHomeRepository : HomeRepository {

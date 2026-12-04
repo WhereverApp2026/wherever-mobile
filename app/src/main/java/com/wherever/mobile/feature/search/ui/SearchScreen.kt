@@ -48,6 +48,7 @@ import com.wherever.mobile.core.designsystem.WhereverTextLink
 import com.wherever.mobile.feature.friends.domain.Person
 import com.wherever.mobile.feature.friends.ui.PersonRow
 import com.wherever.mobile.feature.places.ui.PlaceCardItem
+import com.wherever.mobile.feature.places.ui.categoryLabel
 
 /** 19_Buscar: Lugares, Personas y Planes; recientes, ideas y "sin resultados" con la IA. */
 @Composable
@@ -113,6 +114,7 @@ private fun SearchContent(state: SearchUiState, viewModel: SearchViewModel, acti
             verticalArrangement = Arrangement.spacedBy(Spacing.M),
             modifier = Modifier.testTag("search_list")
         ) {
+            if (state.visibleSuggestions.isNotEmpty()) suggestions(state, actions.onPlace)
             when {
                 !state.hasQuery -> startItems(state, viewModel, actions)
                 state.peopleQueryInvalid -> item {
@@ -164,6 +166,22 @@ private fun LazyListScope.startItems(state: SearchUiState, viewModel: SearchView
     }
     item {
         SurfaceCard { NavRow(stringResource(R.string.search_nearby), actions.onExplore, tag = "search_nearby") }
+    }
+}
+
+/** Sugerencias de `GET /lugares/autocompletar` (nv-84): abren la ficha sin esperar los resultados. */
+private fun LazyListScope.suggestions(state: SearchUiState, onPlace: (String) -> Unit) {
+    item {
+        SurfaceCard(modifier = Modifier.testTag("search_suggestions")) {
+            state.visibleSuggestions.forEach { suggestion ->
+                NavRow(
+                    suggestion.name,
+                    { onPlace(suggestion.id) },
+                    value = stringResource(categoryLabel(suggestion.category)),
+                    tag = "search_suggestion_${suggestion.id}"
+                )
+            }
+        }
     }
 }
 

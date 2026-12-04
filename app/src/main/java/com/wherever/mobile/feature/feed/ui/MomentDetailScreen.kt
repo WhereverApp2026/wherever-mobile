@@ -24,8 +24,10 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.wherever.mobile.R
+import com.wherever.mobile.core.designsystem.ConfirmDialog
 import com.wherever.mobile.core.designsystem.ErrorState
 import com.wherever.mobile.core.designsystem.FormScreen
+import com.wherever.mobile.core.designsystem.LabeledTextField
 import com.wherever.mobile.core.designsystem.LoadingState
 import com.wherever.mobile.core.designsystem.MessageComposer
 import com.wherever.mobile.core.designsystem.NavRow
@@ -33,7 +35,9 @@ import com.wherever.mobile.core.designsystem.RouteBlueTint
 import com.wherever.mobile.core.designsystem.Spacing
 import com.wherever.mobile.core.designsystem.SurfaceCard
 import com.wherever.mobile.core.designsystem.TopTitleRow
+import com.wherever.mobile.core.designsystem.WhereverDialog
 import com.wherever.mobile.core.designsystem.WhereverShapes
+import com.wherever.mobile.core.designsystem.WhereverTextButton
 import com.wherever.mobile.core.designsystem.WhereverTextLink
 import com.wherever.mobile.core.designsystem.WhereverTheme
 import com.wherever.mobile.core.ui.UiText
@@ -62,17 +66,107 @@ fun MomentDetailRoute(
         onPerson = navigation.onPerson,
         onAddFriend = socialViewModel::requestFriend
     )
+    LaunchedEffect(viewModel) { viewModel.deleted.collect { navigation.onBack() } }
+    val ownerActions = MomentOwnerActions(
+        onEdit = viewModel::startEdit,
+        onEditText = viewModel::onEditText,
+        onSaveEdit = viewModel::saveEdit,
+        onCancelEdit = viewModel::cancelEdit,
+        onDelete = viewModel::askDelete,
+        onConfirmDelete = viewModel::delete,
+        onCancelDelete = viewModel::cancelDelete
+    )
     MomentDetailContent(
         state,
         navigation,
         onRetry = viewModel::load,
         social = social,
         socialActions = socialActions,
+        ownerActions = ownerActions,
         composer = {
             CommentComposer(social, socialViewModel::onDraft, socialViewModel::send, socialActions.onCancelReply)
         }
     )
     social.sheet?.let { ReactionsBottomSheet(it, socialActions) }
+    MomentOwnerDialogs(state, ownerActions)
+}
+
+/** Eventos de la autora en 17_PostDetalle (specs/nv-83). */
+internal data class MomentOwnerActions(
+    val onEdit: () -> Unit = {},
+    val onEditText: (String) -> Unit = {},
+    val onSaveEdit: () -> Unit = {},
+    val onCancelEdit: () -> Unit = {},
+    val onDelete: () -> Unit = {},
+    val onConfirmDelete: () -> Unit = {},
+    val onCancelDelete: () -> Unit = {}
+)
+
+/** «Editar texto» y «¿Borrar este momento?». */
+@Composable
+private fun MomentOwnerDialogs(state: MomentDetailUiState, actions: MomentOwnerActions) {
+    state.editText?.let { text ->
+        WhereverDialog(
+            onDismissRequest = actions.onCancelEdit,
+            title = { Text(stringResource(R.string.moment_edit_text)) },
+            text = {
+                LabeledTextField(
+                    label = stringResource(R.string.moment_text_label),
+                    value = text,
+                    onValueChange = actions.onEditText,
+                    placeholder = stringResource(R.string.moment_text_hint),
+                    singleLine = false,
+                    error = state.editError?.asString(),
+                    tag = "moment_edit_field"
+                )
+            },
+            confirmButton = {
+                WhereverTextButton(onClick = actions.onSaveEdit, enabled = !state.busy) {
+                    Text(stringResource(R.string.common_save))
+                }
+            },
+            dismissButton = {
+                WhereverTextButton(onClick = actions.onCancelEdit) { Text(stringResource(R.string.common_cancel)) }
+            }
+        )
+    }
+    if (state.confirmDelete) {
+        ConfirmDialog(
+            title = stringResource(R.string.moment_delete_title),
+            message = stringResource(R.string.moment_delete_body),
+            confirmText = stringResource(R.string.moment_delete),
+            onConfirm = actions.onConfirmDelete,
+            onDismiss = actions.onCancelDelete
+        )
+    }
+}
+
+/** «Editar texto» y «Borrar» bajo el momento propio. */
+@Composable
+private fun OwnerLinks(state: MomentDetailUiState, actions: MomentOwnerActions) {
+    Row(horizontalArrangement = Arrangement.spacedBy(Spacing.L)) {
+        WhereverTextLink(
+            stringResource(R.string.moment_edit_text),
+            actions.onEdit,
+            Modifier.testTag("moment_edit"),
+            enabled = !state.busy
+        )
+        WhereverTextLink(
+            stringResource(R.string.moment_delete),
+            actions.onDelete,
+            Modifier.testTag("moment_delete"),
+            enabled = !state.busy,
+            color = MaterialTheme.colorScheme.error
+        )
+    }
+    state.message?.let {
+        Text(
+            it.asString(),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.testTag("moment_message")
+        )
+    }
 }
 
 /** Compositor de comentarios; si se responde a alguien, lo dice arriba con «Cancelar». */
@@ -115,6 +209,7 @@ internal fun MomentDetailContent(
     onRetry: () -> Unit,
     social: MomentSocialUiState? = null,
     socialActions: MomentSocialActions = MomentSocialActions(),
+    ownerActions: MomentOwnerActions = MomentOwnerActions(),
     composer: @Composable () -> Unit = {}
 ) {
     val item = state.item
@@ -134,6 +229,7 @@ internal fun MomentDetailContent(
             MomentPhoto(item)
             social?.let { LikeBar(it, item.moment.comments, socialActions) }
             item.moment.text?.let { Text(it, style = MaterialTheme.typography.bodyLarge) }
+            if (item.moment.own) OwnerLinks(state, ownerActions)
             MomentLinks(item, navigation)
             social?.let { CommentsSection(it, socialActions) }
         }
@@ -194,6 +290,25 @@ internal fun MomentDetailPreview() {
     WhereverTheme {
         MomentDetailContent(
             MomentDetailUiState(loading = false, item = PREVIEW_FEED_ITEM),
+            MomentNavigation({}, {}, {}),
+            onRetry = {}
+        )
+    }
+}
+
+/** 17_PostDetalle propio: «Editar texto» y «Borrar» (specs/nv-83). */
+@Preview(name = "17_PostDetalle propio")
+@Composable
+internal fun MomentDetailOwnPreview() {
+    WhereverTheme {
+        MomentDetailContent(
+            MomentDetailUiState(
+                loading = false,
+                item = PREVIEW_FEED_ITEM.copy(
+                    moment = PREVIEW_FEED_ITEM.moment.copy(own = true),
+                    authorName = null
+                )
+            ),
             MomentNavigation({}, {}, {}),
             onRetry = {}
         )

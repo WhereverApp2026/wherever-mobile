@@ -743,6 +743,47 @@
 - Estado: `init` y `analyze` de `github/codeql-action` suben juntos a v4.39.5 (`915412ff…`, verificado contra la etiqueta). Reemplaza los PR #136 y #137 de Dependabot, que se cierran.
 - A evitar: fusionar por separado los PR de Dependabot de `codeql-action/init` y `/analyze`: CodeQL exige la misma versión en todos sus pasos («Loaded a configuration file for version '4.39.2', but running version '4.39.5'») y cada uno falla solo. Por eso `dependabot.yml` los agrupa en `codeql-action`.
 
+## Plan a mano: lugar cerrado sin nombre (2026-12-04, Diego)
+- Estado: al crear un plan a mano con un lugar cerrado a la hora de llegada, `POST /planes` responde 422 «parada <id>: cerrado», pero el id es el de la parada recién creada y no el del negocio. Antes la app mostraba el texto crudo («Parada 6b12…: cerrado»). Ahora, con una sola parada, usa su nombre; con varias, sale «Uno de los lugares está cerrado a esa hora…». Lo mismo para `no_cabe`, `duracion`, `precio` y `negocio_no_disponible` (`StopErrorText.kt`, `StopErrorTextTest`).
+- Visto en la prueba del Samsung SM-A346M con la cuenta de Diego. «Armar un plan con IA» lejos de Tula da 422 «no hay lugares abiertos y compatibles cerca»: es de staging (casi todos los negocios están en Tula), no de la app.
+- A evitar: suponer que el id de un error de parada es el del negocio. En `POST /planes` es el de la parada nueva.
+
+## nv-82 Vaca: mis deudas y editar o borrar gastos (2026-12-04, Diego)
+- Estado: «Mis cuentas» (`MyDebtsRoute`, entrada en 44_MisGrupos) con pendientes o pagadas, totales «Debes» y «Te deben», y cada deuda abre la vaca del grupo. 45_AgregarGasto edita con `expenseId` (`PATCH` con `If-Match`) y borra con confirmación; las filas de 28_Vaca solo se tocan si eres quien capturó el gasto o el organizador. Teléfono pendiente (`docs/pruebas-telefono.md` #65).
+- Decisión: el 409 «deudas_pagadas: …» se reconoce por el prefijo del mensaje (`AppError.needsPaidConfirmation()`), igual que `saldos_pendientes` en 46_Grupo: `AppError.Conflict` no trae el código. Otro 409 = versión vieja: avisa y recarga el gasto.
+- Decisión: el nombre del grupo en «Mis cuentas» sale de la primera página de `GET /grupos`; si no está, dice «Grupo». La API de deudas no trae el nombre.
+- A evitar: listas no nulas en DTO sin valor nulo: staging manda `montos_personalizados: null` en partes iguales y `ApiJson` no usa `coerceInputValues`, así que la lectura truena. Van como `List<…>? = null` y `.orEmpty()` al mapear.
+- A recordar: `ConnectionIntegrationTest` (certificado no confiable) volvió a fallar en la corrida completa y pasa sola: es el problema de orden con Conscrypt ya anotado arriba.
+
+## nv-83 recuerdo del plan y editar o borrar momentos y postales (2026-12-04, Diego)
+- Estado: 39_Plan de un plan que ya pasó ofrece «Crear recuerdo» («Actualizar recuerdo» si ya existe) y abre Recuerdos en «Por plan» (`AlbumRoute(byPlan = true)`); 74_RecPlan borra el recuerdo con confirmación; 17_PostDetalle propio edita el texto del momento o lo borra; 75_PostalVer edita el texto. Teléfono pendiente (`docs/pruebas-telefono.md` #66).
+- Decisión: «plan pasado» en la app = la última parada más su estancia ya pasó (sin paradas, el día siguiente a la fecha). El backend decide al final: un plan que no ha pasado da 422 y la app muestra el error.
+- Decisión (D-83a, propuesta para Osmar): la postal no cambia de estilo después de creada; la app no guarda la foto original y redibujar sobre la publicada pondría dos marcos.
+- A recordar: `AlbumRoute` pasó de `data object` a `data class AlbumRoute(val byPlan: Boolean = false)`: se navega con `AlbumRoute()`.
+- A recordar: el momento de QA A «Prueba nv-83» se creó en staging para la prueba en teléfono y se borró desde la app el 2026-12-04.
+
+## nv-84 autocompletar, 31_Filtros con conteo, borrar vistos y buscar en favoritos (2026-12-04, Diego)
+- Estado: 19_Buscar (Lugares) sugiere lugares con `GET /lugares/autocompletar` 300 ms después de la última tecla, arriba de los resultados (desde D-84d, aunque también estén en ellos). Explorar tiene la pastilla «Filtros» que abre 31_Filtros (hoja nueva) con «Ver N lugares» de `GET /lugares/conteo`; «Borrar vistos» (`DELETE /lugares/recientes`) junto a «Vistos recientemente»; 35_Favoritos busca con `GET /favoritos/buscar`. Teléfono pendiente (`docs/pruebas-telefono.md` #68).
+- Decisión: D-84a, «Borrar vistos» va en Explorar porque ahí están los vistos; 19_Buscar solo tiene búsquedas recientes.
+- Decisión: D-84b, la hoja arma un borrador que no toca la lista hasta «Ver N lugares»; las pastillas rápidas siguen aplicando al momento. El cupón es de nv-79.
+- Decisión: D-84c, con texto escrito no se cuenta: la lista viene de `/lugares/buscar` y el número no coincidiría.
+- A evitar: mandar `orden`, `cursor` o `limite` a `GET /lugares/conteo`: responde 400.
+- A recordar: `docs/pruebas-telefono.md` #67 lo usa la fila de nv-72 que está en las notas locales de Diego sin subir; nv-84 tomó #68.
+
+## nv-73 negocio: cupo por hora, cobros, documentos e insignia del Sello (2026-12-04, Diego)
+- Estado: 55_NegHoras tiene «Lugares por hora» (`GET`/`PUT /negocios/{id}/cupo` con `If-Match`); 57 abre «Cobros» (`BusinessChargesDestination`) con periodo, estado, totales y «Ver más cobros»; 58_NegPerfil muestra «Documentos» (solo metadatos); 51 con Sello ofrece «Descargar insignia» (SVG a Descargas). Todo en `BusinessOpsRepository`. Teléfono pendiente (`docs/pruebas-telefono.md` #69).
+- Decisión: D-73a, la tabla edita el día de la semana de la fecha elegida arriba; se manda la lista completa de horas que difieren del cupo general (el `PUT` reemplaza todo).
+- Decisión: D-73b, los cobros van en pantalla aparte desde 57; 57 ya tiene saldo y depósitos.
+- Decisión: D-73c, la insignia usa `ReportSaver` (MediaStore, Descargas) en vez del selector de archivos que decía la spec: sin permisos y con el mismo camino que el PDF de 56. `ReportSaver.save` ahora recibe el tipo MIME.
+- A recordar: el negocio de QA no tiene Sello, así que en staging la insignia da 404 («Tu negocio aún no tiene el Sello de Excelencia»); el botón solo sale con Sello.
+
+## Hallazgos del teléfono de nv-83 y nv-84 (2026-12-04, Diego)
+- Estado: probadas en el Samsung (`docs/pruebas-telefono.md` #65, #66, #68 y #69 con nv-82 y nv-73). Corregido: el texto rechazado (moderación) muestra el motivo en el diálogo de editar del momento y de la postal (D-83b); el momento propio dice «Compartiste un momento» / «Estuviste aquí»; las sugerencias de búsqueda ya no se quitan si están en los resultados (D-84d).
+- Pendiente del backend: abrir el momento propio desde Perfil → Publicaciones (la postal no trae `momento_id` y `GET /personas/{id}/momentos` da 404 con la cuenta propia).
+- A evitar: mostrar un 422 al editar con `toUiText()` (sale «Datos inválidos»); usar `fieldErrors()[campo] ?: toUiText()` y dejar el diálogo abierto.
+- A recordar: la moderación de texto de staging no es estable: el mismo texto a veces pasa y a veces da 422 con `campos[texto]`.
+- Visto de paso: los criterios del Sello (nv-36) muestran las claves de la API sin traducir.
+
 ## nv-99 publicar el negocio y consentimiento que se puede desmarcar (2026-12-03, Borre)
 - Estado: `feat/nv-99-publicar-consentimiento`. «Publicar mi negocio» llama a `POST /negocios/{id}/publicar` (el backend retiró `enviar-revision` en su nv-105 y daba 404 «Recurso no encontrado»); 47_NegListo dice «¡Tu negocio ya está publicado!». La casilla de consentimiento de 46 es local hasta el primer documento. Verificado: `assembleDebug`, `ktlintCheck`, `lintDebug`, `testDebugUnitTest` (1128, 0 fallos), `koverVerify` (82,62 %), `detekt` (JDK 17) y los scripts de puerta. **Falta la prueba en teléfono** (spec §6).
 - Decisión: D-99a, publicar al momento como el backend (sin revisión de un administrador); en revisión y rechazado se quedan para negocios de antes. D-99b, el consentimiento `datos_negocio` se registra al subir el primer documento, no al marcar la casilla. Porqué: la API solo agrega consentimientos y no deja retirarlos; así el dueño puede cambiar de opinión antes de entregar nada.

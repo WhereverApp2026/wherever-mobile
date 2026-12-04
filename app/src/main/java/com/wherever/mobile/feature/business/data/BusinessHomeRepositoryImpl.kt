@@ -67,7 +67,7 @@ class BusinessHomeRepositoryImpl @Inject constructor(
         val fileName = "wherever-$month.pdf"
         val saved = safeApiCall {
             val body = api.monthlyReport(businessId, month.toString())
-            withContext(dispatchers.io) { body.use { saver.save(fileName, it.byteStream()) } }
+            withContext(dispatchers.io) { body.use { saver.save(fileName, MIME_PDF, it.byteStream()) } }
         }
         return when (saved) {
             is Result.Success -> if (saved.data) Result.Success(fileName) else Result.Failure(AppError.Unknown())

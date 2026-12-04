@@ -45,7 +45,10 @@ import com.wherever.mobile.feature.business.ui.BusinessStatsPreview
 import com.wherever.mobile.feature.business.ui.BusinessVerifyNoDocumentsPreview
 import com.wherever.mobile.feature.business.ui.BusinessVerifyPreview
 import com.wherever.mobile.feature.business.ui.CapacityDepositPreview
+import com.wherever.mobile.feature.business.ui.CapacityGridPreview
 import com.wherever.mobile.feature.business.ui.CapacityPreview
+import com.wherever.mobile.feature.business.ui.ChargesEmptyPreview
+import com.wherever.mobile.feature.business.ui.ChargesPreview
 import com.wherever.mobile.feature.business.ui.CheckinCouponOfferPreview
 import com.wherever.mobile.feature.business.ui.CheckinCouponPreview
 import com.wherever.mobile.feature.business.ui.CheckinEmptyPreview
@@ -79,6 +82,7 @@ import com.wherever.mobile.feature.events.ui.EventDetailPreview
 import com.wherever.mobile.feature.feed.ui.FriendPlanPreview
 import com.wherever.mobile.feature.feed.ui.FriendsFeedEmptyPreview
 import com.wherever.mobile.feature.feed.ui.FriendsFeedPreview
+import com.wherever.mobile.feature.feed.ui.MomentDetailOwnPreview
 import com.wherever.mobile.feature.feed.ui.MomentDetailPreview
 import com.wherever.mobile.feature.feed.ui.MomentSocialPreview
 import com.wherever.mobile.feature.feed.ui.StoriesRowPreview
@@ -165,6 +169,9 @@ import com.wherever.mobile.feature.status.ui.UpdateRequiredPreview
 import com.wherever.mobile.feature.tastes.ui.TastesPreview
 import com.wherever.mobile.feature.vaca.ui.AddExpenseCustomPreview
 import com.wherever.mobile.feature.vaca.ui.AddExpensePreview
+import com.wherever.mobile.feature.vaca.ui.EditExpensePreview
+import com.wherever.mobile.feature.vaca.ui.MyDebtsEmptyPreview
+import com.wherever.mobile.feature.vaca.ui.MyDebtsPreview
 import com.wherever.mobile.feature.vaca.ui.VacaAllPaidPreview
 import com.wherever.mobile.feature.vaca.ui.VacaEmptyPreview
 import com.wherever.mobile.feature.vaca.ui.VacaOnePaidPreview
@@ -225,6 +232,7 @@ class ScreenshotTest {
         "11_inicio_amigos" to { FriendsFeedPreview() },
         "11_inicio_amigos_vacio" to { FriendsFeedEmptyPreview() },
         "17_post_detalle" to { MomentDetailPreview() },
+        "17_post_detalle_propio" to { MomentDetailOwnPreview() },
         "33_detalle_acciones" to { PlaceActionsPreview() },
         "29_plan_amigo" to { FriendPlanPreview() },
         "25_mi_codigo" to { MyCodePreview() },
@@ -325,6 +333,9 @@ class ScreenshotTest {
         "vaca_vacia" to { VacaEmptyPreview() },
         "45_agregar_gasto" to { AddExpensePreview() },
         "45_agregar_gasto_personalizado" to { AddExpenseCustomPreview() },
+        "45_editar_gasto" to { EditExpensePreview() },
+        "mis_cuentas" to { MyDebtsPreview() },
+        "mis_cuentas_vacia" to { MyDebtsEmptyPreview() },
         "48_neg_panel" to { BusinessPanelPreview() },
         "48_neg_panel_dos_negocios" to { BusinessPanelTwoBusinessesPreview() },
         "neg_qr_mostrador" to { CounterQrPreview() },
@@ -342,6 +353,7 @@ class ScreenshotTest {
         "54_neg_crear" to { CouponFormPreview() },
         "55_neg_horas" to { CapacityPreview() },
         "55_neg_horas_anticipo" to { CapacityDepositPreview() },
+        "55_neg_horas_cupo_hora" to { CapacityGridPreview() },
         "51_neg_resenas" to { BusinessReviewsPreview() },
         "52_neg_resp" to { ReviewReplyPreview() },
         "neg_momentos" to { BusinessMomentsPreview() },
@@ -359,6 +371,8 @@ class ScreenshotTest {
         "88_neg_agregar_foto" to { AddPhotoSheetPreview() },
         "38_cambiar_hora" to { ChangeTimeSheetPreview() },
         "57_neg_cobros" to { PaymentsPreview() },
+        "57_neg_cobros_lista" to { ChargesPreview() },
+        "57_neg_cobros_vacio" to { ChargesEmptyPreview() },
         "89_neg_banco" to { BankAccountPreview() },
         "90_neg_fiscal" to { TaxDataPreview() },
         "120_buscar_significado" to { SemanticSearchPreview() }

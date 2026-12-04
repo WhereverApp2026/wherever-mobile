@@ -10,5 +10,6 @@ internal data class VacaActions(
     val onMode: (SplitMode) -> Unit = {},
     val onPay: (Debt) -> Unit = {},
     val onAdd: () -> Unit = {},
+    val onEdit: (String) -> Unit = {},
     val onMessageShown: () -> Unit = {}
 )

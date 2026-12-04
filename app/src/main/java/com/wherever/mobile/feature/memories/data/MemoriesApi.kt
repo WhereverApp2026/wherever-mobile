@@ -7,6 +7,7 @@ import retrofit2.http.Body
 import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.Header
+import retrofit2.http.PATCH
 import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
@@ -58,6 +59,14 @@ data class MemoryDto(
     @SerialName("paradas") val stops: List<MemoryStopDto> = emptyList(),
     @SerialName("postales_ids") val postcardIds: List<String> = emptyList()
 )
+
+/** Cuerpo de `POST /planes/{id}/recuerdo`: sin tarjeta, el servidor arma el recuerdo con las paradas. */
+@Serializable
+data class MemoryCreateDto(@SerialName("tarjeta_imagen_id") val cardImageId: String? = null)
+
+/** Cuerpo de `PATCH /postales/{id}`: solo el texto (nv-83). El estilo pide otra imagen: ver la spec. */
+@Serializable
+data class PostcardPatchDto(@SerialName("texto") val text: String)
 
 @Serializable
 data class MemoryPageDto(
@@ -117,6 +126,25 @@ interface MemoriesApi {
 
     @GET("recuerdos")
     suspend fun memories(@Query("cursor") cursor: String?, @Query("limite") limit: Int): MemoryPageDto
+
+    @PATCH("postales/{id}")
+    suspend fun updatePostcard(
+        @Path("id") id: String,
+        @Header("If-Match") ifMatch: String,
+        @Body body: PostcardPatchDto
+    ): PostcardDto
+
+    /** El recuerdo propio del plan; sin recuerdo = 404 (nv-83). */
+    @GET("planes/{id}/recuerdo")
+    suspend fun planMemory(@Path("id") planId: String): MemoryDto
+
+    /** 201 nuevo o 200 al regenerar; solo planes pasados (si no, 422). */
+    @POST("planes/{id}/recuerdo")
+    suspend fun createMemory(@Path("id") planId: String, @Body body: MemoryCreateDto): MemoryDto
+
+    /** 204; las postales se quedan. */
+    @DELETE("recuerdos/{id}")
+    suspend fun deleteMemory(@Path("id") id: String)
 
     @POST("momentos")
     suspend fun createMoment(@Body body: MomentCreateDto)

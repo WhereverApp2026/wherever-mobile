@@ -8,6 +8,7 @@ import com.wherever.mobile.core.common.FieldError
 import com.wherever.mobile.core.common.PageResult
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.ui.UiText
+import com.wherever.mobile.core.ui.fieldErrors
 import com.wherever.mobile.feature.friends.domain.Friendship
 import com.wherever.mobile.feature.friends.domain.FriendshipList
 import com.wherever.mobile.feature.friends.domain.FriendshipPage
@@ -17,6 +18,7 @@ import com.wherever.mobile.feature.memories.domain.Memory
 import com.wherever.mobile.feature.memories.domain.POSTCARD_TEXT_MAX
 import com.wherever.mobile.feature.memories.domain.PostcardState
 import com.wherever.mobile.feature.memories.domain.PostcardStyle
+import com.wherever.mobile.feature.memories.domain.PostcardView
 import com.wherever.mobile.feature.memories.domain.Visibility
 import com.wherever.mobile.feature.photos.domain.ImageState
 import com.wherever.mobile.feature.photos.domain.UploadedImage
@@ -26,6 +28,7 @@ import com.wherever.mobile.testing.FakePhotoRepository
 import com.wherever.mobile.testing.FakePostcardGallery
 import com.wherever.mobile.testing.FakePostcardRenderer
 import com.wherever.mobile.testing.MainDispatcherRule
+import com.wherever.mobile.testing.sampleMemory
 import com.wherever.mobile.testing.samplePostcard
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
@@ -55,7 +58,7 @@ class MemoriesViewModelsTest {
         repository.memoriesResult = Result.Success(
             PageResult(listOf(Memory("m1", "p1", "Paseo", "2026-10-11", emptyList(), listOf("c1"))), null)
         )
-        val viewModel = MemoriesViewModel(repository)
+        val viewModel = MemoriesViewModel(repository, SavedStateHandle())
         advanceUntilIdle()
 
         viewModel.loadMore()
@@ -72,7 +75,7 @@ class MemoriesViewModelsTest {
 
     @Test
     fun `sin postales ni recuerdos es 76_RecVacio`() = runTest {
-        val viewModel = MemoriesViewModel(repository)
+        val viewModel = MemoriesViewModel(repository, SavedStateHandle())
         advanceUntilIdle()
         assertTrue(viewModel.state.value.empty)
     }
@@ -80,7 +83,7 @@ class MemoriesViewModelsTest {
     @Test
     fun `error y Reintentar`() = runTest {
         repository.pages[null] = Result.Failure(AppError.Network)
-        val viewModel = MemoriesViewModel(repository)
+        val viewModel = MemoriesViewModel(repository, SavedStateHandle())
         advanceUntilIdle()
         assertNotNull(viewModel.state.value.error)
         assertFalse(viewModel.state.value.empty)
@@ -94,7 +97,7 @@ class MemoriesViewModelsTest {
 
     @Test
     fun `al volver al album recarga lo nuevo sin esqueleto`() = runTest {
-        val viewModel = MemoriesViewModel(repository)
+        val viewModel = MemoriesViewModel(repository, SavedStateHandle())
         advanceUntilIdle()
         viewModel.onResume()
         advanceUntilIdle()
@@ -306,5 +309,94 @@ class MemoriesViewModelsTest {
         assertEquals("c1", draft.postcardId)
         assertEquals(Visibility.PUBLIC, draft.visibility)
         assertEquals(listOf("u2"), draft.tagged)
+    }
+
+    // --- nv-83: borrar el recuerdo y editar el texto de la postal ---
+
+    @Test
+    fun `borrar un recuerdo pide confirmacion y lo quita de Por plan`() = runTest {
+        repository.memoriesResult = Result.Success(PageResult(listOf(sampleMemory("r1"), sampleMemory("r2")), null))
+        val viewModel = MemoriesViewModel(repository, SavedStateHandle(mapOf("byPlan" to true)))
+        advanceUntilIdle()
+        assertEquals(AlbumTab.BY_PLAN, viewModel.state.value.tab)
+
+        viewModel.askDeleteMemory(sampleMemory("r1"))
+        assertFalse(repository.calls.any { it.startsWith("deleteMemory") })
+        viewModel.deleteMemory()
+        advanceUntilIdle()
+
+        assertTrue("deleteMemory:r1" in repository.calls)
+        assertEquals(listOf("r2"), viewModel.state.value.memories.map { it.id })
+        assertEquals(UiText.Res(R.string.memories_memory_deleted), viewModel.state.value.message)
+    }
+
+    @Test
+    fun `si borrar el recuerdo falla se queda en la lista`() = runTest {
+        repository.memoriesResult = Result.Success(PageResult(listOf(sampleMemory("r1")), null))
+        repository.deleteMemoryResult = Result.Failure(AppError.Network)
+        val viewModel = MemoriesViewModel(repository, SavedStateHandle())
+        advanceUntilIdle()
+
+        viewModel.askDeleteMemory(sampleMemory("r1"))
+        viewModel.deleteMemory()
+        advanceUntilIdle()
+
+        assertEquals(1, viewModel.state.value.memories.size)
+        assertNotNull(viewModel.state.value.message)
+    }
+
+    @Test
+    fun `editar el texto de la postal manda su version y lo muestra`() = runTest {
+        repository.postcardResult = Result.Success(PostcardView(samplePostcard(version = 4), null, null))
+        val viewModel = detail()
+        advanceUntilIdle()
+
+        viewModel.startEdit()
+        assertEquals("Saludos", viewModel.state.value.editText)
+        viewModel.onEditText("x".repeat(POSTCARD_TEXT_MAX + 5))
+        assertEquals(POSTCARD_TEXT_MAX, viewModel.state.value.editText?.length)
+        viewModel.onEditText("Desde Tula")
+        viewModel.saveEdit()
+        advanceUntilIdle()
+
+        assertTrue("text:c1:v4:Desde Tula" in repository.calls)
+        assertNull(viewModel.state.value.editText)
+        assertEquals("Desde Tula", viewModel.state.value.view?.postcard?.text)
+        assertEquals(UiText.Res(R.string.memories_text_saved), viewModel.state.value.message)
+    }
+
+    @Test
+    fun `postal cambiada en otro lado avisa y recarga`() = runTest {
+        repository.updateTextResult = Result.Failure(AppError.Conflict())
+        val viewModel = detail()
+        advanceUntilIdle()
+
+        viewModel.startEdit()
+        viewModel.onEditText("Otro")
+        viewModel.saveEdit()
+        advanceUntilIdle()
+
+        assertEquals(UiText.Res(R.string.memories_postcard_changed), viewModel.state.value.message)
+        assertEquals(2, repository.calls.count { it == "postcard:c1" })
+    }
+
+    @Test
+    fun `texto de la postal rechazado muestra el motivo en el dialogo abierto`() = runTest {
+        val rejected = AppError.Validation(listOf(FieldError("texto", "el texto no cumple las normas de la comunidad")))
+        repository.updateTextResult = Result.Failure(rejected)
+        val viewModel = detail()
+        advanceUntilIdle()
+
+        viewModel.startEdit()
+        viewModel.onEditText("Otro")
+        viewModel.saveEdit()
+        advanceUntilIdle()
+
+        assertEquals("Otro", viewModel.state.value.editText)
+        assertEquals(rejected.fieldErrors()["texto"], viewModel.state.value.editError)
+        assertNull(viewModel.state.value.message)
+
+        viewModel.cancelEdit()
+        assertNull(viewModel.state.value.editError)
     }
 }

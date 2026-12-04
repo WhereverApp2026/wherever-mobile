@@ -9,6 +9,7 @@ import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.ui.UiText
 import com.wherever.mobile.core.ui.shiftIso
 import com.wherever.mobile.core.ui.toUiText
+import com.wherever.mobile.feature.memories.domain.MemoriesRepository
 import com.wherever.mobile.feature.places.domain.PlaceCard
 import com.wherever.mobile.feature.places.domain.PlacesRepository
 import com.wherever.mobile.feature.plans.domain.Alternative
@@ -17,6 +18,8 @@ import com.wherever.mobile.feature.plans.domain.PlanStop
 import com.wherever.mobile.feature.plans.domain.PlansRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
@@ -70,7 +73,12 @@ data class PlanDetailUiState(
     val alternatives: AlternativesSheet? = null,
     val addStop: AddStopSheet? = null,
     val confirmDelete: Boolean = false,
-    val renaming: String? = null
+    val renaming: String? = null,
+    /** Ya terminó (última parada más su estancia): ofrece «Crear recuerdo» (specs/nv-83). */
+    val past: Boolean = false,
+    /** Ya tiene recuerdo: el botón dice «Actualizar recuerdo» y lo regenera. */
+    val hasMemory: Boolean = false,
+    val creatingMemory: Boolean = false
 ) {
     /** «Reservar el plan» (specs/nv-69): solo el dueño y con paradas; la API da 403 a los integrantes con `ver`. */
     val canBookPlan: Boolean get() = plan?.let { it.isOwner && it.stops.isNotEmpty() } == true
@@ -82,6 +90,9 @@ sealed interface PlanEvent {
     data class Open(val planId: String) : PlanEvent
 
     data object Deleted : PlanEvent
+
+    /** Recuerdo listo: 74_RecPlan (specs/nv-83). */
+    data object MemoryReady : PlanEvent
 }
 
 /** 39_Plan, 40_Cambiar y 41_AgregarParada (specs/nv-24; US-055 a US-058, US-061, US-063 a US-066). */
@@ -91,7 +102,8 @@ class PlanDetailViewModel @Inject constructor(
     private val plans: PlansRepository,
     private val places: PlacesRepository,
     private val clock: Clock,
-    savedStateHandle: SavedStateHandle
+    savedStateHandle: SavedStateHandle,
+    private val memories: MemoriesRepository
 ) : ViewModel() {
     private val planId: String = checkNotNull(savedStateHandle["id"])
     private val mutableState = MutableStateFlow(PlanDetailUiState())
@@ -108,8 +120,35 @@ class PlanDetailViewModel @Inject constructor(
         mutableState.update { it.copy(loading = it.plan == null, error = null) }
         viewModelScope.launch {
             when (val result = plans.get(planId)) {
-                is Result.Success -> mutableState.update { it.copy(loading = false, plan = result.data) }
+                is Result.Success -> {
+                    val past = result.data.isPast(clock.instant())
+                    mutableState.update { it.copy(loading = false, plan = result.data, past = past) }
+                    if (past) loadMemory()
+                }
                 is Result.Failure -> mutableState.update { it.copy(loading = false, error = result.error.toUiText()) }
+            }
+        }
+    }
+
+    /** Si falla, el botón dice «Crear recuerdo»: crearlo de nuevo lo regenera igual. */
+    private suspend fun loadMemory() {
+        val memory = (memories.planMemory(planId) as? Result.Success)?.data
+        mutableState.update { it.copy(hasMemory = memory != null) }
+    }
+
+    /** «Crear recuerdo» o «Actualizar recuerdo»: el servidor lo arma con las paradas y las postales propias. */
+    fun createMemory() {
+        if (state.value.creatingMemory || !state.value.past) return
+        mutableState.update { it.copy(creatingMemory = true) }
+        viewModelScope.launch {
+            when (val result = memories.createMemory(planId)) {
+                is Result.Success -> {
+                    mutableState.update { it.copy(creatingMemory = false, hasMemory = true) }
+                    eventChannel.send(PlanEvent.MemoryReady)
+                }
+                is Result.Failure -> mutableState.update {
+                    it.copy(creatingMemory = false, message = result.error.toUiText())
+                }
             }
         }
     }
@@ -350,4 +389,12 @@ class PlanDetailViewModel @Inject constructor(
     private companion object {
         const val NAME_MAX = 80
     }
+}
+
+/** Terminó: la última parada más su estancia ya pasó; sin paradas, el día del plan ya pasó (nv-83). */
+internal fun Plan.isPast(now: Instant): Boolean {
+    val end = stops.mapNotNull { stop ->
+        runCatching { Instant.parse(stop.arrives).plus(Duration.ofMinutes(stop.minutes.toLong())) }.getOrNull()
+    }.maxOrNull() ?: runCatching { Instant.parse(date).plus(Duration.ofDays(1)) }.getOrNull()
+    return end != null && end.isBefore(now)
 }

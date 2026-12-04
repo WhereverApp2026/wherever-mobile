@@ -24,7 +24,7 @@
 | `CouponDetailRoute(id)` | Detalle del cupón con código de canje, Reservar y Ver lugar (47_DetCupon) | ninguno | release | nv-29 |
 | `ReviewFormRoute(checkinId, placeId, placeName, day, reviewId)` | Reseñar o editar: 68_PostVisita, 78_ResCom y 69_Publicado | ninguno (fotos con el selector del sistema) | release | nv-32 |
 | `PlaceReviewsRoute(placeId, placeName)` | Reseñas del lugar con filtros, Útil y Reportar (80_ResLugar) | ninguno | release | nv-32 |
-| `AlbumRoute` | Recuerdos: Todas, Por plan y vacío (73_Album, 74_RecPlan, 76_RecVacio) | ninguno | release | nv-31 |
+| `AlbumRoute(byPlan)` | Recuerdos: Todas, Por plan y vacío (73_Album, 74_RecPlan, 76_RecVacio); `byPlan` abre en «Por plan» al crear el recuerdo desde el plan | ninguno | release | nv-31, nv-83 |
 | `CameraRoute(placeId, placeName, planId)` | Tomar una postal (71_Camara), cámara del sistema o galería | cámara (en contexto, al tocar el disparador; sin ella, galería) | release | nv-31 |
 | `PostcardEditorRoute(source, placeId, placeName, planId, date)` | Tu postal: estilo, texto, guardar y compartir (72_Postal) | ninguno | release | nv-31 |
 | `PostcardRoute(id)` | Postal con lugar y plan, compartir, descargar y eliminar (75_PostalVer) | ninguno | release | nv-31 |
@@ -61,7 +61,8 @@
 | `DirectChatRoute(personId, personName)` | ChatAmigo: chat 1 a 1 con un amigo, Invitar a un plan y tarjeta del plan con su invitación; si escribir da 404 (cuenta borrada) el campo se cambia por un aviso | ninguno | release | nv-25, nv-92 |
 | `MessagesRoute` | Mensajes: conversaciones con amigos (vista previa y no leídos), desde el botón junto a la campana de Inicio; 24_Amigos abre ChatAmigo con la burbuja de cada amigo | ninguno | release | nv-93 |
 | `VacaRoute(id)` | La Vaca virtual del grupo: total, quién pagó y quién debe a quién (28_Vaca y variantes) | ninguno | release | nv-26 |
-| `AddExpenseRoute(id, mode)` | Agregar gasto en partes iguales o personalizado (45_AgregarGasto) | ninguno | release | nv-26 |
+| `AddExpenseRoute(id, mode, expenseId)` | Agregar gasto en partes iguales o personalizado (45_AgregarGasto); con `expenseId` lo edita o borra quien lo capturó o el organizador | ninguno | release | nv-26, nv-82 |
+| `MyDebtsRoute` | Mis cuentas: lo que debo y me deben en todos mis grupos, pendientes o pagadas; toca para abrir la vaca | ninguno | release | nv-82 |
 | `AddFriendRoute` | Agregar amigos: buscar, código, sugerencias y mi usuario | ninguno | release | nv-53 |
 | `MyCodeRoute(scan)` | Mi código: QR para que me agreguen y Escanear (cámara del lector ZXing) | cámara, solo al escanear y en contexto | release | nv-20 |
 | `PersonRoute(id)` | Perfil de otra persona con su acción; 404 = «Persona no encontrada» | ninguno | release | nv-53, nv-92 |
@@ -86,6 +87,7 @@
 | `BusinessDataDestination` (interna) | Datos y horario: descripción, teléfono y horario (`PATCH` con `If-Match`) | ninguno | release | nv-38 |
 | `BusinessGalleryDestination` (interna) | 87_NegGaleria y hoja 88_NegAgregarFoto (cámara con `TakePicture` o Photo Picker) | ninguno | release | nv-38 |
 | `BusinessPaymentsDestination` (interna) | 57_NegCobros: saldo, depósitos y conectar cobros (navegador) | ninguno | release | nv-38 |
+| `BusinessChargesDestination` (interna) | Cobros de reservas desde 57: anticipo, reembolsos, comisión y neto, con filtros de periodo y estado | ninguno | release | nv-73 |
 | `BusinessBankDestination(lastFour)` (interna) | 89_NegBanco: titular y CLABE | ninguno | release | nv-38 |
 | `BusinessTaxDestination(complete)` (interna) | 90_NegFiscal: RFC, razón social, régimen, uso CFDI y C.P. | ninguno | release | nv-38 |
 | `SessionsRoute` | Sesiones abiertas | ninguno | release | nv-13 |
@@ -218,6 +220,60 @@ Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-02). 
 | POST | `/api/v1/eventos` con `{titulo, tipo, descripcion?, negocio_id?, ubicacion{lat, lng}, direccion, inicio, fin, precio, foto_url?, estado?}` → 201 con `Location` y `ETag`; comerciante: `negocio_id` propio, aprobado, sin pausa ni baja (si no, 403); administrador: `negocio_id` opcional; `fin > inicio`, inicio desde hace 1 h hasta 180 días, hasta 30 días de duración; `foto_url` solo de `IMAGENES_URL`; texto rechazado por moderación = 422, dudoso = `en_revision` y a la cola; con la guardia de IA el modelo modera el texto (sin ella, todo va a revisión) | JWT, administrador o comerciante | 10 por día por usuario | 201/400/401/403/422/429 | nv-65, nv-101 (A2) |
 | PATCH | `/api/v1/eventos/{id}` con `If-Match` y cuerpo parcial (sin `negocio_id`) → evento; `estado: cancelado` cancela y un cancelado no se reabre (409); sin `If-Match` = 400; versión vieja = 409 | JWT, quien lo creó, dueño del negocio o administrador (otro = 403) | global | 200/400/401/403/404/409/422/429 | nv-65 (A2) |
 | DELETE | `/api/v1/eventos/{id}` con `If-Match` → borrado físico; sin `If-Match` = 400; versión vieja = 409 | JWT, quien lo creó, dueño del negocio o administrador (otro = 403) | global | 204/400/401/403/404/409/429 | nv-65 (A2) |
+
+## Contrato de mis deudas y editar o borrar gastos (nv-82)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-04). Si cambia allá, se actualiza aquí y en `specs/nv-82`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| GET | `/api/v1/vaca/mis-deudas?estado=pendiente\|pagada` → `{debo, me_deben, total_debo, total_me_deben}`; cada deuda con `grupo_id`, `deudor` y `acreedor` (`usuario_id`, `nombre`), `monto_centavos` y `estado` | JWT | global | 200/400/401 | nv-58 |
+| PATCH | `/api/v1/gastos/{id}` con `If-Match: "<version>"` y el cuerpo parcial (`monto_centavos`, `concepto`, `descripcion`, `pagado_por`, `dividir_entre`, `division`, `montos_personalizados`, `confirmar`) → el gasto con su nueva `version` | JWT, quien lo capturó u organizador (otro = 403) | global | 200/400/401/403/404/409/412 | nv-58 |
+| DELETE | `/api/v1/gastos/{id}?confirmar=` con `If-Match` → 204 | JWT, quien lo capturó u organizador (otro = 403) | global | 204/401/403/404/409 | nv-58 |
+
+Uso en la app: versión vieja = 409 «el gasto cambió», la app recarga el gasto; si el grupo ya tiene deudas pagadas y falta `confirmar`, 409 `deudas_pagadas: …` y la app pide confirmar antes de repetir con `confirmar=true`. Solo quien capturó el gasto o el organizador ven la fila como editable.
+
+## Contrato del recuerdo del plan y editar o borrar momentos y postales (nv-83)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-04). Si cambia allá, se actualiza aquí y en `specs/nv-83`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| GET | `/api/v1/planes/{id}/recuerdo` → el recuerdo propio del plan; sin recuerdo o plan ajeno = 404 | JWT, dueño o integrante confirmado | global | 200/401/403/404 | nv-63 (J8) |
+| POST | `/api/v1/planes/{id}/recuerdo` con `{tarjeta_imagen_id?}` → 201 nuevo o 200 al regenerar (reemplaza la copia); solo planes pasados (si no, 422 `plan`: «el plan aún no ha pasado»); copia paradas, postales propias del plan y costo en centavos | JWT, dueño o integrante confirmado | global | 200/201/401/403/404/422 | nv-63 (J8) |
+| DELETE | `/api/v1/recuerdos/{id}` → 204; las postales se quedan; ajeno o repetido = 404 | JWT, dueño | global | 204/401/403/404 | nv-63 (J8) |
+| PATCH | `/api/v1/momentos/{id}` con `If-Match` y `{texto?, etiquetados[]?, visibilidad?}` → el momento; texto nuevo vuelve a moderarse | JWT, autor | global | 200/400/401/403/404/409/422 | nv-63 (J8) |
+| DELETE | `/api/v1/momentos/{id}` con `If-Match` → 204; la postal se queda | JWT, autor | global | 204/400/401/403/404/409 | nv-63 (J8) |
+| PATCH | `/api/v1/postales/{id}` con `If-Match` y `{imagen_id?, estilo?, texto?, visibilidad?}` → la postal; cambiar el estilo es subir otra imagen y mandar su id; texto nuevo vuelve a moderarse; versión vieja = 409 | JWT, dueño | global | 200/400/401/403/404/409/422 | nv-63 (J8) |
+
+Uso en la app: el plan pasado ofrece «Crear recuerdo» (o «Actualizar recuerdo» si `GET` lo encuentra) y abre 74_RecPlan; «Borrar recuerdo» en cada tarjeta de 74_RecPlan. 17_PostDetalle propio: «Editar texto» y «Borrar» con la `version` del momento en `If-Match`. 75_PostalVer: «Editar texto» con la `version` de la postal; el estilo no se cambia (D-83a).
+
+## Contrato de autocompletar, conteo de filtros, borrar vistos y buscar en favoritos (nv-84)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-04). Si cambia allá, se actualiza aquí y en `specs/nv-84`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| GET | `/api/v1/lugares/autocompletar` con `?q=&limite=` → `{items[{id, slug, nombre, categoria}]}`; `q` de 2 letras o más (hasta 60), sin acentos ni mayúsculas; una palabra del nombre empieza con `q`; `limite` 8 por defecto, máx. 20; solo aprobados | no | global | 200/422 | nv-22 (A2) |
+| GET | `/api/v1/lugares/conteo` con los filtros de `GET /lugares` y `?lat=&lng=&radio_m=` → `{total, exacto}`; cuenta hasta 1000 (`exacto: false` = «1000+»); `orden`, `cursor` o `limite` = 400 | opcional | global | 200/400/401/403/422/429/503 | nv-66 (A2), nv-85 |
+| DELETE | `/api/v1/lugares/recientes` → 204; borra todas las vistas de la persona (no toca búsquedas) | JWT | global | 204/401/403/429 | nv-66 (A2) |
+| GET | `/api/v1/favoritos/buscar` con `?q=&tipo=` → `{items[favorito]}`; prefijo del nombre sin acentos, `q` de 2 a 60 | JWT consumidor | global | 200/401/403/422 | nv-54 (A3) |
+
+Uso en la app: 19_Buscar (Lugares) pide sugerencias 300 ms después de la última tecla, desde 2 letras, y las muestra arriba de los resultados aunque también estén en ellos (D-84d); tocar una abre la ficha. «Filtros» en Explorar abre 31_Filtros: al abrir y en cada cambio (300 ms) cuenta con los filtros armados, la ubicación y el radio de la lista; «Ver N lugares» los aplica. Con texto escrito no se cuenta (la lista viene de `GET /lugares/buscar`). «Borrar vistos» está junto a «Vistos recientemente» de Explorar (D-84a). 35_Favoritos busca desde 2 letras con `tipo=negocio`.
+
+## Contrato de cupo por hora, cobros, documentos e insignia del Sello (nv-73)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-04). Si cambia allá, se actualiza aquí y en `specs/nv-73`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| GET | `/api/v1/negocios/{id}/cupo` → `{negocio_id, capacidad_por_horario, turno_minutos, version, dias[{dia, horas[{hora, lugares, afluencia}]}]}`; `dia` 0 = domingo; `afluencia` `poco`/`moderado`/`pico` o nula; solo horas dentro del horario | JWT, dueño | global | 200/401/403/404 | nv-88 |
+| PUT | `/api/v1/negocios/{id}/cupo` con `If-Match` y `{cupo_por_hora[{dia, hora, lugares}]}` → la tabla nueva; la lista completa reemplaza a la anterior; `lugares` de 0 a 500 (0 = sin reservas); solo `aprobado` o `pausado` y versión vieja = 409 | JWT, dueño | global | 200/400/401/403/404/409/422 | nv-88 |
+| GET | `/api/v1/negocios/{id}/cobros` con `?cursor=&limite=&desde=&hasta=&estado=` → `{items[{pago_id, reserva_id, fecha_reserva, fecha_cobro, anticipo, reembolsos, comision, neto, estado, tarjeta{marca, ultimos4}}], siguiente_cursor, limite, totales{pagos, anticipo, reembolsos, comision, neto}}`; montos en centavos; `totales` = solo pagos cobrados del rango; `estado` fuera de la lista = 422 | JWT, dueño | global | 200/401/403/404/422 | nv-93 |
+| GET | `/api/v1/negocios/{id}/documentos` → `{items[{tipo, subido_en, estado, borrar_despues_de?}]}`; solo metadatos, el archivo no se descarga | JWT, dueño | global | 200/401/403/404 | nv-55 |
+| GET | `/api/v1/negocios/{id}/sello/insignia?formato=svg` → `image/svg+xml`; sin Sello vigente = 404; otro `formato` = 422 | JWT, dueño | global | 200/401/403/404/422 | nv-76 (A5) |
+
+Uso en la app: 55_NegHoras muestra «Lugares por hora» del día de la semana de la fecha elegida (D-73a) con su afluencia y lo guarda con la `version` en `If-Match`; un 409 avisa y recarga. 57 abre «Cobros» (`BusinessChargesDestination`, D-73b) con periodo (todo, 7 días, este mes, mes pasado; fechas de la Ciudad de México), estado y «Ver más cobros» de 20 en 20. 58_NegPerfil muestra la tarjeta «Documentos». 51_NegResenas con Sello ofrece «Descargar insignia»: el SVG queda en Descargas como `wherever-sello.svg` (D-73c).
 
 ## Contrato de publicar el negocio (nv-99)
 

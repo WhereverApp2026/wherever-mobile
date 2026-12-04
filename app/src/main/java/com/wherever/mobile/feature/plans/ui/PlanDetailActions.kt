@@ -20,6 +20,8 @@ internal data class PlanDetailActions(
     val onRepeat: () -> Unit = {},
     val onRename: () -> Unit = {},
     val onDelete: () -> Unit = {},
+    /** «Crear recuerdo» de un plan pasado (specs/nv-83). */
+    val onCreateMemory: () -> Unit = {},
     val onChange: (PlanStop) -> Unit = {},
     val onRemove: (PlanStop) -> Unit = {},
     val onMoveUp: (PlanStop) -> Unit = {},

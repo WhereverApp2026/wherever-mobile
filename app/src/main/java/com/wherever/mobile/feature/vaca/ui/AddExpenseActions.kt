@@ -13,5 +13,8 @@ internal data class AddExpenseActions(
     val onToggle: (String) -> Unit = {},
     val onCustom: (String, String) -> Unit = { _, _ -> },
     val onFillEqually: () -> Unit = {},
-    val onSave: () -> Unit = {}
+    val onSave: () -> Unit = {},
+    val onDelete: () -> Unit = {},
+    val onConfirm: () -> Unit = {},
+    val onDismissConfirm: () -> Unit = {}
 )

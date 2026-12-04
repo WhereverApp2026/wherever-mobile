@@ -117,6 +117,7 @@ import com.wherever.mobile.feature.settings.ui.SettingsNavigation
 import com.wherever.mobile.feature.settings.ui.SettingsRoute as SettingsScreen
 import com.wherever.mobile.feature.tastes.ui.TastesRoute as TastesScreen
 import com.wherever.mobile.feature.vaca.ui.AddExpenseRoute as AddExpenseScreen
+import com.wherever.mobile.feature.vaca.ui.MyDebtsRoute as MyDebtsScreen
 import com.wherever.mobile.feature.vaca.ui.VacaRoute as VacaScreen
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
@@ -482,6 +483,7 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                 onStartPlan = { navController.navigateFrom(e, PlanTripRoute(it)) },
                 onDirections = { planId, stopId -> navController.navigateFrom(e, PlanArriveRoute(planId, stopId)) },
                 onBookPlan = { navController.navigateFrom(e, PlanBookingRoute(it, book = true)) },
+                onMemories = { navController.navigateFrom(e, AlbumRoute(byPlan = true)) },
                 onArrived = { target ->
                     navController.navigateFrom(
                         e,
@@ -531,7 +533,14 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                 onBack = { navController.popFrom(e) },
                 onGroup = { navController.navigateFrom(e, GroupChatRoute(it)) },
                 // Un grupo nace de un plan (POST /grupos con plan_id): 43_CrearGrupo pide elegirlo primero.
-                onNewGroup = { navController.navigateFrom(e, CreateGroupRoute(planId = "")) }
+                onNewGroup = { navController.navigateFrom(e, CreateGroupRoute(planId = "")) },
+                onMyDebts = { navController.navigateFrom(e, MyDebtsRoute) }
+            )
+        }
+        composable<MyDebtsRoute> { e ->
+            MyDebtsScreen(
+                onBack = { navController.popFrom(e) },
+                onVaca = { navController.navigateFrom(e, VacaRoute(it)) }
             )
         }
         composable<GroupChatRoute> { e ->
@@ -617,7 +626,10 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
         composable<VacaRoute> { e ->
             VacaScreen(
                 onBack = { navController.popFrom(e) },
-                onAddExpense = { id, mode -> navController.navigateFrom(e, AddExpenseRoute(id, mode)) }
+                onAddExpense = { id, mode -> navController.navigateFrom(e, AddExpenseRoute(id, mode)) },
+                onEditExpense = { id, expense ->
+                    navController.navigateFrom(e, AddExpenseRoute(id, expenseId = expense))
+                }
             )
         }
         composable<AddExpenseRoute> { e ->
@@ -688,7 +700,7 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                     onBadges = { navController.navigateFrom(e, BadgesRoute) },
                     onReservations = { navController.navigateFrom(e, MyReservationsRoute) },
                     onFavorites = { navController.navigateFrom(e, FavoritesRoute) },
-                    onMemories = { navController.navigateFrom(e, AlbumRoute) },
+                    onMemories = { navController.navigateFrom(e, AlbumRoute()) },
                     onMyReviews = { navController.navigateFrom(e, MyReviewsRoute) },
                     onCoupons = { navController.navigateFrom(e, CouponsRoute) },
                     onPendingReviews = { navController.navigateFrom(e, PendingReviewsRoute) },
@@ -914,7 +926,7 @@ private fun NavGraphBuilder.memoriesGraph(navController: NavHostController) {
         PostcardEditorScreen(
             onBack = { navController.popFrom(e) },
             onSaved = {
-                navController.navigateOnResult(e, AlbumRoute) {
+                navController.navigateOnResult(e, AlbumRoute()) {
                     popUpTo<PostcardEditorRoute> { inclusive = true }
                     launchSingleTop = true
                 }

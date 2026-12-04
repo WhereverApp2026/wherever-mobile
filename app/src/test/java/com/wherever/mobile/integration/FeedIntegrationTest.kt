@@ -5,6 +5,8 @@ import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.security.SessionTokens
 import com.wherever.mobile.feature.feed.data.FeedApi
 import com.wherever.mobile.feature.feed.data.FeedRepositoryImpl
+import com.wherever.mobile.feature.feed.domain.Moment
+import com.wherever.mobile.feature.feed.domain.MomentAuthor
 import com.wherever.mobile.testing.FakeTokenStore
 import com.wherever.mobile.testing.RealNetwork
 import com.wherever.mobile.testing.reply
@@ -94,5 +96,31 @@ class FeedIntegrationTest {
         assertEquals("POST", first.method)
         assertEquals("/api/v1/planes/pl1/me-apunto", first.url.encodedPath)
         assertTrue((repository.joinPlan("pl1") as Result.Failure).error is AppError.Conflict)
+    }
+
+    @Test
+    fun `editar y borrar el momento propio mandan If-Match con su version (nv-83)`() = runTest {
+        server.reply(
+            200,
+            """{"id":"m1","autor":{"id":"u1","nombre_usuario":""},"postal":{"id":"p1","texto":"jeje"},""" +
+                """"texto":"Nuevo","propio":true,"version":2,"creado_en":"2026-12-04T12:59:26Z"}"""
+        )
+        server.reply(204, "")
+        val moment =
+            Moment("m1", MomentAuthor("u1", null, null), null, "Viejo", null, null, "", own = true, version = 1)
+
+        val edited = (repository.updateMomentText(moment, "  Nuevo ") as Result.Success).data
+        repository.deleteMoment(edited)
+
+        assertEquals("Nuevo", edited.momentText)
+        assertEquals(2L, edited.version)
+        val patch = server.takeRequest()
+        assertEquals("PATCH", patch.method)
+        assertEquals("/api/v1/momentos/m1", patch.url.encodedPath)
+        assertEquals("\"1\"", patch.headers["If-Match"])
+        assertEquals("""{"texto":"Nuevo"}""", patch.body!!.utf8())
+        val delete = server.takeRequest()
+        assertEquals("DELETE", delete.method)
+        assertEquals("\"2\"", delete.headers["If-Match"])
     }
 }

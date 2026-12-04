@@ -222,9 +222,16 @@ data class DirectChatRoute(val personId: String, val personName: String = "")
 @Serializable
 data class VacaRoute(val id: String)
 
-/** 45_AgregarGasto; AddExpenseViewModel lee `id` y `mode` (`igual` o `personalizada`) (specs/nv-26). */
+/**
+ * 45_AgregarGasto; AddExpenseViewModel lee `id` y `mode` (`igual` o `personalizada`) (specs/nv-26).
+ * Con `expenseId` edita o borra ese gasto (specs/nv-82).
+ */
 @Serializable
-data class AddExpenseRoute(val id: String, val mode: String = "igual")
+data class AddExpenseRoute(val id: String, val mode: String = "igual", val expenseId: String? = null)
+
+/** «Mis cuentas»: lo que debo y me deben en todos mis grupos (specs/nv-82). */
+@Serializable
+data object MyDebtsRoute
 
 @Serializable
 data object AddFriendRoute
@@ -294,9 +301,9 @@ data class EventRoute(val id: String)
 @Serializable
 data class PlaceMenuRoute(val placeId: String, val placeName: String = "")
 
-/** 73_Album, 74_RecPlan y 76_RecVacio (specs/nv-31). */
+/** 73_Album, 74_RecPlan y 76_RecVacio (specs/nv-31). `byPlan` abre en «Por plan» (specs/nv-83). */
 @Serializable
-data object AlbumRoute
+data class AlbumRoute(val byPlan: Boolean = false)
 
 /** 71_Camara (specs/nv-31). Desde el check-in (nv-30) llegará con el lugar y el plan. */
 @Serializable

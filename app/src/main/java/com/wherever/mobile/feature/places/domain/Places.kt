@@ -120,6 +120,12 @@ enum class ReportReason(val apiValue: String) {
 
 data class RecentSearch(val text: String)
 
+/** Sugerencia de 19_Buscar (`GET /lugares/autocompletar`, nv-84). */
+data class PlaceSuggestion(val id: String, val name: String, val category: String)
+
+/** «Ver N lugares» de 31_Filtros (`GET /lugares/conteo`, nv-84). `exact = false`: 1000 o más. */
+data class PlaceCount(val total: Int, val exact: Boolean)
+
 data class FavoritePlace(
     val id: String,
     val name: String,
@@ -140,6 +146,13 @@ interface PlacesRepository {
     suspend fun clearRecentSearches(): Result<Unit>
 
     suspend fun recentlyViewed(): Result<List<PlaceCard>>
+
+    suspend fun clearRecentlyViewed(): Result<Unit>
+
+    suspend fun suggestions(query: String): Result<List<PlaceSuggestion>>
+
+    /** Cuántos lugares dejan los filtros, con la misma ubicación y radio que la lista. */
+    suspend fun count(filters: PlaceFilters, near: GeoPoint?): Result<PlaceCount>
 
     suspend fun detail(id: String): Result<PlaceDetail>
 
@@ -167,4 +180,7 @@ interface FavoritesRepository {
     suspend fun setFavorite(id: String, favorite: Boolean): Result<Unit>
 
     suspend fun favorites(): Result<List<FavoritePlace>>
+
+    /** Favoritos cuyo nombre empieza con `query` (nv-84). */
+    suspend fun searchFavorites(query: String): Result<List<FavoritePlace>>
 }
