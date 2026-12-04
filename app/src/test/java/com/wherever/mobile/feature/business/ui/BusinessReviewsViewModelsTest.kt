@@ -12,6 +12,7 @@ import com.wherever.mobile.feature.business.domain.SealCriterion
 import com.wherever.mobile.feature.business.domain.SealProgress
 import com.wherever.mobile.feature.business.domain.isValidReply
 import com.wherever.mobile.testing.FakeBusinessHomeRepository
+import com.wherever.mobile.testing.FakeBusinessOpsRepository
 import com.wherever.mobile.testing.FakeBusinessReviewsRepository
 import com.wherever.mobile.testing.FakeReviewRepository
 import com.wherever.mobile.testing.MainDispatcherRule
@@ -36,6 +37,7 @@ class BusinessReviewsViewModelsTest {
 
     private val repository = FakeBusinessReviewsRepository()
     private val home = FakeBusinessHomeRepository()
+    private val ops = FakeBusinessOpsRepository()
     private val placeReviews = FakeReviewRepository().apply {
         placeReviewsResult = Result.Success(PageResult(sampleReviews(), null))
     }
@@ -56,7 +58,7 @@ class BusinessReviewsViewModelsTest {
                 sealProgress = SealProgress(true, listOf(SealCriterion("Reseñas respondidas (%)", 92.0, 80.0, true)))
             )
         )
-        val viewModel = BusinessReviewsViewModel(repository, placeReviews, home)
+        val viewModel = BusinessReviewsViewModel(repository, placeReviews, home, ops)
 
         viewModel.start("n1")
         advanceUntilIdle()
@@ -77,7 +79,7 @@ class BusinessReviewsViewModelsTest {
     fun `sin resumen ni momentos la lista de resenas se muestra igual`() = runTest {
         repository.summaryResult = Result.Failure(AppError.Server())
         repository.momentsResult = Result.Failure(AppError.Server())
-        val viewModel = BusinessReviewsViewModel(repository, placeReviews, home)
+        val viewModel = BusinessReviewsViewModel(repository, placeReviews, home, ops)
 
         viewModel.start("n1")
         advanceUntilIdle()

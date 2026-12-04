@@ -87,6 +87,7 @@
 | `BusinessDataDestination` (interna) | Datos y horario: descripción, teléfono y horario (`PATCH` con `If-Match`) | ninguno | release | nv-38 |
 | `BusinessGalleryDestination` (interna) | 87_NegGaleria y hoja 88_NegAgregarFoto (cámara con `TakePicture` o Photo Picker) | ninguno | release | nv-38 |
 | `BusinessPaymentsDestination` (interna) | 57_NegCobros: saldo, depósitos y conectar cobros (navegador) | ninguno | release | nv-38 |
+| `BusinessChargesDestination` (interna) | Cobros de reservas desde 57: anticipo, reembolsos, comisión y neto, con filtros de periodo y estado | ninguno | release | nv-73 |
 | `BusinessBankDestination(lastFour)` (interna) | 89_NegBanco: titular y CLABE | ninguno | release | nv-38 |
 | `BusinessTaxDestination(complete)` (interna) | 90_NegFiscal: RFC, razón social, régimen, uso CFDI y C.P. | ninguno | release | nv-38 |
 | `SessionsRoute` | Sesiones abiertas | ninguno | release | nv-13 |
@@ -259,3 +260,17 @@ Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-04). 
 | GET | `/api/v1/favoritos/buscar` con `?q=&tipo=` → `{items[favorito]}`; prefijo del nombre sin acentos, `q` de 2 a 60 | JWT consumidor | global | 200/401/403/422 | nv-54 (A3) |
 
 Uso en la app: 19_Buscar (Lugares) pide sugerencias 300 ms después de la última tecla, desde 2 letras, y las muestra arriba de los resultados sin repetir las que ya salieron; tocar una abre la ficha. «Filtros» en Explorar abre 31_Filtros: al abrir y en cada cambio (300 ms) cuenta con los filtros armados, la ubicación y el radio de la lista; «Ver N lugares» los aplica. Con texto escrito no se cuenta (la lista viene de `GET /lugares/buscar`). «Borrar vistos» está junto a «Vistos recientemente» de Explorar (D-84a). 35_Favoritos busca desde 2 letras con `tipo=negocio`.
+
+## Contrato de cupo por hora, cobros, documentos e insignia del Sello (nv-73)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-04). Si cambia allá, se actualiza aquí y en `specs/nv-73`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| GET | `/api/v1/negocios/{id}/cupo` → `{negocio_id, capacidad_por_horario, turno_minutos, version, dias[{dia, horas[{hora, lugares, afluencia}]}]}`; `dia` 0 = domingo; `afluencia` `poco`/`moderado`/`pico` o nula; solo horas dentro del horario | JWT, dueño | global | 200/401/403/404 | nv-88 |
+| PUT | `/api/v1/negocios/{id}/cupo` con `If-Match` y `{cupo_por_hora[{dia, hora, lugares}]}` → la tabla nueva; la lista completa reemplaza a la anterior; `lugares` de 0 a 500 (0 = sin reservas); solo `aprobado` o `pausado` y versión vieja = 409 | JWT, dueño | global | 200/400/401/403/404/409/422 | nv-88 |
+| GET | `/api/v1/negocios/{id}/cobros` con `?cursor=&limite=&desde=&hasta=&estado=` → `{items[{pago_id, reserva_id, fecha_reserva, fecha_cobro, anticipo, reembolsos, comision, neto, estado, tarjeta{marca, ultimos4}}], siguiente_cursor, limite, totales{pagos, anticipo, reembolsos, comision, neto}}`; montos en centavos; `totales` = solo pagos cobrados del rango; `estado` fuera de la lista = 422 | JWT, dueño | global | 200/401/403/404/422 | nv-93 |
+| GET | `/api/v1/negocios/{id}/documentos` → `{items[{tipo, subido_en, estado, borrar_despues_de?}]}`; solo metadatos, el archivo no se descarga | JWT, dueño | global | 200/401/403/404 | nv-55 |
+| GET | `/api/v1/negocios/{id}/sello/insignia?formato=svg` → `image/svg+xml`; sin Sello vigente = 404; otro `formato` = 422 | JWT, dueño | global | 200/401/403/404/422 | nv-76 (A5) |
+
+Uso en la app: 55_NegHoras muestra «Lugares por hora» del día de la semana de la fecha elegida (D-73a) con su afluencia y lo guarda con la `version` en `If-Match`; un 409 avisa y recarga. 57 abre «Cobros» (`BusinessChargesDestination`, D-73b) con periodo (todo, 7 días, este mes, mes pasado; fechas de la Ciudad de México), estado y «Ver más cobros» de 20 en 20. 58_NegPerfil muestra la tarjeta «Documentos». 51_NegResenas con Sello ofrece «Descargar insignia»: el SVG queda en Descargas como `wherever-sello.svg` (D-73c).

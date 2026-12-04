@@ -9,12 +9,17 @@ import com.wherever.mobile.core.ui.UiText
 import com.wherever.mobile.core.ui.toUiText
 import com.wherever.mobile.feature.business.domain.BUSINESS_ZONE
 import com.wherever.mobile.feature.business.domain.BusinessCouponsRepository
+import com.wherever.mobile.feature.business.domain.BusinessOpsRepository
 import com.wherever.mobile.feature.business.domain.CAPACITY_MAX
 import com.wherever.mobile.feature.business.domain.CapacityConfig
 import com.wherever.mobile.feature.business.domain.DEPOSIT_DEFAULT
 import com.wherever.mobile.feature.business.domain.DEPOSIT_MAX
 import com.wherever.mobile.feature.business.domain.DEPOSIT_STEP
+import com.wherever.mobile.feature.business.domain.HOURLY_SEATS_MAX
+import com.wherever.mobile.feature.business.domain.HourSeats
 import com.wherever.mobile.feature.business.domain.HourSlot
+import com.wherever.mobile.feature.business.domain.HourlyCapacity
+import com.wherever.mobile.feature.business.domain.SeatsOverride
 import com.wherever.mobile.feature.business.domain.TURN_MAX
 import com.wherever.mobile.feature.business.domain.TURN_STEP
 import com.wherever.mobile.feature.business.domain.isValidCapacity
@@ -50,8 +55,27 @@ data class CapacityUiState(
     val slots: List<HourSlot> = emptyList(),
     val loadingSlots: Boolean = false,
     val saving: Boolean = false,
-    val message: UiText? = null
+    val message: UiText? = null,
+    /** Cupo por hora (`GET cupo`, nv-73); `null` si no cargó o sin «Horas y cupo» guardado. */
+    val grid: HourlyCapacity? = null,
+    /** Cambios sin guardar: (día, hora) → lugares. */
+    val seatEdits: Map<Pair<Int, String>, Int> = emptyMap(),
+    val savingGrid: Boolean = false
 ) {
+    /** 0 = domingo, como `dia` de la API. */
+    val weekday: Int? get() = date?.dayOfWeek?.value?.rem(DAYS_IN_WEEK)
+
+    /** Horas del día elegido con los cambios aplicados. */
+    val dayHours: List<HourSeats>
+        get() {
+            val day = weekday ?: return emptyList()
+            return grid?.days?.get(day).orEmpty().map { it.copy(seats = seatEdits[day to it.hour] ?: it.seats) }
+        }
+
+    val gridDirty: Boolean get() = grid != null && seatEdits.isNotEmpty()
+
+    val canSaveGrid: Boolean get() = gridDirty && !savingGrid
+
     val dirty: Boolean get() = saved != null &&
         (
             saved.capacity != capacity || saved.turnMinutes != turnMinutes || saved.depositPerPerson != depositPerPerson
@@ -78,7 +102,8 @@ data class CapacityUiState(
 @HiltViewModel
 class CapacityViewModel @Inject constructor(
     private val repository: BusinessCouponsRepository,
-    private val clock: Clock
+    private val clock: Clock,
+    private val ops: BusinessOpsRepository
 ) : ViewModel() {
     private val today: LocalDate = LocalDate.now(clock.withZone(BUSINESS_ZONE))
     private val mutableState = MutableStateFlow(
@@ -112,6 +137,7 @@ class CapacityViewModel @Inject constructor(
                         )
                     }
                     loadSlots()
+                    if (config.configured) loadGrid()
                 }
                 is Result.Failure -> mutableState.update {
                     it.copy(
@@ -177,6 +203,8 @@ class CapacityViewModel @Inject constructor(
                         )
                     }
                     loadSlots()
+                    // La capacidad general cambia los lugares de las horas sin cupo propio.
+                    loadGrid()
                 }
                 is Result.Failure -> {
                     val conflict = result.error is AppError.Conflict
@@ -199,7 +227,66 @@ class CapacityViewModel @Inject constructor(
     }
 
     fun messageShown() = mutableState.update { it.copy(message = null) }
+
+    /** Lugares de una hora (0 la cierra para reservas). Volver al valor de la API quita el cambio. */
+    fun onHourSeats(day: Int, hour: String, seats: Int) = mutableState.update { s ->
+        val value = seats.coerceIn(0, HOURLY_SEATS_MAX)
+        val original = s.grid?.days?.get(day)?.firstOrNull { it.hour == hour }?.seats
+        val key = day to hour
+        s.copy(seatEdits = if (value == original) s.seatEdits - key else s.seatEdits + (key to value))
+    }
+
+    /**
+     * `PUT cupo` con `If-Match`: la lista completa de horas que se apartan de la capacidad general. 409 = otra
+     * versión (recarga); 422 trae el motivo de la API (p. ej. más de `max_personas`).
+     */
+    fun saveGrid() {
+        val id = businessId ?: return
+        val current = state.value
+        val grid = current.grid ?: return
+        if (!current.canSaveGrid) return
+        val overrides = grid.days.flatMap { (day, hours) ->
+            hours.mapNotNull { h ->
+                val seats = current.seatEdits[day to h.hour] ?: h.seats
+                SeatsOverride(day, h.hour, seats).takeIf { seats != grid.general }
+            }
+        }
+        mutableState.update { it.copy(savingGrid = true) }
+        viewModelScope.launch {
+            when (val result = ops.saveHourlyCapacity(id, grid.version, overrides)) {
+                is Result.Success -> mutableState.update {
+                    it.copy(
+                        savingGrid = false,
+                        grid = result.data,
+                        seatEdits = emptyMap(),
+                        message = UiText.Res(R.string.capacity_grid_saved)
+                    )
+                }
+                is Result.Failure -> {
+                    val conflict = result.error is AppError.Conflict
+                    mutableState.update {
+                        it.copy(
+                            savingGrid = false,
+                            message = if (conflict) UiText.Res(R.string.capacity_changed) else result.error.toUiText()
+                        )
+                    }
+                    if (conflict) loadGrid()
+                }
+            }
+        }
+    }
+
+    /** Un fallo deja la tabla oculta: el cupo general sigue sirviendo. */
+    private fun loadGrid() {
+        val id = businessId ?: return
+        viewModelScope.launch {
+            val grid = (ops.hourlyCapacity(id) as? Result.Success)?.data
+            mutableState.update { it.copy(grid = grid, seatEdits = emptyMap()) }
+        }
+    }
 }
+
+private const val DAYS_IN_WEEK = 7
 
 /** 409 = otra versión; 422 en `anticipo` = los cobros del negocio aún no están activos (nv-66). */
 private fun saveError(error: AppError): UiText = when {

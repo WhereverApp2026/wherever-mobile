@@ -3,7 +3,9 @@
 > Deriva de `specs/nv-73/spec.md`. Plantilla: `.specify/templates/plan-template.md`.
 
 ## 1. Mapeo
-- `feature/business`: API, DTO, repositorio, ViewModel y pantalla.
+- `feature/business/data`: `BusinessOpsApi`, `BusinessOpsRepositoryImpl` y `ReportSaver` con tipo MIME (PDF o SVG).
+- `feature/business/domain`: `BusinessOps.kt` y `BusinessOpsRepository`.
+- `feature/business/ui`: «Lugares por hora» en `CapacityScreen`/`CapacityViewModel`; `ChargesScreen`/`ChargesViewModel` desde `PaymentsScreen`; `BusinessDocumentsCard` en 58; «Descargar insignia» en `BusinessReviewsScreen`.
 - `res/values/strings.xml`: textos nuevos (sin textos fijos en Kotlin).
 - `docs/routes.md`: rutas copiadas del backend.
 

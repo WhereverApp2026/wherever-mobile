@@ -7,5 +7,7 @@ internal data class PaymentsActions(
     val onMore: () -> Unit = {},
     val onConnect: () -> Unit = {},
     val onBank: () -> Unit = {},
+    /** Cobros de reservas (nv-73). */
+    val onCharges: () -> Unit = {},
     val onMessageShown: () -> Unit = {}
 )

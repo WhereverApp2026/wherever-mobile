@@ -43,7 +43,10 @@ import com.wherever.mobile.feature.business.ui.BusinessReviewsPreview
 import com.wherever.mobile.feature.business.ui.BusinessStatsPreview
 import com.wherever.mobile.feature.business.ui.BusinessVerifyPreview
 import com.wherever.mobile.feature.business.ui.CapacityDepositPreview
+import com.wherever.mobile.feature.business.ui.CapacityGridPreview
 import com.wherever.mobile.feature.business.ui.CapacityPreview
+import com.wherever.mobile.feature.business.ui.ChargesEmptyPreview
+import com.wherever.mobile.feature.business.ui.ChargesPreview
 import com.wherever.mobile.feature.business.ui.CheckinCouponOfferPreview
 import com.wherever.mobile.feature.business.ui.CheckinCouponPreview
 import com.wherever.mobile.feature.business.ui.CheckinEmptyPreview
@@ -346,6 +349,7 @@ class ScreenshotTest {
         "54_neg_crear" to { CouponFormPreview() },
         "55_neg_horas" to { CapacityPreview() },
         "55_neg_horas_anticipo" to { CapacityDepositPreview() },
+        "55_neg_horas_cupo_hora" to { CapacityGridPreview() },
         "51_neg_resenas" to { BusinessReviewsPreview() },
         "52_neg_resp" to { ReviewReplyPreview() },
         "neg_momentos" to { BusinessMomentsPreview() },
@@ -363,6 +367,8 @@ class ScreenshotTest {
         "88_neg_agregar_foto" to { AddPhotoSheetPreview() },
         "38_cambiar_hora" to { ChangeTimeSheetPreview() },
         "57_neg_cobros" to { PaymentsPreview() },
+        "57_neg_cobros_lista" to { ChargesPreview() },
+        "57_neg_cobros_vacio" to { ChargesEmptyPreview() },
         "89_neg_banco" to { BankAccountPreview() },
         "90_neg_fiscal" to { TaxDataPreview() },
         "120_buscar_significado" to { SemanticSearchPreview() }
