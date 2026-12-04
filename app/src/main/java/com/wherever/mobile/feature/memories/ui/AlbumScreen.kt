@@ -42,6 +42,7 @@ import coil3.compose.AsyncImage
 import com.wherever.mobile.R
 import com.wherever.mobile.core.designsystem.BackCircleButton
 import com.wherever.mobile.core.designsystem.CircleIconButton
+import com.wherever.mobile.core.designsystem.ConfirmDialog
 import com.wherever.mobile.core.designsystem.ErrorState
 import com.wherever.mobile.core.designsystem.FormScreen
 import com.wherever.mobile.core.designsystem.InfoBanner
@@ -92,8 +93,25 @@ fun AlbumRoute(navigation: AlbumNavigation, viewModel: MemoriesViewModel = hiltV
         }
     }
     Box(modifier = Modifier.fillMaxSize()) {
-        AlbumContent(state, navigation, viewModel::onTab, viewModel::loadMore, viewModel::load)
+        AlbumContent(
+            state,
+            navigation,
+            viewModel::onTab,
+            viewModel::loadMore,
+            viewModel::load,
+            onDeleteMemory = viewModel::askDeleteMemory
+        )
         WhereverSnackbarHost(snackbar, Modifier.align(Alignment.BottomCenter).padding(ScreenPadding))
+    }
+    state.confirmDeleteMemory?.let {
+        ConfirmDialog(
+            title = stringResource(R.string.memories_memory_delete_title),
+            message = stringResource(R.string.memories_memory_delete_body),
+            confirmText = stringResource(R.string.memories_memory_delete),
+            onConfirm = viewModel::deleteMemory,
+            onDismiss = viewModel::cancelDeleteMemory,
+            modifier = Modifier.testTag("memory_delete_dialog")
+        )
     }
 }
 
@@ -103,7 +121,8 @@ internal fun AlbumContent(
     navigation: AlbumNavigation,
     onTab: (AlbumTab) -> Unit,
     onLoadMore: () -> Unit,
-    onRetry: () -> Unit
+    onRetry: () -> Unit,
+    onDeleteMemory: (Memory) -> Unit = {}
 ) {
     val error = state.error
     FormScreen {
@@ -147,7 +166,7 @@ internal fun AlbumContent(
                 stringResource(R.string.memories_by_plan_empty),
                 tag = "album_by_plan_empty"
             )
-            else -> state.memories.forEach { MemoryCard(it) }
+            else -> state.memories.forEach { MemoryCard(it, !state.deletingMemory, onDeleteMemory) }
         }
         val cursor = if (state.tab == AlbumTab.ALL) state.postcardsCursor else state.memoriesCursor
         if (!state.loading && error == null && cursor != null) {
@@ -198,7 +217,7 @@ private fun PostcardGrid(postcards: List<Postcard>, onPostcard: (String) -> Unit
 
 /** 74_RecPlan: un recuerdo por plan con sus fotos. */
 @Composable
-private fun MemoryCard(memory: Memory) {
+private fun MemoryCard(memory: Memory, enabled: Boolean, onDelete: (Memory) -> Unit) {
     SurfaceCard(modifier = Modifier.testTag("album_memory_${memory.id}")) {
         Column(modifier = Modifier.padding(Spacing.L), verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
@@ -226,6 +245,14 @@ private fun MemoryCard(memory: Memory) {
                     )
                 }
             }
+            // Borrar el recuerdo no borra sus postales (specs/nv-83).
+            WhereverTextLink(
+                stringResource(R.string.memories_memory_delete),
+                { onDelete(memory) },
+                enabled = enabled,
+                color = MaterialTheme.colorScheme.error,
+                modifier = Modifier.testTag("album_memory_delete_${memory.id}")
+            )
         }
     }
 }

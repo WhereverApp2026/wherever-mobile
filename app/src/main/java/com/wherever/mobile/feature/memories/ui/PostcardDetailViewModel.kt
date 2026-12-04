@@ -9,6 +9,7 @@ import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.ui.UiText
 import com.wherever.mobile.core.ui.toUiText
 import com.wherever.mobile.feature.memories.domain.MemoriesRepository
+import com.wherever.mobile.feature.memories.domain.POSTCARD_TEXT_MAX
 import com.wherever.mobile.feature.memories.domain.PostcardGallery
 import com.wherever.mobile.feature.memories.domain.PostcardView
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -31,10 +32,14 @@ data class PostcardDetailUiState(
     val confirmDelete: Boolean = false,
     val deleting: Boolean = false,
     val saving: Boolean = false,
-    val message: UiText? = null
+    val message: UiText? = null,
+    /** «Editar texto» abierto con lo que se escribe (nv-83); nulo, cerrado. */
+    val editText: String? = null,
+    val savingText: Boolean = false
 )
 
-/** 75_PostalVer y sus variantes `PostalVer · *` (specs/nv-31). */
+/** 75_PostalVer y sus variantes `PostalVer · *` (specs/nv-31); editar el texto, specs/nv-83. */
+@Suppress("TooManyFunctions") // Un evento por control de la pantalla.
 @HiltViewModel
 class PostcardDetailViewModel @Inject constructor(
     private val repository: MemoriesRepository,
@@ -107,6 +112,60 @@ class PostcardDetailViewModel @Inject constructor(
                         else -> result.error.toUiText()
                     }
                 )
+            }
+        }
+    }
+
+    fun startEdit() = mutableState.update { state ->
+        val card = state.view?.postcard ?: return@update state
+        state.copy(editText = card.text)
+    }
+
+    fun onEditText(value: String) = mutableState.update {
+        if (it.editText == null) it else it.copy(editText = value.take(POSTCARD_TEXT_MAX))
+    }
+
+    fun cancelEdit() = mutableState.update { it.copy(editText = null) }
+
+    /** El texto nuevo vuelve a moderarse en el servidor. 409: alguien la cambió; se recarga. */
+    fun saveEdit() {
+        val current = state.value
+        val view = current.view
+        val text = current.editText?.trim()
+        when {
+            view == null || text == null || current.savingText -> Unit
+            text == view.postcard.text -> cancelEdit()
+            else -> sendEdit(view, text)
+        }
+    }
+
+    private fun sendEdit(view: PostcardView, text: String) {
+        mutableState.update { it.copy(savingText = true) }
+        viewModelScope.launch {
+            when (val result = repository.updatePostcardText(view.postcard, text)) {
+                is Result.Success -> mutableState.update {
+                    it.copy(
+                        savingText = false,
+                        editText = null,
+                        view = view.copy(postcard = result.data),
+                        message = UiText.Res(R.string.memories_text_saved)
+                    )
+                }
+                is Result.Failure -> {
+                    val conflict = result.error is AppError.Conflict
+                    mutableState.update {
+                        it.copy(
+                            savingText = false,
+                            editText = if (conflict) null else it.editText,
+                            message = if (conflict) {
+                                UiText.Res(R.string.memories_postcard_changed)
+                            } else {
+                                result.error.toUiText()
+                            }
+                        )
+                    }
+                    if (conflict) load()
+                }
             }
         }
     }

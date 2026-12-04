@@ -27,7 +27,16 @@ class FeedRepositoryImpl @Inject constructor(private val api: FeedApi) : FeedRep
     }.map { page -> FriendPlanPage(page.items.map { it.toDomain() }, page.nextCursor?.takeIf { it.isNotBlank() }) }
 
     override suspend fun joinPlan(planId: String): Result<Unit> = safeApiCall { api.joinPlan(planId) }.map { }
+
+    override suspend fun updateMomentText(moment: Moment, text: String): Result<Moment> = safeApiCall {
+        api.updateMoment(moment.id, moment.ifMatch(), MomentPatchDto(text.trim())).toDomain()
+    }
+
+    override suspend fun deleteMoment(moment: Moment): Result<Unit> =
+        safeApiCall { api.deleteMoment(moment.id, moment.ifMatch()) }
 }
+
+private fun Moment.ifMatch() = "\"$version\""
 
 /** La API manda "" en vez de null en usuario, foto y textos vacíos. */
 private fun String?.orNullIfBlank(): String? = this?.takeIf { it.isNotBlank() }
@@ -42,7 +51,9 @@ internal fun MomentDto.toDomain() = Moment(
     createdAt = createdAt,
     own = own,
     likes = likes,
-    comments = comments
+    comments = comments,
+    momentText = text.orNullIfBlank(),
+    version = version
 )
 
 private fun FriendPlanAuthorDto.toDomain() =

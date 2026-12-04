@@ -19,5 +19,7 @@ internal data class PostcardDetailActions(
     val onShare: () -> Unit,
     val onDownload: () -> Unit,
     val onDelete: () -> Unit,
-    val onRetry: () -> Unit
+    val onRetry: () -> Unit,
+    /** «Editar texto» (specs/nv-83). */
+    val onEditText: () -> Unit = {}
 )

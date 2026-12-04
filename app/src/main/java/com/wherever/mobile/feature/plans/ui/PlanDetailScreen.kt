@@ -110,6 +110,8 @@ fun PlanDetailRoute(
     /** «Cómo llegar» de una parada: 15_Llegar con el id del plan y de la parada (nv-30, D-30k). */
     onDirections: (planId: String, stopId: String) -> Unit = { _, _ -> },
     onBookPlan: (String) -> Unit = {},
+    /** 74_RecPlan tras crear el recuerdo (specs/nv-83). */
+    onMemories: () -> Unit = {},
     viewModel: PlanDetailViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -124,6 +126,7 @@ fun PlanDetailRoute(
                 }
                 is PlanEvent.Open -> onOpenPlan(event.planId)
                 PlanEvent.Deleted -> onBack()
+                PlanEvent.MemoryReady -> onMemories()
             }
         }
     }
@@ -136,6 +139,7 @@ fun PlanDetailRoute(
         onStartPlan = { state.plan?.id?.let(onStartPlan) },
         onBookPlan = { state.plan?.id?.let(onBookPlan) },
         onRepeat = viewModel::repeatTomorrow,
+        onCreateMemory = viewModel::createMemory,
         onRename = viewModel::startRename,
         onDelete = viewModel::askDelete,
         onChange = viewModel::openAlternatives,
@@ -296,6 +300,16 @@ private fun PlanBody(
                 onClick = actions.onBookPlan,
                 enabled = !state.busy,
                 tag = "plan_book"
+            )
+        }
+        if (state.past) {
+            WhereverOutlinedButton(
+                text = stringResource(
+                    if (state.hasMemory) R.string.plan_update_memory else R.string.plan_create_memory
+                ),
+                onClick = actions.onCreateMemory,
+                enabled = !state.creatingMemory,
+                tag = "plan_create_memory"
             )
         }
         WhereverOutlinedButton(

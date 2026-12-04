@@ -1,7 +1,10 @@
 package com.wherever.mobile.feature.memories.ui
 
+import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wherever.mobile.R
+import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.ui.UiText
 import com.wherever.mobile.core.ui.toUiText
@@ -28,16 +31,25 @@ data class MemoriesUiState(
     val memoriesCursor: String? = null,
     val loadingMore: Boolean = false,
     val error: UiText? = null,
-    val message: UiText? = null
+    val message: UiText? = null,
+    /** «¿Borrar este recuerdo?» abierto (nv-83). */
+    val confirmDeleteMemory: Memory? = null,
+    val deletingMemory: Boolean = false
 ) {
     /** 76_RecVacio: sin postales ni recuerdos. */
     val empty: Boolean get() = !loading && error == null && postcards.isEmpty() && memories.isEmpty()
 }
 
-/** 73_Album (Todas), 74_RecPlan (Por plan) y 76_RecVacio (specs/nv-31). */
+/** 73_Album (Todas), 74_RecPlan (Por plan) y 76_RecVacio (specs/nv-31); borrar un recuerdo, specs/nv-83. */
 @HiltViewModel
-class MemoriesViewModel @Inject constructor(private val repository: MemoriesRepository) : ViewModel() {
-    private val mutableState = MutableStateFlow(MemoriesUiState())
+class MemoriesViewModel @Inject constructor(
+    private val repository: MemoriesRepository,
+    savedStateHandle: SavedStateHandle = SavedStateHandle()
+) : ViewModel() {
+    private val mutableState = MutableStateFlow(
+        // Al crear el recuerdo desde el plan, el álbum abre en «Por plan».
+        MemoriesUiState(tab = if (savedStateHandle.get<Boolean>("byPlan") == true) AlbumTab.BY_PLAN else AlbumTab.ALL)
+    )
     val state: StateFlow<MemoriesUiState> = mutableState.asStateFlow()
 
     private var resumedOnce = false
@@ -116,6 +128,31 @@ class MemoriesViewModel @Inject constructor(private val repository: MemoriesRepo
                     is Result.Failure -> mutableState.update {
                         it.copy(loadingMore = false, message = page.error.toUiText())
                     }
+                }
+            }
+        }
+    }
+
+    fun askDeleteMemory(memory: Memory) = mutableState.update { it.copy(confirmDeleteMemory = memory) }
+
+    fun cancelDeleteMemory() = mutableState.update { it.copy(confirmDeleteMemory = null) }
+
+    /** Las postales se quedan; solo se va el recuerdo. Ya borrado (404) también lo quita de la lista. */
+    fun deleteMemory() {
+        val memory = state.value.confirmDeleteMemory ?: return
+        if (state.value.deletingMemory) return
+        mutableState.update { it.copy(confirmDeleteMemory = null, deletingMemory = true) }
+        viewModelScope.launch {
+            val result = repository.deleteMemory(memory.id)
+            mutableState.update {
+                if (result is Result.Failure && result.error !is AppError.NotFound) {
+                    it.copy(deletingMemory = false, message = result.error.toUiText())
+                } else {
+                    it.copy(
+                        deletingMemory = false,
+                        memories = it.memories.filterNot { m -> m.id == memory.id },
+                        message = UiText.Res(R.string.memories_memory_deleted)
+                    )
                 }
             }
         }
