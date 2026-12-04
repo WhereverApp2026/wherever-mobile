@@ -27,6 +27,7 @@ import com.wherever.mobile.R
 import com.wherever.mobile.core.designsystem.Danger
 import com.wherever.mobile.core.designsystem.ErrorBanner
 import com.wherever.mobile.core.designsystem.InlineProgress
+import com.wherever.mobile.core.designsystem.MessageComposer
 import com.wherever.mobile.core.designsystem.Sizes
 import com.wherever.mobile.core.designsystem.Spacing
 import com.wherever.mobile.core.designsystem.StatusPill
@@ -150,6 +151,58 @@ private fun CommentItem(comment: Comment, actions: MomentSocialActions, reply: B
 }
 
 /** 13_Reacciones: pestañas Todos, Me gusta y Van con las personas. */
+/** Compositor de comentarios; si se responde a alguien, lo dice arriba con «Cancelar». */
+@Composable
+internal fun CommentComposer(
+    social: MomentSocialUiState,
+    onDraft: (String) -> Unit,
+    onSend: () -> Unit,
+    onCancelReply: () -> Unit
+) {
+    Column {
+        social.replyTo?.let { target ->
+            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
+                Text(
+                    stringResource(R.string.comment_replying_to, target.author?.name.orEmpty()),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.weight(1f)
+                )
+                WhereverTextLink(stringResource(R.string.common_cancel), onCancelReply)
+            }
+        }
+        social.message?.let { Text(it.asString(), style = MaterialTheme.typography.bodySmall) }
+        MessageComposer(
+            value = social.draft,
+            onValueChange = onDraft,
+            onSend = onSend,
+            placeholder = stringResource(R.string.comment_hint),
+            sendDescription = stringResource(R.string.comment_send),
+            canSend = social.canSend,
+            modifier = Modifier.testTag("comment_composer")
+        )
+    }
+}
+
+/**
+ * Lo social de un plan en 29_PlanAmigo y 39_Plan (specs/nv-74): corazón y conteos, comentarios y compositor al final
+ * (el pie de esas pantallas ya tiene sus botones).
+ */
+@Composable
+internal fun PlanSocialSection(
+    state: MomentSocialUiState,
+    comments: Int,
+    actions: MomentSocialActions,
+    onDraft: (String) -> Unit,
+    onSend: () -> Unit
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.M), modifier = Modifier.testTag("plan_social")) {
+        LikeBar(state, comments, actions)
+        CommentsSection(state, actions)
+        CommentComposer(state, onDraft, onSend, actions.onCancelReply)
+    }
+}
+
 @Composable
 internal fun ReactionsBottomSheet(sheet: ReactionsSheet, actions: MomentSocialActions) {
     WhereverBottomSheet(onDismissRequest = actions.onCloseReactions, tag = "reactions_sheet") {
@@ -227,7 +280,7 @@ private fun ReactionRow(person: ReactionPerson, requesting: Boolean, actions: Mo
     }
 }
 
-private val PREVIEW_COMMENTS = listOf(
+internal val PREVIEW_COMMENTS = listOf(
     Comment(
         "c1",
         CommentAuthor("u1", "Mariana", "mariana", null),

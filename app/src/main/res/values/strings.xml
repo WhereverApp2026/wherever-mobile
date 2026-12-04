@@ -1079,6 +1079,12 @@
     <string name="feed_join_confirm">Apuntarme al plan</string>
     <string name="feed_not_now">Ahora no</string>
     <string name="feed_joined">Listo, ya estás en el plan.</string>
+    <string name="feed_leave">Ya no voy</string>
+    <string name="feed_leave_title">¿Ya no vas a «%1$s»?</string>
+    <string name="feed_leave_body">Sales del grupo del plan. Puedes volver a apuntarte si todavía hay lugar.</string>
+    <string name="feed_left">Listo, ya no estás en el plan.</string>
+    <string name="feed_leave_owner">Organizas este plan; para cancelarlo, disuélvelo desde tu plan.</string>
+    <string name="feed_more_plans">Ver más planes</string>
     <string name="feed_plan_full">El plan ya está lleno.</string>
     <string name="feed_plan_private">Este plan es privado.</string>
     <string name="feed_plan_post_author">%1$s armó un plan</string>

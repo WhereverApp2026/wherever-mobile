@@ -83,16 +83,7 @@ fun LazyListScope.friendsFeedItems(state: FriendsFeedUiState, actions: FriendsFe
             suggestionsItem(state, actions)
         }
         else -> {
-            state.plans.forEach { plan ->
-                item(key = "plan_${plan.id}") {
-                    FriendPlanPostCard(
-                        plan,
-                        copying = state.copying == plan.id,
-                        actions = actions,
-                        modifier = Modifier.padding(horizontal = ScreenPadding)
-                    )
-                }
-            }
+            planItems(state, actions)
             if (state.items.isEmpty()) suggestionsItem(state, actions)
             state.items.forEachIndexed { index, item ->
                 item(key = "moment_${item.moment.id}") {
@@ -111,6 +102,31 @@ fun LazyListScope.friendsFeedItems(state: FriendsFeedUiState, actions: FriendsFe
                     }
                 }
             }
+        }
+    }
+}
+
+/** Planes de amigos y «Ver más planes» (specs/nv-74). */
+private fun LazyListScope.planItems(state: FriendsFeedUiState, actions: FriendsFeedActions) {
+    state.plans.forEach { plan ->
+        item(key = "plan_${plan.id}") {
+            FriendPlanPostCard(
+                plan,
+                copying = state.copying == plan.id,
+                actions = actions,
+                modifier = Modifier.padding(horizontal = ScreenPadding)
+            )
+        }
+    }
+    if (state.plansCursor == null) return
+    item(key = "plans_more") {
+        Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxWidth()) {
+            WhereverTextLink(
+                stringResource(R.string.feed_more_plans),
+                onClick = actions.onMorePlans,
+                enabled = !state.loadingMorePlans,
+                modifier = Modifier.testTag("plans_more")
+            )
         }
     }
 }

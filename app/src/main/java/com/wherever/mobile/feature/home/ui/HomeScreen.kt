@@ -180,7 +180,8 @@ fun HomeRouteScreen(
                     onAddFriends = navigation.onAddFriends,
                     onRequest = feed::request,
                     onRetry = feed::refresh,
-                    onLoadMore = feed::loadMore
+                    onLoadMore = feed::loadMore,
+                    onMorePlans = feed::loadMorePlans
                 )
             ),
             actions = HomeActions(

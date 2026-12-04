@@ -104,11 +104,13 @@ class ArchitectureTest {
 
     @Test
     fun `los ViewModels usan Hilt, viven en ui o navigation y terminan en ViewModel`() {
-        val viewModels = scope.classes().filter { cls -> cls.parents().any { it.name == "ViewModel" } }
+        val viewModels = scope.classes().filter { cls -> cls.parents().any { it.name.endsWith("ViewModel") } }
         assertFound(viewModels.isNotEmpty())
+        assertFound(viewModels.any { it.name == "PlanSocialViewModel" })
+        // Una base abstracta (p. ej. `SocialViewModel`, nv-74) no se inyecta: Hilt lo piden sus hijas concretas.
         viewModels.assertTrue { vm ->
             vm.name.endsWith("ViewModel") &&
-                vm.hasAnnotationWithName("HiltViewModel") &&
+                (vm.hasAbstractModifier || vm.hasAnnotationWithName("HiltViewModel")) &&
                 (vm.resideInPackage("..ui..") || vm.resideInPackage("..navigation.."))
         }
     }

@@ -16,6 +16,7 @@ class FakeFeedRepository : FeedRepository {
     var momentResult: Result<Moment> = Result.Failure(AppError.NotFound())
     var plansResult: Result<FriendPlanPage> = Result.Success(FriendPlanPage(emptyList(), null))
     var joinResult: Result<Unit> = Result.Success(Unit)
+    var leaveResult: Result<Unit> = Result.Success(Unit)
     var updateResult: Result<Moment>? = null
     var deleteResult: Result<Unit> = Result.Success(Unit)
     val calls = mutableListOf<String>()
@@ -38,6 +39,11 @@ class FakeFeedRepository : FeedRepository {
     override suspend fun joinPlan(planId: String): Result<Unit> {
         calls += "join:$planId"
         return joinResult
+    }
+
+    override suspend fun leavePlan(planId: String): Result<Unit> {
+        calls += "leave:$planId"
+        return leaveResult
     }
 
     override suspend fun updateMomentText(moment: Moment, text: String): Result<Moment> {

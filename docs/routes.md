@@ -17,7 +17,7 @@
 | `PlaceRoute(id, origin)` | Ficha del lugar; con una reserva hoy aquí, «Registrar llegada» → `ArrivalRoute` | ninguno | release | nv-47, nv-71 |
 | `SealRoute` | 34_Sello: qué es el Sello de Excelencia, su regla y los negocios con Sello cerca | ubicación aproximada (opcional) | release | nv-21 |
 | `MomentRoute(id)` | Publicación de un amigo (17_PostDetalle) | ninguno | release | nv-17 |
-| `FriendPlanRoute(id, join)` | Plan de un amigo con Me apunto y Hacer mi versión (29_PlanAmigo); `join` abre 14_MeApunto al cargar | ninguno | release | nv-17 |
+| `FriendPlanRoute(id, join)` | Plan de un amigo con Me apunto o «Ya no voy», Hacer mi versión, me gusta y comentarios (29_PlanAmigo); `join` abre 14_MeApunto al cargar | ninguno | release | nv-17, nv-74 |
 | `PendingReviewsRoute` | Por reseñar (77_ResPend) | ninguno | release | nv-32 |
 | `MyReviewsRoute` | Mis reseñas, eliminar con Deshacer (79_MisRes) | ninguno | release | nv-32 |
 | `CouponsRoute` | Mis cupones: Disponibles y Usados (29_Cupones) | ninguno | release | nv-29 |
@@ -274,3 +274,19 @@ Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-04). 
 | GET | `/api/v1/negocios/{id}/sello/insignia?formato=svg` → `image/svg+xml`; sin Sello vigente = 404; otro `formato` = 422 | JWT, dueño | global | 200/401/403/404/422 | nv-76 (A5) |
 
 Uso en la app: 55_NegHoras muestra «Lugares por hora» del día de la semana de la fecha elegida (D-73a) con su afluencia y lo guarda con la `version` en `If-Match`; un 409 avisa y recarga. 57 abre «Cobros» (`BusinessChargesDestination`, D-73b) con periodo (todo, 7 días, este mes, mes pasado; fechas de la Ciudad de México), estado y «Ver más cobros» de 20 en 20. 58_NegPerfil muestra la tarjeta «Documentos». 51_NegResenas con Sello ofrece «Descargar insignia»: el SVG queda en Descargas como `wherever-sello.svg` (D-73c).
+
+## Contrato de lo social de los planes y «Ya no voy» (nv-74)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-04). Si cambia allá, se actualiza aquí y en `specs/nv-74`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| GET | `/api/v1/planes/amigos` con `?cursor=&limite=` (20, máx. 50) → `PageResult` de planes de amistades con `me_gusta_total`, `comentarios_total` y `yo{apuntado, me_gusta}` | JWT | global | 200/401 | nv-69 |
+| PUT | `/api/v1/planes/{id}/me-gusta` → 204; idempotente; plan que no veo = 404 | JWT, cuenta activa | social 60/h | 204/401/403/404/429 | nv-83 (A4) |
+| DELETE | `/api/v1/planes/{id}/me-gusta` → 204; idempotente | JWT, cuenta activa | social 60/h | 204/401/403/404/429 | nv-83 (A4) |
+| GET | `/api/v1/planes/{id}/comentarios` con `?cursor=&limite=` → como el de momentos | JWT, cuenta activa | global | 200/401/403/404/422 | nv-83 (A4) |
+| POST | `/api/v1/planes/{id}/comentarios` con `{texto, padre_id?}` → comentario; pasa por moderación | JWT, cuenta activa | social 60/h | 201/400/401/403/404/422/429 | nv-83 (A4) |
+| GET | `/api/v1/planes/{id}/reacciones` con `?pestana=todos\|me_gusta\|van` → `{totales, personas[{…, relacion, me_gusta, va}]}`; `van` son los confirmados sin el dueño | JWT, cuenta activa | global | 200/401/403/404/422 | nv-83 (A4) |
+| DELETE | `/api/v1/planes/{id}/me-apunto` → 204, sale del grupo del plan; el organizador = 409; sin estar en el grupo = 404 | JWT, integrante | global | 204/401/403/404/409 | nv-69 (J3/A4) |
+
+Uso en la app: 29_PlanAmigo y 39_Plan muestran me gusta, comentarios y 13_Reacciones con los mismos componentes que 17_PostDetalle (`MomentSocialApi` con `{tipo}` = `momentos` o `planes`). `GET /planes/{id}` no dice si yo di me gusta ni si voy: se lee de `reacciones?pestana=todos`, donde la API me marca con `relacion: yo` (D-74a). Quien va ve «Ya no voy» con confirmación; 409 explica que el organizador disuelve el plan. Inicio pagina los planes de amigos con «Ver más planes».

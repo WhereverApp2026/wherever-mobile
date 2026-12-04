@@ -7,6 +7,7 @@ import com.wherever.mobile.feature.feed.data.MomentSocialApi
 import com.wherever.mobile.feature.feed.data.MomentSocialRepositoryImpl
 import com.wherever.mobile.feature.feed.domain.CommentState
 import com.wherever.mobile.feature.feed.domain.ReactionTab
+import com.wherever.mobile.feature.feed.domain.SocialTarget
 import com.wherever.mobile.testing.ApiDoc
 import com.wherever.mobile.testing.FakeTokenStore
 import com.wherever.mobile.testing.RealNetwork
@@ -67,6 +68,44 @@ class MomentSocialIntegrationTest {
         assertTrue(reactions.likedByMe)
         assertEquals(2, reactions.likes)
         assertNull("foto vacía = sin foto", reactions.people.first().photoUrl)
+    }
+
+    @Test
+    fun `lo social de un plan usa las rutas de planes (nv-74)`() = runTest {
+        server.reply(204)
+        server.reply(
+            200,
+            """{"pestana":"todos","totales":{"todos":1,"me_gusta":0,"van":1},"personas":[""" +
+                """{"id":"u1","nombre":"Prueba QA","relacion":"yo","me_gusta":false,"va":true}]}"""
+        )
+        server.reply(200, """{"items":[],"siguiente_cursor":"","limite":20}""")
+        server.reply(
+            201,
+            """{"id":"c9","autor":{"id":"u1","nombre":"Prueba QA"},"texto":"Me late","estado":"publicado",""" +
+                """"propio":true,"puede_borrar":true,"creado_en":"2026-12-04T10:00:00Z"}"""
+        )
+
+        assertTrue(repository.setLiked("pl1", liked = true, target = SocialTarget.PLAN) is Result.Success)
+        val reactions = (repository.reactions("pl1", ReactionTab.ALL, SocialTarget.PLAN) as Result.Success).data
+        val comments = (repository.comments("pl1", target = SocialTarget.PLAN) as Result.Success).data
+        val added = (repository.addComment("pl1", " Me late ", target = SocialTarget.PLAN) as Result.Success).data
+
+        val like = server.takeRequest()
+        assertEquals("PUT", like.method)
+        assertEquals("/api/v1/planes/pl1/me-gusta", like.url.encodedPath)
+        val list = server.takeRequest()
+        assertEquals("/api/v1/planes/pl1/reacciones", list.url.encodedPath)
+        assertEquals("todos", list.url.queryParameter("pestana"))
+        assertEquals("/api/v1/planes/pl1/comentarios", server.takeRequest().url.encodedPath)
+        val post = server.takeRequest()
+        assertEquals("POST", post.method)
+        assertEquals("/api/v1/planes/pl1/comentarios", post.url.encodedPath)
+        assertTrue(post.body?.utf8().orEmpty().contains("\"texto\":\"Me late\""))
+        assertTrue(reactions.goingByMe)
+        assertFalse(reactions.likedByMe)
+        assertTrue(comments.items.isEmpty())
+        assertNull(comments.nextCursor)
+        assertEquals("c9", added.id)
     }
 
     @Test

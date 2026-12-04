@@ -78,6 +78,10 @@ import com.wherever.mobile.core.designsystem.WhereverTextLink
 import com.wherever.mobile.core.designsystem.WhereverTheme
 import com.wherever.mobile.core.ui.formatTime
 import com.wherever.mobile.core.ui.shiftIso
+import com.wherever.mobile.feature.feed.ui.PlanSocialSection
+import com.wherever.mobile.feature.feed.ui.PlanSocialViewModel
+import com.wherever.mobile.feature.feed.ui.ReactionsBottomSheet
+import com.wherever.mobile.feature.feed.ui.actions
 import com.wherever.mobile.feature.places.domain.PlaceCard
 import com.wherever.mobile.feature.places.ui.categoryLabel
 import com.wherever.mobile.feature.plans.domain.Alternative
@@ -112,9 +116,14 @@ fun PlanDetailRoute(
     onBookPlan: (String) -> Unit = {},
     /** 74_RecPlan tras crear el recuerdo (specs/nv-83). */
     onMemories: () -> Unit = {},
-    viewModel: PlanDetailViewModel = hiltViewModel()
+    /** Perfil de quien comentó o reaccionó (specs/nv-74). */
+    onPerson: (String) -> Unit = {},
+    viewModel: PlanDetailViewModel = hiltViewModel(),
+    socialViewModel: PlanSocialViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val social by socialViewModel.state.collectAsStateWithLifecycle()
+    val socialActions = socialViewModel.actions(onPerson)
     val context = LocalContext.current
     val shareTitle = stringResource(R.string.place_share)
     LaunchedEffect(viewModel) {
@@ -173,8 +182,12 @@ fun PlanDetailRoute(
         actions = actions,
         nextArrival = state.plan?.let(viewModel::nextArrival),
         onUndo = { performed -> if (performed) viewModel.undoRemove() else viewModel.undoExpired() },
-        onMessageShown = viewModel::messageShown
+        onMessageShown = viewModel::messageShown,
+        social = { plan ->
+            PlanSocialSection(social, plan.comments, socialActions, socialViewModel::onDraft, socialViewModel::send)
+        }
     )
+    social.sheet?.let { ReactionsBottomSheet(it, socialActions) }
     RenameAndDelete(state, viewModel)
 }
 
@@ -186,7 +199,9 @@ internal fun PlanDetailContent(
     onUndo: (Boolean) -> Unit = {},
     onMessageShown: () -> Unit = {},
     /** Zona de las horas; las capturas la fijan para que no dependan del equipo. */
-    zone: ZoneId = ZoneId.systemDefault()
+    zone: ZoneId = ZoneId.systemDefault(),
+    /** Me gusta y comentarios del plan al final (specs/nv-74). */
+    social: @Composable (Plan) -> Unit = {}
 ) {
     val snackbar = remember { SnackbarHostState() }
     val removedText = stringResource(R.string.plan_stop_removed)
@@ -210,7 +225,7 @@ internal fun PlanDetailContent(
         when {
             plan != null && addStop != null ->
                 AddStopScreen(plan, addStop, nextArrival, actions, zone, Modifier.padding(padding))
-            plan != null -> PlanBody(plan, state, actions, zone, Modifier.padding(padding))
+            plan != null -> PlanBody(plan, state, actions, zone, Modifier.padding(padding), social)
             state.loading -> LoadingState()
             else -> ErrorState(state.error?.asString().orEmpty(), onRetry = actions.onRetry)
         }
@@ -225,7 +240,8 @@ private fun PlanBody(
     state: PlanDetailUiState,
     actions: PlanDetailActions,
     zone: ZoneId,
-    modifier: Modifier
+    modifier: Modifier,
+    social: @Composable (Plan) -> Unit
 ) {
     FormScreen(modifier = modifier) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -326,6 +342,7 @@ private fun PlanBody(
                 color = MaterialTheme.colorScheme.error
             )
         }
+        social(plan)
     }
 }
 

@@ -64,6 +64,9 @@ interface FeedRepository {
     /** `POST /planes/{id}/me-apunto`: entra confirmado al grupo del plan público de un amigo. */
     suspend fun joinPlan(planId: String): Result<Unit>
 
+    /** `DELETE /planes/{id}/me-apunto`: «Ya no voy», sale del grupo del plan (specs/nv-74). */
+    suspend fun leavePlan(planId: String): Result<Unit>
+
     /** `PATCH /momentos/{id}` con `If-Match`: el texto vuelve a moderarse (nv-83). Solo la autora. */
     suspend fun updateMomentText(moment: Moment, text: String): Result<Moment>
 

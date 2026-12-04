@@ -1,7 +1,7 @@
 # NV-74 — Planes de amigos: lista, me gusta, comentarios y salir de «me apunto»
 
 > Rector: `.specify/memory/constitution.md`. Plantilla: `.specify/templates/spec-template.md`. Arquitectura: `specs/nv-04/spec.md`.
-> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Figma (Boceto 2).** Frames: 11_InicioAmigos (plan de amigos), 39_Plan (comentarios), 29_PlanAmigo, `PlanAmigo · Domingo de jardín` y 14_MeApunto. Rama `feat/nv-74-planes-amigos-social`. **Sin ejecutar.**
+> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Figma (Boceto 2).** Frames: 11_InicioAmigos (plan de amigos), 39_Plan (comentarios), 29_PlanAmigo, `PlanAmigo · Domingo de jardín` y 14_MeApunto. Rama `feat/nv-74-planes-amigos-social`.
 
 ## 1. Objetivo
 
@@ -15,10 +15,14 @@ La app usa me gusta, comentarios y reacciones de momentos, pero no los de planes
 
 ### Historias y criterios de aceptación
 
-- [ ] 11_InicioAmigos muestra los planes de amigos con `GET /planes/amigos` (paginado).
-- [ ] 29_PlanAmigo y 39_Plan tienen me gusta (`PUT`/`DELETE /planes/{id}/me-gusta`), comentarios (`GET`/`POST .../comentarios`) y reacciones (`GET .../reacciones`), con los mismos componentes que los momentos.
-- [ ] Quien se apuntó ve «Ya no voy» (`DELETE /planes/{id}/me-apunto`); el organizador no (la API responde 409).
-- [ ] Un momento con `plan_id` abre 29_PlanAmigo.
+- [x] 11_InicioAmigos muestra los planes de amigos con `GET /planes/amigos` (paginado): ya los mostraba nv-17; se agrega «Ver más planes» y el conteo de me gusta y comentarios en la publicación.
+- [x] 29_PlanAmigo y 39_Plan tienen me gusta (`PUT`/`DELETE /planes/{id}/me-gusta`), comentarios (`GET`/`POST .../comentarios`) y reacciones (`GET .../reacciones`), con los mismos componentes que los momentos.
+- [x] Quien se apuntó ve «Ya no voy» (`DELETE /planes/{id}/me-apunto`) en 29_PlanAmigo, con confirmación; el organizador no (la API responde 409 y la app lo explica).
+- [x] Un momento con `plan_id` abre 29_PlanAmigo (ya lo hacía nv-17).
+
+**D-74a:** `GET /planes/{id}` no dice si yo di me gusta ni si voy. Se lee de `GET /planes/{id}/reacciones?pestana=todos`, donde la API me marca con `relacion: yo` (`me_gusta` y `va`). Los momentos siguen con la pestaña `me_gusta`.
+
+**D-74b:** «Ya no voy» va solo en 29_PlanAmigo, que es donde se apunta. En 39_Plan un integrante no ve el botón (hoy 39_Plan es del dueño); si se quiere ahí, es otra spec.
 
 ### No-alcance
 
@@ -52,6 +56,7 @@ La API decide quién ve cada plan; la app no muestra planes privados aunque reci
 ## 6. Tests / Gates
 
 - Unit: ViewModels de lista y del detalle social del plan.
+- Implementado (2026-12-04): Unit `PlanSocialViewModelTest` y `FeedViewModelsTest` (ya no voy, organizador 409, sin apuntarse, ver más planes); Data `MomentSocialIntegrationTest` (rutas de planes) y `FeedIntegrationTest` (`DELETE me-apunto` y 409); contrato probado contra staging con QA A, QA B y QA C sobre un plan desechable.
 - Data: repositorio social con MockWebServer para las rutas de planes.
 - Security: `ArchitectureTest` y `SourceSecurityTest`; un plan privado ajeno da 404 y la app lo muestra como no disponible.
 - Teléfono: QA A y QA B con un plan público.
@@ -65,4 +70,4 @@ Un PR: "feat(nv-74): planes de amigos: lista, me gusta, comentarios y salir de �
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador (Osmar, 2026-12-02), sin ejecutar.
+**Estado:** Borrador con evidencia (2026-12-04, Diego): implementada; compuertas locales y contrato contra staging; faltan el teléfono (`docs/pruebas-telefono.md` #70) y la revisión de Osmar (D-74a y D-74b).
