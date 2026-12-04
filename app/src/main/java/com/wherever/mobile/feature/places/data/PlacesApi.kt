@@ -8,7 +8,7 @@ import retrofit2.http.PUT
 import retrofit2.http.Path
 import retrofit2.http.Query
 
-@Suppress("LongParameterList")
+@Suppress("LongParameterList", "TooManyFunctions")
 interface PlacesApi {
     @GET("categorias")
     suspend fun categories(): CategoriesDto
@@ -27,6 +27,22 @@ interface PlacesApi {
         @Query("limite") limit: Int
     ): PlacePageDto
 
+    /** Filtros de 31_Filtros (nv-84): los mismos de `GET /lugares`, sin `orden`, `cursor` ni `limite` (400). */
+    @GET("lugares/conteo")
+    suspend fun count(
+        @Query("categoria") category: String?,
+        @Query("precio_max") maxPriceLevel: Int?,
+        @Query("abierto_ahora") openNow: Boolean?,
+        @Query("con_sello") seal: Boolean?,
+        @Query("lat") lat: Double?,
+        @Query("lng") lng: Double?,
+        @Query("radio_m") radiusMeters: Int?
+    ): PlaceCountDto
+
+    /** Sugerencias de 19_Buscar (nv-84): `q` de 2 a 60 letras. */
+    @GET("lugares/autocompletar")
+    suspend fun autocomplete(@Query("q") query: String, @Query("limite") limit: Int): SuggestionsDto
+
     @GET("lugares/buscar")
     suspend fun search(@Query("q") query: String, @Query("limite") limit: Int): SearchResultDto
 
@@ -38,6 +54,10 @@ interface PlacesApi {
 
     @GET("lugares/recientes")
     suspend fun recentlyViewed(@Query("limite") limit: Int): SearchResultDto
+
+    /** «Borrar vistos» (nv-84): borra todas las vistas; no toca las búsquedas. */
+    @DELETE("lugares/recientes")
+    suspend fun clearRecentlyViewed()
 
     @GET("lugares/{id}")
     suspend fun detail(@Path("id") id: String): PlaceDetailDto
@@ -77,6 +97,13 @@ interface FavoritesApi {
 
     @DELETE("favoritos/{tipo}/{id}")
     suspend fun removeFavorite(@Path("id") id: String, @Path("tipo") type: String = FAVORITE_PLACE)
+
+    /** Buscador de 35_Favoritos (nv-84): prefijo del nombre, `q` de 2 a 60. */
+    @GET("favoritos/buscar")
+    suspend fun searchFavorites(
+        @Query("q") query: String,
+        @Query("tipo") type: String = FAVORITE_PLACE
+    ): FavoritePageDto
 
     @GET("favoritos")
     suspend fun favorites(

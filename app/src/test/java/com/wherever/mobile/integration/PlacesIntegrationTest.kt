@@ -262,4 +262,80 @@ class PlacesIntegrationTest {
         assertEquals("tacos", server.takeRequest().url.queryParameter("q"))
         assertEquals("""{"origen":"busqueda"}""", server.takeRequest().body?.utf8())
     }
+
+    @Test
+    fun `nv-84 autocompletar recorta y lee nombre y categoria`() = runTest {
+        server.reply(
+            200,
+            """{"items":[{"id":"p9","slug":"cafeteria-benza","nombre":"Cafeteria Benza","categoria":"cafeteria"}]}"""
+        )
+
+        val suggestions = (places.suggestions(" caf ") as Result.Success).data
+
+        val url = server.takeRequest().url
+        assertEquals("/api/v1/lugares/autocompletar", url.encodedPath)
+        assertEquals("caf", url.queryParameter("q"))
+        assertEquals("6", url.queryParameter("limite"))
+        assertEquals("Cafeteria Benza", suggestions.single().name)
+        assertEquals("cafeteria", suggestions.single().category)
+    }
+
+    @Test
+    fun `nv-84 conteo manda los filtros de la lista sin orden ni cursor`() = runTest {
+        server.reply(200, """{"total":8,"exacto":true}""")
+        server.reply(200, """{"total":1000,"exacto":false}""")
+
+        val filters = PlaceFilters(
+            category = "restaurante",
+            openNow = true,
+            radiusMeters = 2_000,
+            order = SortOrder.RATING
+        )
+        val count = (places.count(filters, TEST_POINT) as Result.Success).data
+        val many = (places.count(PlaceFilters(radiusMeters = 2_000), null) as Result.Success).data
+
+        val url = server.takeRequest().url
+        assertEquals("/api/v1/lugares/conteo", url.encodedPath)
+        assertEquals("restaurante", url.queryParameter("categoria"))
+        assertEquals("true", url.queryParameter("abierto_ahora"))
+        assertEquals("2000", url.queryParameter("radio_m"))
+        // `orden`, `cursor` o `limite` en el conteo = 400.
+        assertTrue(url.queryParameterNames.none { it in setOf("orden", "cursor", "limite", "con_sello") })
+        assertEquals(8, count.total)
+        // Sin ubicación el radio no aplica, igual que en la lista.
+        assertTrue(server.takeRequest().url.queryParameterNames.isEmpty())
+        assertEquals(false, many.exact)
+    }
+
+    @Test
+    fun `nv-84 borrar vistos usa DELETE de lugares recientes`() = runTest {
+        server.reply(204)
+
+        assertTrue(places.clearRecentlyViewed() is Result.Success)
+
+        val request = server.takeRequest()
+        assertEquals("DELETE", request.method)
+        assertEquals("/api/v1/lugares/recientes", request.url.encodedPath)
+    }
+
+    @Test
+    fun `nv-84 buscar en favoritos manda tipo negocio y lee el resumen`() = runTest {
+        server.reply(
+            200,
+            """{"items":[{"tipo":"negocio","objetivo_id":"p1","resumen":{"nombre":"Café Andrade",
+            "foto_url":"","categoria":"cafeteria"},"abierto_ahora":true,"creado_en":"2026-12-01T10:00:00Z"}]}"""
+        )
+        server.reply(422, """{"codigo":"validacion","mensaje":"datos inválidos"}""")
+
+        val found = (favorites.searchFavorites(" caf") as Result.Success).data
+        val invalid = favorites.searchFavorites("c")
+
+        val url = server.takeRequest().url
+        assertEquals("/api/v1/favoritos/buscar", url.encodedPath)
+        assertEquals("caf", url.queryParameter("q"))
+        assertEquals("negocio", url.queryParameter("tipo"))
+        assertEquals("Café Andrade", found.single().name)
+        assertNull(found.single().photoUrl)
+        assertTrue(invalid is Result.Failure)
+    }
 }

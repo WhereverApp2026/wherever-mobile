@@ -246,3 +246,16 @@ Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-04). 
 | PATCH | `/api/v1/postales/{id}` con `If-Match` y `{imagen_id?, estilo?, texto?, visibilidad?}` → la postal; cambiar el estilo es subir otra imagen y mandar su id; texto nuevo vuelve a moderarse; versión vieja = 409 | JWT, dueño | global | 200/400/401/403/404/409/422 | nv-63 (J8) |
 
 Uso en la app: el plan pasado ofrece «Crear recuerdo» (o «Actualizar recuerdo» si `GET` lo encuentra) y abre 74_RecPlan; «Borrar recuerdo» en cada tarjeta de 74_RecPlan. 17_PostDetalle propio: «Editar texto» y «Borrar» con la `version` del momento en `If-Match`. 75_PostalVer: «Editar texto» con la `version` de la postal; el estilo no se cambia (D-83a).
+
+## Contrato de autocompletar, conteo de filtros, borrar vistos y buscar en favoritos (nv-84)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-04). Si cambia allá, se actualiza aquí y en `specs/nv-84`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| GET | `/api/v1/lugares/autocompletar` con `?q=&limite=` → `{items[{id, slug, nombre, categoria}]}`; `q` de 2 letras o más (hasta 60), sin acentos ni mayúsculas; una palabra del nombre empieza con `q`; `limite` 8 por defecto, máx. 20; solo aprobados | no | global | 200/422 | nv-22 (A2) |
+| GET | `/api/v1/lugares/conteo` con los filtros de `GET /lugares` y `?lat=&lng=&radio_m=` → `{total, exacto}`; cuenta hasta 1000 (`exacto: false` = «1000+»); `orden`, `cursor` o `limite` = 400 | opcional | global | 200/400/401/403/422/429/503 | nv-66 (A2), nv-85 |
+| DELETE | `/api/v1/lugares/recientes` → 204; borra todas las vistas de la persona (no toca búsquedas) | JWT | global | 204/401/403/429 | nv-66 (A2) |
+| GET | `/api/v1/favoritos/buscar` con `?q=&tipo=` → `{items[favorito]}`; prefijo del nombre sin acentos, `q` de 2 a 60 | JWT consumidor | global | 200/401/403/422 | nv-54 (A3) |
+
+Uso en la app: 19_Buscar (Lugares) pide sugerencias 300 ms después de la última tecla, desde 2 letras, y las muestra arriba de los resultados sin repetir las que ya salieron; tocar una abre la ficha. «Filtros» en Explorar abre 31_Filtros: al abrir y en cada cambio (300 ms) cuenta con los filtros armados, la ubicación y el radio de la lista; «Ver N lugares» los aplica. Con texto escrito no se cuenta (la lista viene de `GET /lugares/buscar`). «Borrar vistos» está junto a «Vistos recientemente» de Explorar (D-84a). 35_Favoritos busca desde 2 letras con `tipo=negocio`.

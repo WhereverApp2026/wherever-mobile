@@ -31,6 +31,7 @@ import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wherever.mobile.R
 import com.wherever.mobile.core.designsystem.CreateOption
+import com.wherever.mobile.core.designsystem.ErrorBanner
 import com.wherever.mobile.core.designsystem.ErrorState
 import com.wherever.mobile.core.designsystem.LabeledTextField
 import com.wherever.mobile.core.designsystem.LoadingState
@@ -46,7 +47,7 @@ import com.wherever.mobile.core.designsystem.WhereverTextLink
 import com.wherever.mobile.feature.places.domain.SortOrder
 
 private const val MAX_PRICE_FILTER = 3
-private val PRICE_LEVELS = (1..MAX_PRICE_FILTER).toList()
+internal val PRICE_LEVELS = (1..MAX_PRICE_FILTER).toList()
 
 /** 18_Explorar (US-027, US-028, US-034, US-187). «Ver mapa» abre 32_ExpMapa (D25: osmdroid). */
 @Composable
@@ -58,6 +59,22 @@ fun ExploreRoute(
     viewModel: ExploreViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    state.filterSheet?.let { sheet ->
+        FilterSheetView(
+            sheet,
+            state.categories,
+            state.hasLocation,
+            FilterSheetActions(
+                onClose = viewModel::closeFilters,
+                onClear = viewModel::clearDraft,
+                onNearby = viewModel::draftNearby,
+                onCategory = viewModel::draftCategory,
+                onMaxPrice = viewModel::draftMaxPrice,
+                onToggle = viewModel::draftToggle,
+                onApply = viewModel::applyFilters
+            )
+        )
+    }
     Scaffold(bottomBar = { WhereverBottomBar(MainTab.EXPLORE, onSelect = onTab, onCreate = onCreate) }) { padding ->
         LazyColumn(
             contentPadding = PaddingValues(bottom = padding.calculateBottomPadding() + Spacing.L),
@@ -70,6 +87,9 @@ fun ExploreRoute(
         ) {
             item { SearchHeader(state.query, viewModel::onQueryChange) }
             item { FilterChips(state, viewModel) }
+            state.notice?.let { notice ->
+                item { ErrorBanner(notice.asString(), Modifier.padding(horizontal = ScreenPadding)) }
+            }
             item {
                 WhereverOutlinedButton(
                     text = stringResource(R.string.explore_map),
@@ -80,7 +100,9 @@ fun ExploreRoute(
             }
             if (!state.searching && state.filters.isEmpty) {
                 if (state.recentSearches.isNotEmpty()) item { RecentSearches(state, viewModel) }
-                if (state.recentlyViewed.isNotEmpty()) item { RecentlyViewed(state, onPlace) }
+                if (state.recentlyViewed.isNotEmpty()) {
+                    item { RecentlyViewed(state, onPlace, viewModel::clearRecentlyViewed) }
+                }
             }
             when {
                 state.loading -> item { LoadingState(Modifier.padding(Spacing.XXXL)) }
@@ -152,6 +174,20 @@ private fun FilterChips(state: ExploreUiState, viewModel: ExploreViewModel) {
         contentPadding = PaddingValues(horizontal = ScreenPadding),
         horizontalArrangement = Arrangement.spacedBy(Spacing.S)
     ) {
+        item {
+            // 31_Filtros (nv-84): la hoja con todos los filtros y «Ver N lugares».
+            val active = filters.activeCount()
+            SelectChip(
+                if (active == 0) {
+                    stringResource(R.string.explore_filters)
+                } else {
+                    stringResource(R.string.explore_filters_active, active)
+                },
+                active > 0,
+                viewModel::openFilters,
+                tag = "explore_filters"
+            )
+        }
         item {
             SelectChip(
                 stringResource(R.string.explore_filter_open),
@@ -228,13 +264,21 @@ private fun RecentSearches(state: ExploreUiState, viewModel: ExploreViewModel) {
 }
 
 @Composable
-private fun RecentlyViewed(state: ExploreUiState, onPlace: (String) -> Unit) {
+private fun RecentlyViewed(state: ExploreUiState, onPlace: (String) -> Unit, onClear: () -> Unit) {
     Column(verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
-        Text(
-            stringResource(R.string.explore_recently_viewed),
-            style = MaterialTheme.typography.titleMedium,
-            modifier = Modifier.padding(horizontal = ScreenPadding)
-        )
+        Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(horizontal = ScreenPadding)) {
+            Text(
+                stringResource(R.string.explore_recently_viewed),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.weight(1f)
+            )
+            // «Borrar vistos» (nv-84): `DELETE /lugares/recientes`.
+            WhereverTextLink(
+                stringResource(R.string.explore_clear_viewed),
+                onClear,
+                Modifier.testTag("explore_clear_viewed")
+            )
+        }
         LazyRow(
             contentPadding = PaddingValues(horizontal = ScreenPadding),
             horizontalArrangement = Arrangement.spacedBy(Spacing.M)

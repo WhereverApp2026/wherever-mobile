@@ -15,6 +15,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.outlined.Search
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -29,6 +30,7 @@ import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wherever.mobile.R
 import com.wherever.mobile.core.designsystem.ErrorBanner
+import com.wherever.mobile.core.designsystem.LabeledTextField
 import com.wherever.mobile.core.designsystem.ListSkeleton
 import com.wherever.mobile.core.designsystem.ScreenPadding
 import com.wherever.mobile.core.designsystem.Sizes
@@ -50,8 +52,25 @@ fun FavoritesRoute(onBack: () -> Unit, onPlace: (String) -> Unit, viewModel: Fav
     Column(modifier = Modifier.fillMaxSize().background(MaterialTheme.colorScheme.background).safeDrawingPadding()) {
         TopTitleRow(stringResource(R.string.favorites_title), onBack, Modifier.padding(ScreenPadding))
         state.error?.let { ErrorBanner(it.asString(), Modifier.padding(horizontal = ScreenPadding)) }
+        // Buscador (nv-84): solo si hay algo que buscar.
+        if (state.items.isNotEmpty() || state.query.isNotEmpty()) {
+            LabeledTextField(
+                label = stringResource(R.string.favorites_search_label),
+                value = state.query,
+                onValueChange = viewModel::onQueryChange,
+                placeholder = stringResource(R.string.favorites_search_hint),
+                leadingIcon = Icons.Outlined.Search,
+                modifier = Modifier.padding(horizontal = ScreenPadding),
+                tag = "favorites_search"
+            )
+        }
         when {
-            state.loading -> ListSkeleton()
+            state.loading || state.searching -> ListSkeleton()
+            state.noMatches -> Text(
+                stringResource(R.string.favorites_no_matches, state.query.trim()),
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(ScreenPadding).testTag("favorites_no_matches")
+            )
             state.items.isEmpty() -> Text(
                 stringResource(R.string.favorites_empty),
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -61,7 +80,7 @@ fun FavoritesRoute(onBack: () -> Unit, onPlace: (String) -> Unit, viewModel: Fav
                 contentPadding = PaddingValues(ScreenPadding),
                 verticalArrangement = Arrangement.spacedBy(Spacing.M)
             ) {
-                items(state.items, key = { it.id }) { favorite ->
+                items(state.shown, key = { it.id }) { favorite ->
                     FavoriteRow(favorite, onClick = {
                         onPlace(favorite.id)
                     }, onRemove = { viewModel.remove(favorite.id) })
