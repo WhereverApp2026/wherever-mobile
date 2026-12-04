@@ -742,3 +742,8 @@
 ## CodeQL 4.39.5 y grupo de Dependabot (2026-12-03, Borre)
 - Estado: `init` y `analyze` de `github/codeql-action` suben juntos a v4.39.5 (`915412ff…`, verificado contra la etiqueta). Reemplaza los PR #136 y #137 de Dependabot, que se cierran.
 - A evitar: fusionar por separado los PR de Dependabot de `codeql-action/init` y `/analyze`: CodeQL exige la misma versión en todos sus pasos («Loaded a configuration file for version '4.39.2', but running version '4.39.5'») y cada uno falla solo. Por eso `dependabot.yml` los agrupa en `codeql-action`.
+
+## Plan a mano: lugar cerrado sin nombre (2026-12-04, Diego)
+- Estado: al crear un plan a mano con un lugar cerrado a la hora de llegada, `POST /planes` responde 422 «parada <id>: cerrado», pero el id es el de la parada recién creada y no el del negocio. Antes la app mostraba el texto crudo («Parada 6b12…: cerrado»). Ahora, con una sola parada, usa su nombre; con varias, sale «Uno de los lugares está cerrado a esa hora…». Lo mismo para `no_cabe`, `duracion`, `precio` y `negocio_no_disponible` (`StopErrorText.kt`, `StopErrorTextTest`).
+- Visto en la prueba del Samsung SM-A346M con la cuenta de Diego. «Armar un plan con IA» lejos de Tula da 422 «no hay lugares abiertos y compatibles cerca»: es de staging (casi todos los negocios están en Tula), no de la app.
+- A evitar: suponer que el id de un error de parada es el del negocio. En `POST /planes` es el de la parada nueva.

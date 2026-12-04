@@ -1942,6 +1942,11 @@
     <string name="plan_stop_duration">La duración en %1$s no es válida.</string>
     <string name="plan_stop_price">El precio de %1$s no es válido.</string>
     <string name="plan_stop_unavailable">%1$s ya no está disponible. Elige otro lugar.</string>
+    <string name="plan_stop_closed_any">Uno de los lugares está cerrado a esa hora. Cambia la hora de inicio o el lugar.</string>
+    <string name="plan_stop_overlap_any">Uno de los lugares no cabe en el horario del plan. Ajusta las horas o quita una parada.</string>
+    <string name="plan_stop_duration_any">La duración de una de las paradas no es válida.</string>
+    <string name="plan_stop_price_any">El precio de una de las paradas no es válido.</string>
+    <string name="plan_stop_unavailable_any">Uno de los lugares ya no está disponible. Elige otro lugar.</string>
     <!-- Me gusta, comentarios y 13_Reacciones (backend nv-83) -->
     <string name="moment_like">Me gusta</string>
     <string name="moment_unlike">Quitar me gusta</string>
