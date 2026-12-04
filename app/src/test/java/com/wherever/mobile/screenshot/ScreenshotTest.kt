@@ -163,6 +163,9 @@ import com.wherever.mobile.feature.status.ui.UpdateRequiredPreview
 import com.wherever.mobile.feature.tastes.ui.TastesPreview
 import com.wherever.mobile.feature.vaca.ui.AddExpenseCustomPreview
 import com.wherever.mobile.feature.vaca.ui.AddExpensePreview
+import com.wherever.mobile.feature.vaca.ui.EditExpensePreview
+import com.wherever.mobile.feature.vaca.ui.MyDebtsEmptyPreview
+import com.wherever.mobile.feature.vaca.ui.MyDebtsPreview
 import com.wherever.mobile.feature.vaca.ui.VacaAllPaidPreview
 import com.wherever.mobile.feature.vaca.ui.VacaEmptyPreview
 import com.wherever.mobile.feature.vaca.ui.VacaOnePaidPreview
@@ -321,6 +324,9 @@ class ScreenshotTest {
         "vaca_vacia" to { VacaEmptyPreview() },
         "45_agregar_gasto" to { AddExpensePreview() },
         "45_agregar_gasto_personalizado" to { AddExpenseCustomPreview() },
+        "45_editar_gasto" to { EditExpensePreview() },
+        "mis_cuentas" to { MyDebtsPreview() },
+        "mis_cuentas_vacia" to { MyDebtsEmptyPreview() },
         "48_neg_panel" to { BusinessPanelPreview() },
         "48_neg_panel_dos_negocios" to { BusinessPanelTwoBusinessesPreview() },
         "neg_qr_mostrador" to { CounterQrPreview() },

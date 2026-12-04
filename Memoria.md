@@ -747,3 +747,10 @@
 - Estado: al crear un plan a mano con un lugar cerrado a la hora de llegada, `POST /planes` responde 422 «parada <id>: cerrado», pero el id es el de la parada recién creada y no el del negocio. Antes la app mostraba el texto crudo («Parada 6b12…: cerrado»). Ahora, con una sola parada, usa su nombre; con varias, sale «Uno de los lugares está cerrado a esa hora…». Lo mismo para `no_cabe`, `duracion`, `precio` y `negocio_no_disponible` (`StopErrorText.kt`, `StopErrorTextTest`).
 - Visto en la prueba del Samsung SM-A346M con la cuenta de Diego. «Armar un plan con IA» lejos de Tula da 422 «no hay lugares abiertos y compatibles cerca»: es de staging (casi todos los negocios están en Tula), no de la app.
 - A evitar: suponer que el id de un error de parada es el del negocio. En `POST /planes` es el de la parada nueva.
+
+## nv-82 Vaca: mis deudas y editar o borrar gastos (2026-12-04, Diego)
+- Estado: «Mis cuentas» (`MyDebtsRoute`, entrada en 44_MisGrupos) con pendientes o pagadas, totales «Debes» y «Te deben», y cada deuda abre la vaca del grupo. 45_AgregarGasto edita con `expenseId` (`PATCH` con `If-Match`) y borra con confirmación; las filas de 28_Vaca solo se tocan si eres quien capturó el gasto o el organizador. Teléfono pendiente (`docs/pruebas-telefono.md` #65).
+- Decisión: el 409 «deudas_pagadas: …» se reconoce por el prefijo del mensaje (`AppError.needsPaidConfirmation()`), igual que `saldos_pendientes` en 46_Grupo: `AppError.Conflict` no trae el código. Otro 409 = versión vieja: avisa y recarga el gasto.
+- Decisión: el nombre del grupo en «Mis cuentas» sale de la primera página de `GET /grupos`; si no está, dice «Grupo». La API de deudas no trae el nombre.
+- A evitar: listas no nulas en DTO sin valor nulo: staging manda `montos_personalizados: null` en partes iguales y `ApiJson` no usa `coerceInputValues`, así que la lectura truena. Van como `List<…>? = null` y `.orEmpty()` al mapear.
+- A recordar: `ConnectionIntegrationTest` (certificado no confiable) volvió a fallar en la corrida completa y pasa sola: es el problema de orden con Conscrypt ya anotado arriba.

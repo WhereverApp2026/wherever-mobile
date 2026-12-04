@@ -65,6 +65,7 @@ fun MyGroupsRoute(
     onBack: () -> Unit,
     onGroup: (String) -> Unit,
     onNewGroup: () -> Unit,
+    onMyDebts: () -> Unit,
     viewModel: MyGroupsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -85,6 +86,7 @@ fun MyGroupsRoute(
             onBack = onBack,
             onGroup = onGroup,
             onNewGroup = onNewGroup,
+            onMyDebts = onMyDebts,
             onRetry = viewModel::load,
             onMore = viewModel::loadMore,
             onRespond = viewModel::respond
@@ -98,6 +100,7 @@ data class MyGroupsActions(
     val onBack: () -> Unit = {},
     val onGroup: (String) -> Unit = {},
     val onNewGroup: () -> Unit = {},
+    val onMyDebts: () -> Unit = {},
     val onRetry: () -> Unit = {},
     val onMore: () -> Unit = {},
     val onRespond: (Group, Boolean) -> Unit = { _, _ -> }
@@ -128,6 +131,7 @@ fun MyGroupsContent(state: MyGroupsUiState, now: Instant, actions: MyGroupsActio
                     GroupCard(group, group.id in state.responding, now, actions)
                 }
                 item { NewGroupCard(actions.onNewGroup) }
+                item { MyDebtsCard(actions.onMyDebts) }
                 if (state.nextCursor != null) {
                     item {
                         WhereverOutlinedButton(
@@ -264,6 +268,24 @@ private fun NewGroupCard(onNewGroup: () -> Unit) {
             Text(stringResource(R.string.groups_new), style = MaterialTheme.typography.titleMedium)
             Text(
                 stringResource(R.string.groups_new_hint),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+        }
+    }
+}
+
+/** Entrada a «Mis cuentas» (specs/nv-82): lo que debo y me deben en todos los grupos. */
+@Composable
+private fun MyDebtsCard(onMyDebts: () -> Unit) {
+    SurfaceCard(modifier = Modifier.testTag("groups_my_debts")) {
+        Column(
+            modifier = Modifier.fillMaxWidth().clickable(onClick = onMyDebts).padding(Spacing.L),
+            verticalArrangement = Arrangement.spacedBy(Spacing.XS)
+        ) {
+            Text(stringResource(R.string.my_debts_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.my_debts_hint),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )

@@ -4,9 +4,11 @@ import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.network.RedactedLoggingInterceptor
 import com.wherever.mobile.feature.vaca.domain.DebtStatus
+import com.wherever.mobile.feature.vaca.domain.Expense
 import com.wherever.mobile.feature.vaca.domain.ExpenseConcept
 import com.wherever.mobile.feature.vaca.domain.NewExpense
 import com.wherever.mobile.feature.vaca.domain.SplitMode
+import com.wherever.mobile.feature.vaca.domain.needsPaidConfirmation
 import com.wherever.mobile.testing.testRetrofit
 import java.util.concurrent.TimeUnit
 import kotlinx.coroutines.test.runTest
@@ -20,7 +22,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
 
-/** nv-26 (datos y seguridad): corte, gasto personalizado, marcar pagada y nada del gasto en el log. */
+/** nv-26 y nv-82 (datos y seguridad): corte, gasto, marcar pagada, mis deudas, editar y borrar con If-Match. */
 class VacaRepositoryImplTest {
     private val server = MockWebServer()
     private val logs = mutableListOf<String>()
@@ -129,4 +131,99 @@ class VacaRepositoryImplTest {
             assertFalse(line.contains("48000"))
         }
     }
+
+    @Test
+    fun `mis deudas lee debo y me deben con la otra persona y el grupo`() = runTest {
+        enqueue(
+            200,
+            """{"debo":[{"id":"d1","grupo_id":"g1","deudor":{"usuario_id":"u1","nombre":"Ana"},
+            "acreedor":{"usuario_id":"u2","nombre":"Luis"},"monto_centavos":7000,"estado":"pendiente",
+            "version_corte":2}],"me_deben":[{"id":"d2","grupo_id":"g2","deudor":{"usuario_id":"u3","nombre":"Mariana"},
+            "acreedor":{"usuario_id":"u1","nombre":"Ana"},"monto_centavos":19000,"estado":"pendiente",
+            "version_corte":1}],"total_debo":7000,"total_me_deben":19000}"""
+        )
+
+        val debts = (repository.myDebts(paid = false) as Result.Success).data
+
+        assertEquals("Luis", debts.owe.single().otherName)
+        assertEquals("g1", debts.owe.single().groupId)
+        assertEquals("Mariana", debts.owedToMe.single().otherName)
+        assertEquals(19_000L, debts.totalOwedCents)
+        val request = server.takeRequest(5, TimeUnit.SECONDS)!!
+        assertEquals("/vaca/mis-deudas", request.url.encodedPath)
+        assertEquals("pendiente", request.url.queryParameter("estado"))
+    }
+
+    @Test
+    fun `el corte trae la version y quien capturo cada gasto`() = runTest {
+        enqueue(200, """{"total_centavos":0,"por_persona":[],"deudas":[],"version_corte":1}""")
+        enqueue(
+            200,
+            """{"items":[{"id":"e1","monto_centavos":64000,"concepto":"comida","pagado_por":"u1",
+            "dividir_entre":["u1","u2"],"division":"personalizada","montos_personalizados":[{"usuario_id":"u1",
+            "monto_centavos":40000},{"usuario_id":"u2","monto_centavos":24000}],"creado_por":"u2","version":4},{"id":"e2","monto_centavos":1000,"concepto":"otro",
+            "pagado_por":"u1","dividir_entre":["u1","u2"],"division":"igual","montos_personalizados":null,
+            "creado_por":"u1","version":1}]}"""
+        )
+
+        val (expense, equal) = (repository.summary("g1") as Result.Success).data.expenses
+
+        assertEquals("u2", expense.createdBy)
+        assertEquals(4, expense.version)
+        assertEquals(SplitMode.CUSTOM, expense.mode)
+        assertEquals(mapOf("u1" to 40_000L, "u2" to 24_000L), expense.customCents)
+        // Partes iguales: la API manda `montos_personalizados: null`.
+        assertTrue(equal.customCents.isEmpty())
+        assertEquals(listOf("u1", "u2"), equal.splitBetween)
+    }
+
+    @Test
+    fun `editar manda If-Match con la version y confirmar`() = runTest {
+        enqueue(200, """{"id":"e1","version":5}""")
+
+        repository.updateExpense(savedExpense(), expense(SplitMode.EQUAL), confirm = true)
+
+        val request = server.takeRequest(5, TimeUnit.SECONDS)!!
+        assertEquals("PATCH", request.method)
+        assertEquals("/gastos/e1", request.url.encodedPath)
+        assertEquals("\"4\"", request.headers["If-Match"])
+        val body = request.body!!.utf8()
+        assertTrue(body.contains("\"confirmar\":true"))
+        assertTrue(body.contains("\"monto_centavos\":48000"))
+        assertFalse(body.contains("id_cliente"))
+    }
+
+    @Test
+    fun `borrar con deudas pagadas pide confirmar y luego manda confirmar=true`() = runTest {
+        enqueue(
+            409,
+            """{"codigo":"conflicto","mensaje":"deudas_pagadas: el grupo tiene 1 deudas pagadas; repite con confirmar=true",
+            "campos":[],"traza_id":"t"}"""
+        )
+        server.enqueue(MockResponse.Builder().code(204).build())
+
+        val first = repository.deleteExpense(savedExpense(), confirm = false)
+        val second = repository.deleteExpense(savedExpense(), confirm = true)
+
+        assertTrue((first as Result.Failure).error.needsPaidConfirmation())
+        assertTrue(second is Result.Success)
+        val request = server.takeRequest(5, TimeUnit.SECONDS)!!
+        assertEquals("DELETE", request.method)
+        assertEquals("\"4\"", request.headers["If-Match"])
+        assertEquals("false", request.url.queryParameter("confirmar"))
+        assertEquals("true", server.takeRequest(5, TimeUnit.SECONDS)!!.url.queryParameter("confirmar"))
+    }
+
+    @Test
+    fun `una version vieja es conflicto sin pedir confirmar`() = runTest {
+        enqueue(409, """{"codigo":"conflicto","mensaje":"el gasto cambió","campos":[],"traza_id":"t"}""")
+
+        val result = repository.updateExpense(savedExpense(), expense(SplitMode.EQUAL), confirm = false)
+
+        val error = (result as Result.Failure).error
+        assertTrue(error is AppError.Conflict)
+        assertFalse(error.needsPaidConfirmation())
+    }
+
+    private fun savedExpense() = Expense("e1", 48_000, ExpenseConcept.FOOD, null, "u1", createdBy = "u1", version = 4)
 }

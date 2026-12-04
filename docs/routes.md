@@ -61,7 +61,8 @@
 | `DirectChatRoute(personId, personName)` | ChatAmigo: chat 1 a 1 con un amigo, Invitar a un plan y tarjeta del plan con su invitación; si escribir da 404 (cuenta borrada) el campo se cambia por un aviso | ninguno | release | nv-25, nv-92 |
 | `MessagesRoute` | Mensajes: conversaciones con amigos (vista previa y no leídos), desde el botón junto a la campana de Inicio; 24_Amigos abre ChatAmigo con la burbuja de cada amigo | ninguno | release | nv-93 |
 | `VacaRoute(id)` | La Vaca virtual del grupo: total, quién pagó y quién debe a quién (28_Vaca y variantes) | ninguno | release | nv-26 |
-| `AddExpenseRoute(id, mode)` | Agregar gasto en partes iguales o personalizado (45_AgregarGasto) | ninguno | release | nv-26 |
+| `AddExpenseRoute(id, mode, expenseId)` | Agregar gasto en partes iguales o personalizado (45_AgregarGasto); con `expenseId` lo edita o borra quien lo capturó o el organizador | ninguno | release | nv-26, nv-82 |
+| `MyDebtsRoute` | Mis cuentas: lo que debo y me deben en todos mis grupos, pendientes o pagadas; toca para abrir la vaca | ninguno | release | nv-82 |
 | `AddFriendRoute` | Agregar amigos: buscar, código, sugerencias y mi usuario | ninguno | release | nv-53 |
 | `MyCodeRoute(scan)` | Mi código: QR para que me agreguen y Escanear (cámara del lector ZXing) | cámara, solo al escanear y en contexto | release | nv-20 |
 | `PersonRoute(id)` | Perfil de otra persona con su acción; 404 = «Persona no encontrada» | ninguno | release | nv-53, nv-92 |
@@ -218,3 +219,15 @@ Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-02). 
 | POST | `/api/v1/eventos` con `{titulo, tipo, descripcion?, negocio_id?, ubicacion{lat, lng}, direccion, inicio, fin, precio, foto_url?, estado?}` → 201 con `Location` y `ETag`; comerciante: `negocio_id` propio, aprobado, sin pausa ni baja (si no, 403); administrador: `negocio_id` opcional; `fin > inicio`, inicio desde hace 1 h hasta 180 días, hasta 30 días de duración; `foto_url` solo de `IMAGENES_URL`; texto rechazado por moderación = 422, dudoso = `en_revision` y a la cola; con la guardia de IA el modelo modera el texto (sin ella, todo va a revisión) | JWT, administrador o comerciante | 10 por día por usuario | 201/400/401/403/422/429 | nv-65, nv-101 (A2) |
 | PATCH | `/api/v1/eventos/{id}` con `If-Match` y cuerpo parcial (sin `negocio_id`) → evento; `estado: cancelado` cancela y un cancelado no se reabre (409); sin `If-Match` = 400; versión vieja = 409 | JWT, quien lo creó, dueño del negocio o administrador (otro = 403) | global | 200/400/401/403/404/409/422/429 | nv-65 (A2) |
 | DELETE | `/api/v1/eventos/{id}` con `If-Match` → borrado físico; sin `If-Match` = 400; versión vieja = 409 | JWT, quien lo creó, dueño del negocio o administrador (otro = 403) | global | 204/400/401/403/404/409/429 | nv-65 (A2) |
+
+## Contrato de mis deudas y editar o borrar gastos (nv-82)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-04). Si cambia allá, se actualiza aquí y en `specs/nv-82`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| GET | `/api/v1/vaca/mis-deudas?estado=pendiente\|pagada` → `{debo, me_deben, total_debo, total_me_deben}`; cada deuda con `grupo_id`, `deudor` y `acreedor` (`usuario_id`, `nombre`), `monto_centavos` y `estado` | JWT | global | 200/400/401 | nv-58 |
+| PATCH | `/api/v1/gastos/{id}` con `If-Match: "<version>"` y el cuerpo parcial (`monto_centavos`, `concepto`, `descripcion`, `pagado_por`, `dividir_entre`, `division`, `montos_personalizados`, `confirmar`) → el gasto con su nueva `version` | JWT, quien lo capturó u organizador (otro = 403) | global | 200/400/401/403/404/409/412 | nv-58 |
+| DELETE | `/api/v1/gastos/{id}?confirmar=` con `If-Match` → 204 | JWT, quien lo capturó u organizador (otro = 403) | global | 204/401/403/404/409 | nv-58 |
+
+Uso en la app: versión vieja = 409 «el gasto cambió», la app recarga el gasto; si el grupo ya tiene deudas pagadas y falta `confirmar`, 409 `deudas_pagadas: …` y la app pide confirmar antes de repetir con `confirmar=true`. Solo quien capturó el gasto o el organizador ven la fila como editable.
