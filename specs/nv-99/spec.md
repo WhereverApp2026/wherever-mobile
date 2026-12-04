@@ -1,7 +1,7 @@
 # NV-99 — Alta del negocio: publicar al momento y consentimiento que se puede desmarcar
 
 > Rector: `.specify/memory/constitution.md`. Plantilla: `.specify/templates/spec-template.md`. Arquitectura: `specs/nv-04/spec.md`.
-> Sale de la prueba en teléfono del alta (2026-12-03, Borre, `main` en `9377684`). **Origen: Figma (Boceto 2).** Frames: 46_NegVerif y 47_NegListo. Rama `feat/nv-99-publicar-consentimiento`. **Implementada (2026-12-03); falta la prueba en teléfono.**
+> Sale de la prueba en teléfono del alta (2026-12-03, Borre, `main` en `9377684`). **Origen: Figma (Boceto 2).** Frames: 46_NegVerif y 47_NegListo. Rama `feat/nv-99-publicar-consentimiento`. **Implementada (2026-12-03) y probada en teléfono (2026-12-04, `docs/pruebas-telefono.md` #71); falta la firma.**
 
 ## 1. Objetivo
 
@@ -81,4 +81,4 @@ Un PR: "fix(nv-99): alta del negocio: publicar al momento y consentimiento que s
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador con evidencia (Borre, 2026-12-03): compuertas locales verdes (1128 pruebas JVM, 0 fallos; detekt con JDK 17). Falta la prueba en teléfono (§6) y la firma de Osmar, en especial D-99a (sin revisión de un administrador, como el backend) y D-99b.
+**Estado:** Borrador con evidencia (Borre, 2026-12-04): compuertas locales verdes (1128 pruebas JVM, 0 fallos; detekt con JDK 17) y prueba en el Samsung SM-A315G (`docs/pruebas-telefono.md` #71). Falta la firma de Osmar, en especial D-99a (sin revisión de un administrador, como el backend) y D-99b.

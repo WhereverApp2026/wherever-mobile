@@ -8,7 +8,7 @@
 - [x] 3. 47_NegListo publicado (D-99a)
 - [x] 4. Consentimiento local hasta el primer documento y texto sin «Privacidad» (D-99b, D-99c)
 - [x] 5. `docs/routes.md`
-- [ ] 6. Compuertas (verdes el 2026-12-03, detekt incluido) y prueba en teléfono (pendiente)
+- [x] 6. Compuertas (verdes el 2026-12-03, detekt incluido) y prueba en teléfono (#71, 2026-12-04)
 - [x] 7. `Memoria.md`
 
 ## T2 — Pruebas
