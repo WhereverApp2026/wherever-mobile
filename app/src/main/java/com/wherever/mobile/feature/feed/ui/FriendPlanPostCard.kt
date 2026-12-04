@@ -91,7 +91,11 @@ internal fun FriendPlanPostCard(
                 listOfNotNull(
                     stringResource(R.string.feed_plan_cost, plan.costPerPerson).takeIf { plan.costPerPerson > 0 },
                     pluralStringResource(R.plurals.feed_plan_joined, plan.joinedTotal, plan.joinedTotal)
-                        .takeIf { plan.joinedTotal > 0 }
+                        .takeIf { plan.joinedTotal > 0 },
+                    // Me gusta y comentarios del plan (specs/nv-74).
+                    pluralStringResource(R.plurals.moment_likes, plan.likes, plan.likes).takeIf { plan.likes > 0 },
+                    pluralStringResource(R.plurals.moment_comments, plan.comments, plan.comments)
+                        .takeIf { plan.comments > 0 }
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,

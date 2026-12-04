@@ -30,6 +30,9 @@ data class Comment(
     val replies: List<Comment> = emptyList()
 )
 
+/** De qué es lo social: la API usa las mismas rutas bajo `momentos/{id}` y `planes/{id}` (backend nv-83, A4). */
+enum class SocialTarget(val path: String) { MOMENT("momentos"), PLAN("planes") }
+
 /** Pestañas de 13_Reacciones. En los momentos «Van» siempre viene vacía. */
 enum class ReactionTab(val apiValue: String) { ALL("todos"), LIKES("me_gusta"), GOING("van") }
 
@@ -61,6 +64,9 @@ data class ReactionPerson(
 data class Reactions(val all: Int, val likes: Int, val going: Int, val people: List<ReactionPerson>) {
     /** Si yo di «me gusta»: la API me marca con la relación `yo`. */
     val likedByMe: Boolean get() = people.any { it.isMe && it.liked }
+
+    /** Si yo voy al plan (pestaña «Todos» o «Van»); en los momentos siempre es falso. */
+    val goingByMe: Boolean get() = people.any { it.isMe && it.going }
 }
 
 data class StoryMoment(
@@ -80,17 +86,33 @@ data class StoryPerson(
     val moments: List<StoryMoment>
 )
 
-/** Me gusta, comentarios, reacciones e historias de los momentos (backend nv-83, nv-84). */
+/**
+ * Me gusta, comentarios, reacciones e historias de los momentos (backend nv-83, nv-84) y de los planes
+ * (`target = PLAN`, specs/nv-74). `id` es el del momento o el del plan.
+ */
 interface MomentSocialRepository {
-    /** `PUT` o `DELETE /momentos/{id}/me-gusta`: idempotente, repetirlo no suma dos. */
-    suspend fun setLiked(momentId: String, liked: Boolean): Result<Unit>
+    /** `PUT` o `DELETE /{momentos|planes}/{id}/me-gusta`: idempotente, repetirlo no suma dos. */
+    suspend fun setLiked(id: String, liked: Boolean, target: SocialTarget = SocialTarget.MOMENT): Result<Unit>
 
-    suspend fun reactions(momentId: String, tab: ReactionTab = ReactionTab.ALL): Result<Reactions>
+    suspend fun reactions(
+        id: String,
+        tab: ReactionTab = ReactionTab.ALL,
+        target: SocialTarget = SocialTarget.MOMENT
+    ): Result<Reactions>
 
-    suspend fun comments(momentId: String, cursor: String? = null): Result<PageResult<Comment>>
+    suspend fun comments(
+        id: String,
+        cursor: String? = null,
+        target: SocialTarget = SocialTarget.MOMENT
+    ): Result<PageResult<Comment>>
 
     /** El texto pasa por moderación: rechazado = error 422 sin guardar; dudoso = queda `en_moderacion`. */
-    suspend fun addComment(momentId: String, text: String, parentId: String? = null): Result<Comment>
+    suspend fun addComment(
+        id: String,
+        text: String,
+        parentId: String? = null,
+        target: SocialTarget = SocialTarget.MOMENT
+    ): Result<Comment>
 
     suspend fun deleteComment(commentId: String): Result<Unit>
 

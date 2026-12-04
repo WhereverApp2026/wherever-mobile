@@ -99,6 +99,18 @@ class FeedIntegrationTest {
     }
 
     @Test
+    fun `ya no voy hace DELETE y el organizador recibe Conflict (nv-74)`() = runTest {
+        server.reply(204)
+        server.reply(409, """{"codigo":"es_organizador","mensaje":"disuelve el plan","campos":[],"traza_id":"t"}""")
+
+        assertEquals(Result.Success(Unit), repository.leavePlan("pl1"))
+        val first = server.takeRequest()
+        assertEquals("DELETE", first.method)
+        assertEquals("/api/v1/planes/pl1/me-apunto", first.url.encodedPath)
+        assertTrue((repository.leavePlan("pl1") as Result.Failure).error is AppError.Conflict)
+    }
+
+    @Test
     fun `editar y borrar el momento propio mandan If-Match con su version (nv-83)`() = runTest {
         server.reply(
             200,

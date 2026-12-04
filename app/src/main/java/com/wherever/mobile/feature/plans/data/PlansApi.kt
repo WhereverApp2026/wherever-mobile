@@ -52,7 +52,10 @@ data class PlanDto(
     @SerialName("visibilidad") val visibility: String? = null,
     @SerialName("version") val version: Int = 0,
     /** Solo lo reciben los integrantes del grupo (`ver` o `editar`); el dueño no lo lleva. */
-    @SerialName("mi_permiso") val myPermission: String? = null
+    @SerialName("mi_permiso") val myPermission: String? = null,
+    /** nv-74: me gusta y comentarios publicados del plan. */
+    @SerialName("me_gusta_total") val likes: Int = 0,
+    @SerialName("comentarios_total") val comments: Int = 0
 )
 
 @Serializable

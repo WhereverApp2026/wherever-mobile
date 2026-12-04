@@ -34,9 +34,11 @@ import com.wherever.mobile.core.designsystem.Spacing
 import com.wherever.mobile.core.designsystem.SurfaceCard
 import com.wherever.mobile.core.designsystem.TopTitleRow
 import com.wherever.mobile.core.designsystem.WhereverBottomSheet
+import com.wherever.mobile.core.designsystem.WhereverDialog
 import com.wherever.mobile.core.designsystem.WhereverOutlinedButton
 import com.wherever.mobile.core.designsystem.WhereverPrimaryButton
 import com.wherever.mobile.core.designsystem.WhereverSnackbarHost
+import com.wherever.mobile.core.designsystem.WhereverTextButton
 import com.wherever.mobile.core.designsystem.WhereverTextLink
 import com.wherever.mobile.core.designsystem.WhereverTheme
 import com.wherever.mobile.core.ui.UiText
@@ -46,20 +48,34 @@ import com.wherever.mobile.feature.plans.domain.PlanStop
 import com.wherever.mobile.feature.plans.ui.CostSummary
 import com.wherever.mobile.feature.plans.ui.Timeline
 
-data class FriendPlanNavigation(val onBack: () -> Unit, val onMyCopy: (String) -> Unit)
+data class FriendPlanNavigation(
+    val onBack: () -> Unit,
+    val onMyCopy: (String) -> Unit,
+    /** Perfil de quien comentó o reaccionó (specs/nv-74). */
+    val onPerson: (String) -> Unit = {}
+)
 
 data class FriendPlanActions(
     val onRetry: () -> Unit,
     val onAskJoin: () -> Unit,
     val onJoin: () -> Unit,
     val onDismissJoin: () -> Unit,
-    val onCopy: () -> Unit
+    val onCopy: () -> Unit,
+    val onAskLeave: () -> Unit = {},
+    val onLeave: () -> Unit = {},
+    val onDismissLeave: () -> Unit = {}
 )
 
-/** 29_PlanAmigo y la hoja 14_MeApunto. */
+/** 29_PlanAmigo, la hoja 14_MeApunto, «Ya no voy» y lo social del plan (specs/nv-74). */
 @Composable
-fun FriendPlanRoute(navigation: FriendPlanNavigation, viewModel: FriendPlanViewModel = hiltViewModel()) {
+fun FriendPlanRoute(
+    navigation: FriendPlanNavigation,
+    viewModel: FriendPlanViewModel = hiltViewModel(),
+    socialViewModel: PlanSocialViewModel = hiltViewModel()
+) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val social by socialViewModel.state.collectAsStateWithLifecycle()
+    val socialActions = socialViewModel.actions(navigation.onPerson)
     val snackbar = remember { SnackbarHostState() }
     val message = state.message?.asString()
     LaunchedEffect(viewModel) { viewModel.copied.collect(navigation.onMyCopy) }
@@ -79,15 +95,33 @@ fun FriendPlanRoute(navigation: FriendPlanNavigation, viewModel: FriendPlanViewM
                     viewModel::askJoin,
                     viewModel::join,
                     viewModel::dismissJoin,
-                    viewModel::copy
-                )
+                    viewModel::copy,
+                    onAskLeave = viewModel::askLeave,
+                    onLeave = viewModel::leave,
+                    onDismissLeave = viewModel::dismissLeave
+                ),
+                social = { plan ->
+                    PlanSocialSection(
+                        social,
+                        plan.comments,
+                        socialActions,
+                        socialViewModel::onDraft,
+                        socialViewModel::send
+                    )
+                }
             )
         }
     }
+    social.sheet?.let { ReactionsBottomSheet(it, socialActions) }
 }
 
 @Composable
-internal fun FriendPlanContent(state: FriendPlanUiState, onBack: () -> Unit, actions: FriendPlanActions) {
+internal fun FriendPlanContent(
+    state: FriendPlanUiState,
+    onBack: () -> Unit,
+    actions: FriendPlanActions,
+    social: @Composable (Plan) -> Unit = {}
+) {
     val plan = state.plan
     when {
         state.loading && plan == null -> LoadingState()
@@ -103,14 +137,24 @@ internal fun FriendPlanContent(state: FriendPlanUiState, onBack: () -> Unit, act
             FormScreen(
                 footer = {
                     Column(verticalArrangement = Arrangement.spacedBy(Spacing.S), modifier = Modifier.fillMaxWidth()) {
-                        WhereverPrimaryButton(
-                            text = stringResource(if (state.joined) R.string.feed_joined_short else R.string.feed_join),
-                            onClick = actions.onAskJoin,
-                            enabled = !state.joined,
-                            icon = Icons.Outlined.Add,
-                            modifier = Modifier.fillMaxWidth(),
-                            tag = "friend_plan_join"
-                        )
+                        if (state.joined) {
+                            // Ya voy: «Ya no voy» con confirmación (specs/nv-74).
+                            WhereverOutlinedButton(
+                                text = stringResource(R.string.feed_leave),
+                                onClick = actions.onAskLeave,
+                                enabled = !state.leaving,
+                                modifier = Modifier.fillMaxWidth(),
+                                tag = "friend_plan_leave"
+                            )
+                        } else {
+                            WhereverPrimaryButton(
+                                text = stringResource(R.string.feed_join),
+                                onClick = actions.onAskJoin,
+                                icon = Icons.Outlined.Add,
+                                modifier = Modifier.fillMaxWidth(),
+                                tag = "friend_plan_join"
+                            )
+                        }
                         WhereverOutlinedButton(
                             text = stringResource(R.string.feed_make_mine),
                             onClick = actions.onCopy,
@@ -131,10 +175,34 @@ internal fun FriendPlanContent(state: FriendPlanUiState, onBack: () -> Unit, act
                 )
                 Timeline(plan.stops, plan.transfers, plan.mobility)
                 CostSummary(plan.totalCost, plan.costPerPerson, plan.people)
+                social(plan)
             }
             if (state.confirmJoin) JoinSheet(plan, state.joining, actions)
+            if (state.confirmLeave) LeaveDialog(plan, state.leaving, actions)
         }
     }
+}
+
+/** «¿Ya no vas?»: salir del grupo del plan (specs/nv-74). */
+@Composable
+private fun LeaveDialog(plan: Plan, leaving: Boolean, actions: FriendPlanActions) {
+    WhereverDialog(
+        onDismissRequest = actions.onDismissLeave,
+        title = { Text(stringResource(R.string.feed_leave_title, plan.name)) },
+        text = { Text(stringResource(R.string.feed_leave_body)) },
+        confirmButton = {
+            WhereverTextButton(
+                onClick = actions.onLeave,
+                enabled = !leaving,
+                modifier = Modifier.testTag("leave_confirm")
+            ) {
+                Text(stringResource(R.string.feed_leave))
+            }
+        },
+        dismissButton = {
+            WhereverTextButton(onClick = actions.onDismissLeave) { Text(stringResource(R.string.common_cancel)) }
+        }
+    )
 }
 
 /** 14_MeApunto: la API apunta al plan completo (no por paradas), así que la hoja confirma el plan entero. */
@@ -184,6 +252,33 @@ internal fun FriendPlanPreview() {
             FriendPlanUiState(loading = false, plan = PREVIEW_PLAN),
             onBack = {},
             actions = FriendPlanActions({}, {}, {}, {}, {})
+        )
+    }
+}
+
+/** 29_PlanAmigo de quien ya va: «Ya no voy» y lo social del plan (specs/nv-74). */
+@Preview
+@Composable
+internal fun FriendPlanGoingPreview() {
+    WhereverTheme {
+        FriendPlanContent(
+            FriendPlanUiState(loading = false, plan = PREVIEW_PLAN.copy(likes = 3, comments = 2), joined = true),
+            onBack = {},
+            actions = FriendPlanActions({}, {}, {}, {}, {}),
+            social = { plan ->
+                PlanSocialSection(
+                    MomentSocialUiState(
+                        liked = true,
+                        likes = plan.likes,
+                        comments = PREVIEW_COMMENTS,
+                        commentsLoading = false
+                    ),
+                    plan.comments,
+                    MomentSocialActions(),
+                    onDraft = {},
+                    onSend = {}
+                )
+            }
         )
     }
 }

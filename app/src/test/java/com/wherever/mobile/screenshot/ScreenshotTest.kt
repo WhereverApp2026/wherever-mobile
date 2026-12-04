@@ -77,6 +77,7 @@ import com.wherever.mobile.feature.directchat.ui.DirectChatPreview
 import com.wherever.mobile.feature.directchat.ui.MessagesEmptyPreview
 import com.wherever.mobile.feature.directchat.ui.MessagesPreview
 import com.wherever.mobile.feature.events.ui.EventDetailPreview
+import com.wherever.mobile.feature.feed.ui.FriendPlanGoingPreview
 import com.wherever.mobile.feature.feed.ui.FriendPlanPreview
 import com.wherever.mobile.feature.feed.ui.FriendsFeedEmptyPreview
 import com.wherever.mobile.feature.feed.ui.FriendsFeedPreview
@@ -233,6 +234,7 @@ class ScreenshotTest {
         "17_post_detalle_propio" to { MomentDetailOwnPreview() },
         "33_detalle_acciones" to { PlaceActionsPreview() },
         "29_plan_amigo" to { FriendPlanPreview() },
+        "29_plan_amigo_va" to { FriendPlanGoingPreview() },
         "25_mi_codigo" to { MyCodePreview() },
         "07_encuentra_amigos" to { FindFriendsPreview() },
         "83_insignias" to { BadgesPreview() },

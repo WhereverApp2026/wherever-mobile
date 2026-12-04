@@ -11,6 +11,8 @@ import com.wherever.mobile.feature.feed.domain.FriendPlanPage
 import com.wherever.mobile.feature.feed.domain.Moment
 import com.wherever.mobile.feature.feed.domain.MomentAuthor
 import com.wherever.mobile.feature.feed.domain.MomentPage
+import com.wherever.mobile.feature.feed.domain.ReactionPerson
+import com.wherever.mobile.feature.feed.domain.Reactions
 import com.wherever.mobile.feature.friends.domain.FriendSuggestion
 import com.wherever.mobile.feature.friends.domain.Friendship
 import com.wherever.mobile.feature.friends.domain.FriendshipList
@@ -20,6 +22,7 @@ import com.wherever.mobile.feature.friends.domain.PersonDetail
 import com.wherever.mobile.feature.friends.domain.Relation
 import com.wherever.mobile.testing.FakeFeedRepository
 import com.wherever.mobile.testing.FakeFriendsRepository
+import com.wherever.mobile.testing.FakeMomentSocial
 import com.wherever.mobile.testing.FakePlacesRepository
 import com.wherever.mobile.testing.FakePlansRepository
 import com.wherever.mobile.testing.MainDispatcherRule
@@ -61,6 +64,7 @@ class FeedViewModelsTest {
     private val friends = FakeFriendsRepository()
     private val places = FakePlacesRepository()
     private val plans = FakePlansRepository()
+    private val social = FakeMomentSocial()
 
     private fun feedViewModel() = FriendsFeedViewModel(feed, friends, places, plans, NOW)
 
@@ -234,7 +238,88 @@ class FeedViewModelsTest {
     }
 
     private fun planViewModel(join: Boolean = false) =
-        FriendPlanViewModel(plans, feed, NOW, SavedStateHandle(mapOf("id" to "pl1", "join" to join)))
+        FriendPlanViewModel(plans, feed, social, NOW, SavedStateHandle(mapOf("id" to "pl1", "join" to join)))
+
+    // --- nv-74: «Ya no voy», ver más planes ---
+
+    private fun goingReactions() =
+        Reactions(1, 0, 1, listOf(ReactionPerson("yo", "Prueba", null, null, "yo", 0, liked = false, going = true)))
+
+    @Test
+    fun `si ya voy el boton es ya no voy y la hoja no se abre`() = runTest(mainRule.dispatcher) {
+        social.reactions = goingReactions()
+        val vm = planViewModel(join = true)
+        advanceUntilIdle()
+
+        assertTrue(vm.state.value.joined)
+        assertFalse(vm.state.value.confirmJoin)
+        assertTrue("plan:reactions:todos" in social.calls)
+    }
+
+    @Test
+    fun `ya no voy confirma y sale del plan`() = runTest(mainRule.dispatcher) {
+        social.reactions = goingReactions()
+        val vm = planViewModel()
+        advanceUntilIdle()
+
+        vm.askLeave()
+        assertTrue(vm.state.value.confirmLeave)
+        vm.leave()
+        vm.leave()
+        advanceUntilIdle()
+
+        assertEquals(1, feed.calls.count { it == "leave:pl1" })
+        assertFalse(vm.state.value.joined)
+        assertFalse(vm.state.value.confirmLeave)
+        assertEquals(UiText.Res(R.string.feed_left), vm.state.value.message)
+    }
+
+    @Test
+    fun `quien organiza no puede salir y se le explica`() = runTest(mainRule.dispatcher) {
+        social.reactions = goingReactions()
+        feed.leaveResult = Result.Failure(AppError.Conflict())
+        val vm = planViewModel()
+        advanceUntilIdle()
+
+        vm.askLeave()
+        vm.leave()
+        advanceUntilIdle()
+
+        assertTrue(vm.state.value.joined)
+        assertEquals(UiText.Res(R.string.feed_leave_owner), vm.state.value.message)
+    }
+
+    @Test
+    fun `sin estar apuntado no se puede salir`() = runTest(mainRule.dispatcher) {
+        val vm = planViewModel()
+        advanceUntilIdle()
+
+        vm.askLeave()
+        vm.leave()
+        advanceUntilIdle()
+
+        assertFalse(vm.state.value.confirmLeave)
+        assertFalse(feed.calls.any { it.startsWith("leave") })
+    }
+
+    @Test
+    fun `ver mas planes trae la siguiente pagina sin repetir`() = runTest(mainRule.dispatcher) {
+        feed.plansResult = Result.Success(FriendPlanPage(listOf(sampleFriendPlan("pl1")), "c2"))
+        val vm = feedViewModel()
+        vm.onShown()
+        advanceUntilIdle()
+        assertEquals("c2", vm.state.value.plansCursor)
+
+        feed.plansResult =
+            Result.Success(FriendPlanPage(listOf(sampleFriendPlan("pl1"), sampleFriendPlan("pl2")), null))
+        vm.loadMorePlans()
+        advanceUntilIdle()
+
+        assertTrue("plans:c2" in feed.calls)
+        assertEquals(listOf("pl1", "pl2"), vm.state.value.plans.map { it.id })
+        assertNull(vm.state.value.plansCursor)
+        assertEquals(listOf("Café Andrade", "Jardín del Cerro"), vm.state.value.plans.last().stops.map { it.placeName })
+    }
 
     @Test
     fun `me apunto desde la publicacion abre la hoja al cargar y solo esa vez`() = runTest(mainRule.dispatcher) {

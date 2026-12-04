@@ -4,15 +4,11 @@ import androidx.lifecycle.SavedStateHandle
 import com.wherever.mobile.R
 import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.FieldError
-import com.wherever.mobile.core.common.PageResult
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.ui.UiText
-import com.wherever.mobile.feature.feed.domain.Comment
-import com.wherever.mobile.feature.feed.domain.CommentAuthor
 import com.wherever.mobile.feature.feed.domain.CommentState
 import com.wherever.mobile.feature.feed.domain.Moment
 import com.wherever.mobile.feature.feed.domain.MomentAuthor
-import com.wherever.mobile.feature.feed.domain.MomentSocialRepository
 import com.wherever.mobile.feature.feed.domain.ReactionPerson
 import com.wherever.mobile.feature.feed.domain.ReactionTab
 import com.wherever.mobile.feature.feed.domain.Reactions
@@ -21,7 +17,9 @@ import com.wherever.mobile.feature.feed.domain.StoryPerson
 import com.wherever.mobile.testing.FakeDirectChatRepository
 import com.wherever.mobile.testing.FakeFeedRepository
 import com.wherever.mobile.testing.FakeFriendsRepository
+import com.wherever.mobile.testing.FakeMomentSocial
 import com.wherever.mobile.testing.MainDispatcherRule
+import com.wherever.mobile.testing.comment
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.test.advanceUntilIdle
 import kotlinx.coroutines.test.runTest
@@ -31,56 +29,6 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
-
-private fun comment(
-    id: String,
-    parent: String? = null,
-    state: CommentState = CommentState.PUBLISHED,
-    own: Boolean = false
-) = Comment(
-    id,
-    CommentAuthor("u$id", "Persona $id", null, null),
-    parent,
-    "texto $id",
-    state,
-    own,
-    own,
-    "2026-11-23T10:00:00Z"
-)
-
-private class FakeMomentSocial : MomentSocialRepository {
-    var likeResult: Result<Unit> = Result.Success(Unit)
-    var reactions =
-        Reactions(1, 1, 0, listOf(ReactionPerson("yo", "Prueba", null, null, "yo", 0, liked = true, going = false)))
-    var commentsResult: Result<PageResult<Comment>> = Result.Success(PageResult(listOf(comment("c1")), null))
-    var addResult: Result<Comment>? = null
-    var stories: List<StoryPerson> = emptyList()
-    val calls = mutableListOf<String>()
-
-    override suspend fun setLiked(momentId: String, liked: Boolean): Result<Unit> {
-        calls += "like:$liked"
-        return likeResult
-    }
-
-    override suspend fun reactions(momentId: String, tab: ReactionTab): Result<Reactions> {
-        calls += "reactions:${tab.apiValue}"
-        return Result.Success(reactions)
-    }
-
-    override suspend fun comments(momentId: String, cursor: String?): Result<PageResult<Comment>> = commentsResult
-
-    override suspend fun addComment(momentId: String, text: String, parentId: String?): Result<Comment> {
-        calls += "add:$text:$parentId"
-        return addResult ?: Result.Success(comment("new", parentId, own = true).copy(text = text))
-    }
-
-    override suspend fun deleteComment(commentId: String): Result<Unit> {
-        calls += "delete:$commentId"
-        return Result.Success(Unit)
-    }
-
-    override suspend fun stories(): Result<List<StoryPerson>> = Result.Success(stories)
-}
 
 /** nv-17 (Unit): me gusta, comentarios, reacciones e historias. */
 @OptIn(ExperimentalCoroutinesApi::class)

@@ -13,7 +13,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
@@ -29,7 +28,6 @@ import com.wherever.mobile.core.designsystem.ErrorState
 import com.wherever.mobile.core.designsystem.FormScreen
 import com.wherever.mobile.core.designsystem.LabeledTextField
 import com.wherever.mobile.core.designsystem.LoadingState
-import com.wherever.mobile.core.designsystem.MessageComposer
 import com.wherever.mobile.core.designsystem.NavRow
 import com.wherever.mobile.core.designsystem.RouteBlueTint
 import com.wherever.mobile.core.designsystem.Spacing
@@ -54,18 +52,7 @@ fun MomentDetailRoute(
     val state by viewModel.state.collectAsStateWithLifecycle()
     val social by socialViewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.item?.moment?.likes) { state.item?.moment?.likes?.let(socialViewModel::seedLikes) }
-    val socialActions = MomentSocialActions(
-        onLike = socialViewModel::toggleLike,
-        onReactions = socialViewModel::openReactions,
-        onCloseReactions = socialViewModel::closeReactions,
-        onReply = socialViewModel::replyTo,
-        onCancelReply = socialViewModel::cancelReply,
-        onDelete = socialViewModel::delete,
-        onMoreComments = socialViewModel::loadMoreComments,
-        onRetryComments = socialViewModel::loadComments,
-        onPerson = navigation.onPerson,
-        onAddFriend = socialViewModel::requestFriend
-    )
+    val socialActions = socialViewModel.actions(navigation.onPerson)
     LaunchedEffect(viewModel) { viewModel.deleted.collect { navigation.onBack() } }
     val ownerActions = MomentOwnerActions(
         onEdit = viewModel::startEdit,
@@ -165,39 +152,6 @@ private fun OwnerLinks(state: MomentDetailUiState, actions: MomentOwnerActions) 
             style = MaterialTheme.typography.bodySmall,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.testTag("moment_message")
-        )
-    }
-}
-
-/** Compositor de comentarios; si se responde a alguien, lo dice arriba con «Cancelar». */
-@Composable
-private fun CommentComposer(
-    social: MomentSocialUiState,
-    onDraft: (String) -> Unit,
-    onSend: () -> Unit,
-    onCancelReply: () -> Unit
-) {
-    Column {
-        social.replyTo?.let { target ->
-            Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
-                Text(
-                    stringResource(R.string.comment_replying_to, target.author?.name.orEmpty()),
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.weight(1f)
-                )
-                WhereverTextLink(stringResource(R.string.common_cancel), onCancelReply)
-            }
-        }
-        social.message?.let { Text(it.asString(), style = MaterialTheme.typography.bodySmall) }
-        MessageComposer(
-            value = social.draft,
-            onValueChange = onDraft,
-            onSend = onSend,
-            placeholder = stringResource(R.string.comment_hint),
-            sendDescription = stringResource(R.string.comment_send),
-            canSend = social.canSend,
-            modifier = Modifier.testTag("comment_composer")
         )
     }
 }

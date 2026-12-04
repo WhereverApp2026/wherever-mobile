@@ -211,7 +211,9 @@ class PlansRepositoryImpl @Inject constructor(private val api: PlansApi, private
             costPerPerson = costPerPerson,
             isPublic = visibility == "publico",
             version = version,
-            isOwner = myPermission == null
+            isOwner = myPermission == null,
+            likes = likes,
+            comments = comments
         )
     }
 

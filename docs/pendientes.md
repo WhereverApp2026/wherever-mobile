@@ -26,7 +26,7 @@ Orden sugerido: nv-68 (pago) → nv-70 y nv-71 → nv-69 → el resto de Figma �
 | [nv-71](../specs/nv-71/spec.md) | Correcciones: rutas de comerciante y check-in desde la reserva | Figma |
 | [nv-72](../specs/nv-72/spec.md) | Negocio: canjear cupones en el mostrador, estadísticas y borrar | Figma |
 | [nv-73](../specs/nv-73/spec.md) | Negocio: cupo por hora, cobros, documentos e insignia del Sello | Figma |
-| [nv-74](../specs/nv-74/spec.md) | Planes de amigos: lista, me gusta, comentarios y salir de «me apunto» | Figma |
+| [nv-74](../specs/nv-74/spec.md) | Planes de amigos: lista, me gusta, comentarios y salir de «me apunto» (implementada en `feat/nv-74-planes-amigos-social`; falta el teléfono, `docs/pruebas-telefono.md` #70) | Figma |
 | [nv-75](../specs/nv-75/spec.md) | Invitar a un plan, abrir un plan compartido y unirse por enlace | Figma |
 | [nv-76](../specs/nv-76/spec.md) | Votaciones: crear y «Falta tu voto» | Figma |
 | [nv-77](../specs/nv-77/spec.md) | Perfil de otra persona: momentos, planes, reseñas e insignias | Figma |

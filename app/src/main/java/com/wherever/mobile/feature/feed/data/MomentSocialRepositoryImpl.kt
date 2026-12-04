@@ -10,6 +10,7 @@ import com.wherever.mobile.feature.feed.domain.MomentSocialRepository
 import com.wherever.mobile.feature.feed.domain.ReactionPerson
 import com.wherever.mobile.feature.feed.domain.ReactionTab
 import com.wherever.mobile.feature.feed.domain.Reactions
+import com.wherever.mobile.feature.feed.domain.SocialTarget
 import com.wherever.mobile.feature.feed.domain.StoryMoment
 import com.wherever.mobile.feature.feed.domain.StoryPerson
 import javax.inject.Inject
@@ -106,26 +107,34 @@ data class StoryPersonDto(
 @Serializable
 data class StoriesDto(@SerialName("personas") val people: List<StoryPersonDto> = emptyList())
 
-/** wherever-backend `docs/endpoints.md`: me gusta, comentarios y reacciones (nv-83) e historias (nv-84). */
+/**
+ * wherever-backend `docs/endpoints.md`: me gusta, comentarios y reacciones (nv-83) e historias (nv-84). `tipo` es
+ * `momentos` o `planes` (las rutas de planes son iguales, specs/nv-74).
+ */
 interface MomentSocialApi {
-    @PUT("momentos/{id}/me-gusta")
-    suspend fun like(@Path("id") id: String)
+    @PUT("{tipo}/{id}/me-gusta")
+    suspend fun like(@Path("tipo") target: String, @Path("id") id: String)
 
-    @DELETE("momentos/{id}/me-gusta")
-    suspend fun unlike(@Path("id") id: String)
+    @DELETE("{tipo}/{id}/me-gusta")
+    suspend fun unlike(@Path("tipo") target: String, @Path("id") id: String)
 
-    @GET("momentos/{id}/reacciones")
-    suspend fun reactions(@Path("id") id: String, @Query("pestana") tab: String): ReactionsDto
+    @GET("{tipo}/{id}/reacciones")
+    suspend fun reactions(
+        @Path("tipo") target: String,
+        @Path("id") id: String,
+        @Query("pestana") tab: String
+    ): ReactionsDto
 
-    @GET("momentos/{id}/comentarios")
+    @GET("{tipo}/{id}/comentarios")
     suspend fun comments(
+        @Path("tipo") target: String,
         @Path("id") id: String,
         @Query("cursor") cursor: String?,
         @Query("limite") limit: Int = COMMENTS_PAGE
     ): CommentPageDto
 
-    @POST("momentos/{id}/comentarios")
-    suspend fun addComment(@Path("id") id: String, @Body body: NewCommentDto): CommentDto
+    @POST("{tipo}/{id}/comentarios")
+    suspend fun addComment(@Path("tipo") target: String, @Path("id") id: String, @Body body: NewCommentDto): CommentDto
 
     @DELETE("comentarios/{id}")
     suspend fun deleteComment(@Path("id") id: String)
@@ -139,39 +148,46 @@ interface MomentSocialApi {
 }
 
 class MomentSocialRepositoryImpl @Inject constructor(private val api: MomentSocialApi) : MomentSocialRepository {
-    override suspend fun setLiked(momentId: String, liked: Boolean): Result<Unit> = safeApiCall {
-        if (liked) api.like(momentId) else api.unlike(momentId)
+    override suspend fun setLiked(id: String, liked: Boolean, target: SocialTarget): Result<Unit> = safeApiCall {
+        if (liked) api.like(target.path, id) else api.unlike(target.path, id)
     }
 
-    override suspend fun reactions(momentId: String, tab: ReactionTab): Result<Reactions> = safeApiCall {
-        val dto = api.reactions(momentId, tab.apiValue)
-        Reactions(
-            all = dto.totals.all,
-            likes = dto.totals.likes,
-            going = dto.totals.going,
-            people = dto.people.map {
-                ReactionPerson(
-                    id = it.id,
-                    name = it.name,
-                    username = it.username,
-                    photoUrl = it.photoUrl?.takeIf(String::isNotBlank),
-                    relation = it.relation,
-                    mutualFriends = it.mutualFriends,
-                    liked = it.liked,
-                    going = it.going
-                )
-            }
-        )
-    }
+    override suspend fun reactions(id: String, tab: ReactionTab, target: SocialTarget): Result<Reactions> =
+        safeApiCall {
+            val dto = api.reactions(target.path, id, tab.apiValue)
+            Reactions(
+                all = dto.totals.all,
+                likes = dto.totals.likes,
+                going = dto.totals.going,
+                people = dto.people.map {
+                    ReactionPerson(
+                        id = it.id,
+                        name = it.name,
+                        username = it.username,
+                        photoUrl = it.photoUrl?.takeIf(String::isNotBlank),
+                        relation = it.relation,
+                        mutualFriends = it.mutualFriends,
+                        liked = it.liked,
+                        going = it.going
+                    )
+                }
+            )
+        }
 
-    override suspend fun comments(momentId: String, cursor: String?): Result<PageResult<Comment>> = safeApiCall {
-        val page = api.comments(momentId, cursor)
-        // La API manda `siguiente_cursor: ""` en la última página: sin cursor no hay «Ver más».
-        PageResult(page.items.map { it.toDomain() }, page.nextCursor?.takeIf(String::isNotBlank))
-    }
+    override suspend fun comments(id: String, cursor: String?, target: SocialTarget): Result<PageResult<Comment>> =
+        safeApiCall {
+            val page = api.comments(target.path, id, cursor)
+            // La API manda `siguiente_cursor: ""` en la última página: sin cursor no hay «Ver más».
+            PageResult(page.items.map { it.toDomain() }, page.nextCursor?.takeIf(String::isNotBlank))
+        }
 
-    override suspend fun addComment(momentId: String, text: String, parentId: String?): Result<Comment> =
-        safeApiCall { api.addComment(momentId, NewCommentDto(text.trim(), parentId)).toDomain() }
+    override suspend fun addComment(
+        id: String,
+        text: String,
+        parentId: String?,
+        target: SocialTarget
+    ): Result<Comment> =
+        safeApiCall { api.addComment(target.path, id, NewCommentDto(text.trim(), parentId)).toDomain() }
 
     override suspend fun deleteComment(commentId: String): Result<Unit> = safeApiCall { api.deleteComment(commentId) }
 
