@@ -92,8 +92,10 @@ data class OnboardingUiState(
     val averagePrice: String = "",
     val services: Set<String> = emptySet(),
     val uploadingPhoto: Boolean = false,
-    /** Consentimiento expreso para INE, comprobante y CLABE; ya dado si hay documentos guardados. */
+    /** La casilla de consentimiento para INE, comprobante y CLABE; local hasta el primer documento (nv-99, D-99b). */
     val dataConsent: Boolean = false,
+    /** El consentimiento ya se registró en la API en esta sesión: la API no deja retirarlo. */
+    val consentSent: Boolean = false,
     val savingConsent: Boolean = false,
     val uploadedDocuments: Set<DocumentType> = emptySet(),
     val uploadingDocument: DocumentType? = null,
@@ -114,11 +116,14 @@ data class OnboardingUiState(
             ) &&
             (draft?.hasProofOfAddress == true || DocumentType.PROOF_OF_ADDRESS in uploadedDocuments)
 
-    val hasDataConsent: Boolean
-        get() = dataConsent ||
+    /** Consentimiento ya registrado en la API: en esta sesión o porque el negocio ya tiene documentos. */
+    val consentLocked: Boolean
+        get() = consentSent ||
             uploadedDocuments.isNotEmpty() ||
             draft?.hasIne == true ||
             draft?.hasProofOfAddress == true
+
+    val hasDataConsent: Boolean get() = dataConsent || consentLocked
 
     val clabeValid: Boolean get() = clabe.isEmpty() || isValidClabe(clabe)
 
@@ -144,7 +149,7 @@ data class OnboardingUiState(
             }
 }
 
-/** Alta del negocio, pasos 2 a 6 de la API y el envío a revisión (specs/nv-34). */
+/** Alta del negocio, pasos 2 a 6 de la API y la publicación (specs/nv-34, nv-99). */
 @Suppress("TooManyFunctions") // Un evento por control de los cinco pasos del alta.
 @HiltViewModel
 class BusinessOnboardingViewModel @Inject constructor(
@@ -305,27 +310,32 @@ class BusinessOnboardingViewModel @Inject constructor(
         }
     }
 
-    /** Marcar la casilla registra el consentimiento en la API; no se puede retirar desde aquí (va en Privacidad). */
+    /**
+     * La casilla es local mientras no se suba ningún documento (nv-99, D-99b): se marca y desmarca sin llamar a la API.
+     * Ya registrado el consentimiento no se desmarca: la API no permite retirarlo.
+     */
     fun onDataConsent(checked: Boolean) {
-        val current = state.value
-        if (!checked || current.dataConsent || current.savingConsent) return
-        mutableState.update { it.copy(savingConsent = true, error = null) }
-        viewModelScope.launch {
-            val result = repository.acceptBusinessDataConsent()
-            mutableState.update {
-                when (result) {
-                    is Result.Success -> it.copy(savingConsent = false, dataConsent = true)
-                    is Result.Failure -> it.copy(savingConsent = false, error = result.error.toUiText())
-                }
-            }
-        }
+        if (state.value.consentLocked) return
+        mutableState.update { it.copy(dataConsent = checked, error = null) }
     }
 
+    /** El primer documento registra antes el consentimiento `datos_negocio`; sin él, la API responde 422. */
     fun onDocumentPicked(type: DocumentType, source: String) {
         val draft = state.value.draft ?: return
         if (state.value.uploadingDocument != null || !state.value.hasDataConsent) return
-        mutableState.update { it.copy(uploadingDocument = type, error = null) }
+        val needsConsent = !state.value.consentLocked
+        mutableState.update { it.copy(uploadingDocument = type, savingConsent = needsConsent, error = null) }
         viewModelScope.launch {
+            if (needsConsent) {
+                val consent = repository.acceptBusinessDataConsent()
+                if (consent is Result.Failure) {
+                    mutableState.update {
+                        it.copy(uploadingDocument = null, savingConsent = false, error = consent.error.toUiText())
+                    }
+                    return@launch
+                }
+                mutableState.update { it.copy(savingConsent = false, consentSent = true) }
+            }
             when (val result = repository.uploadDocument(draft, type, source)) {
                 is Result.Success -> mutableState.update {
                     it.copy(uploadingDocument = null, uploadedDocuments = it.uploadedDocuments + type)
@@ -372,7 +382,7 @@ class BusinessOnboardingViewModel @Inject constructor(
                         )
                     }
                 }
-                OnboardingStep.VERIFY -> submit(current)
+                OnboardingStep.VERIFY -> publish(current)
                 OnboardingStep.DONE -> Unit
             }
         }
@@ -425,8 +435,8 @@ class BusinessOnboardingViewModel @Inject constructor(
         }
     }
 
-    /** Paso 4 (fotos), paso 6 (documentos), CLABE si se escribió y el envío. */
-    private suspend fun submit(current: OnboardingUiState) {
+    /** Paso 4 (fotos), paso 6 (documentos), CLABE si se escribió y publicar (nv-99, D-99a). */
+    private suspend fun publish(current: OnboardingUiState) {
         var draft = current.draft ?: return
         for (step in listOf(repository::confirmPhotos, repository::confirmDocuments)) {
             when (val result = step(draft)) {
@@ -438,7 +448,7 @@ class BusinessOnboardingViewModel @Inject constructor(
             val saved = repository.saveDepositAccount(draft, current.clabe, current.holder)
             if (saved is Result.Failure) return fail(saved.error)
         }
-        when (val result = repository.submit(draft)) {
+        when (val result = repository.publish(draft)) {
             is Result.Success -> mutableState.update {
                 it.copy(saving = false, draft = result.data, step = OnboardingStep.DONE)
             }
@@ -446,7 +456,7 @@ class BusinessOnboardingViewModel @Inject constructor(
         }
     }
 
-    /** 422 de enviar-revision: la lista de faltantes tal cual. 409: la versión cambió, se recarga. */
+    /** 422 de publicar: la lista de faltantes tal cual. 409 (otra versión o `alta_cerrada`): se recarga. */
     private fun fail(error: AppError, draft: BusinessDraft? = null) {
         val missing = (error as? AppError.Validation)?.fields.orEmpty().map {
             MissingItem(it.message, ADDRESS_FIELDS[it.field])

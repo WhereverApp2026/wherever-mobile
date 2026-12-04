@@ -237,12 +237,14 @@ fun LabeledCheckbox(
     onCheckedChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier,
     tag: String = "",
+    enabled: Boolean = true,
     label: @Composable () -> Unit
 ) {
     Row(modifier = modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Checkbox(
             checked = checked,
             onCheckedChange = onCheckedChange,
+            enabled = enabled,
             colors = CheckboxDefaults.colors(checkedColor = RouteBlue),
             modifier = Modifier.testTag(tag)
         )

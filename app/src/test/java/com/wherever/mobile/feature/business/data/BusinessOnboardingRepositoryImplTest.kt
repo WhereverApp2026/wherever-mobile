@@ -9,6 +9,7 @@ import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.location.GeoPoint
 import com.wherever.mobile.core.network.ApiJson
 import com.wherever.mobile.feature.business.domain.Address
+import com.wherever.mobile.feature.business.domain.BusinessState
 import com.wherever.mobile.feature.business.domain.DOCUMENT_MAX_BYTES
 import com.wherever.mobile.feature.business.domain.DocumentType
 import com.wherever.mobile.testing.FakeSessionRoles
@@ -214,14 +215,27 @@ class BusinessOnboardingRepositoryImplTest {
         assertEquals(0, server.requestCount)
     }
 
+    /** nv-99 (D-99a): `publicar` reemplaza a `enviar-revision`, que el backend retiró (404). */
     @Test
-    fun `enviar-revision con 422 trae la lista de faltantes`() = runTest(dispatcher) {
+    fun `publicar deja el negocio aprobado`() = runTest(dispatcher) {
+        respond(200, businessJson(step = 6).replace("\"estado\":\"borrador\"", "\"estado\":\"aprobado\""))
+
+        val draft = (repository.publish(sampleBusinessDraft(step = 6)) as Result.Success).data
+
+        val request = take()
+        assertEquals("POST", request.method)
+        assertEquals("/negocios/n1/publicar", request.url.encodedPath)
+        assertEquals(BusinessState.APPROVED, draft.state)
+    }
+
+    @Test
+    fun `publicar con 422 trae la lista de faltantes`() = runTest(dispatcher) {
         respond(
             422,
             """{"codigo":"validacion","mensaje":"falta","campos":[{"campo":"fotos","mensaje":"Faltan 2 fotos"}]}"""
         )
 
-        val error = (repository.submit(sampleBusinessDraft(step = 6)) as Result.Failure).error as AppError.Validation
+        val error = (repository.publish(sampleBusinessDraft(step = 6)) as Result.Failure).error as AppError.Validation
 
         assertEquals("Faltan 2 fotos", error.fields.single().message)
     }

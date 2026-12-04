@@ -542,9 +542,19 @@ private fun VerifyStep(state: OnboardingUiState, actions: OnboardingActions) {
             checked = state.hasDataConsent,
             onCheckedChange = actions.onDataConsent,
             tag = "business_data_consent",
+            // nv-99 (D-99b): local hasta el primer documento; ya registrado, la API no deja retirarlo.
+            enabled = !state.consentLocked && !state.savingConsent,
             modifier = Modifier.padding(end = Spacing.L)
         ) {
             Text(stringResource(R.string.business_data_consent), style = MaterialTheme.typography.bodySmall)
+        }
+        if (state.consentLocked) {
+            Text(
+                stringResource(R.string.business_data_consent_locked),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = Spacing.L).testTag("business_data_consent_locked")
+            )
         }
         DOCUMENTS.forEach { (type, title, hint) ->
             DocumentRow(
@@ -655,15 +665,23 @@ private fun DoneStep(state: OnboardingUiState, actions: OnboardingActions) {
                 modifier = Modifier.size(Sizes.IconXXL)
             )
         }
+        // nv-99 (D-99a): `publicar` deja el negocio aprobado al momento; en revisión y rechazado son de antes.
+        val published = state.draft?.state == BusinessState.APPROVED
         Text(
-            stringResource(R.string.business_done_title),
+            stringResource(if (published) R.string.business_published_title else R.string.business_done_title),
             style = MaterialTheme.typography.headlineSmall,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onBackground,
-            modifier = Modifier.fillMaxWidth()
+            modifier = Modifier.fillMaxWidth().testTag("business_done_title")
         )
         Text(
-            stringResource(if (rejected) R.string.business_done_rejected else R.string.business_done_body),
+            stringResource(
+                when {
+                    published -> R.string.business_published_body
+                    rejected -> R.string.business_done_rejected
+                    else -> R.string.business_done_body
+                }
+            ),
             style = MaterialTheme.typography.bodyMedium,
             textAlign = TextAlign.Center,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
@@ -673,10 +691,18 @@ private fun DoneStep(state: OnboardingUiState, actions: OnboardingActions) {
             ProgressRow(R.string.business_done_account, R.string.business_done_ready, done = true)
             ProgressRow(R.string.business_done_data, R.string.business_done_ready, done = true)
             ProgressRow(R.string.business_done_documents, R.string.business_done_ready, done = true)
-            ProgressRow(R.string.business_done_review, R.string.business_done_in_progress, done = false)
-            ProgressRow(R.string.business_done_publish, R.string.business_done_pending, done = false)
+            if (published) {
+                ProgressRow(R.string.business_done_publish, R.string.business_done_ready, done = true)
+            } else {
+                ProgressRow(R.string.business_done_review, R.string.business_done_in_progress, done = false)
+                ProgressRow(R.string.business_done_publish, R.string.business_done_pending, done = false)
+            }
         }
-        InfoBanner(stringResource(R.string.business_done_meanwhile), container = SunsetTint, contentColor = Ink)
+        InfoBanner(
+            stringResource(if (published) R.string.business_published_next else R.string.business_done_meanwhile),
+            container = SunsetTint,
+            contentColor = Ink
+        )
     }
 }
 
@@ -807,7 +833,31 @@ internal fun BusinessVerifyPreview() {
 internal fun BusinessDonePreview() {
     WhereverTheme {
         OnboardingContent(
+            previewState(OnboardingStep.DONE).copy(draft = PREVIEW_DRAFT.copy(state = BusinessState.APPROVED)),
+            PREVIEW_ONBOARDING_ACTIONS
+        )
+    }
+}
+
+/** 47_NegListo de un negocio que quedó en revisión antes de `publicar` (nv-99, D-99a). */
+@Preview
+@Composable
+internal fun BusinessDoneInReviewPreview() {
+    WhereverTheme {
+        OnboardingContent(
             previewState(OnboardingStep.DONE).copy(draft = PREVIEW_DRAFT.copy(state = BusinessState.IN_REVIEW)),
+            PREVIEW_ONBOARDING_ACTIONS
+        )
+    }
+}
+
+/** 46_NegVerif sin documentos: la casilla de consentimiento todavía se puede desmarcar (nv-99, D-99b). */
+@Preview
+@Composable
+internal fun BusinessVerifyNoDocumentsPreview() {
+    WhereverTheme {
+        OnboardingContent(
+            previewState(OnboardingStep.VERIFY).copy(uploadedDocuments = emptySet(), dataConsent = true),
             PREVIEW_ONBOARDING_ACTIONS
         )
     }

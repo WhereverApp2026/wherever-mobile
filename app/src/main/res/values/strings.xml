@@ -177,7 +177,8 @@
     <string name="tastes_allergies_label">¿A qué tienes alergia?</string>
     <string name="tastes_allergies_placeholder">Ej. nueces</string>
     <string name="tastes_allergies_consent">Acepto que Wherever guarde mis alergias. Son un dato de salud y puedo retirar este permiso en Privacidad.</string>
-    <string name="business_data_consent">Acepto que Wherever reciba mi INE, comprobante de domicilio y cuenta de depósito solo para verificar mi negocio y pagarme, como dice el aviso de privacidad. Puedo retirarlo en Privacidad.</string>
+    <string name="business_data_consent">Acepto que Wherever reciba mi INE, comprobante de domicilio y cuenta de depósito solo para verificar mi negocio y pagarme, como dice el aviso de privacidad.</string>
+    <string name="business_data_consent_locked">Tu consentimiento quedó registrado al subir tu primer documento.</string>
     <string name="tastes_allergies_consent_required">Marca la casilla para guardar tus alergias</string>
     <string name="tastes_skip">Omitir por ahora</string>
     <string name="taste_tacos">🌮 Tacos</string>
@@ -1149,7 +1150,7 @@
     <string name="business_average_price_label">Precio promedio por persona (MXN)</string>
     <string name="business_services_label">Servicios</string>
     <string name="business_verify_title">Fotos y verificación</string>
-    <string name="business_verify_subtitle">Revisamos tu negocio antes de publicarlo.</string>
+    <string name="business_verify_subtitle">Con tus fotos y documentos, tu negocio se publica al momento.</string>
     <string name="business_photos_count">Fotos: %1$d de %2$d mínimo</string>
     <string name="business_add_photo">Agregar foto</string>
     <string name="business_photo_failed">No pudimos subir la foto. Prueba con otra.</string>
@@ -1167,9 +1168,9 @@
     <string name="business_clabe_placeholder">18 dígitos</string>
     <string name="business_clabe_invalid">La CLABE no es válida: revisa los 18 dígitos.</string>
     <string name="business_holder_label">Titular de la cuenta</string>
-    <string name="business_missing_title">Falta para enviar tu solicitud:</string>
-    <string name="business_submit">Enviar solicitud</string>
-    <string name="business_conflict">Tu solicitud cambió en otro lado. Ya cargamos la versión nueva.</string>
+    <string name="business_missing_title">Falta para publicar tu negocio:</string>
+    <string name="business_submit">Publicar mi negocio</string>
+    <string name="business_conflict">Tu negocio cambió en otro lado. Ya cargamos la versión nueva.</string>
     <string name="business_done_title">Solicitud enviada</string>
     <string name="business_done_body">Revisamos tus datos y documentos en 24 a 48 horas. Te avisamos cuando tu negocio esté publicado.</string>
     <string name="business_done_account">Cuenta creada</string>
@@ -1184,6 +1185,9 @@
     <string name="business_done_meanwhile">Mientras tanto, prepara tus cupones y tu horario desde el panel.</string>
     <string name="business_go_panel">Ir al panel</string>
     <string name="business_edit_request">Editar mi solicitud</string>
+    <string name="business_published_title">¡Tu negocio ya está publicado!</string>
+    <string name="business_published_body">Los clientes ya pueden encontrarlo en Wherever.</string>
+    <string name="business_published_next">Desde tu panel puedes preparar tus cupones, tu horario y tu cupo.</string>
     <!-- Reseñas (specs/nv-32) -->
     <string name="profile_my_reviews">Mis reseñas</string>
     <string name="place_see_reviews">Ver reseñas</string>

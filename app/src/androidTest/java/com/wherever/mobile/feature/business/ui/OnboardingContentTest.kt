@@ -18,7 +18,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 
-/** nv-34 (UI): Continuar se habilita solo con el paso válido; el 422 de enviar-revision lista lo que falta. */
+/** nv-34 (UI): Continuar se habilita solo con el paso válido; el 422 de publicar (nv-99) lista lo que falta. */
 @RunWith(AndroidJUnit4::class)
 class OnboardingContentTest {
     @get:Rule

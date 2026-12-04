@@ -204,8 +204,8 @@ interface BusinessOnboardingRepository {
     /** CLABE opcional (no frena el envío). */
     suspend fun saveDepositAccount(draft: BusinessDraft, clabe: String, holder: String): Result<Unit>
 
-    /** `POST /negocios/{id}/enviar-revision`; 422 trae la lista de lo que falta en `campos`. */
-    suspend fun submit(draft: BusinessDraft): Result<BusinessDraft>
+    /** `POST /negocios/{id}/publicar`: el negocio queda `aprobado` y visible; 422 trae lo que falta en `campos`. */
+    suspend fun publish(draft: BusinessDraft): Result<BusinessDraft>
 
     /** «Que la IA me ayude»: descripción a partir de 3 palabras. No se guarda. */
     suspend fun suggestDescription(draft: BusinessDraft, words: List<String>): Result<String>

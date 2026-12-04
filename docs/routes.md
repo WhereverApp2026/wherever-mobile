@@ -290,3 +290,13 @@ Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-04). 
 | DELETE | `/api/v1/planes/{id}/me-apunto` → 204, sale del grupo del plan; el organizador = 409; sin estar en el grupo = 404 | JWT, integrante | global | 204/401/403/404/409 | nv-69 (J3/A4) |
 
 Uso en la app: 29_PlanAmigo y 39_Plan muestran me gusta, comentarios y 13_Reacciones con los mismos componentes que 17_PostDetalle (`MomentSocialApi` con `{tipo}` = `momentos` o `planes`). `GET /planes/{id}` no dice si yo di me gusta ni si voy: se lee de `reacciones?pestana=todos`, donde la API me marca con `relacion: yo` (D-74a). Quien va ve «Ya no voy» con confirmación; 409 explica que el organizador disuelve el plan. Inicio pagina los planes de amigos con «Ver más planes».
+
+## Contrato de publicar el negocio (nv-99)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-03). Si cambia allá, se actualiza aquí y en `specs/nv-99`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| POST | `/api/v1/negocios/{id}/publicar` (antes `enviar-revision`, que se retira) → el negocio `aprobado` y visible al momento, sin revisión de un administrador, con `paso_alta: 6`; exige pasos 1–5, ≥ 3 fotos, INE y comprobante vigentes y consentimiento (422 con la lista de lo que falta); nombre o descripción con palabras bloqueadas = 422; ya publicado = 409 `alta_cerrada`; `verificado` sigue en `false` | JWT dueño | global | 200/401/403/404/409/422/503 | nv-55, nv-105 (A5) |
+
+Uso en la app: «Publicar mi negocio» en 46_NegVerif, después de los pasos 4 y 6 y la CLABE si se escribió. Con 200 abre 47_NegListo publicado (D-99a). El consentimiento `datos_negocio` (`POST /usuarios/yo/consentimientos`) se registra al subir el primer documento, no al marcar la casilla (D-99b).
