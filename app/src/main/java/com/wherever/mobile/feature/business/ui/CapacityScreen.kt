@@ -50,10 +50,12 @@ import com.wherever.mobile.core.designsystem.Spacing
 import com.wherever.mobile.core.designsystem.Sunset
 import com.wherever.mobile.core.designsystem.SurfaceCard
 import com.wherever.mobile.core.designsystem.ToggleRow
+import com.wherever.mobile.core.designsystem.WhereverOutlinedButton
 import com.wherever.mobile.core.designsystem.WhereverPrimaryButton
 import com.wherever.mobile.core.designsystem.WhereverProgressBar
 import com.wherever.mobile.core.designsystem.WhereverSnackbarHost
 import com.wherever.mobile.core.designsystem.WhereverTheme
+import com.wherever.mobile.feature.business.domain.Crowd
 import com.wherever.mobile.feature.business.domain.DEPOSIT_STEP
 import com.wherever.mobile.feature.business.domain.HourSlot
 import com.wherever.mobile.feature.business.domain.TURN_STEP
@@ -79,6 +81,8 @@ fun CapacityRoute(businessId: String, onBack: () -> Unit, viewModel: CapacityVie
             onDepositEnabled = viewModel::onDepositEnabled,
             onDeposit = viewModel::onDeposit,
             onSave = viewModel::save,
+            onHourSeats = viewModel::onHourSeats,
+            onSaveGrid = viewModel::saveGrid,
             onMessageShown = viewModel::messageShown
         )
     )
@@ -154,6 +158,7 @@ private fun CapacityBody(state: CapacityUiState, actions: CapacityActions) {
         Legend(Gold, R.string.capacity_moderate)
         Legend(Sunset, R.string.capacity_peak)
     }
+    if (state.grid != null) HourlyCard(state, actions)
     SurfaceCard {
         Column(modifier = Modifier.padding(horizontal = Spacing.L, vertical = Spacing.S)) {
             BusinessStepper(
@@ -204,6 +209,59 @@ private fun DepositCard(cents: Long, actions: CapacityActions) {
             }
         }
     }
+}
+
+/**
+ * Cupo por hora del día de la semana elegido (`GET`/`PUT cupo`, nv-73): cada hora con su afluencia y sus lugares;
+ * 0 la cierra para reservas. Se guarda aparte del cupo general.
+ */
+@Composable
+private fun HourlyCard(state: CapacityUiState, actions: CapacityActions) {
+    val day = state.weekday ?: return
+    SurfaceCard(modifier = Modifier.testTag("capacity_grid")) {
+        Column(modifier = Modifier.padding(Spacing.L), verticalArrangement = Arrangement.spacedBy(Spacing.S)) {
+            Text(stringResource(R.string.capacity_grid_title), style = MaterialTheme.typography.titleMedium)
+            Text(
+                stringResource(R.string.capacity_grid_hint),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            if (state.dayHours.isEmpty()) {
+                Text(
+                    stringResource(R.string.capacity_grid_closed_day),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
+            state.dayHours.forEach { hour ->
+                BusinessStepper(
+                    title = hour.hour,
+                    subtitle = when {
+                        hour.seats == 0 -> stringResource(R.string.capacity_grid_closed)
+                        hour.crowd != null -> stringResource(hour.crowd.label())
+                        else -> null
+                    },
+                    value = hour.seats.toString(),
+                    onLess = { actions.onHourSeats(day, hour.hour, hour.seats - 1) },
+                    onMore = { actions.onHourSeats(day, hour.hour, hour.seats + 1) },
+                    tag = "capacity_grid_${hour.hour}"
+                )
+            }
+            WhereverOutlinedButton(
+                text = stringResource(R.string.capacity_grid_save),
+                onClick = actions.onSaveGrid,
+                enabled = state.canSaveGrid,
+                modifier = Modifier.fillMaxWidth(),
+                tag = "capacity_grid_save"
+            )
+        }
+    }
+}
+
+private fun Crowd.label(): Int = when (this) {
+    Crowd.LOW -> R.string.capacity_quiet
+    Crowd.MODERATE -> R.string.capacity_moderate
+    Crowd.PEAK -> R.string.capacity_peak
 }
 
 @Composable
@@ -258,6 +316,12 @@ private fun Legend(color: Color, label: Int) {
 @Composable
 internal fun CapacityPreview() {
     WhereverTheme { CapacityContent(sampleCapacityState(), CapacityActions()) }
+}
+
+@Preview(name = "55_NegHoras con cupo por hora")
+@Composable
+internal fun CapacityGridPreview() {
+    WhereverTheme { CapacityContent(sampleCapacityGridState(), CapacityActions()) }
 }
 
 @Preview(name = "55_NegHoras con anticipo")

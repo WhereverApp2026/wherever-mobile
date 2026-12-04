@@ -12,20 +12,26 @@ import java.io.IOException
 import java.io.InputStream
 import javax.inject.Inject
 
-/** Guarda un PDF en Descargas. Separado del repositorio para probar la descarga sin Android. */
+/**
+ * Guarda un archivo en Descargas: el PDF mensual o la insignia del Sello (nv-73). Separado del repositorio para
+ * probar la descarga sin Android.
+ */
 fun interface ReportSaver {
-    /** Copia todo [input] a [fileName]; `false` si no se pudo escribir. */
-    fun save(fileName: String, input: InputStream): Boolean
+    /** Copia todo [input] a [fileName] con su [mimeType]; `false` si no se pudo escribir. */
+    fun save(fileName: String, mimeType: String, input: InputStream): Boolean
 }
+
+const val MIME_PDF = "application/pdf"
+const val MIME_SVG = "image/svg+xml"
 
 /**
  * Android 10 o más: `MediaStore.Downloads`, sin permisos. Android 8 y 9: la carpeta Descargas propia de la app
  * (tampoco pide permisos; specs/nv-35 §5).
  */
 class MediaStoreReportSaver @Inject constructor(@ApplicationContext private val context: Context) : ReportSaver {
-    override fun save(fileName: String, input: InputStream): Boolean = try {
+    override fun save(fileName: String, mimeType: String, input: InputStream): Boolean = try {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-            saveToMediaStore(fileName, input)
+            saveToMediaStore(fileName, mimeType, input)
         } else {
             saveToAppFolder(fileName, input)
         }
@@ -34,11 +40,11 @@ class MediaStoreReportSaver @Inject constructor(@ApplicationContext private val 
     }
 
     @RequiresApi(Build.VERSION_CODES.Q)
-    private fun saveToMediaStore(fileName: String, input: InputStream): Boolean {
+    private fun saveToMediaStore(fileName: String, mimeType: String, input: InputStream): Boolean {
         val resolver = context.contentResolver
         val values = ContentValues().apply {
             put(MediaStore.MediaColumns.DISPLAY_NAME, fileName)
-            put(MediaStore.MediaColumns.MIME_TYPE, PDF)
+            put(MediaStore.MediaColumns.MIME_TYPE, mimeType)
             put(MediaStore.MediaColumns.IS_PENDING, 1)
         }
         val uri = resolver.insert(MediaStore.Downloads.EXTERNAL_CONTENT_URI, values) ?: return false
@@ -57,9 +63,5 @@ class MediaStoreReportSaver @Inject constructor(@ApplicationContext private val 
         val folder = context.getExternalFilesDir(Environment.DIRECTORY_DOWNLOADS) ?: return false
         File(folder, fileName).outputStream().use { input.copyTo(it) }
         return true
-    }
-
-    private companion object {
-        const val PDF = "application/pdf"
     }
 }

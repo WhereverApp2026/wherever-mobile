@@ -15,6 +15,7 @@ import com.wherever.mobile.feature.business.domain.isValidTaxData
 import com.wherever.mobile.feature.photos.domain.ImageState
 import com.wherever.mobile.feature.photos.domain.UploadedImage
 import com.wherever.mobile.testing.FakeAuthRepository
+import com.wherever.mobile.testing.FakeBusinessOpsRepository
 import com.wherever.mobile.testing.FakeBusinessPhotoRepository
 import com.wherever.mobile.testing.FakeBusinessProfileRepository
 import com.wherever.mobile.testing.MainDispatcherRule
@@ -41,8 +42,9 @@ class BusinessProfileViewModelsTest {
 
     private val repository = FakeBusinessProfileRepository()
     private val auth = FakeAuthRepository()
+    private val ops = FakeBusinessOpsRepository()
 
-    private fun profileViewModel() = BusinessProfileViewModel(repository, auth, businessClock)
+    private fun profileViewModel() = BusinessProfileViewModel(repository, auth, businessClock, ops)
 
     @Test
     fun `reglas de pausa, CLABE y RFC`() {

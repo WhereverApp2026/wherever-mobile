@@ -769,3 +769,10 @@
 - Decisión: D-84c, con texto escrito no se cuenta: la lista viene de `/lugares/buscar` y el número no coincidiría.
 - A evitar: mandar `orden`, `cursor` o `limite` a `GET /lugares/conteo`: responde 400.
 - A recordar: `docs/pruebas-telefono.md` #67 lo usa la fila de nv-72 que está en las notas locales de Diego sin subir; nv-84 tomó #68.
+
+## nv-73 negocio: cupo por hora, cobros, documentos e insignia del Sello (2026-12-04, Diego)
+- Estado: 55_NegHoras tiene «Lugares por hora» (`GET`/`PUT /negocios/{id}/cupo` con `If-Match`); 57 abre «Cobros» (`BusinessChargesDestination`) con periodo, estado, totales y «Ver más cobros»; 58_NegPerfil muestra «Documentos» (solo metadatos); 51 con Sello ofrece «Descargar insignia» (SVG a Descargas). Todo en `BusinessOpsRepository`. Teléfono pendiente (`docs/pruebas-telefono.md` #69).
+- Decisión: D-73a, la tabla edita el día de la semana de la fecha elegida arriba; se manda la lista completa de horas que difieren del cupo general (el `PUT` reemplaza todo).
+- Decisión: D-73b, los cobros van en pantalla aparte desde 57; 57 ya tiene saldo y depósitos.
+- Decisión: D-73c, la insignia usa `ReportSaver` (MediaStore, Descargas) en vez del selector de archivos que decía la spec: sin permisos y con el mismo camino que el PDF de 56. `ReportSaver.save` ahora recibe el tipo MIME.
+- A recordar: el negocio de QA no tiene Sello, así que en staging la insignia da 404 («Tu negocio aún no tiene el Sello de Excelencia»); el botón solo sale con Sello.

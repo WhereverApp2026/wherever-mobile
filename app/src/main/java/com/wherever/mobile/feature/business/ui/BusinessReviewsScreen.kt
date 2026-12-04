@@ -60,6 +60,7 @@ import com.wherever.mobile.core.designsystem.SurfaceCard
 import com.wherever.mobile.core.designsystem.WhereverProgressBar
 import com.wherever.mobile.core.designsystem.WhereverShapes
 import com.wherever.mobile.core.designsystem.WhereverSnackbarHost
+import com.wherever.mobile.core.designsystem.WhereverTextLink
 import com.wherever.mobile.core.designsystem.WhereverTheme
 import com.wherever.mobile.core.ui.formatDate
 import com.wherever.mobile.feature.business.domain.ReviewPeriod
@@ -100,7 +101,9 @@ fun BusinessReviewsRoute(
             onRetry = viewModel::load,
             onReply = { onReply(it, state.replyProgress) },
             onMoments = onMoments,
-            onMessageShown = onMessageShown
+            onMessageShown = onMessageShown,
+            onDownloadBadge = viewModel::downloadBadge,
+            onStateMessageShown = viewModel::messageShown
         ),
         message = message
     )
@@ -121,6 +124,13 @@ internal fun BusinessReviewsContent(
             actions.onMessageShown()
         }
     }
+    val stateMessage = state.message?.asString()
+    LaunchedEffect(stateMessage) {
+        if (stateMessage != null) {
+            snackbar.showSnackbar(stateMessage)
+            actions.onStateMessageShown()
+        }
+    }
     val error = state.error
     FormScreen(footer = { WhereverSnackbarHost(snackbar) }) {
         Column(verticalArrangement = Arrangement.spacedBy(Spacing.XS)) {
@@ -135,7 +145,7 @@ internal fun BusinessReviewsContent(
             state.loading -> ListSkeleton(rows = 4)
             error != null -> ErrorState(error.asString(), actions.onRetry, Modifier.heightIn(max = Sizes.HeroImage))
             else -> {
-                SealCard(state)
+                SealCard(state, actions.onDownloadBadge)
                 SegmentedControl(
                     options = listOf(
                         stringResource(R.string.biz_reviews_month),
@@ -163,9 +173,9 @@ internal fun BusinessReviewsContent(
 
 /** Sello de Excelencia con sus criterios (`avance_sello` del panel). Sin datos del Sello no se dibuja. */
 @Composable
-private fun SealCard(state: BusinessReviewsUiState) {
+private fun SealCard(state: BusinessReviewsUiState, onDownloadBadge: () -> Unit) {
     val progress = state.sealProgress ?: return
-    if (progress.criteria.isEmpty()) return
+    if (progress.criteria.isEmpty() && !state.hasSeal) return
     Surface(
         shape = WhereverShapes.Card,
         color = GoldTint,
@@ -201,6 +211,15 @@ private fun SealCard(state: BusinessReviewsUiState) {
                 }
             }
             progress.criteria.forEach { CriterionRow(it) }
+            if (state.hasSeal) {
+                // La insignia en SVG para la puerta o las redes (`GET sello/insignia`, nv-73).
+                WhereverTextLink(
+                    stringResource(R.string.biz_badge_download),
+                    onClick = onDownloadBadge,
+                    enabled = !state.downloadingBadge,
+                    modifier = Modifier.testTag("biz_reviews_badge")
+                )
+            }
         }
     }
 }

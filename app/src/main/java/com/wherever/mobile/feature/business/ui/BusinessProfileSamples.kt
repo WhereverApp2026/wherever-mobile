@@ -3,12 +3,14 @@
 package com.wherever.mobile.feature.business.ui
 
 import com.wherever.mobile.feature.business.domain.Balance
+import com.wherever.mobile.feature.business.domain.BusinessDocument
 import com.wherever.mobile.feature.business.domain.BusinessPhoto
 import com.wherever.mobile.feature.business.domain.BusinessProfile
 import com.wherever.mobile.feature.business.domain.DaySchedule
 import com.wherever.mobile.feature.business.domain.DepositAccount
 import com.wherever.mobile.feature.business.domain.Settlement
 import com.wherever.mobile.feature.business.domain.TaxData
+import java.time.Instant
 import java.time.LocalDate
 
 /** Datos de muestra de 58, 87, 57, 89 y 90: solo vistas previas, capturas y pruebas. */
@@ -73,4 +75,21 @@ internal fun sampleTaxData() = TaxDataUiState(
         postalCode = "42800"
     ),
     complete = true
+)
+
+/** Expediente de 58_NegPerfil (nv-73): INE y comprobante vigentes con su fecha de borrado y la cuenta. */
+internal fun sampleDocuments() = listOf(
+    BusinessDocument(
+        "ine_frente",
+        Instant.parse("2026-11-26T19:17:26Z"),
+        "vigente",
+        Instant.parse("2027-02-28T04:15:45Z")
+    ),
+    BusinessDocument(
+        "comprobante_domicilio",
+        Instant.parse("2026-11-26T19:17:34Z"),
+        "vigente",
+        Instant.parse("2027-02-28T04:15:45Z")
+    ),
+    BusinessDocument("cuenta_deposito", Instant.parse("2026-11-30T18:16:04Z"), "vigente", null)
 )

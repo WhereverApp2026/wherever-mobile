@@ -117,6 +117,10 @@ private const val EVENT_REVIEW_KEY = "biz_event_in_review"
 @Serializable
 internal data object BusinessPaymentsDestination
 
+/** Cobros de reservas de 57_NegCobros (nv-73). */
+@Serializable
+internal data object BusinessChargesDestination
+
 /** 89_NegBanco recibe solo los últimos 4 de la cuenta actual. */
 @Serializable
 internal data class BusinessBankDestination(val lastFour: String? = null)
@@ -297,8 +301,12 @@ private fun BusinessShell(header: BusinessHeader, onExplore: () -> Unit, onLogge
                 PaymentsRoute(
                     businessId = header.selectedId,
                     onBack = { navController.popBackStack() },
-                    onBank = { navController.navigate(BusinessBankDestination(it)) { launchSingleTop = true } }
+                    onBank = { navController.navigate(BusinessBankDestination(it)) { launchSingleTop = true } },
+                    onCharges = { navController.navigate(BusinessChargesDestination) { launchSingleTop = true } }
                 )
+            }
+            composable<BusinessChargesDestination> {
+                ChargesRoute(header.selectedId, onBack = { navController.popBackStack() })
             }
             composable<BusinessBankDestination> { backStack ->
                 BankAccountRoute(

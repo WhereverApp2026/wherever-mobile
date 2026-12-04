@@ -12,12 +12,15 @@ import com.wherever.mobile.feature.business.domain.CouponType
 import com.wherever.mobile.feature.business.domain.DEPOSIT_DEFAULT
 import com.wherever.mobile.feature.business.domain.DEPOSIT_MAX
 import com.wherever.mobile.feature.business.domain.DEPOSIT_STEP
+import com.wherever.mobile.feature.business.domain.HOURLY_SEATS_MAX
 import com.wherever.mobile.feature.business.domain.HourSlot
+import com.wherever.mobile.feature.business.domain.SeatsOverride
 import com.wherever.mobile.feature.business.domain.TURN_MAX
 import com.wherever.mobile.feature.business.domain.isValidCapacity
 import com.wherever.mobile.feature.business.domain.isValidCoupon
 import com.wherever.mobile.feature.business.domain.isValidDeposit
 import com.wherever.mobile.testing.FakeBusinessCouponsRepository
+import com.wherever.mobile.testing.FakeBusinessOpsRepository
 import com.wherever.mobile.testing.MainDispatcherRule
 import com.wherever.mobile.testing.businessClock
 import com.wherever.mobile.testing.businessToday
@@ -41,6 +44,7 @@ class CouponsAndCapacityViewModelsTest {
     val mainDispatcher = MainDispatcherRule()
 
     private val repository = FakeBusinessCouponsRepository()
+    private val ops = FakeBusinessOpsRepository()
 
     @Test
     fun `reglas por tipo, titulo de 1 a 40 y fin despues del inicio`() {
@@ -157,7 +161,7 @@ class CouponsAndCapacityViewModelsTest {
         assertFalse(isValidCapacity(12, 50))
         assertFalse(isValidCapacity(12, 255))
 
-        val vm = CapacityViewModel(repository, businessClock)
+        val vm = CapacityViewModel(repository, businessClock, ops)
         vm.start("n1")
         advanceUntilIdle()
         assertFalse(vm.state.value.canSave)
@@ -181,7 +185,7 @@ class CouponsAndCapacityViewModelsTest {
 
     @Test
     fun `ocupacion por hora y cambiar de dia`() = runTest(mainDispatcher.dispatcher) {
-        val vm = CapacityViewModel(repository, businessClock)
+        val vm = CapacityViewModel(repository, businessClock, ops)
         vm.start("n1")
         advanceUntilIdle()
 
@@ -198,7 +202,7 @@ class CouponsAndCapacityViewModelsTest {
     @Test
     fun `sin reservas configuradas lo explica y 409 recarga`() = runTest(mainDispatcher.dispatcher) {
         repository.capacityResult = Result.Failure(AppError.NotFound())
-        val vm = CapacityViewModel(repository, businessClock)
+        val vm = CapacityViewModel(repository, businessClock, ops)
         vm.start("n1")
         advanceUntilIdle()
         assertEquals(UiText.Res(R.string.capacity_not_configured), vm.state.value.error)
@@ -217,7 +221,7 @@ class CouponsAndCapacityViewModelsTest {
     @Test
     fun `primera configuracion propone valores y al guardar las activa`() = runTest(mainDispatcher.dispatcher) {
         repository.capacityResult = Result.Success(CapacityConfig(0, 0, 3, configured = false))
-        val vm = CapacityViewModel(repository, businessClock)
+        val vm = CapacityViewModel(repository, businessClock, ops)
         vm.start("n1")
         advanceUntilIdle()
 
@@ -240,7 +244,7 @@ class CouponsAndCapacityViewModelsTest {
         assertTrue(isValidDeposit(0))
         assertFalse(isValidDeposit(500))
         assertFalse(isValidDeposit(DEPOSIT_MAX + 1))
-        val vm = CapacityViewModel(repository, businessClock)
+        val vm = CapacityViewModel(repository, businessClock, ops)
         vm.start("n1")
         advanceUntilIdle()
         assertFalse(vm.state.value.canSave)
@@ -266,7 +270,7 @@ class CouponsAndCapacityViewModelsTest {
     @Test
     fun `al cargar muestra el anticipo guardado`() = runTest(mainDispatcher.dispatcher) {
         repository.capacityResult = Result.Success(CapacityConfig(12, 60, 3, depositPerPerson = 7_400))
-        val vm = CapacityViewModel(repository, businessClock)
+        val vm = CapacityViewModel(repository, businessClock, ops)
         vm.start("n1")
         advanceUntilIdle()
 
@@ -281,7 +285,7 @@ class CouponsAndCapacityViewModelsTest {
         repository.saveResult = Result.Failure(
             AppError.Validation(listOf(FieldError("anticipo", "cobros_no_activos")), apiMessage = "cobros_no_activos")
         )
-        val vm = CapacityViewModel(repository, businessClock)
+        val vm = CapacityViewModel(repository, businessClock, ops)
         vm.start("n1")
         advanceUntilIdle()
 
@@ -292,5 +296,59 @@ class CouponsAndCapacityViewModelsTest {
         assertEquals(UiText.Res(R.string.capacity_deposit_no_charges), vm.state.value.message)
         assertEquals(DEPOSIT_DEFAULT, vm.state.value.depositPerPerson)
         assertTrue(vm.state.value.canSave)
+    }
+
+    /** nv-73: la tabla edita el día de la semana elegido; se mandan las horas que difieren del cupo general. */
+    @Test
+    fun `cupo por hora edita el dia elegido y guarda con la version`() = runTest(mainDispatcher.dispatcher) {
+        val vm = CapacityViewModel(repository, businessClock, ops)
+        vm.start("n1")
+        advanceUntilIdle()
+
+        val day = vm.state.value.weekday
+        assertEquals("el 17 de octubre de 2026 es sábado", 6, day)
+        assertEquals(listOf("13:00", "14:00"), vm.state.value.dayHours.map { it.hour })
+        assertFalse(vm.state.value.canSaveGrid)
+
+        vm.onHourSeats(6, "14:00", 0)
+        assertEquals(0, vm.state.value.dayHours.last().seats)
+        assertTrue(vm.state.value.canSaveGrid)
+        vm.onHourSeats(6, "14:00", 12)
+        assertFalse("volver al valor original no cuenta como cambio", vm.state.value.gridDirty)
+        vm.onHourSeats(6, "13:00", 900)
+        assertEquals(HOURLY_SEATS_MAX, vm.state.value.dayHours.first().seats)
+
+        vm.saveGrid()
+        advanceUntilIdle()
+        assertEquals(3L to listOf(SeatsOverride(6, "13:00", HOURLY_SEATS_MAX)), ops.savedGrids.single())
+        assertEquals(UiText.Res(R.string.capacity_grid_saved), vm.state.value.message)
+        assertFalse(vm.state.value.gridDirty)
+        assertEquals(4L, vm.state.value.grid?.version)
+    }
+
+    @Test
+    fun `cupo por hora con 409 avisa y recarga`() = runTest(mainDispatcher.dispatcher) {
+        ops.saveGridResult = Result.Failure(AppError.Conflict())
+        val vm = CapacityViewModel(repository, businessClock, ops)
+        vm.start("n1")
+        advanceUntilIdle()
+        assertEquals(1, ops.gridLoads)
+
+        vm.onHourSeats(6, "13:00", 4)
+        vm.saveGrid()
+        advanceUntilIdle()
+        assertEquals(UiText.Res(R.string.capacity_changed), vm.state.value.message)
+        assertEquals(2, ops.gridLoads)
+        assertFalse(vm.state.value.gridDirty)
+    }
+
+    @Test
+    fun `sin reservas configuradas no pide el cupo por hora`() = runTest(mainDispatcher.dispatcher) {
+        repository.capacityResult = Result.Success(CapacityConfig(0, 0, 3, configured = false))
+        val vm = CapacityViewModel(repository, businessClock, ops)
+        vm.start("n1")
+        advanceUntilIdle()
+        assertEquals(0, ops.gridLoads)
+        assertNull(vm.state.value.grid)
     }
 }
