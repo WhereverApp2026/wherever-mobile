@@ -57,7 +57,7 @@ class MemoriesViewModelsTest {
         repository.memoriesResult = Result.Success(
             PageResult(listOf(Memory("m1", "p1", "Paseo", "2026-10-11", emptyList(), listOf("c1"))), null)
         )
-        val viewModel = MemoriesViewModel(repository)
+        val viewModel = MemoriesViewModel(repository, SavedStateHandle())
         advanceUntilIdle()
 
         viewModel.loadMore()
@@ -74,7 +74,7 @@ class MemoriesViewModelsTest {
 
     @Test
     fun `sin postales ni recuerdos es 76_RecVacio`() = runTest {
-        val viewModel = MemoriesViewModel(repository)
+        val viewModel = MemoriesViewModel(repository, SavedStateHandle())
         advanceUntilIdle()
         assertTrue(viewModel.state.value.empty)
     }
@@ -82,7 +82,7 @@ class MemoriesViewModelsTest {
     @Test
     fun `error y Reintentar`() = runTest {
         repository.pages[null] = Result.Failure(AppError.Network)
-        val viewModel = MemoriesViewModel(repository)
+        val viewModel = MemoriesViewModel(repository, SavedStateHandle())
         advanceUntilIdle()
         assertNotNull(viewModel.state.value.error)
         assertFalse(viewModel.state.value.empty)
@@ -96,7 +96,7 @@ class MemoriesViewModelsTest {
 
     @Test
     fun `al volver al album recarga lo nuevo sin esqueleto`() = runTest {
-        val viewModel = MemoriesViewModel(repository)
+        val viewModel = MemoriesViewModel(repository, SavedStateHandle())
         advanceUntilIdle()
         viewModel.onResume()
         advanceUntilIdle()
@@ -333,7 +333,7 @@ class MemoriesViewModelsTest {
     fun `si borrar el recuerdo falla se queda en la lista`() = runTest {
         repository.memoriesResult = Result.Success(PageResult(listOf(sampleMemory("r1")), null))
         repository.deleteMemoryResult = Result.Failure(AppError.Network)
-        val viewModel = MemoriesViewModel(repository)
+        val viewModel = MemoriesViewModel(repository, SavedStateHandle())
         advanceUntilIdle()
 
         viewModel.askDeleteMemory(sampleMemory("r1"))

@@ -44,7 +44,7 @@ data class MemoriesUiState(
 @HiltViewModel
 class MemoriesViewModel @Inject constructor(
     private val repository: MemoriesRepository,
-    savedStateHandle: SavedStateHandle = SavedStateHandle()
+    savedStateHandle: SavedStateHandle
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(
         // Al crear el recuerdo desde el plan, el álbum abre en «Por plan».
