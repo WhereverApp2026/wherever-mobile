@@ -761,3 +761,11 @@
 - Decisión (D-83a, propuesta para Osmar): la postal no cambia de estilo después de creada; la app no guarda la foto original y redibujar sobre la publicada pondría dos marcos.
 - A recordar: `AlbumRoute` pasó de `data object` a `data class AlbumRoute(val byPlan: Boolean = false)`: se navega con `AlbumRoute()`.
 - A recordar: el momento de QA A «Prueba nv-83» (id en el PR) se creó en staging para la prueba en teléfono; borrarlo al terminar.
+
+## nv-84 autocompletar, 31_Filtros con conteo, borrar vistos y buscar en favoritos (2026-12-04, Diego)
+- Estado: 19_Buscar (Lugares) sugiere lugares con `GET /lugares/autocompletar` 300 ms después de la última tecla, arriba de los resultados y sin repetirlos. Explorar tiene la pastilla «Filtros» que abre 31_Filtros (hoja nueva) con «Ver N lugares» de `GET /lugares/conteo`; «Borrar vistos» (`DELETE /lugares/recientes`) junto a «Vistos recientemente»; 35_Favoritos busca con `GET /favoritos/buscar`. Teléfono pendiente (`docs/pruebas-telefono.md` #68).
+- Decisión: D-84a, «Borrar vistos» va en Explorar porque ahí están los vistos; 19_Buscar solo tiene búsquedas recientes.
+- Decisión: D-84b, la hoja arma un borrador que no toca la lista hasta «Ver N lugares»; las pastillas rápidas siguen aplicando al momento. El cupón es de nv-79.
+- Decisión: D-84c, con texto escrito no se cuenta: la lista viene de `/lugares/buscar` y el número no coincidiría.
+- A evitar: mandar `orden`, `cursor` o `limite` a `GET /lugares/conteo`: responde 400.
+- A recordar: `docs/pruebas-telefono.md` #67 lo usa la fila de nv-72 que está en las notas locales de Diego sin subir; nv-84 tomó #68.

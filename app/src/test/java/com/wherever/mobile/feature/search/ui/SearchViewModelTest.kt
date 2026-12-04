@@ -9,6 +9,7 @@ import com.wherever.mobile.feature.friends.domain.Friendship
 import com.wherever.mobile.feature.friends.domain.FriendshipList
 import com.wherever.mobile.feature.friends.domain.FriendshipPage
 import com.wherever.mobile.feature.friends.domain.Person
+import com.wherever.mobile.feature.places.domain.PlaceSuggestion
 import com.wherever.mobile.testing.FakeFriendsRepository
 import com.wherever.mobile.testing.FakePlacesRepository
 import com.wherever.mobile.testing.FakePlansRepository
@@ -169,5 +170,57 @@ class SearchViewModelTest {
 
         assertTrue(vm.state.value.recents.isEmpty())
         assertTrue(places.recentCleared)
+    }
+
+    @Test
+    fun `las sugerencias llegan antes que los resultados y cancelan las viejas`() = runTest {
+        val vm = viewModel()
+        vm.onQueryChange("ca")
+        vm.onQueryChange("caf")
+        advanceTimeBy(SUGGEST_DEBOUNCE_MILLIS - 1)
+        runCurrent()
+        assertTrue(places.suggestionQueries.isEmpty())
+
+        advanceTimeBy(1)
+        runCurrent()
+        assertEquals(listOf("caf"), places.suggestionQueries)
+        assertTrue(places.searches.isEmpty())
+        assertEquals(listOf("p9"), vm.state.value.visibleSuggestions.map { it.id })
+
+        advanceUntilIdle()
+        assertEquals(listOf("caf"), places.searches)
+    }
+
+    @Test
+    fun `una sugerencia que ya esta en los resultados no se repite`() = runTest {
+        places.suggestionsResult = Result.Success(
+            listOf(PlaceSuggestion("p1", "Café Andrade", "cafeteria"), PlaceSuggestion("p9", "Benza", "cafeteria"))
+        )
+        val vm = viewModel()
+        vm.onQueryChange("caf")
+        advanceUntilIdle()
+
+        assertEquals(listOf("p9"), vm.state.value.visibleSuggestions.map { it.id })
+    }
+
+    @Test
+    fun `sin sugerencias en personas, con una letra o si fallan`() = runTest {
+        val vm = viewModel()
+        vm.onQueryChange("c")
+        advanceUntilIdle()
+        assertTrue(places.suggestionQueries.isEmpty())
+
+        vm.onQueryChange("caf")
+        advanceUntilIdle()
+        vm.onTab(SearchTab.PEOPLE)
+        advanceUntilIdle()
+        assertTrue(vm.state.value.visibleSuggestions.isEmpty())
+        assertEquals(1, places.suggestionQueries.size)
+
+        places.suggestionsResult = Result.Failure(AppError.Network)
+        vm.onTab(SearchTab.PLACES)
+        advanceUntilIdle()
+        assertTrue(vm.state.value.visibleSuggestions.isEmpty())
+        assertEquals(null, vm.state.value.error)
     }
 }

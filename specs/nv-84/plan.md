@@ -3,7 +3,9 @@
 > Deriva de `specs/nv-84/spec.md`. Plantilla: `.specify/templates/plan-template.md`.
 
 ## 1. Mapeo
-- `feature/search`: API, DTO, repositorio, ViewModel y pantalla.
+- `feature/places/data` y `domain`: `PlacesApi` (`autocomplete`, `count`, `clearRecentlyViewed`), `FavoritesApi.searchFavorites`, DTO y repositorios.
+- `feature/search/ui`: sugerencias en `SearchViewModel` y `SearchScreen`.
+- `feature/places/ui`: 31_Filtros (`FilterSheetView.kt`, estado en `ExploreViewModel`), «Borrar vistos» en `ExploreScreen` y buscador en `FavoritesViewModel`/`FavoritesScreen`.
 - `res/values/strings.xml`: textos nuevos (sin textos fijos en Kotlin).
 - `docs/routes.md`: rutas copiadas del backend.
 

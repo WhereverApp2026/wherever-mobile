@@ -10,6 +10,7 @@ import com.wherever.mobile.feature.friends.domain.FriendsRepository
 import com.wherever.mobile.feature.friends.domain.FriendshipList
 import com.wherever.mobile.feature.friends.domain.Person
 import com.wherever.mobile.feature.places.domain.PlaceCard
+import com.wherever.mobile.feature.places.domain.PlaceSuggestion
 import com.wherever.mobile.feature.places.domain.PlacesRepository
 import com.wherever.mobile.feature.plans.domain.PlanSummary
 import com.wherever.mobile.feature.plans.domain.PlansRepository
@@ -29,6 +30,12 @@ import kotlinx.coroutines.launch
 /** Espera entre teclas antes de buscar. */
 const val SEARCH_DEBOUNCE_MILLIS = 350L
 
+/** Espera entre teclas antes de pedir sugerencias (nv-84): llegan antes que los resultados. */
+const val SUGGEST_DEBOUNCE_MILLIS = 300L
+
+/** Sugerencias que se muestran sobre los resultados. */
+private const val MAX_SUGGESTIONS = 5
+
 /** Mínimo de letras para buscar personas (la API pide 2). */
 private const val MIN_QUERY = 2
 
@@ -39,6 +46,8 @@ data class SearchUiState(
     val tab: SearchTab = SearchTab.PLACES,
     val recents: List<String> = emptyList(),
     val places: List<PlaceCard> = emptyList(),
+    /** `GET /lugares/autocompletar` (nv-84): nombres que empiezan con lo escrito, en Lugares. */
+    val suggestions: List<PlaceSuggestion> = emptyList(),
     val people: List<Person> = emptyList(),
     val plans: List<PlanSummary> = emptyList(),
     val loading: Boolean = false,
@@ -55,6 +64,14 @@ data class SearchUiState(
     val peopleQueryInvalid: Boolean get() = tab == SearchTab.PEOPLE && hasQuery && peopleQuery(query) == null
 
     val hasQuery: Boolean get() = query.trim().length >= MIN_QUERY
+
+    /** Sugerencias que no están ya en los resultados (los resultados las repetirían). */
+    val visibleSuggestions: List<PlaceSuggestion>
+        get() = if (tab == SearchTab.PLACES && hasQuery) {
+            suggestions.filter { s -> places.none { it.id == s.id } }.take(MAX_SUGGESTIONS)
+        } else {
+            emptyList()
+        }
 
     val emptyResults: Boolean
         get() = searched &&
@@ -81,6 +98,7 @@ class SearchViewModel @Inject constructor(
     val state: StateFlow<SearchUiState> = mutableState.asStateFlow()
 
     private var searchJob: Job? = null
+    private var suggestJob: Job? = null
     private var myPlans: List<PlanSummary>? = null
 
     init {
@@ -90,16 +108,19 @@ class SearchViewModel @Inject constructor(
 
     fun onQueryChange(value: String) {
         mutableState.update { it.copy(query = value, searched = false, error = null) }
+        suggest()
         search(debounce = true)
     }
 
     fun onTab(tab: SearchTab) {
         mutableState.update { it.copy(tab = tab, searched = false, error = null) }
+        suggest()
         search(debounce = false)
     }
 
     fun useRecent(text: String) {
-        mutableState.update { it.copy(query = text, searched = false) }
+        suggestJob?.cancel()
+        mutableState.update { it.copy(query = text, searched = false, suggestions = emptyList()) }
         search(debounce = false)
     }
 
@@ -129,6 +150,24 @@ class SearchViewModel @Inject constructor(
                     is Result.Failure -> it.copy(sending = it.sending - person.id, error = result.error.toUiText())
                 }
             }
+        }
+    }
+
+    /**
+     * Sugerencias de lugares (nv-84) con su propia espera, más corta que la de buscar. Un fallo no se muestra:
+     * los resultados siguen llegando.
+     */
+    private fun suggest() {
+        suggestJob?.cancel()
+        val current = state.value
+        if (current.tab != SearchTab.PLACES || !current.hasQuery) {
+            mutableState.update { it.copy(suggestions = emptyList()) }
+            return
+        }
+        suggestJob = viewModelScope.launch {
+            delay(SUGGEST_DEBOUNCE_MILLIS)
+            val result = places.suggestions(current.query.trim())
+            mutableState.update { it.copy(suggestions = (result as? Result.Success)?.data.orEmpty()) }
         }
     }
 

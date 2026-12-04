@@ -125,7 +125,7 @@ Pendiente del Sprint 1: `NuevaContrasena` y verificar correo por enlace (D11), S
 | `PerfilAmigo · *` | nv-20 | Pendiente de backend |
 | `27_AmigoOpc` | nv-20 | Pendiente de backend |
 | `30_Explorar` | nv-21 | Pendiente de backend |
-| `31_Filtros` | nv-21 | Pendiente de backend |
+| `31_Filtros` | nv-21, nv-84 | `GET /lugares/conteo` (nv-84) |
 | `32_ExpMapa` | nv-21 | Pendiente de backend |
 | `33_Detalle` | nv-21 | Pendiente de backend |
 | `Detalle · *` | nv-21 | Pendiente de backend |

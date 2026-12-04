@@ -2281,4 +2281,25 @@
     <string name="moment_delete">Borrar</string>
     <string name="moment_delete_title">¿Borrar este momento?</string>
     <string name="moment_delete_body">Se quita de Inicio y de tu perfil. La postal se queda en tu álbum.</string>
+
+    <!-- nv-84: autocompletar, 31_Filtros con conteo, borrar vistos y buscar en favoritos -->
+    <string name="explore_clear_viewed">Borrar vistos</string>
+    <string name="explore_filters">Filtros</string>
+    <string name="explore_filters_active">Filtros · %1$d</string>
+    <string name="explore_filters_title">Filtros</string>
+    <string name="explore_filters_clear">Limpiar</string>
+    <string name="explore_filters_distance">Distancia</string>
+    <string name="explore_filters_type">Tipo de lugar</string>
+    <string name="explore_filters_budget">Presupuesto</string>
+    <string name="explore_filters_show">Ver lugares</string>
+    <string name="explore_filters_show_many">Ver %1$d+ lugares</string>
+    <string name="explore_filters_none">Ningún lugar con estos filtros</string>
+    <plurals name="explore_filters_show_count">
+        <item quantity="one">Ver %1$d lugar</item>
+        <item quantity="many">Ver %1$d lugares</item>
+        <item quantity="other">Ver %1$d lugares</item>
+    </plurals>
+    <string name="favorites_search_label">Buscar en mis favoritos</string>
+    <string name="favorites_search_hint">Nombre del lugar</string>
+    <string name="favorites_no_matches">Ningún favorito empieza con «%1$s».</string>
 </resources>
