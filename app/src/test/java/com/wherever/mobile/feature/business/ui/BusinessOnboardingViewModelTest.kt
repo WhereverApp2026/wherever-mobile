@@ -167,11 +167,13 @@ class BusinessOnboardingViewModelTest {
         viewModel.next()
         advanceUntilIdle()
         assertEquals(OnboardingStep.DONE, viewModel.state.value.step)
+        // nv-99 (D-99a): `publicar` deja el negocio aprobado al momento.
+        assertEquals(BusinessState.APPROVED, viewModel.state.value.draft?.state)
         assertEquals(
-            listOf("alta4", "alta6", "submit"),
+            listOf("alta4", "alta6", "publish"),
             repository.calls.filter {
                 it.startsWith("alta") ||
-                    it == "submit"
+                    it == "publish"
             }
         )
     }
@@ -186,27 +188,81 @@ class BusinessOnboardingViewModelTest {
         viewModel.onDocumentPicked(DocumentType.INE_FRONT, "content://doc")
         advanceUntilIdle()
         assertTrue(viewModel.state.value.uploadedDocuments.isEmpty())
+        assertFalse(repository.calls.contains("consent"))
+    }
 
-        repository.consentResult = Result.Failure(AppError.Network)
-        viewModel.onDataConsent(true)
+    /** nv-99 (D-99b): la casilla es local hasta el primer documento. */
+    @Test
+    fun `la casilla se marca y desmarca sin llamar a la API`() = runTest {
+        repository.mineResult = Result.Success(listOf(sampleBusinessDraft(step = 6, photos = 3)))
+        val viewModel = create()
         advanceUntilIdle()
-        assertFalse("si la API falla la casilla queda sin marcar", viewModel.state.value.hasDataConsent)
-        assertEquals(UiText.Res(R.string.error_network), viewModel.state.value.error)
 
-        repository.consentResult = Result.Success(Unit)
         viewModel.onDataConsent(true)
-        advanceUntilIdle()
         assertTrue(viewModel.state.value.hasDataConsent)
-        viewModel.onDocumentPicked(DocumentType.INE_FRONT, "content://doc")
-        advanceUntilIdle()
-        assertEquals(setOf(DocumentType.INE_FRONT), viewModel.state.value.uploadedDocuments)
-        assertEquals(2, repository.calls.count { it == "consent" })
+        viewModel.onDataConsent(false)
+        assertFalse(viewModel.state.value.hasDataConsent)
+        assertFalse(viewModel.state.value.consentLocked)
+        assertFalse(repository.calls.contains("consent"))
     }
 
     @Test
-    fun `422 de enviar-revision lista lo que falta tal cual`() = runTest {
+    fun `el primer documento registra el consentimiento y despues no se desmarca`() = runTest {
         repository.mineResult = Result.Success(listOf(sampleBusinessDraft(step = 6, photos = 3)))
-        repository.submitResult = Result.Failure(
+        val viewModel = create()
+        advanceUntilIdle()
+        viewModel.onDataConsent(true)
+
+        viewModel.onDocumentPicked(DocumentType.INE_FRONT, "content://doc")
+        advanceUntilIdle()
+        assertEquals(setOf(DocumentType.INE_FRONT), viewModel.state.value.uploadedDocuments)
+        assertTrue(viewModel.state.value.consentLocked)
+
+        viewModel.onDataConsent(false)
+        assertTrue("ya registrado no se desmarca", viewModel.state.value.hasDataConsent)
+
+        viewModel.onDocumentPicked(DocumentType.INE_BACK, "content://doc")
+        advanceUntilIdle()
+        assertEquals(1, repository.calls.count { it == "consent" })
+    }
+
+    @Test
+    fun `si registrar el consentimiento falla el documento no se sube`() = runTest {
+        repository.mineResult = Result.Success(listOf(sampleBusinessDraft(step = 6, photos = 3)))
+        repository.consentResult = Result.Failure(AppError.Network)
+        val viewModel = create()
+        advanceUntilIdle()
+        viewModel.onDataConsent(true)
+
+        viewModel.onDocumentPicked(DocumentType.INE_FRONT, "content://doc")
+        advanceUntilIdle()
+
+        assertTrue(viewModel.state.value.uploadedDocuments.isEmpty())
+        assertEquals(UiText.Res(R.string.error_network), viewModel.state.value.error)
+        assertFalse(viewModel.state.value.consentLocked)
+        assertFalse(viewModel.state.value.savingConsent)
+        assertEquals(null, viewModel.state.value.uploadingDocument)
+    }
+
+    @Test
+    fun `con documentos ya guardados el consentimiento viene registrado`() = runTest {
+        repository.mineResult = Result.Success(
+            listOf(sampleBusinessDraft(step = 6, photos = 3).copy(hasIne = true))
+        )
+        val viewModel = create()
+        advanceUntilIdle()
+
+        assertTrue(viewModel.state.value.consentLocked)
+        assertTrue(viewModel.state.value.hasDataConsent)
+        viewModel.onDocumentPicked(DocumentType.PROOF_OF_ADDRESS, "content://doc")
+        advanceUntilIdle()
+        assertFalse(repository.calls.contains("consent"))
+    }
+
+    @Test
+    fun `422 de publicar lista lo que falta tal cual`() = runTest {
+        repository.mineResult = Result.Success(listOf(sampleBusinessDraft(step = 6, photos = 3)))
+        repository.publishResult = Result.Failure(
             AppError.Validation(
                 listOf(FieldError("fotos", "Faltan fotos"), FieldError("documentos", "Falta el comprobante"))
             )

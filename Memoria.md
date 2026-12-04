@@ -742,3 +742,9 @@
 ## CodeQL 4.39.5 y grupo de Dependabot (2026-12-03, Borre)
 - Estado: `init` y `analyze` de `github/codeql-action` suben juntos a v4.39.5 (`915412ff…`, verificado contra la etiqueta). Reemplaza los PR #136 y #137 de Dependabot, que se cierran.
 - A evitar: fusionar por separado los PR de Dependabot de `codeql-action/init` y `/analyze`: CodeQL exige la misma versión en todos sus pasos («Loaded a configuration file for version '4.39.2', but running version '4.39.5'») y cada uno falla solo. Por eso `dependabot.yml` los agrupa en `codeql-action`.
+
+## nv-99 publicar el negocio y consentimiento que se puede desmarcar (2026-12-03, Borre)
+- Estado: `feat/nv-99-publicar-consentimiento`. «Publicar mi negocio» llama a `POST /negocios/{id}/publicar` (el backend retiró `enviar-revision` en su nv-105 y daba 404 «Recurso no encontrado»); 47_NegListo dice «¡Tu negocio ya está publicado!». La casilla de consentimiento de 46 es local hasta el primer documento. Verificado: `assembleDebug`, `ktlintCheck`, `lintDebug`, `testDebugUnitTest` (1128, 0 fallos), `koverVerify` (82,62 %), `detekt` (JDK 17) y los scripts de puerta. **Falta la prueba en teléfono** (spec §6).
+- Decisión: D-99a, publicar al momento como el backend (sin revisión de un administrador); en revisión y rechazado se quedan para negocios de antes. D-99b, el consentimiento `datos_negocio` se registra al subir el primer documento, no al marcar la casilla. Porqué: la API solo agrega consentimientos y no deja retirarlos; así el dueño puede cambiar de opinión antes de entregar nada.
+- Decisión: D-99c, se quitó «Puedo retirarlo en Privacidad» del texto de la casilla. Porqué: ni la pantalla de Privacidad ni `PATCH /usuarios/yo/privacidad` tienen `datos_negocio`. Retirarlo se pide aparte al backend.
+- A evitar: dar por buena una ruta de la app sin revisar `docs/endpoints.md` del backend: `enviar-revision` desapareció sin aviso y la app solo mostraba «Recurso no encontrado».

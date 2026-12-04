@@ -35,7 +35,7 @@ class FakeBusinessOnboardingRepository : BusinessOnboardingRepository {
     var catalogResult: Result<Catalog> = Result.Success(
         Catalog(listOf(Option("cafeteria", "Cafetería")), listOf(Option("terraza", "Terraza")))
     )
-    var submitResult: Result<BusinessDraft>? = null
+    var publishResult: Result<BusinessDraft>? = null
     var documentResult: Result<Unit> = Result.Success(Unit)
 
     private fun advance(draft: BusinessDraft, step: Int) =
@@ -90,9 +90,9 @@ class FakeBusinessOnboardingRepository : BusinessOnboardingRepository {
         return consentResult
     }
 
-    override suspend fun submit(draft: BusinessDraft): Result<BusinessDraft> {
-        calls += "submit"
-        return submitResult ?: Result.Success(draft.copy(state = BusinessState.IN_REVIEW))
+    override suspend fun publish(draft: BusinessDraft): Result<BusinessDraft> {
+        calls += "publish"
+        return publishResult ?: Result.Success(draft.copy(state = BusinessState.APPROVED))
     }
 
     override suspend fun suggestDescription(draft: BusinessDraft, words: List<String>) =

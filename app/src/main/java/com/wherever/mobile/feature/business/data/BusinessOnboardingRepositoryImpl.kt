@@ -126,8 +126,8 @@ class BusinessOnboardingRepositoryImpl @Inject constructor(
     override suspend fun saveDepositAccount(draft: BusinessDraft, clabe: String, holder: String): Result<Unit> =
         safeApiCall { api.depositAccount(draft.id, DepositAccountDto(clabe, holder.trim())) }
 
-    override suspend fun submit(draft: BusinessDraft): Result<BusinessDraft> = safeApiCall {
-        api.submit(draft.id).toDomain()
+    override suspend fun publish(draft: BusinessDraft): Result<BusinessDraft> = safeApiCall {
+        api.publish(draft.id).toDomain()
     }
 
     override suspend fun suggestDescription(draft: BusinessDraft, words: List<String>): Result<String> =

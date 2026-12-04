@@ -24,6 +24,7 @@ import com.wherever.mobile.feature.business.ui.AddPhotoSheetPreview
 import com.wherever.mobile.feature.business.ui.BankAccountPreview
 import com.wherever.mobile.feature.business.ui.BusinessDataPreview
 import com.wherever.mobile.feature.business.ui.BusinessDeletePreview
+import com.wherever.mobile.feature.business.ui.BusinessDoneInReviewPreview
 import com.wherever.mobile.feature.business.ui.BusinessDonePreview
 import com.wherever.mobile.feature.business.ui.BusinessEventsPreview
 import com.wherever.mobile.feature.business.ui.BusinessLocationApproximatePreview
@@ -41,6 +42,7 @@ import com.wherever.mobile.feature.business.ui.BusinessReservationsEmptyPreview
 import com.wherever.mobile.feature.business.ui.BusinessReservationsPreview
 import com.wherever.mobile.feature.business.ui.BusinessReviewsPreview
 import com.wherever.mobile.feature.business.ui.BusinessStatsPreview
+import com.wherever.mobile.feature.business.ui.BusinessVerifyNoDocumentsPreview
 import com.wherever.mobile.feature.business.ui.BusinessVerifyPreview
 import com.wherever.mobile.feature.business.ui.CapacityDepositPreview
 import com.wherever.mobile.feature.business.ui.CapacityPreview
@@ -260,8 +262,10 @@ class ScreenshotTest {
         "44_neg_ubic_aproximada" to { BusinessLocationApproximatePreview() },
         "45_neg_oper" to { BusinessOperationPreview() },
         "46_neg_verif" to { BusinessVerifyPreview() },
+        "46_neg_verif_sin_documentos" to { BusinessVerifyNoDocumentsPreview() },
         "46_neg_verif_faltantes" to { BusinessMissingPreview() },
         "47_neg_listo" to { BusinessDonePreview() },
+        "47_neg_listo_revision" to { BusinessDoneInReviewPreview() },
         "68_post_visita" to { ReviewFormPreview() },
         "78_res_com" to { ReviewDetailPreview() },
         "69_publicado" to { ReviewPublishedPreview() },

@@ -218,3 +218,13 @@ Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-02). 
 | POST | `/api/v1/eventos` con `{titulo, tipo, descripcion?, negocio_id?, ubicacion{lat, lng}, direccion, inicio, fin, precio, foto_url?, estado?}` → 201 con `Location` y `ETag`; comerciante: `negocio_id` propio, aprobado, sin pausa ni baja (si no, 403); administrador: `negocio_id` opcional; `fin > inicio`, inicio desde hace 1 h hasta 180 días, hasta 30 días de duración; `foto_url` solo de `IMAGENES_URL`; texto rechazado por moderación = 422, dudoso = `en_revision` y a la cola; con la guardia de IA el modelo modera el texto (sin ella, todo va a revisión) | JWT, administrador o comerciante | 10 por día por usuario | 201/400/401/403/422/429 | nv-65, nv-101 (A2) |
 | PATCH | `/api/v1/eventos/{id}` con `If-Match` y cuerpo parcial (sin `negocio_id`) → evento; `estado: cancelado` cancela y un cancelado no se reabre (409); sin `If-Match` = 400; versión vieja = 409 | JWT, quien lo creó, dueño del negocio o administrador (otro = 403) | global | 200/400/401/403/404/409/422/429 | nv-65 (A2) |
 | DELETE | `/api/v1/eventos/{id}` con `If-Match` → borrado físico; sin `If-Match` = 400; versión vieja = 409 | JWT, quien lo creó, dueño del negocio o administrador (otro = 403) | global | 204/400/401/403/404/409/429 | nv-65 (A2) |
+
+## Contrato de publicar el negocio (nv-99)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-03). Si cambia allá, se actualiza aquí y en `specs/nv-99`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| POST | `/api/v1/negocios/{id}/publicar` (antes `enviar-revision`, que se retira) → el negocio `aprobado` y visible al momento, sin revisión de un administrador, con `paso_alta: 6`; exige pasos 1–5, ≥ 3 fotos, INE y comprobante vigentes y consentimiento (422 con la lista de lo que falta); nombre o descripción con palabras bloqueadas = 422; ya publicado = 409 `alta_cerrada`; `verificado` sigue en `false` | JWT dueño | global | 200/401/403/404/409/422/503 | nv-55, nv-105 (A5) |
+
+Uso en la app: «Publicar mi negocio» en 46_NegVerif, después de los pasos 4 y 6 y la CLABE si se escribió. Con 200 abre 47_NegListo publicado (D-99a). El consentimiento `datos_negocio` (`POST /usuarios/yo/consentimientos`) se registra al subir el primer documento, no al marcar la casilla (D-99b).

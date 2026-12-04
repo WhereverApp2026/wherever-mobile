@@ -165,8 +165,9 @@ interface BusinessOnboardingApi {
     @POST("usuarios/yo/consentimientos")
     suspend fun consent(@Body body: BusinessConsentDto)
 
-    @POST("negocios/{id}/enviar-revision")
-    suspend fun submit(@Path("id") id: String): BusinessDto
+    /** Publica al momento, sin revisión de un administrador (backend nv-105; specs/nv-99, D-99a). */
+    @POST("negocios/{id}/publicar")
+    suspend fun publish(@Path("id") id: String): BusinessDto
 
     @POST("negocios/{id}/ia/descripcion")
     suspend fun describe(@Path("id") id: String, @Body body: DescriptionWordsDto): DescriptionDto
