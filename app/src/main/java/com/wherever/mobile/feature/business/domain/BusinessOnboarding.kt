@@ -172,6 +172,12 @@ interface BusinessOnboardingRepository {
 
     suspend fun create(name: String, category: String, description: String): Result<BusinessDraft>
 
+    /**
+     * Renueva la sesión para que el token traiga el rol `comerciante` que `POST /negocios` acaba de agregar
+     * (`requiere_refresh`, specs/nv-100). Sin ella, los pasos del alta responden 403.
+     */
+    suspend fun activateMerchant(): Result<Unit>
+
     /** Paso 2: dirección y ubicación (dentro de México). */
     suspend fun saveLocation(draft: BusinessDraft, address: Address, point: GeoPoint): Result<BusinessDraft>
 

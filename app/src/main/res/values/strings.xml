@@ -1171,6 +1171,7 @@
     <string name="business_missing_title">Falta para publicar tu negocio:</string>
     <string name="business_submit">Publicar mi negocio</string>
     <string name="business_conflict">Tu negocio cambió en otro lado. Ya cargamos la versión nueva.</string>
+    <string name="business_activate_failed">No pudimos activar tu cuenta de negocio. Revisa tu conexión y toca Continuar otra vez.</string>
     <string name="business_done_title">Solicitud enviada</string>
     <string name="business_done_body">Revisamos tus datos y documentos en 24 a 48 horas. Te avisamos cuando tu negocio esté publicado.</string>
     <string name="business_done_account">Cuenta creada</string>
