@@ -3,8 +3,12 @@ package com.wherever.mobile.feature.vaca.ui
 import androidx.lifecycle.SavedStateHandle
 import com.wherever.mobile.R
 import com.wherever.mobile.core.common.AppError
+import com.wherever.mobile.core.common.PageResult
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.ui.UiText
+import com.wherever.mobile.feature.vaca.domain.DebtStatus
+import com.wherever.mobile.feature.vaca.domain.MyDebt
+import com.wherever.mobile.feature.vaca.domain.MyDebts
 import com.wherever.mobile.feature.vaca.domain.SplitMode
 import com.wherever.mobile.feature.vaca.domain.parsePesos
 import com.wherever.mobile.feature.vaca.domain.splitEqually
@@ -13,6 +17,7 @@ import com.wherever.mobile.testing.FakePlansRepository
 import com.wherever.mobile.testing.FakeProfileRepository
 import com.wherever.mobile.testing.FakeVacaRepository
 import com.wherever.mobile.testing.MainDispatcherRule
+import com.wherever.mobile.testing.sampleGroup
 import com.wherever.mobile.testing.sampleProfile
 import com.wherever.mobile.testing.vacaGroup
 import kotlinx.coroutines.ExperimentalCoroutinesApi
@@ -28,7 +33,7 @@ import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
-/** nv-26: el ejemplo de la maqueta, redondeo, marcar pagado y agregar gasto. */
+/** nv-26 y nv-82: el ejemplo de la maqueta, marcar pagado, agregar, editar o borrar gasto y mis cuentas. */
 @OptIn(ExperimentalCoroutinesApi::class)
 class VacaViewModelsTest {
     @get:Rule
@@ -202,5 +207,153 @@ class VacaViewModelsTest {
         assertEquals(1, vaca.added.map { it.clientId }.distinct().size)
         assertEquals(2, vaca.added.size)
         assertEquals("p1", vaca.added.last().planId)
+    }
+
+    private fun TestScope.editVm(): AddExpenseViewModel {
+        val vm = AddExpenseViewModel(SavedStateHandle(mapOf("id" to "g1", "expenseId" to "e1")), vaca, groups, profiles)
+        advanceUntilIdle()
+        return vm
+    }
+
+    private fun withMyExpense() {
+        val summary = sampleVacaSummary()
+        val mine = summary.expenses.first().copy(createdBy = "u1", version = 3, splitBetween = listOf("u1", "u2"))
+        vaca.summaryResult = Result.Success(summary.copy(expenses = listOf(mine) + summary.expenses.drop(1)))
+    }
+
+    @Test
+    fun `solo quien capturo el gasto o el organizador lo editan`() = runTest(mainDispatcher.dispatcher) {
+        withMyExpense()
+        val vm = vacaVm()
+        val (mine, other) = vm.state.value.summary!!.expenses
+
+        assertTrue(vm.state.value.canEdit(mine))
+        assertFalse(vm.state.value.canEdit(other))
+
+        groups.groupResult = Result.Success(vacaGroup().copy(iAmOrganizer = true))
+        val organizer = vacaVm()
+        assertTrue(organizer.state.value.canEdit(other))
+    }
+
+    @Test
+    fun `editar llena el formulario con el gasto y guarda con su version`() = runTest(mainDispatcher.dispatcher) {
+        withMyExpense()
+        val vm = editVm()
+        val state = vm.state.value
+
+        assertEquals("e1", state.editing?.id)
+        assertEquals("640", state.amount)
+        assertEquals("la comida", state.description)
+        assertEquals(setOf("u1", "u2"), state.splitBetween)
+
+        vm.onAmount("700")
+        vm.save()
+        advanceUntilIdle()
+
+        val (expense, changes, confirm) = vaca.updated.single()
+        assertEquals(3, expense.version)
+        assertEquals(70_000L, changes.amountCents)
+        assertFalse(confirm)
+        assertTrue(vaca.added.isEmpty())
+        assertEquals(Unit, vm.saved.first())
+    }
+
+    @Test
+    fun `si alguien cambio el gasto avisa y recarga`() = runTest(mainDispatcher.dispatcher) {
+        withMyExpense()
+        vaca.changeResults += Result.Failure(AppError.Conflict("el gasto cambió"))
+        val vm = editVm()
+        val calls = vaca.summaryCalls
+
+        vm.save()
+        advanceUntilIdle()
+
+        assertEquals(UiText.Res(R.string.vaca_expense_conflict), vm.state.value.error)
+        assertNull(vm.state.value.confirm)
+        assertTrue(vaca.summaryCalls > calls)
+    }
+
+    @Test
+    fun `con deudas pagadas pide confirmar y repite con confirmar`() = runTest(mainDispatcher.dispatcher) {
+        withMyExpense()
+        vaca.changeResults += Result.Failure(AppError.Conflict("deudas_pagadas: el grupo tiene 1 deudas pagadas"))
+        val vm = editVm()
+
+        vm.save()
+        advanceUntilIdle()
+        assertEquals(ExpenseConfirm.PAID_SAVE, vm.state.value.confirm)
+
+        vm.confirm()
+        advanceUntilIdle()
+        assertEquals(listOf(false, true), vaca.updated.map { it.third })
+        assertEquals(Unit, vm.saved.first())
+    }
+
+    @Test
+    fun `borrar pide confirmacion y si hay deudas pagadas vuelve a pedirla`() = runTest(mainDispatcher.dispatcher) {
+        withMyExpense()
+        vaca.changeResults += Result.Failure(AppError.Conflict("deudas_pagadas: el grupo tiene 2 deudas pagadas"))
+        val vm = editVm()
+
+        vm.askDelete()
+        assertEquals(ExpenseConfirm.DELETE, vm.state.value.confirm)
+        vm.dismissConfirm()
+        assertNull(vm.state.value.confirm)
+        assertTrue(vaca.deleted.isEmpty())
+
+        vm.askDelete()
+        vm.confirm()
+        advanceUntilIdle()
+        assertEquals(ExpenseConfirm.PAID_DELETE, vm.state.value.confirm)
+
+        vm.confirm()
+        advanceUntilIdle()
+        assertEquals(listOf(false, true), vaca.deleted.map { it.second })
+        assertEquals(Unit, vm.saved.first())
+    }
+
+    @Test
+    fun `un gasto que ya no existe muestra el error de carga`() = runTest(mainDispatcher.dispatcher) {
+        val vm = AddExpenseViewModel(SavedStateHandle(mapOf("id" to "g1", "expenseId" to "e9")), vaca, groups, profiles)
+        advanceUntilIdle()
+
+        assertEquals(UiText.Res(R.string.vaca_expense_gone), vm.state.value.loadError)
+    }
+
+    @Test
+    fun `mis cuentas muestra lo que debo y me deben con el nombre del grupo`() = runTest(mainDispatcher.dispatcher) {
+        vaca.myDebtsResult = Result.Success(
+            MyDebts(
+                owe = listOf(MyDebt("d1", "g1", "Luis", 7_000, DebtStatus.PENDING)),
+                owedToMe = emptyList(),
+                totalOweCents = 7_000,
+                totalOwedCents = 0
+            )
+        )
+        groups.groupsResult = Result.Success(PageResult(listOf(sampleGroup(name = "Viernes de tacos")), null))
+        val vm = MyDebtsViewModel(vaca, groups)
+
+        vm.load()
+        advanceUntilIdle()
+        assertEquals(7_000L, vm.state.value.debts?.totalOweCents)
+        assertEquals("Viernes de tacos", vm.state.value.groups["g1"]?.name)
+        assertFalse(vm.state.value.empty)
+
+        vm.onPaid(true)
+        advanceUntilIdle()
+        assertEquals(listOf(false, true), vaca.myDebtsAsked)
+        assertTrue(vm.state.value.paid)
+    }
+
+    @Test
+    fun `mis cuentas sin red muestra el error`() = runTest(mainDispatcher.dispatcher) {
+        vaca.myDebtsResult = Result.Failure(AppError.Network)
+        val vm = MyDebtsViewModel(vaca, groups)
+
+        vm.load()
+        advanceUntilIdle()
+
+        assertNotNull(vm.state.value.error)
+        assertNull(vm.state.value.debts)
     }
 }

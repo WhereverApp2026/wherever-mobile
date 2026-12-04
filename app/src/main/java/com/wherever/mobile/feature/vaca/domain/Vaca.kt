@@ -1,5 +1,6 @@
 package com.wherever.mobile.feature.vaca.domain
 
+import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.Result
 
 /** Monto máximo de un gasto: 100 000 pesos (`monto_centavos` de 1 a 10 000 000). */
@@ -35,7 +36,14 @@ data class Expense(
     val amountCents: Long,
     val concept: ExpenseConcept,
     val description: String?,
-    val paidBy: String
+    val paidBy: String,
+    val splitBetween: List<String> = emptyList(),
+    val mode: SplitMode = SplitMode.EQUAL,
+    val customCents: Map<String, Long> = emptyMap(),
+    /** Quien lo capturó: él y el organizador pueden editarlo o borrarlo (nv-82). */
+    val createdBy: String = "",
+    /** Para `If-Match` al editar o borrar. */
+    val version: Int = 0
 )
 
 /** Lo que puso y lo que le toca a cada integrante (`por_persona`). */
@@ -65,6 +73,26 @@ data class VacaSummary(
     val expenses: List<Expense>
 )
 
+/** Una deuda de «Mis cuentas» (`GET /vaca/mis-deudas`): la otra persona y el grupo (nv-82). */
+data class MyDebt(
+    val id: String,
+    val groupId: String,
+    val otherName: String,
+    val amountCents: Long,
+    val status: DebtStatus
+)
+
+/** Lo que debo y lo que me deben en todos mis grupos. */
+data class MyDebts(val owe: List<MyDebt>, val owedToMe: List<MyDebt>, val totalOweCents: Long, val totalOwedCents: Long)
+
+/**
+ * 409 de `PATCH`/`DELETE /gastos/{id}` cuando el grupo ya tiene deudas pagadas: se repite con
+ * `confirmar` (backend `internal/vaca/service.go`, `paidGuard`).
+ */
+private const val PAID_DEBTS = "deudas_pagadas"
+
+fun AppError.needsPaidConfirmation(): Boolean = this is AppError.Conflict && apiMessage?.startsWith(PAID_DEBTS) == true
+
 /** Gasto nuevo (`POST /grupos/{id}/gastos`). `clientId` evita duplicarlo si se reintenta. */
 data class NewExpense(
     val amountCents: Long,
@@ -87,6 +115,18 @@ interface VacaRepository {
 
     /** `PATCH /vaca/deudas/{id}` con `estado: pagada`; ya pagada = `Conflict`. */
     suspend fun markPaid(debtId: String): Result<Unit>
+
+    /** `GET /vaca/mis-deudas`: pendientes o, con [paid], las ya pagadas (nv-82). */
+    suspend fun myDebts(paid: Boolean): Result<MyDebts>
+
+    /**
+     * `PATCH /gastos/{id}` con `If-Match`. Versión vieja = `Conflict`; con deudas pagadas y sin [confirm],
+     * `Conflict` con [needsPaidConfirmation] (nv-82).
+     */
+    suspend fun updateExpense(expense: Expense, changes: NewExpense, confirm: Boolean): Result<Unit>
+
+    /** `DELETE /gastos/{id}?confirmar=` con `If-Match`; mismas reglas de 409 que editar (nv-82). */
+    suspend fun deleteExpense(expense: Expense, confirm: Boolean): Result<Unit>
 }
 
 /**

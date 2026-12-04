@@ -46,6 +46,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wherever.mobile.R
 import com.wherever.mobile.core.designsystem.BackCircleButton
 import com.wherever.mobile.core.designsystem.ChipGroup
+import com.wherever.mobile.core.designsystem.ConfirmDialog
+import com.wherever.mobile.core.designsystem.Danger
 import com.wherever.mobile.core.designsystem.ErrorBanner
 import com.wherever.mobile.core.designsystem.ErrorState
 import com.wherever.mobile.core.designsystem.FormScreen
@@ -82,7 +84,10 @@ fun AddExpenseRoute(onBack: () -> Unit, onSaved: () -> Unit, viewModel: AddExpen
             onToggle = viewModel::toggleMember,
             onCustom = viewModel::onCustom,
             onFillEqually = viewModel::fillEqually,
-            onSave = viewModel::save
+            onSave = viewModel::save,
+            onDelete = viewModel::askDelete,
+            onConfirm = viewModel::confirm,
+            onDismissConfirm = viewModel::dismissConfirm
         )
     )
 }
@@ -101,21 +106,41 @@ internal fun AddExpenseContent(state: AddExpenseUiState, actions: AddExpenseActi
 private fun AddExpenseForm(state: AddExpenseUiState, actions: AddExpenseActions) {
     FormScreen(
         footer = {
-            WhereverPrimaryButton(
-                text = stringResource(R.string.vaca_save_expense),
-                onClick = actions.onSave,
-                enabled = state.canSave,
-                loading = state.saving,
-                modifier = Modifier.fillMaxWidth(),
-                tag = "expense_save"
-            )
+            Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                WhereverPrimaryButton(
+                    text = stringResource(
+                        if (state.editing == null) R.string.vaca_save_expense else R.string.vaca_save_changes
+                    ),
+                    onClick = actions.onSave,
+                    enabled = state.canSave,
+                    loading = state.saving,
+                    modifier = Modifier.fillMaxWidth(),
+                    tag = "expense_save"
+                )
+                if (state.editing != null) {
+                    // Enlace y no botón lleno: el formulario conserva su espacio (nv-82).
+                    WhereverTextLink(
+                        text = stringResource(R.string.vaca_delete_expense),
+                        onClick = actions.onDelete,
+                        enabled = !state.saving,
+                        color = Danger,
+                        modifier = Modifier.testTag("expense_delete")
+                    )
+                }
+            }
         }
     ) {
+        state.confirm?.let { ExpenseConfirmDialog(it, actions) }
         Row(verticalAlignment = Alignment.CenterVertically) {
             BackCircleButton(onClick = actions.onBack)
             Spacer(Modifier.width(Spacing.M))
             Column {
-                Text(stringResource(R.string.vaca_add_expense_title), style = MaterialTheme.typography.headlineMedium)
+                Text(
+                    stringResource(
+                        if (state.editing == null) R.string.vaca_add_expense_title else R.string.vaca_edit_expense_title
+                    ),
+                    style = MaterialTheme.typography.headlineMedium
+                )
                 state.title?.let {
                     Text(
                         it,
@@ -313,6 +338,26 @@ private fun CustomAmountField(value: String, description: String, onValue: (Stri
     }
 }
 
+/** Confirmar borrar, o recalcular el corte cuando ya hay deudas pagadas (nv-82). */
+@Composable
+private fun ExpenseConfirmDialog(confirm: ExpenseConfirm, actions: AddExpenseActions) {
+    val (title, message, button) = when (confirm) {
+        ExpenseConfirm.DELETE ->
+            Triple(R.string.vaca_delete_title, R.string.vaca_delete_message, R.string.vaca_delete_expense)
+        ExpenseConfirm.PAID_SAVE ->
+            Triple(R.string.vaca_paid_debts_title, R.string.vaca_paid_debts_message, R.string.vaca_save_changes)
+        ExpenseConfirm.PAID_DELETE ->
+            Triple(R.string.vaca_paid_debts_title, R.string.vaca_paid_debts_message, R.string.vaca_delete_expense)
+    }
+    ConfirmDialog(
+        title = stringResource(title),
+        message = stringResource(message),
+        confirmText = stringResource(button),
+        onConfirm = actions.onConfirm,
+        onDismiss = actions.onDismissConfirm
+    )
+}
+
 @Preview(name = "45_AgregarGasto claro")
 @Preview(name = "45_AgregarGasto oscuro", uiMode = Configuration.UI_MODE_NIGHT_YES)
 @Composable
@@ -329,6 +374,18 @@ internal fun AddExpenseCustomPreview() {
                 mode = SplitMode.CUSTOM,
                 custom = mapOf("u1" to "200", "u2" to "100", "u3" to "100")
             ),
+            AddExpenseActions()
+        )
+    }
+}
+
+@Preview(name = "45_EditarGasto claro")
+@Preview(name = "45_EditarGasto oscuro", uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+internal fun EditExpensePreview() {
+    WhereverTheme {
+        AddExpenseContent(
+            sampleExpenseState().copy(editing = sampleVacaSummary().expenses.first()),
             AddExpenseActions()
         )
     }

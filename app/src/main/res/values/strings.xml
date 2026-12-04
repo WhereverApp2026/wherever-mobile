@@ -1481,6 +1481,24 @@
     <string name="vaca_fill_equally">Repartir en partes iguales</string>
     <string name="vaca_amount_of">Monto de %1$s</string>
     <string name="vaca_save_expense">Guardar gasto</string>
+    <string name="vaca_edit_expense_title">Editar gasto</string>
+    <string name="vaca_save_changes">Guardar cambios</string>
+    <string name="vaca_delete_expense">Borrar gasto</string>
+    <string name="vaca_delete_title">¿Borrar este gasto?</string>
+    <string name="vaca_delete_message">La vaca se recalcula para todo el grupo. No se puede deshacer.</string>
+    <string name="vaca_paid_debts_title">Ya hay deudas pagadas</string>
+    <string name="vaca_paid_debts_message">Este grupo ya tiene deudas marcadas como pagadas. Si sigues, la vaca se recalcula y esas marcas pueden cambiar.</string>
+    <string name="vaca_expense_gone">Ese gasto ya no existe. Alguien más lo borró.</string>
+    <string name="vaca_expense_conflict">Alguien cambió este gasto mientras lo editabas. Ya cargamos lo más reciente; revisa y vuelve a guardar.</string>
+    <string name="my_debts_title">Mis cuentas</string>
+    <string name="my_debts_hint">Lo que debes y te deben en todos tus grupos.</string>
+    <string name="my_debts_pending">Pendientes</string>
+    <string name="my_debts_paid">Pagadas</string>
+    <string name="my_debts_owe">Debes</string>
+    <string name="my_debts_owed">Te deben</string>
+    <string name="my_debts_empty">Estás a mano en todos tus grupos.</string>
+    <string name="my_debts_empty_paid">Aún no hay deudas pagadas.</string>
+    <string name="my_debts_group">Grupo</string>
 
     <!-- Modo negocio: panel, reservas, estadísticas y check-in (specs/nv-35) -->
     <string name="settings_business_mode">Modo negocio</string>

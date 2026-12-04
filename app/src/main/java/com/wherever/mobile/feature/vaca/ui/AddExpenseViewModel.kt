@@ -3,6 +3,8 @@ package com.wherever.mobile.feature.vaca.ui
 import androidx.lifecycle.SavedStateHandle
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wherever.mobile.R
+import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.ui.UiText
 import com.wherever.mobile.core.ui.toUiText
@@ -11,12 +13,14 @@ import com.wherever.mobile.feature.groups.domain.MemberStatus
 import com.wherever.mobile.feature.profile.domain.ProfileRepository
 import com.wherever.mobile.feature.vaca.domain.EXPENSE_DESCRIPTION_MAX
 import com.wherever.mobile.feature.vaca.domain.EXPENSE_MAX_CENTS
+import com.wherever.mobile.feature.vaca.domain.Expense
 import com.wherever.mobile.feature.vaca.domain.ExpenseConcept
 import com.wherever.mobile.feature.vaca.domain.NewExpense
 import com.wherever.mobile.feature.vaca.domain.SPLIT_MAX
 import com.wherever.mobile.feature.vaca.domain.SPLIT_MIN
 import com.wherever.mobile.feature.vaca.domain.SplitMode
 import com.wherever.mobile.feature.vaca.domain.VacaRepository
+import com.wherever.mobile.feature.vaca.domain.needsPaidConfirmation
 import com.wherever.mobile.feature.vaca.domain.parsePesos
 import com.wherever.mobile.feature.vaca.domain.splitEqually
 import dagger.hilt.android.lifecycle.HiltViewModel
@@ -30,6 +34,18 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+/** Qué pide confirmación en el formulario (nv-82). */
+enum class ExpenseConfirm {
+    /** «¿Borrar este gasto?». */
+    DELETE,
+
+    /** El grupo ya tiene deudas pagadas: guardar recalcula el corte. */
+    PAID_SAVE,
+
+    /** El grupo ya tiene deudas pagadas: borrar recalcula el corte. */
+    PAID_DELETE
+}
 
 /** Integrante confirmado que puede pagar o entrar en la división. */
 data class ExpenseMember(val userId: String, val name: String)
@@ -48,7 +64,10 @@ data class AddExpenseUiState(
     val mode: SplitMode = SplitMode.EQUAL,
     val custom: Map<String, String> = emptyMap(),
     val saving: Boolean = false,
-    val error: UiText? = null
+    val error: UiText? = null,
+    /** Editar un gasto que ya existe (nv-82); nulo al agregar uno nuevo. */
+    val editing: Expense? = null,
+    val confirm: ExpenseConfirm? = null
 ) {
     /** Monto en centavos enteros (nunca `Float`); nulo si no es válido. */
     val amountCents: Long? get() = parsePesos(amount)?.takeIf { it in 1..EXPENSE_MAX_CENTS }
@@ -70,7 +89,10 @@ data class AddExpenseUiState(
             (mode == SplitMode.EQUAL || customRemaining == 0L)
 }
 
-/** 45_AgregarGasto (specs/nv-26): partes iguales o personalizado; la suma personalizada iguala el monto. */
+/**
+ * 45_AgregarGasto (specs/nv-26): partes iguales o personalizado; la suma personalizada iguala el monto.
+ * Con `expenseId` edita o borra ese gasto (specs/nv-82).
+ */
 @Suppress("TooManyFunctions") // Un evento por control del formulario.
 @HiltViewModel
 class AddExpenseViewModel @Inject constructor(
@@ -80,6 +102,7 @@ class AddExpenseViewModel @Inject constructor(
     private val profiles: ProfileRepository
 ) : ViewModel() {
     private val groupId: String = checkNotNull(savedStateHandle["id"])
+    private val expenseId: String? = savedStateHandle["expenseId"]
     private val clientId: String = UUID.randomUUID().toString()
     private var planId: String? = null
     private val mutableState = MutableStateFlow(
@@ -108,6 +131,7 @@ class AddExpenseViewModel @Inject constructor(
                         .map { ExpenseMember(it.userId, it.name) }
                         // «Tú» primero, como en la maqueta.
                         .sortedBy { if (it.userId == myId) 0 else 1 }
+                    val editing = expenseId?.let { id -> findExpense(id) ?: return@launch }
                     mutableState.update {
                         it.copy(
                             loading = false,
@@ -117,7 +141,7 @@ class AddExpenseViewModel @Inject constructor(
                             paidBy =
                             members.firstOrNull { m -> m.userId == myId }?.userId ?: members.firstOrNull()?.userId,
                             splitBetween = members.take(SPLIT_MAX).map { m -> m.userId }.toSet()
-                        )
+                        ).let { base -> editing?.let(base::prefill) ?: base }
                     }
                 }
                 is Result.Failure -> mutableState.update {
@@ -125,6 +149,21 @@ class AddExpenseViewModel @Inject constructor(
                 }
             }
         }
+    }
+
+    /** El gasto a editar, del corte del grupo; si ya no existe, el error de carga. */
+    private suspend fun findExpense(id: String): Expense? {
+        val expense = when (val result = vaca.summary(groupId)) {
+            is Result.Success -> result.data.expenses.firstOrNull { it.id == id }
+            is Result.Failure -> {
+                mutableState.update { it.copy(loading = false, loadError = result.error.toUiText()) }
+                return null
+            }
+        }
+        if (expense == null) {
+            mutableState.update { it.copy(loading = false, loadError = UiText.Res(R.string.vaca_expense_gone)) }
+        }
+        return expense
     }
 
     fun onDescription(value: String) = mutableState.update {
@@ -157,12 +196,14 @@ class AddExpenseViewModel @Inject constructor(
         current.copy(custom = ids.zip(parts).associate { (id, cents) -> id to centsToText(cents) })
     }
 
-    fun save() {
+    fun save() = save(confirm = false)
+
+    private fun save(confirm: Boolean) {
         val current = state.value
         val amount = current.amountCents
         val payer = current.paidBy
         if (!current.canSave || amount == null || payer == null) return
-        mutableState.update { it.copy(saving = true, error = null) }
+        mutableState.update { it.copy(saving = true, error = null, confirm = null) }
         viewModelScope.launch {
             val expense = NewExpense(
                 amountCents = amount,
@@ -175,17 +216,72 @@ class AddExpenseViewModel @Inject constructor(
                 planId = planId,
                 clientId = clientId
             )
-            when (val result = vaca.addExpense(groupId, expense)) {
-                is Result.Success -> {
-                    mutableState.update { it.copy(saving = false) }
-                    savedChannel.send(Unit)
+            val editing = current.editing
+            val result = if (editing == null) {
+                vaca.addExpense(groupId, expense)
+            } else {
+                vaca.updateExpense(editing, expense, confirm)
+            }
+            // Lo escrito no se pierde; reintentar manda el mismo `id_cliente` y no duplica el gasto.
+            finish(result, ExpenseConfirm.PAID_SAVE)
+        }
+    }
+
+    /** «Borrar gasto»: primero se confirma (nv-82). */
+    fun askDelete() = mutableState.update { if (it.editing == null) it else it.copy(confirm = ExpenseConfirm.DELETE) }
+
+    fun dismissConfirm() = mutableState.update { it.copy(confirm = null) }
+
+    /** Lo que se confirmó en el diálogo: borrar, o repetir con `confirmar` por las deudas pagadas. */
+    fun confirm() {
+        when (state.value.confirm) {
+            ExpenseConfirm.DELETE -> delete(confirm = false)
+            ExpenseConfirm.PAID_DELETE -> delete(confirm = true)
+            ExpenseConfirm.PAID_SAVE -> save(confirm = true)
+            null -> Unit
+        }
+    }
+
+    private fun delete(confirm: Boolean) {
+        val editing = state.value.editing ?: return
+        mutableState.update { it.copy(saving = true, error = null, confirm = null) }
+        viewModelScope.launch { finish(vaca.deleteExpense(editing, confirm), ExpenseConfirm.PAID_DELETE) }
+    }
+
+    /** Listo: vuelve a 28_Vaca. 409 con deudas pagadas: pide confirmar. Otro 409: alguien lo cambió. */
+    private suspend fun finish(result: Result<Unit>, paidConfirm: ExpenseConfirm) {
+        when (result) {
+            is Result.Success -> {
+                mutableState.update { it.copy(saving = false) }
+                savedChannel.send(Unit)
+            }
+            is Result.Failure -> {
+                val error = result.error
+                mutableState.update {
+                    when {
+                        error.needsPaidConfirmation() -> it.copy(saving = false, confirm = paidConfirm)
+                        error is AppError.Conflict ->
+                            it.copy(saving = false, error = UiText.Res(R.string.vaca_expense_conflict))
+                        else -> it.copy(saving = false, error = error.toUiText())
+                    }
                 }
-                // Lo escrito no se pierde; reintentar manda el mismo `id_cliente` y no duplica el gasto.
-                is Result.Failure -> mutableState.update { it.copy(saving = false, error = result.error.toUiText()) }
+                if (error is AppError.Conflict && !error.needsPaidConfirmation()) load()
             }
         }
     }
 }
+
+/** El formulario con los datos del gasto que se edita. */
+private fun AddExpenseUiState.prefill(expense: Expense): AddExpenseUiState = copy(
+    editing = expense,
+    description = expense.description.orEmpty(),
+    concept = expense.concept,
+    amount = centsToText(expense.amountCents),
+    paidBy = expense.paidBy,
+    splitBetween = expense.splitBetween.toSet().ifEmpty { splitBetween },
+    mode = expense.mode,
+    custom = expense.customCents.mapValues { (_, cents) -> centsToText(cents) }
+)
 
 /** 12050 → «120.50»; 12000 → «120». */
 internal fun centsToText(cents: Long): String {

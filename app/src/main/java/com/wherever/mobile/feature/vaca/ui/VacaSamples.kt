@@ -3,10 +3,14 @@
 
 package com.wherever.mobile.feature.vaca.ui
 
+import com.wherever.mobile.feature.groups.domain.Group
+import com.wherever.mobile.feature.groups.domain.MemberStatus
 import com.wherever.mobile.feature.vaca.domain.Debt
 import com.wherever.mobile.feature.vaca.domain.DebtStatus
 import com.wherever.mobile.feature.vaca.domain.Expense
 import com.wherever.mobile.feature.vaca.domain.ExpenseConcept
+import com.wherever.mobile.feature.vaca.domain.MyDebt
+import com.wherever.mobile.feature.vaca.domain.MyDebts
 import com.wherever.mobile.feature.vaca.domain.PersonBalance
 import com.wherever.mobile.feature.vaca.domain.VacaSummary
 
@@ -50,4 +54,30 @@ internal fun sampleExpenseState() = AddExpenseUiState(
     amount = "480",
     paidBy = "u1",
     splitBetween = setOf("u1", "u2", "u3", "u4")
+)
+
+internal fun sampleMyDebtsState() = MyDebtsUiState(
+    loading = false,
+    debts = MyDebts(
+        owe = listOf(MyDebt("d3", "g2", "Osmar", 7_000, DebtStatus.PENDING)),
+        owedToMe = listOf(
+            MyDebt("d1", "g1", "Mariana", 19_000, DebtStatus.PENDING),
+            MyDebt("d2", "g1", "Jorge", 19_000, DebtStatus.PENDING)
+        ),
+        totalOweCents = 7_000,
+        totalOwedCents = 38_000
+    ),
+    groups = listOf(sampleGroup("g1", "Viernes de tacos"), sampleGroup("g2", "Cumple de Ana")).associateBy { it.id }
+)
+
+private fun sampleGroup(id: String, name: String) = Group(
+    id = id,
+    planId = "p-$id",
+    name = name,
+    myStatus = MemberStatus.CONFIRMED,
+    iAmOrganizer = false,
+    confirmed = 4,
+    members = emptyList(),
+    lastMessage = null,
+    updatedAt = "2026-12-04T20:00:00Z"
 )

@@ -12,6 +12,7 @@ import com.wherever.mobile.feature.groups.domain.GroupsRepository
 import com.wherever.mobile.feature.plans.domain.PlansRepository
 import com.wherever.mobile.feature.profile.domain.ProfileRepository
 import com.wherever.mobile.feature.vaca.domain.Debt
+import com.wherever.mobile.feature.vaca.domain.Expense
 import com.wherever.mobile.feature.vaca.domain.SplitMode
 import com.wherever.mobile.feature.vaca.domain.VacaRepository
 import com.wherever.mobile.feature.vaca.domain.VacaSummary
@@ -31,6 +32,8 @@ data class VacaUiState(
     val myId: String? = null,
     /** Nombre del grupo o de su plan («Viernes de tacos»). */
     val title: String? = null,
+    /** El organizador edita o borra cualquier gasto del grupo (nv-82). */
+    val iAmOrganizer: Boolean = false,
     /** Partes iguales o Personalizado: con lo que abre Agregar gasto. */
     val mode: SplitMode = SplitMode.EQUAL,
     val paying: Set<String> = emptySet(),
@@ -49,6 +52,9 @@ data class VacaUiState(
 
     /** Solo el deudor o el acreedor pueden marcar la deuda como pagada (otro integrante = 403). */
     fun canPay(debt: Debt): Boolean = myId != null && (debt.debtorId == myId || debt.creditorId == myId)
+
+    /** Solo quien creó el gasto o el organizador lo editan o borran (otro integrante = 403). */
+    fun canEdit(expense: Expense): Boolean = iAmOrganizer || (myId != null && expense.createdBy == myId)
 }
 
 /** 28_Vaca y sus variantes (specs/nv-26). Wherever no mueve dinero: solo calcula y registra lo pagado. */
@@ -75,7 +81,7 @@ class VacaViewModel @Inject constructor(
     private suspend fun loadTitle() {
         val group = (groups.group(groupId) as? Result.Success)?.data ?: return
         val title = group.name ?: (plans.get(group.planId) as? Result.Success)?.data?.name
-        mutableState.update { it.copy(title = title) }
+        mutableState.update { it.copy(title = title, iAmOrganizer = group.iAmOrganizer) }
     }
 
     /** Se pide al abrir y al volver de Agregar gasto: la API recalcula el corte. */
