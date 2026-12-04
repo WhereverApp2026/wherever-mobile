@@ -12,6 +12,9 @@ private val STOP_ERROR = Regex("""[Pp]arada\s+([0-9a-f]{24}|\d+)\s*:\s*([a-z_]+)
  * El backend explica por qué una parada no sirve con su id (o su número) y un código. Se traduce al nombre
  * del lugar y a una frase; si no se reconoce, queda el mensaje normal. Encontrado al probar con staging:
  * la app mostraba «Parada 6b045db57d777f3ea0301d45: cerrado».
+ *
+ * Al crear un plan (`POST /planes`) el id es el de la parada recién creada, que la app no conoce: con una
+ * sola parada se usa su nombre y con varias, la frase sin nombre (prueba en teléfono, 2026-12-04).
  */
 internal fun AppError.stopErrorText(stopNames: List<Pair<String, String>>): UiText {
     val match = apiMessage?.let(STOP_ERROR::find)
@@ -19,14 +22,21 @@ internal fun AppError.stopErrorText(stopNames: List<Pair<String, String>>): UiTe
     val name = ref?.let { r ->
         stopNames.firstOrNull { it.first == r }?.second
             ?: r.toIntOrNull()?.let { stopNames.getOrNull(it)?.second ?: stopNames.getOrNull(it - 1)?.second }
+            ?: stopNames.singleOrNull()?.second
     }
-    val res = when (match?.groupValues?.get(2)) {
-        "cerrado" -> R.string.plan_stop_closed
-        "no_cabe" -> R.string.plan_stop_overlap
-        "duracion" -> R.string.plan_stop_duration
-        "precio" -> R.string.plan_stop_price
-        "negocio_no_disponible" -> R.string.plan_stop_unavailable
-        else -> null
+    val texts = STOP_TEXTS[match?.groupValues?.get(2)]
+    return when {
+        texts == null -> toUiText()
+        name != null -> UiText.Res(texts.first, listOf(name))
+        else -> UiText.Res(texts.second)
     }
-    return if (name != null && res != null) UiText.Res(res, listOf(name)) else toUiText()
 }
+
+/** Código del backend → (frase con el nombre del lugar, frase sin nombre). */
+private val STOP_TEXTS = mapOf(
+    "cerrado" to (R.string.plan_stop_closed to R.string.plan_stop_closed_any),
+    "no_cabe" to (R.string.plan_stop_overlap to R.string.plan_stop_overlap_any),
+    "duracion" to (R.string.plan_stop_duration to R.string.plan_stop_duration_any),
+    "precio" to (R.string.plan_stop_price to R.string.plan_stop_price_any),
+    "negocio_no_disponible" to (R.string.plan_stop_unavailable to R.string.plan_stop_unavailable_any)
+)

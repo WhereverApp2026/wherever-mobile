@@ -30,4 +30,25 @@ class StopErrorTextTest {
         val error = AppError.Validation(apiMessage = "La fecha ya pasó")
         assertEquals(UiText.Plain("La fecha ya pasó"), error.stopErrorText(stops))
     }
+
+    @Test
+    fun `id de una parada recien creada con varias paradas da la frase sin nombre`() {
+        val error = AppError.Validation(apiMessage = "parada 6b125c67a14f36976b54da7f: cerrado")
+        assertEquals(UiText.Res(R.string.plan_stop_closed_any), error.stopErrorText(stops))
+    }
+
+    @Test
+    fun `id de una parada recien creada con una sola parada usa su nombre`() {
+        val error = AppError.Validation(apiMessage = "parada 6b125c67a14f36976b54da7f: cerrado")
+        assertEquals(
+            UiText.Res(R.string.plan_stop_closed, listOf("Bar Dembow")),
+            error.stopErrorText(stops.take(1))
+        )
+    }
+
+    @Test
+    fun `codigo desconocido queda con el mensaje normal`() {
+        val error = AppError.Validation(apiMessage = "parada 6b125c67a14f36976b54da7f: otra_cosa")
+        assertEquals(UiText.Plain("Parada 6b125c67a14f36976b54da7f: otra_cosa"), error.stopErrorText(stops))
+    }
 }
