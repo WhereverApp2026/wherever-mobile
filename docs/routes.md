@@ -300,3 +300,15 @@ Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-03). 
 | POST | `/api/v1/negocios/{id}/publicar` (antes `enviar-revision`, que se retira) → el negocio `aprobado` y visible al momento, sin revisión de un administrador, con `paso_alta: 6`; exige pasos 1–5, ≥ 3 fotos, INE y comprobante vigentes y consentimiento (422 con la lista de lo que falta); nombre o descripción con palabras bloqueadas = 422; ya publicado = 409 `alta_cerrada`; `verificado` sigue en `false` | JWT dueño | global | 200/401/403/404/409/422/503 | nv-55, nv-105 (A5) |
 
 Uso en la app: «Publicar mi negocio» en 46_NegVerif, después de los pasos 4 y 6 y la CLABE si se escribió. Con 200 abre 47_NegListo publicado (D-99a). El consentimiento `datos_negocio` (`POST /usuarios/yo/consentimientos`) se registra al subir el primer documento, no al marcar la casilla (D-99b).
+
+## Contrato de guardar, quitar y cupones cerca (nv-79)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-04). Si cambia allá, se actualiza aquí y en `specs/nv-79`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| GET | `/api/v1/cupones/cerca` con `?lat=&lng=&radio_km=&categoria=&cursor=&limite=` → `PageResult[cupón público con distancia_m]` del más cercano al más lejano; solo activos, vigentes y de negocios publicados; `radio_km` 0.1–20 (5 por omisión); no cuenta vistas | no | global | 200/422/429 | nv-61 (J6, P-14) |
+| POST | `/api/v1/cupones/{id}/guardar` → 201 cupón de la cartera `{id, cupon_id, negocio_id, titulo, tipo, valor, negocio_nombre, estado, vence_en, creado_en}`; ya guardado = 409 con `mensaje: ya_guardado`; agotado = 409 con `mensaje: agotado` | JWT consumidor | 30/h por usuario | 201/401/403/404/409/429 | nv-61 (J6) |
+| DELETE | `/api/v1/mis-cupones/{id}` → 204 sin cuerpo; quita el cupón de la cartera (no se restaura) | JWT consumidor | global | 204/401/403/404 | nv-61 (J6) |
+
+Uso en la app: «Cerca de ti» en la pestaña Disponibles de 29_Cupones, a 5 km y solo con el permiso de ubicación ya dado (D-79c); «Guardar» en esa tarjeta (D-79a). «Quitar» espera 5 s con «Deshacer» antes del `DELETE` (D-79b).

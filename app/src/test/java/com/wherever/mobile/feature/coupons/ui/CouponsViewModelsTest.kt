@@ -9,6 +9,7 @@ import com.wherever.mobile.feature.coupons.domain.Expiry
 import com.wherever.mobile.feature.coupons.domain.RedeemCode
 import com.wherever.mobile.feature.coupons.domain.expiryOf
 import com.wherever.mobile.testing.FakeCouponRepository
+import com.wherever.mobile.testing.FakeLocationProvider
 import com.wherever.mobile.testing.MainDispatcherRule
 import com.wherever.mobile.testing.sampleWalletCoupon
 import java.time.Clock
@@ -16,6 +17,7 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.UnconfinedTestDispatcher
 import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.runTest
@@ -53,7 +55,7 @@ class CouponsViewModelsTest {
 
     @Test
     fun `carga Disponibles, cuenta y calcula la vigencia`() {
-        val viewModel = CouponsViewModel(repository, NOW)
+        val viewModel = CouponsViewModel(repository, NOW, FakeLocationProvider(), TestScope(mainDispatcher.dispatcher))
 
         val state = viewModel.state.value
         assertFalse(state.loading)
@@ -64,7 +66,7 @@ class CouponsViewModelsTest {
 
     @Test
     fun `Usados se pide al cambiar de pestana y vacio queda sin error`() {
-        val viewModel = CouponsViewModel(repository, NOW)
+        val viewModel = CouponsViewModel(repository, NOW, FakeLocationProvider(), TestScope(mainDispatcher.dispatcher))
 
         viewModel.onTab(CouponsTab.USED)
 
@@ -76,7 +78,7 @@ class CouponsViewModelsTest {
     @Test
     fun `sin red muestra error con Reintentar y al reintentar carga`() {
         repository.walletResults[CouponsTab.AVAILABLE] = Result.Failure(AppError.Network)
-        val viewModel = CouponsViewModel(repository, NOW)
+        val viewModel = CouponsViewModel(repository, NOW, FakeLocationProvider(), TestScope(mainDispatcher.dispatcher))
         assertNotNull(viewModel.state.value.error)
 
         repository.walletResults[CouponsTab.AVAILABLE] = Result.Success(PageResult(listOf(sampleWalletCoupon()), null))
@@ -88,7 +90,7 @@ class CouponsViewModelsTest {
 
     @Test
     fun `un error con datos ya cargados los conserva y avisa`() {
-        val viewModel = CouponsViewModel(repository, NOW)
+        val viewModel = CouponsViewModel(repository, NOW, FakeLocationProvider(), TestScope(mainDispatcher.dispatcher))
         repository.walletResults[CouponsTab.AVAILABLE] = Result.Failure(AppError.Network)
 
         viewModel.load()

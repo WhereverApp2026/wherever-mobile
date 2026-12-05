@@ -2225,6 +2225,20 @@
     <string name="coupons_used_empty">Todavía no has usado ningún cupón.</string>
     <string name="coupons_explore">Explorar lugares</string>
     <string name="coupons_load_more">Ver más</string>
+    <!-- Guardar, quitar y cupones cerca (specs/nv-79) -->
+    <string name="coupons_nearby_title">Cerca de ti</string>
+    <string name="coupons_nearby_empty">No hay cupones cerca por ahora.</string>
+    <string name="coupons_nearby_error">No pudimos cargar los cupones cerca.</string>
+    <string name="coupons_distance_m">%1$s · a %2$d m</string>
+    <string name="coupons_distance_km">%1$s · a %2$s km</string>
+    <string name="coupons_save">Guardar</string>
+    <string name="coupons_saving">Guardando…</string>
+    <string name="coupons_saved">Cupón guardado en tu cartera.</string>
+    <string name="coupons_already_saved">Ese cupón ya estaba en tu cartera.</string>
+    <string name="coupons_unavailable">Este cupón ya no está disponible.</string>
+    <string name="coupons_remove">Quitar</string>
+    <string name="coupons_removed">Cupón quitado</string>
+    <string name="coupons_undo">Deshacer</string>
     <string name="coupons_detail_title">Tu cupón</string>
     <string name="coupons_code_label">Código</string>
     <string name="coupons_code_hint">Pídelo al llegar: dura 5 minutos.</string>

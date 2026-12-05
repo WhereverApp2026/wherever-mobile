@@ -10,7 +10,11 @@ data class CouponsActions(
     val onOpen: (WalletCoupon) -> Unit = {},
     val onExplore: () -> Unit = {},
     val onLoadMore: () -> Unit = {},
-    val onRetry: () -> Unit = {}
+    val onRetry: () -> Unit = {},
+    /** specs/nv-79: guardar de «Cerca de ti», quitar de la cartera y reintentar «Cerca de ti». */
+    val onSave: (NearbyCard) -> Unit = {},
+    val onRemove: (CouponCard) -> Unit = {},
+    val onRetryNearby: () -> Unit = {}
 )
 
 /** Lo que puede pedir 47_DetCupon. Copiar lo resuelve la pantalla (portapapeles). */

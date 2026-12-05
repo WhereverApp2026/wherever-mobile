@@ -797,3 +797,11 @@
 - Decisión: D-99a, publicar al momento como el backend (sin revisión de un administrador); en revisión y rechazado se quedan para negocios de antes. D-99b, el consentimiento `datos_negocio` se registra al subir el primer documento, no al marcar la casilla. Porqué: la API solo agrega consentimientos y no deja retirarlos; así el dueño puede cambiar de opinión antes de entregar nada.
 - Decisión: D-99c, se quitó «Puedo retirarlo en Privacidad» del texto de la casilla. Porqué: ni la pantalla de Privacidad ni `PATCH /usuarios/yo/privacidad` tienen `datos_negocio`. Retirarlo se pide aparte al backend.
 - A evitar: dar por buena una ruta de la app sin revisar `docs/endpoints.md` del backend: `enviar-revision` desapareció sin aviso y la app solo mostraba «Recurso no encontrado».
+
+## nv-79 cupones del cliente: guardar, quitar y cupones cerca (2026-12-04, Borre)
+- Estado: `feat/nv-79-cupones-cliente`. 29_Cupones tiene «Cerca de ti» (`GET /cupones/cerca`, 5 km) con «Guardar» en cada boleto, y «Quitar» con «Deshacer» de 5 s antes del `DELETE /mis-cupones/{id}`. Verificado: `assembleDebug`, `ktlintCheck`, `lintDebug`, `testDebugUnitTest` (1215), `koverVerify` (82,62 %), `detekt` (JDK 17) y los scripts de puerta. **Falta la prueba en teléfono** (spec §6).
+- Decisión: D-79a, «Guardar» va en la tarjeta de «Cerca de ti» y no en 47_DetCupon. Porqué: ninguna pantalla abre un cupón público sin guardar (la ficha del lugar no muestra cupones). Se aparta de la spec original: falta el visto bueno de Osmar.
+- Decisión: D-79b, «Deshacer» antes del `DELETE`, como Mis reseñas, porque la API no restaura; D-79c, «Cerca de ti» solo con el permiso de ubicación ya dado (29 no lo pide).
+- A recordar: el 409 de `POST /cupones/{id}/guardar` llega como `codigo: conflicto` con `mensaje` `ya_guardado` o `agotado` (`internal/cupones/cartera.go`).
+- A evitar: poner acciones junto a la vigencia en el boleto: con letra grande la vigencia quedaba en una columna de una letra. Van en su propia fila.
+- A recordar: `PlanTripRepositoryTest > los tres tramos van a la vez y se unen en orden` falló una vez con `ClassCastException` (línea 59) y pasó 3 de 3 sola: es intermitente y no es de nv-79.

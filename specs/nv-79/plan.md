@@ -3,7 +3,8 @@
 > Deriva de `specs/nv-79/spec.md`. Plantilla: `.specify/templates/plan-template.md`.
 
 ## 1. Mapeo
-- `feature/coupons`: API, DTO, repositorio, ViewModel y pantalla.
+- `feature/coupons`: API, DTO, repositorio, ViewModel y pantalla (guardar en «Cerca de ti», D-79a; quitar con deshacer, D-79b).
+- `core/location`: la ubicación del momento solo con permiso ya dado (D-79c).
 - `res/values/strings.xml`: textos nuevos (sin textos fijos en Kotlin).
 - `docs/routes.md`: rutas copiadas del backend.
 
@@ -21,4 +22,4 @@
 4. Compuertas, teléfono y PR.
 
 ## 5. Verificación
-- `./gradlew assembleDebug`, `ktlintCheck`, `lintDebug`, `testDebugUnitTest`, `koverVerifyDebug` (detekt: CI).
+- `./gradlew assembleDebug`, `ktlintCheck`, `detekt` (JDK 17), `lintDebug`, `testDebugUnitTest`, `koverVerify`.
