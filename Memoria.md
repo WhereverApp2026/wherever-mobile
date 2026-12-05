@@ -797,3 +797,8 @@
 - Decisión: D-99a, publicar al momento como el backend (sin revisión de un administrador); en revisión y rechazado se quedan para negocios de antes. D-99b, el consentimiento `datos_negocio` se registra al subir el primer documento, no al marcar la casilla. Porqué: la API solo agrega consentimientos y no deja retirarlos; así el dueño puede cambiar de opinión antes de entregar nada.
 - Decisión: D-99c, se quitó «Puedo retirarlo en Privacidad» del texto de la casilla. Porqué: ni la pantalla de Privacidad ni `PATCH /usuarios/yo/privacidad` tienen `datos_negocio`. Retirarlo se pide aparte al backend.
 - A evitar: dar por buena una ruta de la app sin revisar `docs/endpoints.md` del backend: `enviar-revision` desapareció sin aviso y la app solo mostraba «Recurso no encontrado».
+
+## 47_PuntoMedio: hora por defecto con segundos (2026-12-04, Jorge)
+- Hallazgo (revisión de `main`): sin punto ni paradas, «Usar este punto» mandaba las 19:00 del día del plan con `OffsetDateTime.toString()` («…T19:00-06:00», sin segundos) y la API respondía 422. Era el pendiente anotado en nv-60.
+- Decisión: `DateTimeFormatter` `yyyy-MM-dd'T'HH:mm:ssXXX`, como en `BusinessHomeRepositoryImpl`; prueba en `MeetingPointViewModelTest`.
+- A recordar: en este equipo, si `D:` no está montado no hay JDK 17 y detekt no corre en local; las pruebas y el lint sí corren con el JBR 25 de Android Studio (20 min en frío).
