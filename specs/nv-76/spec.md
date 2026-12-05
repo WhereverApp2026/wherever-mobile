@@ -1,7 +1,7 @@
 # NV-76 — Votaciones: crear y «Falta tu voto»
 
 > Rector: `.specify/memory/constitution.md`. Plantilla: `.specify/templates/spec-template.md`. Arquitectura: `specs/nv-04/spec.md`.
-> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Figma (Boceto 2).** Frames: 48_Votar, 11_InicioAmigos (votación) y 45_GrupoChat. Rama `feat/nv-76-votaciones`. **Implementada el 2026-12-05 (Diego); falta el teléfono (`docs/pruebas-telefono.md` #73).**
+> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Figma (Boceto 2).** Frames: 48_Votar, 11_InicioAmigos (votación) y 45_GrupoChat. Rama `feat/nv-76-votaciones`. **Implementada y probada en el teléfono el 2026-12-05 (Diego, `docs/pruebas-telefono.md` #73).**
 
 ## 1. Objetivo
 
@@ -61,7 +61,7 @@ La API no dice quién votó qué; la app tampoco lo infiere. Solo integrantes de
 - Security: `ArchitectureTest`, `SourceSecurityTest` y `security/GroupsSecurityTest` (no se lee quién votó qué ni se registra en logs).
 - Capturas: `48_proponer_votacion`, `48_proponer_sin_lugares`, `11_falta_tu_voto` y `48_votar` con «Proponer votación» (claro, oscuro, chica con letra grande).
 - Contrato probado contra staging el 2026-12-05 con el plan desechable de QA B: alternativas 200, una opción 422, cierre a 2 min 422 con el mensaje de `cierra_en`, sin ser integrante 404, crear 201, repetida 409, pendientes con el grupo, cerrar 200 (ganó la actual, `aplicada: true`) y la pendiente desaparece.
-- Teléfono: grupo de QA B y C (`docs/pruebas-telefono.md` #73).
+- Teléfono (2026-12-05, Samsung SM-A346M): grupo de QA B y C, recorrido completo (`docs/pruebas-telefono.md` #73).
 
 ## 7. Plan de entrega
 
@@ -72,4 +72,4 @@ Un PR: "feat(nv-76): votaciones: crear y «Falta tu voto»". Ver `plan.md`, `tas
 - [ ] CHECKLIST_PR.md OK
 - [x] Sin conflicto con constitución
 
-**Estado:** Borrador con evidencia (Diego, 2026-12-05): implementada y probada contra staging; falta el teléfono y la firma de Osmar.
+**Estado:** Borrador con evidencia (Diego, 2026-12-05): implementada, probada contra staging y en el teléfono; falta la firma de Osmar.
