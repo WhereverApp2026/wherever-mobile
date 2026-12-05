@@ -46,7 +46,7 @@ stripePaymentsheet = "23.26.0"
 credentials = "1.6.0"
 googleId = "1.2.1"
 # SBOM CycloneDX del APK (excepción de stack en specs/nv-39 §2.7): solo genera un JSON en el build.
-cyclonedx = "3.5.1"
+cyclonedx = "3.6.1"
 
 [libraries]
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "coreKtx" }
