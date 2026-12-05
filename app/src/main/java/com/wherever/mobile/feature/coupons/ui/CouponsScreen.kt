@@ -54,6 +54,8 @@ fun CouponsRoute(
         if (undoable == null) {
             snackbar.currentSnackbarData?.dismiss()
         } else {
+            // Sin esperar en cola: tras «Guardar», el aviso de «Deshacer» salía cuando el plazo ya casi vencía.
+            snackbar.currentSnackbarData?.dismiss()
             // El ViewModel decide cuándo vence el plazo (D-79b); el aviso dura hasta entonces.
             val result = snackbar.showSnackbar(removed, actionLabel = undo, duration = SnackbarDuration.Indefinite)
             if (result == SnackbarResult.ActionPerformed) viewModel.undo()

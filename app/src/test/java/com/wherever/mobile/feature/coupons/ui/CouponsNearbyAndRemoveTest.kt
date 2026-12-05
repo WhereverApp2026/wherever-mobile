@@ -103,6 +103,9 @@ class CouponsNearbyAndRemoveTest {
         repository.saveResult = Result.Success(SaveOutcome.AlreadySaved)
         val viewModel = create()
         repository.calls.clear()
+        // La cartera recargada ya trae el cupón (como la API tras `ya_guardado`).
+        repository.walletResults[CouponsTab.AVAILABLE] =
+            Result.Success(PageResult(listOf(sampleWalletCoupon("w9").copy(couponId = "c-n1")), null))
 
         viewModel.save(viewModel.state.value.nearbyItems.single())
 
@@ -155,6 +158,22 @@ class CouponsNearbyAndRemoveTest {
         assertEquals(listOf("w1", "w2", "w3"), viewModel.state.value.current.map { it.coupon.id })
         assertFalse(repository.calls.any { it.startsWith("remove") })
         assertNull(viewModel.state.value.undoable)
+    }
+
+    /** Visto en el Samsung (2026-12-04): guardado y luego quitado, ya no volvía a «Cerca de ti». */
+    @Test
+    fun `un cupon cercano guardado y quitado vuelve a Cerca de ti`() = runTest(mainDispatcher.dispatcher) {
+        val viewModel = create(this)
+        viewModel.save(viewModel.state.value.nearbyItems.single())
+        assertTrue(viewModel.state.value.nearbyItems.isEmpty())
+
+        val saved = viewModel.state.value.current.first { it.coupon.couponId == "c-n1" }
+        viewModel.remove(saved)
+
+        assertEquals(listOf("c-n1"), viewModel.state.value.nearbyItems.map { it.coupon.couponId })
+        advanceTimeBy(REMOVE_UNDO_MS + 1)
+        assertEquals("remove w-c-n1", repository.calls.last())
+        assertEquals(listOf("c-n1"), viewModel.state.value.nearbyItems.map { it.coupon.couponId })
     }
 
     @Test

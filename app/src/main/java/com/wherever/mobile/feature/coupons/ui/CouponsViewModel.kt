@@ -187,9 +187,8 @@ class CouponsViewModel @Inject constructor(
                         is SaveOutcome.Saved -> done.withSaved(outcome.coupon).copy(
                             message = UiText.Res(R.string.coupons_saved)
                         )
-                        SaveOutcome.AlreadySaved -> done.withoutNearby(id).copy(
-                            message = UiText.Res(R.string.coupons_already_saved)
-                        )
+                        // Se oculta de «Cerca de ti» al recargar la cartera, que ya lo trae.
+                        SaveOutcome.AlreadySaved -> done.copy(message = UiText.Res(R.string.coupons_already_saved))
                         SaveOutcome.Unavailable -> done.withoutNearby(id).copy(
                             message = UiText.Res(R.string.coupons_unavailable)
                         )
@@ -258,12 +257,14 @@ class CouponsViewModel @Inject constructor(
         return copy(pages = pages + (CouponsTab.AVAILABLE to page.copy(items = items)))
     }
 
+    /**
+     * El cupón guardado va arriba en la cartera. Sigue en la lista de «Cerca de ti», que lo oculta mientras esté en la
+     * cartera ([CouponsUiState.nearbyItems]): si se quita, vuelve a aparecer ahí.
+     */
     private fun CouponsUiState.withSaved(coupon: WalletCoupon): CouponsUiState {
         val page = pages[CouponsTab.AVAILABLE] ?: CouponsPage(emptyList(), null)
         val card = CouponCard(coupon, expiryOf(coupon.expiresAt, clock))
-        return withoutNearby(coupon.couponId).copy(
-            pages = pages + (CouponsTab.AVAILABLE to page.copy(items = listOf(card) + page.items))
-        )
+        return copy(pages = pages + (CouponsTab.AVAILABLE to page.copy(items = listOf(card) + page.items)))
     }
 
     private fun CouponsUiState.withoutNearby(couponId: String): CouponsUiState {

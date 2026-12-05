@@ -19,9 +19,9 @@ Que el cliente guarde un cupón en su cartera, lo quite y descubra cupones cerca
 
 - [x] La pestaña «Disponibles» de 29_Cupones tiene la sección «Cerca de ti» con `GET /cupones/cerca` (5 km, la ubicación del momento): cada boleto dice el negocio y la distancia, y ofrece «Guardar» (D-79a, D-79c).
 - [x] «Guardar» (`POST /cupones/{id}/guardar`) pasa el cupón a la cartera y lo saca de «Cerca de ti». `ya_guardado` (409) cuenta como guardado. Agotado (otro 409) avisa «Este cupón ya se agotó» y lo saca de la lista.
-- [x] Un cupón que ya está en la cartera no aparece en «Cerca de ti».
+- [x] Un cupón que ya está en la cartera no aparece en «Cerca de ti». Si se quita de la cartera, vuelve a aparecer ahí (visto en el Samsung el 2026-12-04: antes no volvía).
 - [x] Sin permiso de ubicación o sin posición, «Cerca de ti» no aparece; con la ubicación y sin cupones cerca dice «No hay cupones cerca por ahora». Un error de «Cerca de ti» no tapa la cartera.
-- [x] En «Disponibles», cada cupón tiene «Quitar». Lo saca de la lista al momento con un aviso «Cupón quitado» y «Deshacer» durante 5 s; al vencer se manda `DELETE /mis-cupones/{id}` (D-79b). Si el `DELETE` falla, el cupón vuelve a la lista con el error.
+- [x] En «Disponibles», cada cupón tiene «Quitar». Lo saca de la lista al momento con un aviso «Cupón quitado» y «Deshacer» durante 5 s; el aviso cierra cualquier otro y sale de inmediato (antes quedaba en cola tras «Cupón guardado» y casi no se veía); al vencer se manda `DELETE /mis-cupones/{id}` (D-79b). Si el `DELETE` falla, el cupón vuelve a la lista con el error.
 
 ### Decisiones
 
@@ -64,7 +64,7 @@ Sin Room. `NearbyCoupon` (cupón público con distancia) en `feature/coupons/dom
 
 ## 6. Tests / Gates
 
-- Unit: `CouponsViewModelTest`: «Cerca de ti» oculta sin ubicación, con cupones y vacía; quita de la lista los ya guardados; guardar, `ya_guardado` y agotado; quitar, deshacer y `DELETE` al vencer; error al quitar.
+- Unit: `CouponsViewModelTest`: «Cerca de ti» oculta sin ubicación, con cupones y vacía; quita de la lista los ya guardados; un cupón guardado y quitado vuelve a «Cerca de ti»; guardar, `ya_guardado` y agotado; quitar, deshacer y `DELETE` al vencer; error al quitar.
 - Data: `CouponRepositoryImplTest` con MockWebServer: `cerca` con lat, lng y radio; guardar (201, `ya_guardado`, agotado); `DELETE`.
 - UI: capturas `29_cupones` (con «Quitar») y `29_cupones_cerca`. Con letra grande, las acciones del boleto van en su propia fila.
 - Security: `ArchitectureTest` y `SourceSecurityTest`; la posición no sale en logs.
