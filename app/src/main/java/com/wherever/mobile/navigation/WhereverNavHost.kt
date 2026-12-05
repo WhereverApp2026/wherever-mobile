@@ -89,6 +89,7 @@ import com.wherever.mobile.feature.plans.ui.PlanDetailRoute as PlanDetailScreen
 import com.wherever.mobile.feature.plans.ui.PlanMapRoute as PlanMapScreen
 import com.wherever.mobile.feature.plans.ui.PlanNavigateRoute as PlanNavigateScreen
 import com.wherever.mobile.feature.plans.ui.PlanTripRoute as PlanTripScreen
+import com.wherever.mobile.feature.plans.ui.SharedPlanRoute as SharedPlanScreen
 import com.wherever.mobile.feature.plans.ui.TRIP_ADVANCE_KEY
 import com.wherever.mobile.feature.profile.ui.BadgesRoute as BadgesScreen
 import com.wherever.mobile.feature.profile.ui.EditProfileRoute as EditProfileScreen
@@ -121,9 +122,15 @@ import com.wherever.mobile.feature.vaca.ui.MyDebtsRoute as MyDebtsScreen
 import com.wherever.mobile.feature.vaca.ui.VacaRoute as VacaScreen
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 @Composable
-fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes: Flow<PushDestination>) {
+fun WhereverNavHost(
+    start: StartDestination,
+    rootEvents: Flow<RootEvent>,
+    pushes: Flow<PushDestination>,
+    sharedPlans: Flow<String> = emptyFlow()
+) {
     val navController = rememberNavController()
     LaunchedEffect(navController) {
         rootEvents.collect { event ->
@@ -136,6 +143,15 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
     LaunchedEffect(navController) {
         pushes.collect { push ->
             navController.navigate(push.route()) {
+                popUpTo<HomeRoute> { inclusive = false }
+                launchSingleTop = true
+            }
+        }
+    }
+    LaunchedEffect(navController) {
+        // Enlace de un plan compartido (specs/nv-75): se abre sobre Inicio, como un push.
+        sharedPlans.collect { code ->
+            navController.navigate(SharedPlanRoute(code)) {
                 popUpTo<HomeRoute> { inclusive = false }
                 launchSingleTop = true
             }
@@ -282,6 +298,16 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                     onMyCopy = { navController.navigateFrom(e, PlanRoute(it)) },
                     onPerson = { navController.navigateFrom(e, PersonRoute(it)) }
                 )
+            )
+        }
+        composable<SharedPlanRoute> { e ->
+            SharedPlanScreen(
+                onBack = { navController.popFrom(e) },
+                onJoined = { groupId ->
+                    navController.navigateFrom(e, GroupChatRoute(groupId)) {
+                        popUpTo<SharedPlanRoute> { inclusive = true }
+                    }
+                }
             )
         }
         composable<SearchRoute> { e ->

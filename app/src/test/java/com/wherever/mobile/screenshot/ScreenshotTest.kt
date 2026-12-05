@@ -142,9 +142,12 @@ import com.wherever.mobile.feature.plans.ui.PlanNavigatePreview
 import com.wherever.mobile.feature.plans.ui.PlanNavigateTripArrivedPreview
 import com.wherever.mobile.feature.plans.ui.PlanNavigateTripPreview
 import com.wherever.mobile.feature.plans.ui.PlanReadyPreview
+import com.wherever.mobile.feature.plans.ui.PlanSharePreview
 import com.wherever.mobile.feature.plans.ui.PlanTripEstimatedPreview
 import com.wherever.mobile.feature.plans.ui.PlanTripPreview
 import com.wherever.mobile.feature.plans.ui.PlanWordPreview
+import com.wherever.mobile.feature.plans.ui.SharedPlanGonePreview
+import com.wherever.mobile.feature.plans.ui.SharedPlanPreview
 import com.wherever.mobile.feature.profile.ui.BadgesPreview
 import com.wherever.mobile.feature.profile.ui.EditProfilePreview
 import com.wherever.mobile.feature.profile.ui.ProfileEditorPreview
@@ -237,6 +240,9 @@ class ScreenshotTest {
         "33_detalle_acciones" to { PlaceActionsPreview() },
         "29_plan_amigo" to { FriendPlanPreview() },
         "29_plan_amigo_va" to { FriendPlanGoingPreview() },
+        "42_compartir" to { PlanSharePreview() },
+        "plan_compartido" to { SharedPlanPreview() },
+        "plan_compartido_vencido" to { SharedPlanGonePreview() },
         "25_mi_codigo" to { MyCodePreview() },
         "07_encuentra_amigos" to { FindFriendsPreview() },
         "83_insignias" to { BadgesPreview() },

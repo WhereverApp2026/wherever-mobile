@@ -471,11 +471,71 @@ class PlansViewModelsTest {
     }
 
     @Test
+    fun `42_Compartir reusa el enlace y dejar de compartir lo olvida`() = runTest(mainDispatcher.dispatcher) {
+        val vm = detail()
+
+        vm.share()
+        advanceUntilIdle()
+        vm.closeShare()
+        vm.share()
+        advanceUntilIdle()
+        // Crear otro enlace revocaría el que ya se mandó: se reusa mientras la pantalla siga abierta.
+        assertEquals(1, plans.calls.count { it.startsWith("share:") })
+        assertEquals(false, vm.state.value.share?.loading)
+
+        vm.askStopSharing()
+        assertEquals(true, vm.state.value.share?.confirmStop)
+        vm.stopSharing()
+        advanceUntilIdle()
+        assertEquals("stopSharing:plan1", plans.calls.last())
+        assertNull(vm.state.value.share)
+        assertNull(vm.state.value.sharedLink)
+        assertEquals(UiText.Res(R.string.plan_share_stopped), vm.state.value.message)
+
+        vm.share()
+        advanceUntilIdle()
+        assertEquals(2, plans.calls.count { it.startsWith("share:") })
+    }
+
+    @Test
+    fun `dejar de compartir sin enlace activo cuenta como hecho y otro error deja la hoja`() =
+        runTest(mainDispatcher.dispatcher) {
+            val vm = detail()
+            vm.share()
+            advanceUntilIdle()
+
+            plans.stopSharingResult = Result.Failure(AppError.Network)
+            vm.stopSharing()
+            advanceUntilIdle()
+            assertEquals(false, vm.state.value.share?.stopping)
+            assertNotNull(vm.state.value.share?.link)
+
+            plans.stopSharingResult = Result.Failure(AppError.NotFound())
+            vm.stopSharing()
+            advanceUntilIdle()
+            assertNull(vm.state.value.share)
+        }
+
+    @Test
+    fun `si no se puede crear el enlace la hoja se cierra con el error`() = runTest(mainDispatcher.dispatcher) {
+        val vm = detail()
+        plans.shareResult = Result.Failure(AppError.Forbidden())
+
+        vm.share()
+        advanceUntilIdle()
+
+        assertNull(vm.state.value.share)
+        assertNotNull(vm.state.value.message)
+    }
+
+    @Test
     fun `compartir y repetir mandan eventos`() = runTest(mainDispatcher.dispatcher) {
         val vm = detail()
 
         vm.share()
         advanceUntilIdle()
+        assertEquals("enlace-de-prueba/plan#codigo=abc", vm.state.value.share?.link?.link)
+        vm.sendLink()
         assertEquals(PlanEvent.Share("enlace-de-prueba/plan#codigo=abc"), vm.events.first())
 
         vm.repeatTomorrow()

@@ -44,3 +44,13 @@ internal data class PlanDetailActions(
     /** «Ya llegué»: check-in de la parada (specs/nv-30). */
     val onArrived: (PlanStop) -> Unit = {}
 )
+
+/** Eventos de 42_Compartir hacia [PlanDetailViewModel] (specs/nv-75). */
+internal data class PlanShareActions(
+    val onDismiss: () -> Unit = {},
+    val onSend: () -> Unit = {},
+    val onCopy: (String) -> Unit = {},
+    val onAskStop: () -> Unit = {},
+    val onCancelStop: () -> Unit = {},
+    val onStop: () -> Unit = {}
+)

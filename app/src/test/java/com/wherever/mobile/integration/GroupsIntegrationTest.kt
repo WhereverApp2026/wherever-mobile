@@ -266,21 +266,15 @@ class GroupsIntegrationTest {
     }
 
     @Test
-    fun `invitar a un plan usa su grupo o lo crea`() = runTest {
-        server.reply(200, """{"items":[$group],"siguiente_cursor":null,"limite":20}""")
+    fun `invitar a un plan es una sola llamada que usa su grupo o lo crea (nv-75)`() = runTest {
         server.reply(200, group)
-        server.reply(200, """{"items":[],"siguiente_cursor":null,"limite":20}""")
-        server.reply(201, group.replace("\"plan_id\":\"p1\"", "\"plan_id\":\"p2\""))
 
-        assertTrue(members.inviteToPlan("p1", listOf("u7")) is Result.Success)
-        assertTrue(members.inviteToPlan("p2", listOf("u7")) is Result.Success)
+        assertTrue(members.inviteToPlan("p1", listOf("u7", "u7", "u8")) is Result.Success)
 
-        assertEquals("/api/v1/grupos", server.takeRequest().url.encodedPath)
-        assertEquals("/api/v1/grupos/g1/integrantes", server.takeRequest().url.encodedPath)
-        server.takeRequest()
-        val create = server.takeRequest()
-        assertEquals("POST", create.method)
-        assertEquals("""{"plan_id":"p2","invitados":["u7"]}""", create.body?.utf8())
+        val invite = server.takeRequest()
+        assertEquals("POST", invite.method)
+        assertEquals("/api/v1/planes/p1/invitaciones", invite.url.encodedPath)
+        assertEquals("""{"usuarios":["u7","u8"]}""", invite.body?.utf8())
     }
 
     @Test

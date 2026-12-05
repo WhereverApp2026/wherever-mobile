@@ -3,6 +3,7 @@
 
 package com.wherever.mobile.feature.plans.ui
 
+import android.content.ClipData
 import android.content.Intent
 import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
@@ -36,9 +37,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -92,6 +96,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 private val LongDate = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", Locale.forLanguageTag("es-MX"))
 
@@ -188,7 +193,29 @@ fun PlanDetailRoute(
         }
     )
     social.sheet?.let { ReactionsBottomSheet(it, socialActions) }
+    state.share?.let { PlanShareSheet(it, shareActions(viewModel), ZoneId.systemDefault()) }
     RenameAndDelete(state, viewModel)
+}
+
+/** 42_Compartir (specs/nv-75): copiar va directo al portapapeles; lo demás pasa por el ViewModel. */
+@Composable
+private fun shareActions(viewModel: PlanDetailViewModel): PlanShareActions {
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    val label = stringResource(R.string.plan_share_title)
+    return PlanShareActions(
+        onDismiss = viewModel::closeShare,
+        onSend = viewModel::sendLink,
+        onCopy = { link ->
+            scope.launch {
+                clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(label, link)))
+                viewModel.linkCopied()
+            }
+        },
+        onAskStop = viewModel::askStopSharing,
+        onCancelStop = viewModel::cancelStopSharing,
+        onStop = viewModel::stopSharing
+    )
 }
 
 @Composable
