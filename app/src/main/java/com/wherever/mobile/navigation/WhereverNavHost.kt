@@ -49,6 +49,7 @@ import com.wherever.mobile.feature.friends.ui.AddFriendRoute as AddFriendScreen
 import com.wherever.mobile.feature.friends.ui.FindFriendsRoute as FindFriendsScreen
 import com.wherever.mobile.feature.friends.ui.FriendsRoute as FriendsScreen
 import com.wherever.mobile.feature.friends.ui.MyCodeRoute as MyCodeScreen
+import com.wherever.mobile.feature.friends.ui.PersonContentNavigation
 import com.wherever.mobile.feature.friends.ui.PersonRoute as PersonScreen
 import com.wherever.mobile.feature.groups.ui.CreateGroupRoute as CreateGroupScreen
 import com.wherever.mobile.feature.groups.ui.CreateVoteRoute as CreateVoteScreen
@@ -720,7 +721,12 @@ fun WhereverNavHost(
                 onBack = { navController.popFrom(e) },
                 onBlocked = { navController.popOnResult(e) },
                 onInvitePlan = { id, name -> navController.navigateFrom(e, InvitePlanRoute(id, name)) },
-                onMessage = { id, name -> navController.navigateFrom(e, DirectChatRoute(id, name)) }
+                onMessage = { id, name -> navController.navigateFrom(e, DirectChatRoute(id, name)) },
+                content = PersonContentNavigation(
+                    onMoment = { navController.navigateFrom(e, MomentRoute(it)) },
+                    onPlan = { navController.navigateFrom(e, FriendPlanRoute(it)) },
+                    onPlace = { navController.navigateFrom(e, PlaceRoute(it)) }
+                )
             )
         }
         composable<ProfileRoute> { e ->

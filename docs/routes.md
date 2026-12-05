@@ -67,7 +67,7 @@
 | `MyDebtsRoute` | Mis cuentas: lo que debo y me deben en todos mis grupos, pendientes o pagadas; toca para abrir la vaca | ninguno | release | nv-82 |
 | `AddFriendRoute` | Agregar amigos: buscar, código, sugerencias y mi usuario | ninguno | release | nv-53 |
 | `MyCodeRoute(scan)` | Mi código: QR para que me agreguen y Escanear (cámara del lector ZXing) | cámara, solo al escanear y en contexto | release | nv-20 |
-| `PersonRoute(id)` | Perfil de otra persona con su acción; 404 = «Persona no encontrada» | ninguno | release | nv-53, nv-92 |
+| `PersonRoute(id)` | 26_PerfilAmigo: perfil de otra persona con su acción, descripción, contadores, insignias destacadas (abren la hoja con todas las ganadas) y pestañas Momentos, Planes y Reseñas; privado = candado sin pedir listas; 404 = «Persona no encontrada» | ninguno | release | nv-53, nv-92, nv-77 |
 | `MyPlansRoute` | Mis planes (próximos, guardados y pasados) | ninguno | release | nv-48 |
 | `ProfileRoute` | Perfil | ninguno | release | nv-14 |
 | `EditProfileRoute` | 84_DatosPers: nombre, correo, ciudad, foto y eliminar la cuenta | ninguno | release | nv-14 |
@@ -306,6 +306,20 @@ Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-04). 
 | POST | `/api/v1/grupos/unirse` con `{codigo}` → grupo; entra confirmado; si ya estaba, lo devuelve igual; revocado o plan borrado = 404, vencido = 410, sin cupo = 409 | JWT | 30 por hora | 200/400/401/403/404/409/410/422/429 | nv-38 (J3) |
 
 Uso en la app: el icono Compartir de 39_Plan abre 42_Compartir con el enlace, «Compartir enlace», «Copiar enlace» y «Dejar de compartir» (con confirmación). El enlace se crea al abrir la hoja la primera vez y se reusa mientras la pantalla siga abierta, porque crear otro revoca el anterior y la API no dice si el plan ya tiene uno (D-75a). En staging `APP_LINK_BASE` es el host de la API, así que la app registra ese host con ruta `/plan` (sacado de `API_BASE_URL`) y `wherever://plan`, con `autoVerify` en `false` (D-75b). El código va solo en el cuerpo; nunca en la ruta ni en los logs.
+
+## Contrato del perfil de otra persona (nv-77)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-05). Si cambia allá, se actualiza aquí y en `specs/nv-77`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| GET | `/api/v1/personas/{id}` → `{…, descripcion, relacion, nivel, contadores{planes, amigos, resenas}, insignias_destacadas[{id, nombre, ganada_en}], insignias_total}`; contadores en `null` si su `actividad` no deja ver a quien mira, y `planes` o `resenas` en `null` con `compartir_planes` o `compartir_resenas` apagado; inexistente, propia o con bloqueo = el mismo 404 | JWT | 120 por hora | 200/401/403/404/422/429/503 | nv-70, nv-81, nv-82 |
+| GET | `/api/v1/personas/{id}/insignias` → `{insignias[{id, nombre, ganada_en}]}` solo las ganadas | JWT | 120 por hora (perfil) | 200/401/403/404/422/429/503 | nv-78, nv-82 |
+| GET | `/api/v1/personas/{id}/momentos` con `?cursor=` → `PageResult[momento]` como `GET /momentos/feed`; vacía según privacidad | JWT, cuenta activa | 120 por hora (perfil) | 200/401/403/404/422/429/503 | nv-81 |
+| GET | `/api/v1/personas/{id}/planes` con `?cursor=` → `PageResult[{id, nombre, personas, movilidad, costo_por_persona, veces_clonado, paradas[{lugar?, llega, minutos}]}]` solo `publico` | JWT, cuenta activa | 120 por hora (perfil) | 200/401/403/404/422/429/503 | nv-81 |
+| GET | `/api/v1/personas/{id}/resenas` con `?cursor=` → `PageResult[{id, negocio{id, nombre, slug}, calificacion, aspectos, chips, comentario, fotos, util, respuesta_negocio?, creado_en}]` | JWT, cuenta activa | 120 por hora (perfil) | 200/401/403/404/422/429/503 | nv-81 |
+
+Uso en la app: 26_PerfilAmigo pide cada pestaña la primera vez que se abre y «Ver más» sigue `siguiente_cursor` (que llega como `""` en la última página). Con los tres contadores en `null` no se pide ninguna lista y se muestra el candado; con solo `planes` o `resenas` en `null`, solo esa pestaña (D-77a). Las insignias destacadas abren una hoja con `GET .../insignias`, que se pide una vez (D-77b). Momentos abre 17_PostDetalle, Planes abre 29_PlanAmigo y Reseñas abre la ficha del lugar. Nada se guarda en Room.
 
 ## Contrato de votaciones: crear y «Falta tu voto» (nv-76)
 
