@@ -164,6 +164,10 @@ interface GroupsApi {
     @POST("grupos/{id}/integrantes")
     suspend fun invite(@Path("id") id: String, @Body body: InviteMembersDto): GroupDto
 
+    /** Invitar amigos a un plan: crea su grupo si falta (specs/nv-75). */
+    @POST("planes/{id}/invitaciones")
+    suspend fun inviteToPlan(@Path("id") planId: String, @Body body: InviteMembersDto): GroupDto
+
     @DELETE("grupos/{id}/integrantes/yo")
     suspend fun leave(@Path("id") id: String)
 

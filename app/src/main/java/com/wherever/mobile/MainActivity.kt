@@ -57,7 +57,7 @@ class MainActivity : FragmentActivity() {
                 val integrityState by integrity.state.collectAsStateWithLifecycle()
                 val locked by appLock.locked.collectAsStateWithLifecycle()
                 Box(Modifier.fillMaxSize()) {
-                    start?.let { WhereverNavHost(it, viewModel.events, viewModel.pushes) }
+                    start?.let { WhereverNavHost(it, viewModel.events, viewModel.pushes, viewModel.sharedPlans) }
                     InAppPushBanner(banner, viewModel::onBannerOpen, viewModel::onBannerLater)
                     // 89_SinConexion, mantenimiento y versión mínima (specs/nv-16) quedan sobre todo lo demás.
                     AppStatusOverlay(appStatus, status::retry, status::dismiss)
@@ -90,6 +90,11 @@ class MainActivity : FragmentActivity() {
     }
 
     private fun openPush(intent: Intent?) {
+        // Enlace de plan compartido (specs/nv-75); el ViewModel valida esquema, host y código.
+        if (intent?.action == Intent.ACTION_VIEW) {
+            viewModel.onLinkOpened(intent.dataString)
+            return
+        }
         val extras = intent?.extras ?: return
         viewModel.onPushOpened(PushDestination.KEYS.associateWith { extras.getString(it) })
     }

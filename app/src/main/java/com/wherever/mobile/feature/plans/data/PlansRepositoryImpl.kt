@@ -188,6 +188,8 @@ class PlansRepositoryImpl @Inject constructor(private val api: PlansApi, private
     override suspend fun share(plan: Plan): Result<ShareLink> =
         safeApiCall { api.share(plan.id).let { ShareLink(it.link, it.expiresAt) } }
 
+    override suspend fun stopSharing(planId: String): Result<Unit> = safeApiCall { api.stopSharing(planId) }
+
     /**
      * Al guardar ([lookupMissing] = false) basta con los nombres del borrador; al leer el plan se pide una vez
      * la ficha de cada lugar que aún no se consultó, para su foto y su nivel de precio (39_Plan).

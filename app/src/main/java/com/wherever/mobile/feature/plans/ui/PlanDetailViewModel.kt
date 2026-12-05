@@ -16,6 +16,7 @@ import com.wherever.mobile.feature.plans.domain.Alternative
 import com.wherever.mobile.feature.plans.domain.Plan
 import com.wherever.mobile.feature.plans.domain.PlanStop
 import com.wherever.mobile.feature.plans.domain.PlansRepository
+import com.wherever.mobile.feature.plans.domain.ShareLink
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.Duration
@@ -63,6 +64,17 @@ data class AddStopSheet(
     val searching: Boolean = false
 )
 
+/**
+ * 42_Compartir (specs/nv-75): el enlace vigente de esta visita. La API no dice si el plan ya tiene uno,
+ * así que se crea al abrir la hoja la primera vez y se reusa mientras la pantalla siga abierta.
+ */
+data class ShareSheet(
+    val link: ShareLink? = null,
+    val loading: Boolean = true,
+    val confirmStop: Boolean = false,
+    val stopping: Boolean = false
+)
+
 data class PlanDetailUiState(
     val loading: Boolean = true,
     val plan: Plan? = null,
@@ -78,7 +90,10 @@ data class PlanDetailUiState(
     val past: Boolean = false,
     /** Ya tiene recuerdo: el botón dice «Actualizar recuerdo» y lo regenera. */
     val hasMemory: Boolean = false,
-    val creatingMemory: Boolean = false
+    val creatingMemory: Boolean = false,
+    val share: ShareSheet? = null,
+    /** Último enlace creado en esta visita: reabrir la hoja no crea otro (crear otro revoca el anterior). */
+    val sharedLink: ShareLink? = null
 ) {
     /** «Reservar el plan» (specs/nv-69): solo el dueño y con paradas; la API da 403 a los integrantes con `ver`. */
     val canBookPlan: Boolean get() = plan?.let { it.isOwner && it.stops.isNotEmpty() } == true
@@ -303,17 +318,58 @@ class PlanDetailViewModel @Inject constructor(
         return shiftIso(last.arrives, last.minutes + GAP_MINUTES)
     }
 
-    /** US-061: enlace para compartir (vence en 7 días). */
+    /** US-061 y 42_Compartir: abre la hoja con el enlace (vence en 7 días); lo crea solo si no hay uno. */
     fun share() {
-        val plan = state.value.plan ?: return
-        mutableState.update { it.copy(busy = true) }
+        val current = state.value
+        val plan = current.plan
+        if (plan == null || current.share != null) return
+        val reused = current.sharedLink
+        mutableState.update { it.copy(share = ShareSheet(link = reused, loading = reused == null)) }
+        if (reused == null) createLink(plan)
+    }
+
+    private fun createLink(plan: Plan) {
         viewModelScope.launch {
             when (val result = plans.share(plan)) {
-                is Result.Success -> {
-                    mutableState.update { it.copy(busy = false) }
-                    eventChannel.send(PlanEvent.Share(result.data.link))
+                is Result.Success -> mutableState.update {
+                    it.copy(sharedLink = result.data, share = it.share?.copy(link = result.data, loading = false))
                 }
-                is Result.Failure -> mutableState.update { it.copy(busy = false, message = result.error.toUiText()) }
+                is Result.Failure -> mutableState.update { it.copy(share = null, message = result.error.toUiText()) }
+            }
+        }
+    }
+
+    /** «Compartir enlace»: el selector del sistema (WhatsApp, correo…). */
+    fun sendLink() {
+        val link = state.value.share?.link ?: return
+        viewModelScope.launch { eventChannel.send(PlanEvent.Share(link.link)) }
+    }
+
+    fun linkCopied() = mutableState.update { it.copy(message = UiText.Res(R.string.plan_share_copied)) }
+
+    fun closeShare() = mutableState.update { if (it.share?.stopping == true) it else it.copy(share = null) }
+
+    fun askStopSharing() = mutableState.update { it.copy(share = it.share?.copy(confirmStop = true)) }
+
+    fun cancelStopSharing() = mutableState.update { it.copy(share = it.share?.copy(confirmStop = false)) }
+
+    /** «Dejar de compartir»: el enlace deja de servir. Sin enlace activo (404) es lo mismo para quien lo pide. */
+    fun stopSharing() {
+        val sheet = state.value.share ?: return
+        if (sheet.stopping) return
+        mutableState.update { it.copy(share = sheet.copy(confirmStop = false, stopping = true)) }
+        viewModelScope.launch {
+            val result = plans.stopSharing(planId)
+            val done = result is Result.Success || (result as? Result.Failure)?.error is AppError.NotFound
+            mutableState.update {
+                if (done) {
+                    it.copy(share = null, sharedLink = null, message = UiText.Res(R.string.plan_share_stopped))
+                } else {
+                    it.copy(
+                        share = it.share?.copy(stopping = false),
+                        message = (result as Result.Failure).error.toUiText()
+                    )
+                }
             }
         }
     }

@@ -593,6 +593,24 @@
     <string name="plan_last_stop">Un plan necesita al menos una parada.</string>
     <string name="plan_no_alternatives">No encontramos otros lugares abiertos cerca de esta parada.</string>
     <string name="plan_conflict">El plan cambió en otro dispositivo. Ya lo recargamos.</string>
+    <!-- 42_Compartir y plan compartido por enlace (specs/nv-75) -->
+    <string name="plan_share_title">Compartir el plan</string>
+    <string name="plan_share_body">Quien tenga el enlace ve el plan y puede unirse a tu grupo. Vence el %1$s.</string>
+    <string name="plan_share_send">Compartir enlace</string>
+    <string name="plan_share_copy">Copiar enlace</string>
+    <string name="plan_share_copied">Enlace copiado</string>
+    <string name="plan_share_stop">Dejar de compartir</string>
+    <string name="plan_share_stop_body">El enlace dejará de servir. Quienes ya se unieron siguen en el grupo.</string>
+    <string name="plan_share_stopped">Dejaste de compartir el plan. El enlace ya no sirve.</string>
+    <string name="shared_plan_title">Plan compartido</string>
+    <string name="shared_plan_summary">%1$s · %2$d personas · %3$s</string>
+    <string name="shared_plan_capacity">%1$d de %2$d lugares ocupados</string>
+    <string name="shared_plan_cost">$%1$d por persona</string>
+    <string name="shared_plan_info">Al unirte entras al grupo del plan y ves su chat. El enlace vence el %1$s.</string>
+    <string name="shared_plan_join">Unirme al plan</string>
+    <string name="shared_plan_full">El plan está lleno</string>
+    <string name="shared_plan_gone">Este enlace ya no sirve</string>
+    <string name="shared_plan_gone_body">Venció, lo dejaron de compartir o el plan se borró. Pide a quien te lo mandó un enlace nuevo.</string>
     <!-- 39_Plan, 40_Cambiar, 41_AgregarParada y CrearPlan (specs/nv-24) -->
     <string name="plan_minutes">%1$d min</string>
     <string name="plan_hours">%1$d h</string>

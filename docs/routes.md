@@ -18,6 +18,7 @@
 | `SealRoute` | 34_Sello: qué es el Sello de Excelencia, su regla y los negocios con Sello cerca | ubicación aproximada (opcional) | release | nv-21 |
 | `MomentRoute(id)` | Publicación de un amigo (17_PostDetalle) | ninguno | release | nv-17 |
 | `FriendPlanRoute(id, join)` | Plan de un amigo con Me apunto o «Ya no voy», Hacer mi versión, me gusta y comentarios (29_PlanAmigo); `join` abre 14_MeApunto al cargar | ninguno | release | nv-17, nv-74 |
+| `SharedPlanRoute(code)` | Plan compartido por enlace: vista pública (paradas, cupo, costo por persona) y «Unirme al plan» → 45_GrupoChat; enlace vencido, revocado o de un plan borrado = «Este enlace ya no sirve». Se abre desde `https://{host de la API}/plan#codigo=…` o `wherever://plan/{codigo}`, solo con sesión | ninguno | release | nv-75 |
 | `PendingReviewsRoute` | Por reseñar (77_ResPend) | ninguno | release | nv-32 |
 | `MyReviewsRoute` | Mis reseñas, eliminar con Deshacer (79_MisRes) | ninguno | release | nv-32 |
 | `CouponsRoute` | Mis cupones: Disponibles y Usados (29_Cupones) | ninguno | release | nv-29 |
@@ -57,7 +58,7 @@
 | `GroupRoute(id)` | 46_Grupo: integrantes, plan, votaciones y La vaca; el organizador invita, renombra y saca | ninguno | release | nv-25 |
 | `VoteRoute(id)` | 48_Votar: votaciones del grupo, un voto por persona y cierre del organizador | ninguno | release | nv-25 |
 | `CreateGroupRoute(planId, groupId, fromPlan)` | 43_CrearGrupo: grupo del plan con hasta 11 amigos, o invitar a más (`groupId`). Sin `planId` («Nuevo grupo» de 44_MisGrupos) primero se elige el plan; si el plan ya tiene grupo invita a ese o lleva al grupo (D-25g). `fromPlan` = «Invitar amigos» de 39_Plan: invitar al plan sin nombre de grupo; sin amigos va a `AddFriendRoute` (D-25h) | ninguno | release | nv-25 |
-| `InvitePlanRoute(personId, personName, conversationId)` | InvitarPlan: invitar a un amigo a uno de mis próximos planes; desde ChatAmigo el plan queda compartido en el chat | ninguno | release | nv-25 |
+| `InvitePlanRoute(personId, personName, conversationId)` | InvitarPlan: invitar a un amigo a uno de mis próximos planes con `POST /planes/{id}/invitaciones`; desde ChatAmigo el plan queda compartido en el chat | ninguno | release | nv-25, nv-75 |
 | `DirectChatRoute(personId, personName)` | ChatAmigo: chat 1 a 1 con un amigo, Invitar a un plan y tarjeta del plan con su invitación; si escribir da 404 (cuenta borrada) el campo se cambia por un aviso | ninguno | release | nv-25, nv-92 |
 | `MessagesRoute` | Mensajes: conversaciones con amigos (vista previa y no leídos), desde el botón junto a la campana de Inicio; 24_Amigos abre ChatAmigo con la burbuja de cada amigo | ninguno | release | nv-93 |
 | `VacaRoute(id)` | La Vaca virtual del grupo: total, quién pagó y quién debe a quién (28_Vaca y variantes) | ninguno | release | nv-26 |
@@ -290,6 +291,20 @@ Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-04). 
 | DELETE | `/api/v1/planes/{id}/me-apunto` → 204, sale del grupo del plan; el organizador = 409; sin estar en el grupo = 404 | JWT, integrante | global | 204/401/403/404/409 | nv-69 (J3/A4) |
 
 Uso en la app: 29_PlanAmigo y 39_Plan muestran me gusta, comentarios y 13_Reacciones con los mismos componentes que 17_PostDetalle (`MomentSocialApi` con `{tipo}` = `momentos` o `planes`). `GET /planes/{id}` no dice si yo di me gusta ni si voy: se lee de `reacciones?pestana=todos`, donde la API me marca con `relacion: yo` (D-74a). Quien va ve «Ya no voy» con confirmación; 409 explica que el organizador disuelve el plan. Inicio pagina los planes de amigos con «Ver más planes».
+
+## Contrato de invitar, compartir y unirse por enlace (nv-75)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-04). Si cambia allá, se actualiza aquí y en `specs/nv-75`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| POST | `/api/v1/planes/{id}/invitaciones` con `{usuarios[ids]}` (al menos 1) → grupo; crea el grupo del plan si no existe | JWT, dueño del plan | 30 por hora | 200/400/401/403/404/409/422/429 | nv-37 (A4) |
+| POST | `/api/v1/planes/{id}/compartir` con `{permiso?}` → `{codigo, enlace, grupo_id, vence_en, permiso}`; `enlace` = `{APP_LINK_BASE}/plan#codigo=…`; vence en 7 días y revoca el anterior | JWT, dueño del plan | global | 201/401/403/404 | nv-38 (J3/A4) |
+| DELETE | `/api/v1/planes/{id}/compartir` → 204, revoca el enlace; sin enlace = 404 | JWT, dueño del plan | global | 204/401/403/404 | nv-38 (J3/A4) |
+| POST | `/api/v1/planes/compartidos` con `{codigo}` → `{nombre, fecha, personas, movilidad, costo_por_persona, paradas[{lugar?, llega, minutos}], cupo{max, ocupados}, vence_en}`; inexistente, revocado, vencido o plan borrado = el mismo 404 | no | 30 por minuto por IP | 200/400/404/422/429 | nv-38 (J3/A4) |
+| POST | `/api/v1/grupos/unirse` con `{codigo}` → grupo; entra confirmado; si ya estaba, lo devuelve igual; revocado o plan borrado = 404, vencido = 410, sin cupo = 409 | JWT | 30 por hora | 200/400/401/403/404/409/410/422/429 | nv-38 (J3) |
+
+Uso en la app: el icono Compartir de 39_Plan abre 42_Compartir con el enlace, «Compartir enlace», «Copiar enlace» y «Dejar de compartir» (con confirmación). El enlace se crea al abrir la hoja la primera vez y se reusa mientras la pantalla siga abierta, porque crear otro revoca el anterior y la API no dice si el plan ya tiene uno (D-75a). En staging `APP_LINK_BASE` es el host de la API, así que la app registra ese host con ruta `/plan` (sacado de `API_BASE_URL`) y `wherever://plan`, con `autoVerify` en `false` (D-75b). El código va solo en el cuerpo; nunca en la ruta ni en los logs.
 
 ## Contrato de publicar el negocio (nv-99)
 

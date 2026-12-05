@@ -1,4 +1,5 @@
 import io.gitlab.arturbosch.detekt.Detekt
+import java.net.URI
 import java.util.Properties
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 
@@ -88,6 +89,10 @@ android {
         buildConfigField("String", "RELEASE_CERT_SHA256", "\"${System.getenv("WHEREVER_CERT_SHA256").orEmpty()}\"")
         // Igual en debug y release mientras Stripe siga en modo de prueba (specs/nv-68 §2, no-alcance).
         buildConfigField("String", "STRIPE_PUBLISHABLE_KEY", "\"${checkedStripeKey(stripePublishableKey)}\"")
+        // Host de los enlaces de plan (`{APP_LINK_BASE}/plan#codigo=…`): el de la API que usan debug y release
+        // (la de local.properties o, si falta, la de staging; specs/nv-75).
+        manifestPlaceholders["appLinkHost"] =
+            URI(checkedApiBaseUrl(listOfNotNull(configuredApiBaseUrl, stagingApiBaseUrl).first())).host
     }
 
     // Firma de release solo por variables de entorno; sin ellas el APK sale sin firmar (specs/nv-41).

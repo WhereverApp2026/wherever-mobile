@@ -51,6 +51,22 @@
                 <action android:name="android.intent.action.MAIN" />
                 <category android:name="android.intent.category.LAUNCHER" />
             </intent-filter>
+            <!-- Enlaces de plan compartido (specs/nv-75). autoVerify en false: App Links verificados quedan
+                 fuera de alcance; el código se valida en MainViewModel antes de abrir nada. -->
+            <intent-filter android:autoVerify="false">
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="${appLinkHost}" />
+                <data android:path="/plan" />
+            </intent-filter>
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="wherever" android:host="plan" />
+            </intent-filter>
         </activity>
 
         <!-- FCM: no exportado; solo Google Play services le entrega mensajes (specs/nv-46). -->

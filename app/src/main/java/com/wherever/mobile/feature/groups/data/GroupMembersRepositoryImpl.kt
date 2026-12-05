@@ -23,13 +23,9 @@ class GroupMembersRepositoryImpl @Inject constructor(private val api: GroupsApi,
         findGroupOfPlan(planId)?.toGroup()
     }
 
+    /** Una sola llamada: la API usa el grupo del plan o lo crea (specs/nv-75). */
     override suspend fun inviteToPlan(planId: String, userIds: List<String>): Result<Group> = safeApiCall {
-        val existing = findGroupOfPlan(planId)
-        if (existing != null) {
-            api.invite(existing.id, InviteMembersDto(userIds.distinct())).toGroup()
-        } else {
-            api.create(CreateGroupDto(planId, userIds.distinct())).toGroup()
-        }
+        api.inviteToPlan(planId, InviteMembersDto(userIds.distinct())).toGroup()
     }
 
     override suspend fun rename(group: Group, name: String): Result<Group> = safeApiCall {

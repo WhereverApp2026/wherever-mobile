@@ -256,6 +256,13 @@ data class MomentRoute(val id: String)
 @Serializable
 data class FriendPlanRoute(val id: String, val join: Boolean = false)
 
+/**
+ * Plan compartido por enlace: vista pública y «Unirme» (specs/nv-75). El código no sale de la app: va en el
+ * cuerpo de `POST /planes/compartidos` y `POST /grupos/unirse`.
+ */
+@Serializable
+data class SharedPlanRoute(val code: String)
+
 /** Alta del negocio: 43_NegRegistro a 47_NegListo (specs/nv-34). 42_NegCuenta se salta con sesión. */
 @Serializable
 data object BusinessOnboardingRoute
