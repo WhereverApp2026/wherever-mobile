@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.outlined.CheckCircle
 import androidx.compose.material.icons.outlined.DateRange
 import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material.icons.outlined.Share
@@ -29,6 +30,7 @@ import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.sp
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wherever.mobile.R
 import com.wherever.mobile.core.designsystem.BackCircleButton
@@ -70,6 +72,10 @@ fun ReservationRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val reservation = state.reservation
+    LifecycleResumeEffect(viewModel) {
+        viewModel.onVisible()
+        onPauseOrDispose { viewModel.onHidden() }
+    }
     val loadError = state.loadError
     when {
         state.loading -> LoadingState()
@@ -162,6 +168,14 @@ private fun ReservationContent(
                 Text(stringResource(R.string.reservation_code_hint), style = MaterialTheme.typography.bodySmall)
             }
         }
+        if (reservation.status == ReservationStatus.ATTENDED) {
+            // El negocio ya registró el código en el mostrador (specs/nv-101).
+            InfoBanner(
+                stringResource(R.string.reservation_arrived_notice),
+                icon = Icons.Outlined.CheckCircle,
+                tag = "reservation_arrived"
+            )
+        }
         Details(reservation, zone)
         HoldNotice(reservation, zone)
         if (reservation.messages.isNotEmpty()) {
@@ -209,16 +223,19 @@ private fun Details(reservation: Reservation, zone: ZoneId) {
                     modifier = Modifier.testTag("reservation_deposit")
                 )
             }
-            Text(
-                stringResource(
-                    R.string.reservation_policy,
-                    reservation.policy.percentBefore,
-                    reservation.policy.hoursLimit,
-                    reservation.policy.percentAfter
-                ),
-                style = MaterialTheme.typography.bodySmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant
-            )
+            // La política solo importa mientras se puede cancelar.
+            if (reservation.status.isActive()) {
+                Text(
+                    stringResource(
+                        R.string.reservation_policy,
+                        reservation.policy.percentBefore,
+                        reservation.policy.hoursLimit,
+                        reservation.policy.percentAfter
+                    ),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                )
+            }
         }
     }
 }

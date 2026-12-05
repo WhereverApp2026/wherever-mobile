@@ -1006,6 +1006,7 @@
     <string name="reservation_cancel_no_refund">Esta reserva no tiene anticipo que devolver.</string>
     <string name="reservation_cancel_reason">Motivo (opcional)</string>
     <string name="reservation_cancelled">Cancelamos tu reserva.</string>
+    <string name="reservation_arrived_notice">Llegada registrada: el negocio confirmó tu código. ¡Disfruta tu visita!</string>
     <string name="reservation_status_held">Apartada</string>
     <string name="reservation_status_pending">Por confirmar</string>
     <string name="reservation_status_confirmed">Confirmada</string>

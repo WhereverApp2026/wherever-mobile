@@ -1,7 +1,7 @@
 # NV-101 — «Recibir reservaciones» que sí cambia y cupón que se canjea en el mostrador
 
 > Rector: `.specify/memory/constitution.md`. Plantilla: `.specify/templates/spec-template.md`. Arquitectura: `specs/nv-04/spec.md`.
-> Sale de la prueba en teléfono del ciclo de cupones (Samsung SM-A346M, 2026-12-04). Frames: 58_NegPerfil, 47_DetCupon y 55_Reservar. Rama `fix/nv-101-reservas-switch-cupon`. **Implementada (2026-12-04); falta la prueba en teléfono.**
+> Sale de la prueba en teléfono del ciclo de cupones (Samsung SM-A346M, 2026-12-04). Frames: 58_NegPerfil, 47_DetCupon, 55_Reservar y 26_DetReserva. Rama `fix/nv-101-reservas-switch-cupon`. **Implementada (2026-12-04); falta la prueba en teléfono.**
 
 ## 1. Objetivo
 
@@ -13,16 +13,19 @@ Que el negocio pueda prender y apagar «Recibir reservaciones», y que el client
 
 - En 58_NegPerfil el switch «Recibir reservaciones» no se podía cambiar: `PUT /negocios/{id}/reservas-config` guardaba (200), pero responde solo `{reservas_config, version}` y la app esperaba el perfil completo. Salía «El servidor respondió algo inesperado», el switch se quedaba en su lugar con la versión vieja y el siguiente toque daba 409 («El negocio cambió»).
 - «Reservar con este cupón» (47_DetCupon) abre la reservación normal: `POST /reservas` no tiene campo de cupón y el negocio no ve cupones en sus reservaciones. El cliente esperaba un aviso de que la reservación iba con cupón.
+- Cuando el negocio registra la llegada con el código, el detalle de la reserva del cliente solo cambiaba a una etiqueta pequeña «Asististe», y únicamente al volver a abrirlo: no se veía que el código quedó registrado. La API no avisa al cliente por push.
 
 ### Historias y criterios de aceptación
 
 - [x] Tocar «Recibir reservaciones» guarda y el switch queda en el valor nuevo con la versión que devolvió la API: un segundo toque no da 409 (D-101a).
 - [x] Desde 47_DetCupon, 55_Reservar muestra «Vas con tu cupón «…». La reservación no lo registra: al llegar, muestra su código en el mostrador y ahí se canjea.» Desde la ficha del lugar no sale (D-101b).
+- [x] En 26_DetReserva, con la llegada registrada sale «Llegada registrada: el negocio confirmó tu código. ¡Disfruta tu visita!» y ya no la política de cancelación. El detalle se vuelve a pedir al volver a la pantalla y, el día de una reserva confirmada, cada 15 s mientras está abierto (D-101c).
 
 ### Decisiones
 
 - **D-101a — la respuesta corta de `reservas-config`.** El repositorio de 58 lee `{reservas_config, version}` (el mismo `SavedConfigDto` de «Horas y cupo») y actualiza solo `acepta_reservas` y `version` del perfil que ya tenía.
 - **D-101b — el cupón no va en la reservación (decisión de Borre, 2026-12-04).** El cupón se registra solo con su código al llegar al negocio (50_NegCheckin, nv-72). La app no le pide a la API ligar cupón y reservación; solo lo dice en 55 para que nadie espere verlo en la reservación.
+- **D-101c — el detalle se refresca solo el día de la reserva.** Sin push del backend, la app pide `GET /reservas/{id}` cada 15 s solo con la pantalla visible, la reserva confirmada y del día; para al registrarse la llegada o al salir. Al volver a la pantalla se pide una vez.
 
 ### No-alcance
 
@@ -49,13 +52,13 @@ Sin datos nuevos: el título del cupón ya estaba en la cartera y solo viaja en 
 ## 6. Tests / Gates
 
 - Data: `BusinessProfileRepositoryImplTest`: `reservas-config` con la respuesta corta conserva nombre y cuenta y toma la versión nueva.
-- Unit: `ReservationsViewModelsTest`: con `couponTitle` desde 47 y sin él.
+- Unit: `ReservationsViewModelsTest`: con `couponTitle` desde 47 y sin él; el detalle se vuelve a pedir el día de la reserva hasta la llegada, y otro día solo al volver a la pantalla.
 - Security: `ArchitectureTest` y `SourceSecurityTest`.
-- Teléfono: Café Prueba QA apaga y prende «Recibir reservaciones» dos veces seguidas sin error; QA B reserva desde 47_DetCupon y ve el aviso.
+- Teléfono: Café Prueba QA apaga y prende «Recibir reservaciones» dos veces seguidas sin error; QA B reserva desde 47_DetCupon y ve el aviso; Café Prueba QA registra la llegada y QA B la ve en 26 sin salir de la pantalla.
 
 ## 7. Plan de entrega
 
-Un PR: "fix(nv-101): «Recibir reservaciones» que sí cambia y aviso del cupón al reservar". Ver `plan.md`, `task.md` y `checklists/gates.md`.
+Un PR: "fix(nv-101): «Recibir reservaciones» que sí cambia, aviso del cupón al reservar y llegada registrada". Ver `plan.md`, `task.md` y `checklists/gates.md`.
 
 ## Aprobación
 - [ ] Revisor: Osmar — fecha:

@@ -23,7 +23,9 @@ import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.test.advanceTimeBy
 import kotlinx.coroutines.test.advanceUntilIdle
+import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -88,7 +90,12 @@ private class FakeReservationsRepository : ReservationsRepository {
         return listResult
     }
 
-    override suspend fun get(id: String): Result<Reservation> = getResult
+    var gets = 0
+
+    override suspend fun get(id: String): Result<Reservation> {
+        gets++
+        return getResult
+    }
 
     override suspend fun refundQuote(id: String): Result<RefundQuote> = refund
 
@@ -249,6 +256,44 @@ class ReservationsViewModelsTest {
     }
 
     private fun detail() = ReservationViewModel(SavedStateHandle(mapOf("id" to "r1")), repository, places, clock)
+
+    /** nv-101: el día de la reserva se vuelve a pedir hasta que el negocio registra la llegada. */
+    @Test
+    fun `confirmada para hoy se vuelve a pedir hasta que el negocio registra la llegada`() =
+        runTest(mainDispatcher.dispatcher) {
+            val vm = detail()
+            vm.onVisible()
+            runCurrent()
+            assertEquals(1, repository.gets)
+
+            advanceTimeBy(ARRIVAL_POLL_MS + 1)
+            assertEquals(2, repository.gets)
+
+            repository.getResult = Result.Success(reservation(status = ReservationStatus.ATTENDED))
+            advanceTimeBy(ARRIVAL_POLL_MS)
+            assertEquals(ReservationStatus.ATTENDED, vm.state.value.reservation?.status)
+
+            advanceTimeBy(ARRIVAL_POLL_MS * 2)
+            assertEquals(3, repository.gets)
+            vm.onHidden()
+        }
+
+    @Test
+    fun `otro dia no se vuelve a pedir y al volver a la pantalla si`() = runTest(mainDispatcher.dispatcher) {
+        repository.getResult = Result.Success(reservation(dateTime = "2026-11-25T01:00:00Z"))
+        val vm = detail()
+        vm.onVisible()
+        runCurrent()
+
+        advanceTimeBy(ARRIVAL_POLL_MS * 3)
+        assertEquals(1, repository.gets)
+
+        vm.onHidden()
+        vm.onVisible()
+        runCurrent()
+        assertEquals(2, repository.gets)
+        vm.onHidden()
+    }
 
     @Test
     fun `la reserva carga con el nombre del lugar`() = runTest(mainDispatcher.dispatcher) {
