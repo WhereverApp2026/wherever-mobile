@@ -817,3 +817,9 @@
 - Decisión: D-76b, el cierre se manda en UTC sin fracciones con el reloj inyectado; D-76c, la entrada vive en 48_Votar (46_Grupo ya lleva ahí); D-76d, 409/403/422 con su texto y el no organizador ni ve el formulario.
 - A evitar: el ViewModel de Inicio crece con cada sección; «Falta tu voto» falla en silencio para no tapar el feed, como los planes de amigos.
 - A recordar: en staging, crear una votación sin ser integrante da 404 (no 403). La votación de prueba del plan desechable de QA B quedó cerrada con la parada igual.
+
+## nv-77 perfil de otra persona: momentos, planes, reseñas e insignias (2026-12-05, Diego)
+- Estado: `feat/nv-77-perfil-persona`. 26_PerfilAmigo suma descripción, contadores, insignias destacadas (hoja con todas las ganadas) y pestañas Momentos, Planes y Reseñas con «Ver más» (`GET /personas/{id}/momentos|planes|resenas|insignias`). Vista contra staging; falta el teléfono (`docs/pruebas-telefono.md` #74).
+- Decisión: D-77a, privado = los tres contadores en `null` (no se pide ninguna lista); `planes` o `resenas` en `null` = solo esa pestaña con candado. Porqué: la API no manda un campo «privado» y decide por la `actividad` de la persona, no por la amistad.
+- Decisión: D-77b, insignias en hoja pedida una vez; D-77c, momento → 17_PostDetalle, plan → 29_PlanAmigo, reseña → ficha; D-77d, `PersonTabsViewModel` aparte del de acciones de amistad.
+- A evitar: tratar `siguiente_cursor: ""` como cursor: la última página lo manda vacío y «Ver más» pediría lo mismo otra vez.

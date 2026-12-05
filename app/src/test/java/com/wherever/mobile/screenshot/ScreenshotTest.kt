@@ -92,6 +92,9 @@ import com.wherever.mobile.feature.feed.ui.StoryViewerPreview
 import com.wherever.mobile.feature.friends.ui.FindFriendsPreview
 import com.wherever.mobile.feature.friends.ui.MyCodePreview
 import com.wherever.mobile.feature.friends.ui.MyCodeScanPreview
+import com.wherever.mobile.feature.friends.ui.PersonPrivatePreview
+import com.wherever.mobile.feature.friends.ui.PersonReviewsPreview
+import com.wherever.mobile.feature.friends.ui.PersonTabsPreview
 import com.wherever.mobile.feature.groups.ui.CreateGroupPickPlanPreview
 import com.wherever.mobile.feature.groups.ui.CreateGroupPreview
 import com.wherever.mobile.feature.groups.ui.CreateVoteNoAlternativesPreview
@@ -230,6 +233,9 @@ class ScreenshotTest {
         "08_permisos" to { PermissionsPreview() },
         "perfil" to { ProfilePreview() },
         "84_datos_personales" to { EditProfilePreview() },
+        "26_perfil_amigo_planes" to { PersonTabsPreview() },
+        "26_perfil_amigo_resenas" to { PersonReviewsPreview() },
+        "26_perfil_amigo_privado" to { PersonPrivatePreview() },
         "82_editar_perfil" to { ProfileEditorPreview() },
         "85_ajustes" to { SettingsPreview() },
         "28_priv_social" to { PrivacyPreview() },

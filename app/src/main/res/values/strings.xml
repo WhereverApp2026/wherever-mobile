@@ -1982,6 +1982,30 @@
         <item quantity="many">%1$d nuevas</item>
         <item quantity="other">%1$d nuevas</item>
     </plurals>
+    <string name="person_tab_moments">Momentos</string>
+    <string name="person_tab_reviews">Reseñas</string>
+    <string name="person_empty_moments">Todavía no ha compartido momentos.</string>
+    <string name="person_empty_plans">Todavía no tiene planes públicos.</string>
+    <string name="person_empty_reviews">Todavía no ha escrito reseñas.</string>
+    <string name="person_private">Esta persona no comparte su actividad contigo.</string>
+    <string name="person_private_plans">Prefiere no compartir sus planes.</string>
+    <string name="person_private_reviews">Prefiere no compartir sus reseñas.</string>
+    <string name="person_more">Ver más</string>
+    <string name="person_plan_cost">$%1$d por persona</string>
+    <plurals name="person_plan_stops">
+        <item quantity="one">%1$d parada</item>
+        <item quantity="many">%1$d paradas</item>
+        <item quantity="other">%1$d paradas</item>
+    </plurals>
+    <string name="person_review_rating">%1$d</string>
+    <string name="person_review_reply">Respuesta del negocio: %1$s</string>
+    <plurals name="person_badges_title">
+        <item quantity="one">%1$d insignia</item>
+        <item quantity="many">%1$d insignias</item>
+        <item quantity="other">%1$d insignias</item>
+    </plurals>
+    <string name="person_badges_all">Insignias ganadas</string>
+    <string name="person_badges_empty">Todavía no ha ganado insignias.</string>
     <string name="profile_tab_posts">Publicaciones</string>
     <string name="profile_tab_plans">Planes</string>
     <string name="profile_tab_saved">Guardados</string>
