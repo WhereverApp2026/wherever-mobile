@@ -123,6 +123,18 @@ class MeetingPointViewModelTest {
     }
 
     @Test
+    fun `sin paradas fija las 19 00 del dia del plan con segundos`() = runTest {
+        plans.plan = plans.plan.copy(stops = emptyList())
+        val vm = viewModel()
+        vm.select("n1")
+        vm.usePoint()
+        advanceUntilIdle()
+
+        // La API (Go, RFC 3339) exige los segundos; OffsetDateTime.toString() los omite en «19:00».
+        assertTrue(meeting.calls.contains("set:g1:n1:2026-11-18T19:00:00-06:00"))
+    }
+
+    @Test
     fun `si la API rechaza la hora muestra su motivo`() = runTest {
         meeting.setResult = { Result.Failure(AppError.Validation(apiMessage = "la hora debe ser del día del plan")) }
         val vm = viewModel()

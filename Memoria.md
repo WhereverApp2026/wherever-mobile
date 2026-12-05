@@ -798,6 +798,11 @@
 - Decisión: D-99c, se quitó «Puedo retirarlo en Privacidad» del texto de la casilla. Porqué: ni la pantalla de Privacidad ni `PATCH /usuarios/yo/privacidad` tienen `datos_negocio`. Retirarlo se pide aparte al backend.
 - A evitar: dar por buena una ruta de la app sin revisar `docs/endpoints.md` del backend: `enviar-revision` desapareció sin aviso y la app solo mostraba «Recurso no encontrado».
 
+## 47_PuntoMedio: hora por defecto con segundos (2026-12-04, Jorge)
+- Hallazgo (revisión de `main`): sin punto ni paradas, «Usar este punto» mandaba las 19:00 del día del plan con `OffsetDateTime.toString()` («…T19:00-06:00», sin segundos) y la API respondía 422. Era el pendiente anotado en nv-60.
+- Decisión: `DateTimeFormatter` `yyyy-MM-dd'T'HH:mm:ssXXX`, como en `BusinessHomeRepositoryImpl`; prueba en `MeetingPointViewModelTest`.
+- A recordar: en este equipo, si `D:` no está montado no hay JDK 17 y detekt no corre en local; las pruebas y el lint sí corren con el JBR 25 de Android Studio (20 min en frío).
+
 ## nv-75 invitar a un plan, compartir y unirse por enlace (2026-12-04, Diego)
 - Estado: `feat/nv-75-invitar-compartir`. InvitarPlan usa `POST /planes/{id}/invitaciones` (una llamada en vez de buscar el grupo en `GET /grupos`); el icono Compartir de 39_Plan abre 42_Compartir con el enlace, Copiar, Compartir y «Dejar de compartir» (`DELETE /planes/{id}/compartir`); `SharedPlanRoute` muestra la vista pública (`POST /planes/compartidos`) y «Unirme al plan» (`POST /grupos/unirse`) abre 45_GrupoChat. Contrato probado contra staging; falta el teléfono (`docs/pruebas-telefono.md` #72).
 - Decisión: D-75a, el enlace se crea al abrir la hoja la primera vez y se reusa mientras 39_Plan siga abierta. Porqué: crear otro revoca el anterior y la API no dice si ya hay uno. Un 404 al revocar cuenta como hecho.
