@@ -199,6 +199,10 @@ data class MeetingPointRoute(val id: String)
 @Serializable
 data class VoteRoute(val id: String)
 
+/** «Proponer votación» del grupo, solo el organizador; CreateVoteViewModel lee `id` (specs/nv-76). */
+@Serializable
+data class CreateVoteRoute(val id: String)
+
 /**
  * 43_CrearGrupo: con `groupId` invita a más amigos a ese grupo; sin `planId` («Nuevo grupo») primero se elige
  * el plan; `fromPlan` = «Invitar amigos» de 39_Plan, sin nombre de grupo (specs/nv-25, D-25g y D-25h).

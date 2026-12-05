@@ -166,5 +166,7 @@ data class VoteActions(
     val onRetry: () -> Unit = {},
     val onSelect: (Vote, String) -> Unit = { _, _ -> },
     val onSend: (Vote) -> Unit = {},
-    val onClose: (Vote) -> Unit = {}
+    val onClose: (Vote) -> Unit = {},
+    /** «Proponer votación», solo para quien organiza (specs/nv-76). */
+    val onPropose: () -> Unit = {}
 )

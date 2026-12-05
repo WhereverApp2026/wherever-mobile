@@ -150,9 +150,12 @@ class FakePlansRepository : PlansRepository {
     var created: ManualPlan? = null
     var createResult: Result<Plan>? = null
 
+    /** Nulo: una alternativa fija (Café Nuevo). */
+    var alternativesResult: Result<List<Alternative>>? = null
+
     override suspend fun alternatives(plan: Plan, stopId: String, query: String?): Result<List<Alternative>> {
         alternativeQueries += stopId to query
-        return Result.Success(listOf(Alternative("n7", "Café Nuevo", "cafeteria", 300.0, 4)))
+        return alternativesResult ?: Result.Success(listOf(Alternative("n7", "Café Nuevo", "cafeteria", 300.0, 4)))
     }
 
     override suspend fun create(plan: ManualPlan): Result<Plan> {

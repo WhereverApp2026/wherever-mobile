@@ -1,18 +1,18 @@
 # NV-76 — Votaciones: crear y «Falta tu voto»
 
-> Sin ejecutar. Plantilla: `.specify/templates/tasks-template.md`.
+> Implementada el 2026-12-05; falta el teléfono (#73) y la firma. Plantilla: `.specify/templates/tasks-template.md`.
 
 ## T1 — Slice liberable
 - [ ] 1. Spec aprobada por el revisor
-- [ ] 2. Contrato, DTO y repositorio
-- [ ] 3. ViewModel y pantalla
-- [ ] 4. Compuertas y prueba en teléfono
-- [ ] 5. `Memoria.md` y `docs/avance.md`
+- [x] 2. Contrato, DTO y repositorio
+- [x] 3. ViewModel y pantalla
+- [ ] 4. Compuertas y prueba en teléfono (compuertas en verde; teléfono pendiente, #73)
+- [x] 5. `Memoria.md` (sin cambio en `docs/avance.md`: 48_Votar y 11_InicioAmigos ya contaban)
 
 ## T2 — Pruebas
-- [ ] Unit: ViewModel y mapeos.
-- [ ] Integración: Data con MockWebServer.
-- [ ] Seguridad: Security: `SourceSecurityTest` y `ArchitectureTest`.
+- [x] Unit: `CreateVoteViewModelTest` y «Falta tu voto» en `FeedViewModelsTest`.
+- [x] Integración: `GroupsIntegrationTest` con MockWebServer.
+- [x] Seguridad: `SourceSecurityTest`, `ArchitectureTest` y `GroupsSecurityTest`.
 
 ## T3 — Aprobación
 - [ ] Revisor: Osmar — fecha:

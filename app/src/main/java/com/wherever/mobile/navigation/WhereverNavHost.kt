@@ -51,6 +51,7 @@ import com.wherever.mobile.feature.friends.ui.FriendsRoute as FriendsScreen
 import com.wherever.mobile.feature.friends.ui.MyCodeRoute as MyCodeScreen
 import com.wherever.mobile.feature.friends.ui.PersonRoute as PersonScreen
 import com.wherever.mobile.feature.groups.ui.CreateGroupRoute as CreateGroupScreen
+import com.wherever.mobile.feature.groups.ui.CreateVoteRoute as CreateVoteScreen
 import com.wherever.mobile.feature.groups.ui.GroupAdminNavigation
 import com.wherever.mobile.feature.groups.ui.GroupAdminRoute as GroupAdminScreen
 import com.wherever.mobile.feature.groups.ui.GroupChatRoute as GroupChatScreen
@@ -261,7 +262,8 @@ fun WhereverNavHost(
                     onStory = { navController.navigateFrom(e, StoryRoute(it)) },
                     onEvent = { navController.navigateFrom(e, EventRoute(it)) },
                     onJoinFriendPlan = { navController.navigateFrom(e, FriendPlanRoute(it, join = true)) },
-                    onMessages = { navController.navigateFrom(e, MessagesRoute) }
+                    onMessages = { navController.navigateFrom(e, MessagesRoute) },
+                    onVote = { navController.navigateFrom(e, VoteRoute(it)) }
                 )
             )
         }
@@ -605,7 +607,13 @@ fun WhereverNavHost(
             )
         }
         composable<VoteRoute> { e ->
-            VoteScreen(onBack = { navController.popFrom(e) })
+            VoteScreen(
+                onBack = { navController.popFrom(e) },
+                onPropose = { navController.navigateFrom(e, CreateVoteRoute(e.toRoute<VoteRoute>().id)) }
+            )
+        }
+        composable<CreateVoteRoute> { e ->
+            CreateVoteScreen(onBack = { navController.popFrom(e) }, onCreated = { navController.popFrom(e) })
         }
         composable<MeetingPointRoute> { e ->
             MeetingPointScreen(onBack = { navController.popFrom(e) })

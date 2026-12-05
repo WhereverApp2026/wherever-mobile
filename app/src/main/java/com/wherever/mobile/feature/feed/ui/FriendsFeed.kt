@@ -83,6 +83,7 @@ fun LazyListScope.friendsFeedItems(state: FriendsFeedUiState, actions: FriendsFe
             suggestionsItem(state, actions)
         }
         else -> {
+            pendingVoteItems(state.pendingVotes, actions.onVote)
             planItems(state, actions)
             if (state.items.isEmpty()) suggestionsItem(state, actions)
             state.items.forEachIndexed { index, item ->

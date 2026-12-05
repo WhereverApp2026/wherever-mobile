@@ -810,3 +810,10 @@
 - Decisión: D-75c, el enlace solo navega con sesión (como los push). D-75d, «Unirme» abre el chat también si ya era integrante, porque `grupos/unirse` lo devuelve igual.
 - A evitar: repetir `configuredApiBaseUrl ?: stagingApiBaseUrl` en `build.gradle.kts`: `ConnectionSecurityTest` cuenta que aparezca exactamente dos veces (debug y release). El host del manifiesto usa `listOfNotNull(...).first()`.
 - A recordar: el plan desechable de QA B (`6b131808a14f36976b54db08`) sirve también para la prueba #72; ya no tiene enlace activo (se revocó en la prueba del contrato). Borrarlo al terminar #70 y #72.
+
+## nv-76 votaciones: crear y «Falta tu voto» (2026-12-05, Diego)
+- Estado: `feat/nv-76-votaciones`. 48_Votar muestra «Proponer votación» al organizador → `CreateVoteRoute(id)`: parada, lugar actual + 1 o 2 alternativas (`GET .../alternativas`) y cierre con 4 chips → `POST /grupos/{id}/votaciones`. «Falta tu voto» (`GET /votaciones/pendientes`) va arriba de 11_InicioAmigos y abre 48_Votar. 48_Votar y el plan fijado de 45_GrupoChat se releen al volver. Contrato probado contra staging; falta el teléfono (`docs/pruebas-telefono.md` #73).
+- Decisión: D-76a, el lugar actual va siempre como primera opción. Porqué: en empate gana la primera, así un empate o nadie votando deja la parada igual.
+- Decisión: D-76b, el cierre se manda en UTC sin fracciones con el reloj inyectado; D-76c, la entrada vive en 48_Votar (46_Grupo ya lleva ahí); D-76d, 409/403/422 con su texto y el no organizador ni ve el formulario.
+- A evitar: el ViewModel de Inicio crece con cada sección; «Falta tu voto» falla en silencio para no tapar el feed, como los planes de amigos.
+- A recordar: en staging, crear una votación sin ser integrante da 404 (no 403). La votación de prueba del plan desechable de QA B quedó cerrada con la parada igual.

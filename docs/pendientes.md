@@ -28,7 +28,7 @@ Orden sugerido: nv-68 (pago) → nv-70 y nv-71 → nv-69 → el resto de Figma �
 | [nv-73](../specs/nv-73/spec.md) | Negocio: cupo por hora, cobros, documentos e insignia del Sello | Figma |
 | [nv-74](../specs/nv-74/spec.md) | Planes de amigos: lista, me gusta, comentarios y salir de «me apunto» (implementada en `feat/nv-74-planes-amigos-social`; falta el teléfono, `docs/pruebas-telefono.md` #70) | Figma |
 | [nv-75](../specs/nv-75/spec.md) | Invitar a un plan, abrir un plan compartido y unirse por enlace (implementada en `feat/nv-75-invitar-compartir`; falta el teléfono, `docs/pruebas-telefono.md` #72) | Figma |
-| [nv-76](../specs/nv-76/spec.md) | Votaciones: crear y «Falta tu voto» | Figma |
+| [nv-76](../specs/nv-76/spec.md) | Votaciones: crear y «Falta tu voto» (implementada en `feat/nv-76-votaciones`; falta el teléfono, `docs/pruebas-telefono.md` #73) | Figma |
 | [nv-77](../specs/nv-77/spec.md) | Perfil de otra persona: momentos, planes, reseñas e insignias | Figma |
 | [nv-78](../specs/nv-78/spec.md) | Lugar: amigos que fueron y galería de postales | Figma |
 | [nv-79](../specs/nv-79/spec.md) | Cupones del cliente: guardar, quitar y cupones cerca | Figma |

@@ -140,7 +140,8 @@ class GroupChatViewModel @Inject constructor(
     fun startPolling() {
         if (polling?.isActive == true) return
         polling = viewModelScope.launch {
-            // Al volver (p. ej. de 46_Grupo tras renombrarlo) se vuelve a leer el grupo para el encabezado.
+            // Al volver (p. ej. de 46_Grupo tras renombrarlo, o de 48_Votar con la parada ganadora: nv-76) se
+            // vuelven a leer el grupo para el encabezado y el plan fijado.
             if (state.value.group != null) refreshGroup()
             while (isActive) {
                 delay(POLL_MILLIS)
@@ -154,6 +155,7 @@ class GroupChatViewModel @Inject constructor(
     private suspend fun refreshGroup() {
         (groups.group(groupId) as? Result.Success)?.let { result ->
             mutableState.update { it.copy(group = result.data) }
+            loadPlan(result.data.planId)
         }
     }
 

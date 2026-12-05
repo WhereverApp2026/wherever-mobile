@@ -56,7 +56,8 @@
 | `ExploreMapRoute` | 32_ExpMapa: lugares en el mapa (osmdroid), Buscar en esta zona, filtros, Ver detalle y A mi plan | ubicación aproximada (opcional, solo para centrar) | release | nv-21 |
 | `StoryRoute(authorId)` | Visor de historias de amigos (24 h), con avance automático y «Ver publicación» | ninguno | release | nv-17 |
 | `GroupRoute(id)` | 46_Grupo: integrantes, plan, votaciones y La vaca; el organizador invita, renombra y saca | ninguno | release | nv-25 |
-| `VoteRoute(id)` | 48_Votar: votaciones del grupo, un voto por persona y cierre del organizador | ninguno | release | nv-25 |
+| `VoteRoute(id)` | 48_Votar: votaciones del grupo, un voto por persona y cierre del organizador; el organizador ve «Proponer votación». Se abre desde 46_Grupo y desde «Falta tu voto» de 11_InicioAmigos; se relee al volver | ninguno | release | nv-25, nv-76 |
+| `CreateVoteRoute(id)` | Proponer votación (solo el organizador): parada, el lugar actual más 1 o 2 alternativas y cuándo cierra (30 min, 2 h, 1 día o 3 días); al abrirla vuelve a 48_Votar | ninguno | release | nv-76 |
 | `CreateGroupRoute(planId, groupId, fromPlan)` | 43_CrearGrupo: grupo del plan con hasta 11 amigos, o invitar a más (`groupId`). Sin `planId` («Nuevo grupo» de 44_MisGrupos) primero se elige el plan; si el plan ya tiene grupo invita a ese o lleva al grupo (D-25g). `fromPlan` = «Invitar amigos» de 39_Plan: invitar al plan sin nombre de grupo; sin amigos va a `AddFriendRoute` (D-25h) | ninguno | release | nv-25 |
 | `InvitePlanRoute(personId, personName, conversationId)` | InvitarPlan: invitar a un amigo a uno de mis próximos planes con `POST /planes/{id}/invitaciones`; desde ChatAmigo el plan queda compartido en el chat | ninguno | release | nv-25, nv-75 |
 | `DirectChatRoute(personId, personName)` | ChatAmigo: chat 1 a 1 con un amigo, Invitar a un plan y tarjeta del plan con su invitación; si escribir da 404 (cuenta borrada) el campo se cambia por un aviso | ninguno | release | nv-25, nv-92 |
@@ -305,6 +306,18 @@ Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-04). 
 | POST | `/api/v1/grupos/unirse` con `{codigo}` → grupo; entra confirmado; si ya estaba, lo devuelve igual; revocado o plan borrado = 404, vencido = 410, sin cupo = 409 | JWT | 30 por hora | 200/400/401/403/404/409/410/422/429 | nv-38 (J3) |
 
 Uso en la app: el icono Compartir de 39_Plan abre 42_Compartir con el enlace, «Compartir enlace», «Copiar enlace» y «Dejar de compartir» (con confirmación). El enlace se crea al abrir la hoja la primera vez y se reusa mientras la pantalla siga abierta, porque crear otro revoca el anterior y la API no dice si el plan ya tiene uno (D-75a). En staging `APP_LINK_BASE` es el host de la API, así que la app registra ese host con ruta `/plan` (sacado de `API_BASE_URL`) y `wherever://plan`, con `autoVerify` en `false` (D-75b). El código va solo en el cuerpo; nunca en la ruta ni en los logs.
+
+## Contrato de votaciones: crear y «Falta tu voto» (nv-76)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-05). Si cambia allá, se actualiza aquí y en `specs/nv-76`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| POST | `/api/v1/grupos/{id}/votaciones` con `{parada_id, opciones[2 a 3 ids de negocios, sin repetir], cierra_en (RFC 3339, de 5 min a 7 días)}` → votación; una abierta por parada (409); parada fuera del plan u opción no disponible = 422 | JWT, organizador (integrante = 403) | global | 201/400/401/403/404/409/422 | nv-39 (J3) |
+| GET | `/api/v1/votaciones/pendientes` → `{items[{id, grupo{id, nombre}, cierra_en}]}`; abiertas, sin vencer y sin mi voto, la que cierra antes primero; `nombre` es el del grupo o el del plan | JWT, cuenta activa | global | 200/401/403/503 | nv-84 (J3) |
+| GET | `/api/v1/planes/{id}/paradas/{parada_id}/alternativas` → hasta 3 lugares cerca, del mismo giro y precio ±1 | JWT, dueño o integrante con `editar` | 60 por hora | 200/401/403/404/422/429/503 | nv-68 (A4) |
+
+Uso en la app: «Proponer votación» sale en 48_Votar solo para el organizador. Las opciones son el lugar actual de la parada (siempre primero, así un empate deja la parada igual) más 1 o 2 de sus alternativas (D-76a). El cierre se elige con 4 chips y se manda en UTC sin fracciones de segundo con el reloj inyectado (D-76b). 409 = «ya hay una abierta en esa parada»; 403 = «solo quien organiza»; 422 muestra el mensaje del campo. «Falta tu voto» va arriba de 11_InicioAmigos, se lee con el feed y al volver a Inicio; si falla no tapa el feed. 48_Votar y 45_GrupoChat se releen al volver, así el plan fijado ya trae la parada ganadora (D-76c).
 
 ## Contrato de publicar el negocio (nv-99)
 

@@ -10,6 +10,7 @@ import com.wherever.mobile.feature.groups.data.GroupsRepositoryImpl
 import com.wherever.mobile.feature.groups.data.VotesRepositoryImpl
 import com.wherever.mobile.feature.groups.domain.MemberStatus
 import com.wherever.mobile.feature.groups.domain.MessageStatus
+import com.wherever.mobile.feature.groups.domain.NewVote
 import com.wherever.mobile.testing.ApiDoc
 import com.wherever.mobile.testing.FakeGroupMessageDao
 import com.wherever.mobile.testing.FakeTokenStore
@@ -307,6 +308,46 @@ class GroupsIntegrationTest {
         assertEquals("n1", closed.winner)
         assertEquals(false, closed.applied)
         assertTrue((late as Result.Failure).error is AppError.Conflict)
+    }
+
+    @Test
+    fun `proponer votacion manda parada, opciones y cierre y distingue 409, 403 y 422`() = runTest {
+        server.reply(201, vote)
+        server.reply(409, ApiDoc.error(409, "ya hay una votacion abierta"))
+        server.reply(403, ApiDoc.error(403, "solo el organizador"))
+        server.reply(422, ApiDoc.error(422, "opciones invalidas"))
+        val proposal = NewVote("s1", listOf("n1", "n2", "n1"), "2026-12-06T18:00:00Z")
+
+        val created = (votes.propose("g1", proposal) as Result.Success).data
+        val request = server.takeRequest()
+        assertEquals("POST", request.method)
+        assertEquals("/api/v1/grupos/g1/votaciones", request.url.encodedPath)
+        assertEquals(
+            """{"parada_id":"s1","opciones":["n1","n2"],"cierra_en":"2026-12-06T18:00:00Z"}""",
+            request.body?.utf8()
+        )
+        assertEquals("v1", created.id)
+        assertTrue((votes.propose("g1", proposal) as Result.Failure).error is AppError.Conflict)
+        assertTrue((votes.propose("g1", proposal) as Result.Failure).error is AppError.Forbidden)
+        assertTrue((votes.propose("g1", proposal) as Result.Failure).error is AppError.Validation)
+    }
+
+    @Test
+    fun `falta tu voto lee votaciones pendientes con su grupo`() = runTest {
+        server.reply(
+            200,
+            """{"items":[{"id":"v1","grupo":{"id":"g1","nombre":"Cumple de Ana"},"cierra_en":"2026-12-06T18:00:00Z"},
+                {"id":"v2","grupo":{"id":"g2","nombre":null},"cierra_en":"2026-12-07T18:00:00Z"}]}"""
+        )
+
+        val pending = (votes.pending() as Result.Success).data
+
+        val request = server.takeRequest()
+        assertEquals("GET", request.method)
+        assertEquals("/api/v1/votaciones/pendientes", request.url.encodedPath)
+        assertEquals(listOf("g1", "g2"), pending.map { it.groupId })
+        assertEquals("Cumple de Ana", pending.first().groupName)
+        assertEquals("", pending.last().groupName)
     }
 
     @Test
