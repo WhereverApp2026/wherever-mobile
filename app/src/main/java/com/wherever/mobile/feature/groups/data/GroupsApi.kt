@@ -146,6 +146,26 @@ data class VoteListDto(@SerialName("items") val items: List<VoteDto> = emptyList
 @Serializable
 data class CastVoteDto(@SerialName("negocio_id") val placeId: String)
 
+@Serializable
+data class NewVoteDto(
+    @SerialName("parada_id") val stopId: String,
+    @SerialName("opciones") val options: List<String>,
+    @SerialName("cierra_en") val closesAt: String
+)
+
+@Serializable
+data class PendingVoteGroupDto(@SerialName("id") val id: String, @SerialName("nombre") val name: String? = null)
+
+@Serializable
+data class PendingVoteDto(
+    @SerialName("id") val id: String,
+    @SerialName("grupo") val group: PendingVoteGroupDto,
+    @SerialName("cierra_en") val closesAt: String = ""
+)
+
+@Serializable
+data class PendingVoteListDto(@SerialName("items") val items: List<PendingVoteDto> = emptyList())
+
 /** wherever-backend `docs/endpoints.md`: grupos (nv-37, nv-69), votaciones (nv-39) y chat del grupo (nv-57). */
 @Suppress("TooManyFunctions") // Una función por ruta de la API de grupos.
 interface GroupsApi {
@@ -192,6 +212,12 @@ interface GroupsApi {
 
     @POST("votaciones/{id}/cerrar")
     suspend fun closeVote(@Path("id") id: String): VoteDto
+
+    @POST("grupos/{id}/votaciones")
+    suspend fun createVote(@Path("id") id: String, @Body body: NewVoteDto): VoteDto
+
+    @GET("votaciones/pendientes")
+    suspend fun pendingVotes(): PendingVoteListDto
 
     @GET("grupos/{id}/mensajes")
     suspend fun messages(

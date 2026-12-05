@@ -86,6 +86,7 @@ import com.wherever.mobile.feature.feed.ui.FriendsFeedPreview
 import com.wherever.mobile.feature.feed.ui.MomentDetailOwnPreview
 import com.wherever.mobile.feature.feed.ui.MomentDetailPreview
 import com.wherever.mobile.feature.feed.ui.MomentSocialPreview
+import com.wherever.mobile.feature.feed.ui.PendingVotesPreview
 import com.wherever.mobile.feature.feed.ui.StoriesRowPreview
 import com.wherever.mobile.feature.feed.ui.StoryViewerPreview
 import com.wherever.mobile.feature.friends.ui.FindFriendsPreview
@@ -93,6 +94,8 @@ import com.wherever.mobile.feature.friends.ui.MyCodePreview
 import com.wherever.mobile.feature.friends.ui.MyCodeScanPreview
 import com.wherever.mobile.feature.groups.ui.CreateGroupPickPlanPreview
 import com.wherever.mobile.feature.groups.ui.CreateGroupPreview
+import com.wherever.mobile.feature.groups.ui.CreateVoteNoAlternativesPreview
+import com.wherever.mobile.feature.groups.ui.CreateVotePreview
 import com.wherever.mobile.feature.groups.ui.GroupAdminPreview
 import com.wherever.mobile.feature.groups.ui.GroupChatPreview
 import com.wherever.mobile.feature.groups.ui.GroupDetailPreview
@@ -259,6 +262,9 @@ class ScreenshotTest {
         "historias_fila" to { StoriesRowPreview() },
         "historias_visor" to { StoryViewerPreview() },
         "48_votar" to { VotePreview() },
+        "48_proponer_votacion" to { CreateVotePreview() },
+        "48_proponer_sin_lugares" to { CreateVoteNoAlternativesPreview() },
+        "11_falta_tu_voto" to { PendingVotesPreview() },
         "43_crear_grupo" to { CreateGroupPreview() },
         "43_crear_grupo_elegir_plan" to { CreateGroupPickPlanPreview() },
         "invitar_al_grupo" to { InviteToGroupPreview() },
