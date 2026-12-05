@@ -44,7 +44,7 @@
 | `ManualPlanRoute` | CrearPlan: plan a mano (desde 17_AjustaPlan y la hoja 15_Crear) | ninguno | release | nv-24 |
 | `ArrivalRoute(placeId, placeName, planId, nextName, nextMinutes)` | «Ya llegué»: check-in por ubicación o código del mostrador y 26_CheckinOk; se abre desde una parada del plan, 26_DetReserva o 33_Detalle (sin plan) | ubicación aproximada o cámara, al tocar | release | nv-30, nv-71 |
 | `NotificationsRoute` | Avisos: lista, filtros, marcar leídas y borrar | ninguno | release | nv-52 |
-| `ReserveRoute(placeId, placeName)` | Reservar: día, personas, turno, nota y resumen | ninguno | release | nv-54 |
+| `ReserveRoute(placeId, placeName, couponTitle)` | Reservar: día, personas, turno, nota y resumen; con `couponTitle` (desde 47_DetCupon) recuerda canjear el cupón en el mostrador | ninguno | release | nv-54, nv-101 |
 | `ReservationRoute(id)` | Reserva: código, detalle, calendario, cambiar hora y cancelar; el día de la reserva, «Registrar llegada» → `ArrivalRoute` | ninguno | release | nv-54, nv-71 |
 | `PaymentRoute(reservationId)` | 35_Pasarela (total, negocio, fecha, aviso de seguridad y PaymentSheet de Stripe) y 36_PagoError (Intentar con otra tarjeta, Volver a mi reservación) en la misma ruta; al confirmar abre `ReservationRoute` (23_Confirmacion) | ninguno | release | nv-68 |
 | `MyReservationsRoute` | Mis reservas: próximas y pasadas | ninguno | release | nv-54 |

@@ -797,3 +797,8 @@
 - Decisión: D-99a, publicar al momento como el backend (sin revisión de un administrador); en revisión y rechazado se quedan para negocios de antes. D-99b, el consentimiento `datos_negocio` se registra al subir el primer documento, no al marcar la casilla. Porqué: la API solo agrega consentimientos y no deja retirarlos; así el dueño puede cambiar de opinión antes de entregar nada.
 - Decisión: D-99c, se quitó «Puedo retirarlo en Privacidad» del texto de la casilla. Porqué: ni la pantalla de Privacidad ni `PATCH /usuarios/yo/privacidad` tienen `datos_negocio`. Retirarlo se pide aparte al backend.
 - A evitar: dar por buena una ruta de la app sin revisar `docs/endpoints.md` del backend: `enviar-revision` desapareció sin aviso y la app solo mostraba «Recurso no encontrado».
+
+## nv-101 «Recibir reservaciones» y cupón que se canjea en el mostrador (2026-12-04, Borre)
+- Estado: `fix/nv-101-reservas-switch-cupon`. En 58_NegPerfil el switch «Recibir reservaciones» ya cambia: `PUT /negocios/{id}/reservas-config` responde solo `{reservas_config, version}` y la app esperaba el perfil completo («El servidor respondió algo inesperado» y luego 409). Desde 47_DetCupon, 55_Reservar avisa que el cupón se canjea con su código en el mostrador.
+- Decisión: D-101b, el cupón no se liga a la reservación; solo se registra con su código al llegar (decisión de Borre). Porqué: `POST /reservas` no tiene campo de cupón y el canje en 50_NegCheckin ya cuenta para el negocio.
+- A evitar: tipar la respuesta de un `PUT` igual que el `GET` del mismo recurso sin revisar `docs/endpoints.md`: la API guardaba y la app decía que falló, así que cada toque dejaba la versión vieja.

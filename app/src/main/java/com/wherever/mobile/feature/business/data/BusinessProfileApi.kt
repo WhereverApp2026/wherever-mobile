@@ -136,12 +136,13 @@ interface BusinessProfileApi {
         @Body body: BusinessDataPatchDto
     ): BusinessProfileDto
 
+    /** Responde solo `{reservas_config, version}`, no el perfil (specs/nv-101). */
     @PUT("negocios/{id}/reservas-config")
     suspend fun saveConfig(
         @Path("id") id: String,
         @Header("If-Match") ifMatch: String,
         @Body body: JsonObject
-    ): BusinessProfileDto
+    ): SavedConfigDto
 
     @POST("negocios/{id}/pausa")
     suspend fun pause(@Path("id") id: String, @Body body: PauseDto): BusinessProfileDto

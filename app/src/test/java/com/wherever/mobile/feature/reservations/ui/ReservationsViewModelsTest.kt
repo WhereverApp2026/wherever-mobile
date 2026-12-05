@@ -135,6 +135,20 @@ class ReservationsViewModelsTest {
         assertFalse(vm.state.value.canSubmit)
     }
 
+    /** nv-101: desde 47_DetCupon llega el título del cupón; sin él no hay aviso. */
+    @Test
+    fun `desde un cupon reservar recuerda canjearlo en el mostrador`() = runTest(mainDispatcher.dispatcher) {
+        val fromCoupon = ReserveViewModel(
+            SavedStateHandle(mapOf("placeId" to "p1", "placeName" to "Café Andrade", "couponTitle" to "2x1 en café")),
+            repository,
+            clock
+        )
+        advanceUntilIdle()
+
+        assertEquals("2x1 en café", fromCoupon.state.value.couponTitle)
+        assertEquals("", reserve().state.value.couponTitle)
+    }
+
     @Test
     fun `cambiar personas o dia recarga y quita el turno elegido`() = runTest(mainDispatcher.dispatcher) {
         val vm = reserve()

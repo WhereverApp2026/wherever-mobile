@@ -723,7 +723,7 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
         composable<CouponDetailRoute> { e ->
             CouponDetailScreen(
                 onBack = { navController.popFrom(e) },
-                onReserve = { navController.navigateFrom(e, ReserveRoute(it.placeId, it.placeName)) },
+                onReserve = { navController.navigateFrom(e, ReserveRoute(it.placeId, it.placeName, it.title)) },
                 onPlace = { navController.navigateFrom(e, PlaceRoute(it.placeId, origin = "cupon")) }
             )
         }

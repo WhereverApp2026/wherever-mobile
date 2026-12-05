@@ -34,6 +34,8 @@ private const val DEFAULT_PEOPLE = 2
 
 data class ReserveUiState(
     val placeName: String = "",
+    /** Título del cupón con el que se llegó desde 47_DetCupon; la reservación no lo registra (specs/nv-101). */
+    val couponTitle: String = "",
     val dates: List<LocalDate> = emptyList(),
     val date: LocalDate? = null,
     val people: Int = DEFAULT_PEOPLE,
@@ -65,7 +67,12 @@ class ReserveViewModel @Inject constructor(
     private val mutableState = MutableStateFlow(
         LocalDate.now(clock).let { today ->
             val dates = (0 until RESERVE_DAYS).map { today.plusDays(it.toLong()) }
-            ReserveUiState(placeName = savedStateHandle["placeName"] ?: "", dates = dates, date = today)
+            ReserveUiState(
+                placeName = savedStateHandle["placeName"] ?: "",
+                couponTitle = savedStateHandle["couponTitle"] ?: "",
+                dates = dates,
+                date = today
+            )
         }
     )
     val state: StateFlow<ReserveUiState> = mutableState.asStateFlow()

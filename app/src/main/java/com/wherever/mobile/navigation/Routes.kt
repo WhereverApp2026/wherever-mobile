@@ -153,9 +153,12 @@ data object NotificationsRoute
 @Serializable
 data object FriendsRoute
 
-/** `placeId` y `placeName` los lee ReserveViewModel de SavedStateHandle por su nombre. */
+/**
+ * `placeId`, `placeName` y `couponTitle` los lee ReserveViewModel de SavedStateHandle por su nombre. `couponTitle`
+ * viene de 47_DetCupon (specs/nv-101).
+ */
 @Serializable
-data class ReserveRoute(val placeId: String, val placeName: String = "")
+data class ReserveRoute(val placeId: String, val placeName: String = "", val couponTitle: String = "")
 
 /** `id` lo lee ReservationViewModel. */
 @Serializable
