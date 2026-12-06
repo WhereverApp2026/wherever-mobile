@@ -669,6 +669,28 @@ class PlansViewModelsTest {
         }
 
     @Test
+    fun `al sincronizarse la cola la pantalla sin red se recarga del servidor`() = runTest(mainDispatcher.dispatcher) {
+        plans.getResult = Result.Failure(AppError.Network)
+        offline.saved = SavedPlan(samplePlan(), Instant.parse("2026-11-18T17:30:00Z"))
+        val vm = detail()
+        vm.startRename()
+        vm.onRename("Cena tranquila")
+        vm.confirmRename()
+        advanceUntilIdle()
+        assertTrue(vm.state.value.offline)
+
+        plans.getResult = null
+        offline.actions.value = listOf(
+            OfflineAction("c0", OfflineActionType.RENAME, OfflineActionStatus.CONFLICT)
+        )
+        advanceUntilIdle()
+
+        assertFalse(vm.state.value.offline)
+        assertEquals("Tarde de café", vm.state.value.plan?.name)
+        assertEquals(1, vm.state.value.offlineIssues.size)
+    }
+
+    @Test
     fun `un plan fuera de hoy y manana no baja paquete`() = runTest(mainDispatcher.dispatcher) {
         plans.plan = samplePlan().copy(date = "2026-11-25")
         detail()

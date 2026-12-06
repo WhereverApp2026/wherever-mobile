@@ -145,7 +145,10 @@ class PlanDetailViewModel @Inject constructor(
         load()
         viewModelScope.launch {
             offline.observeActions(planId).collect { actions ->
+                val before = state.value.pendingCount
                 mutableState.update { it.copy(offlineActions = actions) }
+                // La cola bajó: ya hubo red y se sincronizó; se recarga para ver lo que dejó el servidor.
+                if (state.value.offline && state.value.pendingCount < before) load()
             }
         }
     }
