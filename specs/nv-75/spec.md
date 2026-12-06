@@ -1,7 +1,7 @@
 # NV-75 — Invitar a un plan, abrir un plan compartido y unirse por enlace
 
 > Rector: `.specify/memory/constitution.md`. Plantilla: `.specify/templates/spec-template.md`. Arquitectura: `specs/nv-04/spec.md`.
-> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Figma (Boceto 2).** Frames: InvitarPlan, 42_Compartir y 45_GrupoChat. Rama `feat/nv-75-invitar-compartir`. **Implementada el 2026-12-04 (Diego); falta el teléfono (`docs/pruebas-telefono.md` #72).**
+> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Figma (Boceto 2).** Frames: InvitarPlan, 42_Compartir y 45_GrupoChat. Rama `feat/nv-75-invitar-compartir`. **Implementada el 2026-12-04 y probada en el teléfono el 2026-12-05 (Diego, `docs/pruebas-telefono.md` #72; falta InvitarPlan desde ChatAmigo).**
 
 ## 1. Objetivo
 
@@ -65,7 +65,7 @@ El código va en el cuerpo, nunca en la ruta (regla del backend nv-38). Se valid
 - Security: `ArchitectureTest`, `SourceSecurityTest`, `PlatformSecurityTest` (sigue siendo la única actividad exportada) y `security/SharedPlanSecurityTest` (el código no aparece en logs ni en la ruta; filtro https solo en `/plan`, `autoVerify` en `false`).
 - Capturas: `42_compartir`, `plan_compartido` y `plan_compartido_vencido` (claro, oscuro, chica con letra grande).
 - Contrato probado contra staging el 2026-12-04 con el plan desechable de QA B: compartir 201, vista pública sin sesión 200, código malo 404, QA C se une (200, confirmado) y repetir da 200, el organizador recibe su grupo, revocar 204 y otra vez 404, vista y unirse con el código revocado 404, invitaciones con lista vacía 422.
-- Teléfono: QA A comparte y QA B abre el enlace y se une (`docs/pruebas-telefono.md` #72).
+- Teléfono (2026-12-05, Samsung SM-A346M): QA B comparte, QA C abre el enlace y se une, y el enlace revocado ya no sirve (`docs/pruebas-telefono.md` #72). Falta InvitarPlan desde ChatAmigo.
 
 ## 7. Plan de entrega
 
@@ -76,4 +76,4 @@ Un PR: "feat(nv-75): invitar a un plan, abrir un plan compartido y unirse por en
 - [ ] CHECKLIST_PR.md OK
 - [x] Sin conflicto con constitución
 
-**Estado:** Borrador con evidencia (Diego, 2026-12-04): implementada y probada contra staging; falta el teléfono y la firma de Osmar.
+**Estado:** Borrador con evidencia (Diego, 2026-12-04): implementada, probada contra staging y en el teléfono (salvo InvitarPlan desde ChatAmigo); falta la firma de Osmar.

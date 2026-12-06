@@ -1,7 +1,7 @@
 # NV-77 — Perfil de otra persona: momentos, planes, reseñas e insignias
 
 > Rector: `.specify/memory/constitution.md`. Plantilla: `.specify/templates/spec-template.md`. Arquitectura: `specs/nv-04/spec.md`.
-> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Figma (Boceto 2).** Frames: 26_PerfilAmigo y sus variantes `PerfilAmigo · *`. Rama `feat/nv-77-perfil-persona`. **Implementada el 2026-12-05 (Diego); falta el teléfono (`docs/pruebas-telefono.md` #74).**
+> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Figma (Boceto 2).** Frames: 26_PerfilAmigo y sus variantes `PerfilAmigo · *`. Rama `feat/nv-77-perfil-persona`. **Implementada y probada en el teléfono el 2026-12-05 (Diego, `docs/pruebas-telefono.md` #74).**
 
 ## 1. Objetivo
 
@@ -60,7 +60,7 @@ La API filtra por privacidad y bloqueo; la app no guarda el contenido ajeno ni l
 - Security: `ArchitectureTest`, `SourceSecurityTest` y `security/PersonProfileSecurityTest`.
 - Capturas: `26_perfil_amigo_planes`, `26_perfil_amigo_resenas` y `26_perfil_amigo_privado` (claro, oscuro, chica con letra grande).
 - Contrato visto en staging el 2026-12-05: QA A mira a QA B (amigos), perfil con contadores 3/3/2 y 3 insignias, las tres listas con datos y `siguiente_cursor: ""` en la última página.
-- Teléfono: QA A ve el perfil de QA B (`docs/pruebas-telefono.md` #74).
+- Teléfono (2026-12-05, Samsung SM-A346M): QA A ve el perfil de QA B, sus 3 pestañas, la hoja de insignias y los dos casos privados (`docs/pruebas-telefono.md` #74).
 
 ## 7. Plan de entrega
 
@@ -71,4 +71,4 @@ Un PR: "feat(nv-77): perfil de otra persona: momentos, planes, reseñas e insign
 - [ ] CHECKLIST_PR.md OK
 - [x] Sin conflicto con constitución
 
-**Estado:** Borrador con evidencia (Diego, 2026-12-05): implementada y vista contra staging; falta el teléfono y la firma de Osmar.
+**Estado:** Borrador con evidencia (Diego, 2026-12-05): implementada, vista contra staging y probada en el teléfono; falta la firma de Osmar.
