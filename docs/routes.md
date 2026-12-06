@@ -70,7 +70,7 @@
 | `PersonRoute(id)` | 26_PerfilAmigo: perfil de otra persona con su acción, descripción, contadores, insignias destacadas (abren la hoja con todas las ganadas) y pestañas Momentos, Planes y Reseñas; privado = candado sin pedir listas; 404 = «Persona no encontrada» | ninguno | release | nv-53, nv-92, nv-77 |
 | `MyPlansRoute` | Mis planes (próximos, guardados y pasados) | ninguno | release | nv-48 |
 | `ProfileRoute` | Perfil | ninguno | release | nv-14 |
-| `EditProfileRoute` | 84_DatosPers: nombre, correo, ciudad, foto y eliminar la cuenta | ninguno | release | nv-14 |
+| `EditProfileRoute` | 84_DatosPers: nombre, correo, teléfono (hoja con lada y número), ciudad, foto y eliminar la cuenta | ninguno | release | nv-14, nv-80 |
 | `ProfileEditorRoute` | 82_EditarPerfil: nombre, usuario, bio, gustos y privacidad social | ninguno | release | nv-14 |
 | `SettingsRoute` | Ajustes | ninguno | release | nv-13 |
 | `BusinessOnboardingRoute` | Alta del negocio: registro, ubicación, operación, verificación y solicitud enviada (43 a 47) | ubicación aproximada al tocar «Estoy en mi negocio» | release | nv-34 |
@@ -342,3 +342,14 @@ Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-03). 
 | POST | `/api/v1/negocios/{id}/publicar` (antes `enviar-revision`, que se retira) → el negocio `aprobado` y visible al momento, sin revisión de un administrador, con `paso_alta: 6`; exige pasos 1–5, ≥ 3 fotos, INE y comprobante vigentes y consentimiento (422 con la lista de lo que falta); nombre o descripción con palabras bloqueadas = 422; ya publicado = 409 `alta_cerrada`; `verificado` sigue en `false` | JWT dueño | global | 200/401/403/404/409/422/503 | nv-55, nv-105 (A5) |
 
 Uso en la app: «Publicar mi negocio» en 46_NegVerif, después de los pasos 4 y 6 y la CLABE si se escribió. Con 200 abre 47_NegListo publicado (D-99a). El consentimiento `datos_negocio` (`POST /usuarios/yo/consentimientos`) se registra al subir el primer documento, no al marcar la casilla (D-99b).
+
+## Contrato del teléfono de la cuenta (nv-80)
+
+Visto contra staging el 2026-12-06 (QA A y QA B). Si cambia en el backend, se actualiza aquí y en `specs/nv-80`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| PUT | `/api/v1/usuarios/yo/telefono` con `{telefono}` en E.164 (la API también quita espacios) → `{telefono_registrado: true}`; guarda solo el HMAC del número; el mismo número otra vez = 200; sin número = 422 «es obligatorio»; sin `+` o con largo inválido = 422 «debe estar en formato internacional»; el de otra cuenta = 409 | JWT, dueño | global | 200/401/409/422 | nv-05 (A1) |
+| GET | `/api/v1/usuarios/yo` → solo se lee `telefono_registrado`; el número nunca vuelve | JWT, cuenta activa | global | 200/401 | nv-05 (A1) |
+
+Uso en la app: 84_DatosPers muestra «Teléfono (opcional)» con «Ya registraste un teléfono» o vacío, y «Agregar teléfono» o «Cambiar teléfono» abre la hoja: lada (México +52 primero, EE. UU. y Canadá, España, Colombia, Argentina) y número. La app quita espacios, guiones, puntos y paréntesis y manda E.164; si el número ya trae `+`, la lada no se usa. El 409 y el 422 muestran el texto de la API. No se guarda en Room ni se registra (D-80a a D-80c).

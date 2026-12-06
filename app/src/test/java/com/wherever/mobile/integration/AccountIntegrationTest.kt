@@ -131,4 +131,44 @@ class AccountIntegrationTest {
         assertEquals("/api/v1/usuarios/yo/historial", request.url.encodedPath)
         assertFalse(network.logs.any { it.contains("Actual123") })
     }
+
+    // nv-80: respuestas reales de staging (2026-12-06).
+    @Test
+    fun `telefono manda PUT en E164 y el numero no queda en los logs`() = runTest {
+        server.reply(200, """{"telefono_registrado":true}""")
+
+        assertTrue(repository.changePhone("+527730000000") is Result.Success)
+
+        val request = server.takeRequest()
+        assertEquals("PUT", request.method)
+        assertEquals("/api/v1/usuarios/yo/telefono", request.url.encodedPath)
+        assertEquals("""{"telefono":"+527730000000"}""", request.body?.utf8())
+        assertFalse(network.logs.any { it.contains("7730000000") })
+        assertEquals(0, refreshes)
+    }
+
+    @Test
+    fun `telefono de otra cuenta da 409 y formato invalido 422 con su campo`() = runTest {
+        server.reply(409, ApiDoc.error(409, "el teléfono ya está registrado en otra cuenta"))
+        server.reply(
+            422,
+            ApiDoc.error(422, "datos inválidos", mapOf("telefono" to "debe estar en formato internacional"))
+        )
+
+        val taken = (repository.changePhone("+527730000000") as Result.Failure).error
+        val invalid = (repository.changePhone("+52773") as Result.Failure).error
+
+        assertEquals("el teléfono ya está registrado en otra cuenta", (taken as AppError.Conflict).apiMessage)
+        assertEquals("telefono", (invalid as AppError.Validation).fields.single().field)
+    }
+
+    @Test
+    fun `si hay telefono se lee de usuarios yo sin el numero`() = runTest {
+        server.reply(200, """{"id":"u1","nombre":"Prueba QA","telefono_registrado":true,"version":3}""")
+
+        val registered = repository.phoneRegistered()
+
+        assertEquals("/api/v1/usuarios/yo", server.takeRequest().url.encodedPath)
+        assertTrue((registered as Result.Success).data)
+    }
 }

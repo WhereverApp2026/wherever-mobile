@@ -156,6 +156,7 @@ import com.wherever.mobile.feature.plans.ui.SharedPlanGonePreview
 import com.wherever.mobile.feature.plans.ui.SharedPlanPreview
 import com.wherever.mobile.feature.profile.ui.BadgesPreview
 import com.wherever.mobile.feature.profile.ui.EditProfilePreview
+import com.wherever.mobile.feature.profile.ui.PhoneSheetPreview
 import com.wherever.mobile.feature.profile.ui.ProfileEditorPreview
 import com.wherever.mobile.feature.profile.ui.ProfilePreview
 import com.wherever.mobile.feature.reservations.ui.ChangeTimeSheetPreview
@@ -233,6 +234,7 @@ class ScreenshotTest {
         "08_permisos" to { PermissionsPreview() },
         "perfil" to { ProfilePreview() },
         "84_datos_personales" to { EditProfilePreview() },
+        "84_telefono" to { PhoneSheetPreview() },
         "26_perfil_amigo_planes" to { PersonTabsPreview() },
         "26_perfil_amigo_resenas" to { PersonReviewsPreview() },
         "26_perfil_amigo_privado" to { PersonPrivatePreview() },
