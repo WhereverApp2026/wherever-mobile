@@ -29,24 +29,34 @@ import com.wherever.mobile.core.designsystem.Sizes
 import com.wherever.mobile.core.designsystem.Spacing
 import com.wherever.mobile.core.designsystem.StatusPill
 import com.wherever.mobile.core.designsystem.TopTitleRow
+import com.wherever.mobile.core.designsystem.WhereverBottomSheet
 import com.wherever.mobile.core.designsystem.WhereverPrimaryButton
 import com.wherever.mobile.core.designsystem.WhereverTextLink
 import com.wherever.mobile.core.designsystem.WhereverTheme
 import com.wherever.mobile.core.ui.SecureScreen
 
-/** 84_DatosPers (Figma `298:7692`): nombre, correo, ciudad, foto y eliminar la cuenta. */
+/** 84_DatosPers (Figma `298:7692`): nombre, correo, teléfono (nv-80), ciudad, foto y eliminar la cuenta. */
 @Composable
 fun EditProfileRoute(
     onBack: () -> Unit,
     onDeleteAccount: () -> Unit,
     onVerifyEmail: (email: String) -> Unit = {},
     viewModel: EditProfileViewModel = hiltViewModel(),
-    photoViewModel: ProfilePhotoViewModel = hiltViewModel()
+    photoViewModel: ProfilePhotoViewModel = hiltViewModel(),
+    phoneViewModel: PhoneViewModel = hiltViewModel()
 ) {
     SecureScreen()
     val state by viewModel.state.collectAsStateWithLifecycle()
     val photoState by photoViewModel.state.collectAsStateWithLifecycle()
     val photoActions = rememberPhotoActions(photoViewModel)
+    val phoneState by phoneViewModel.state.collectAsStateWithLifecycle()
+    val phoneActions = PhoneActions(
+        onOpen = phoneViewModel::open,
+        onDismiss = phoneViewModel::dismiss,
+        onDialCode = phoneViewModel::onDialCode,
+        onNumber = phoneViewModel::onNumber,
+        onSave = phoneViewModel::save
+    )
     LaunchedEffect(viewModel) { viewModel.saved.collect { onBack() } }
     PhaseCrossfade(if (state.loading) ScreenPhase.LOADING else ScreenPhase.CONTENT) { phase ->
         if (phase == ScreenPhase.LOADING) {
@@ -71,7 +81,9 @@ fun EditProfileRoute(
                         photoActions
                     )
                 },
-                onChangePhoto = photoActions.onOpen
+                onChangePhoto = photoActions.onOpen,
+                phone = phoneState,
+                phoneActions = phoneActions
             )
         }
     }
@@ -84,7 +96,9 @@ internal fun EditProfileContent(
     avatar: @Composable () -> Unit = {
         ProfileAvatar(state.name.ifBlank { state.originalName }, state.photoUrl, size = Sizes.AvatarL)
     },
-    onChangePhoto: () -> Unit = {}
+    onChangePhoto: () -> Unit = {},
+    phone: PhoneUiState = PhoneUiState(),
+    phoneActions: PhoneActions = PhoneActions()
 ) {
     FormScreen(
         footer = {
@@ -135,6 +149,7 @@ internal fun EditProfileContent(
                 modifier = Modifier.testTag("edit_profile_verify_email")
             )
         }
+        PhoneField(phone, phoneActions)
         CityField(state.city, actions.onCityQuery, actions.onCitySelect, tag = "edit_profile_city")
         state.error?.let { ErrorBanner(it.asString()) }
         WhereverTextLink(
@@ -143,6 +158,11 @@ internal fun EditProfileContent(
             modifier = Modifier.fillMaxWidth(),
             color = MaterialTheme.colorScheme.error
         )
+    }
+    if (phone.open) {
+        WhereverBottomSheet(onDismissRequest = phoneActions.onDismiss, tag = "phone_sheet") {
+            PhoneSheetContent(phone, phoneActions)
+        }
     }
 }
 
@@ -153,7 +173,8 @@ internal fun EditProfilePreview() {
     WhereverTheme {
         EditProfileContent(
             EditProfileUiState(loading = false, name = "Ana López", email = "ana@ejemplo.com", emailVerified = true),
-            PersonalDataActions()
+            PersonalDataActions(),
+            phone = PhoneUiState(registered = true)
         )
     }
 }

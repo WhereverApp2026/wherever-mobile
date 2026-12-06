@@ -2015,6 +2015,27 @@
     <!-- 82_EditarPerfil y 84_DatosPers -->
     <string name="personal_data_title">Datos personales</string>
     <string name="personal_data_save">Guardar cambios</string>
+    <!-- nv-80: teléfono en 84_DatosPers -->
+    <string name="phone_label">Teléfono (opcional)</string>
+    <string name="phone_registered_value">Ya registraste un teléfono</string>
+    <string name="phone_empty">Sin teléfono</string>
+    <string name="phone_saved">Guardado</string>
+    <string name="phone_add">Agregar teléfono</string>
+    <string name="phone_change">Cambiar teléfono</string>
+    <string name="phone_sheet_title">Tu teléfono</string>
+    <string name="phone_sheet_body">Lo guardamos cifrado y no lo mostramos a nadie. Tus amigos solo te encuentran por él si lo permites en Privacidad.</string>
+    <string name="phone_dial_code">Lada</string>
+    <string name="phone_dial_option">%1$s +%2$s</string>
+    <string name="phone_country_mx">México</string>
+    <string name="phone_country_us">EE. UU. y Canadá</string>
+    <string name="phone_country_es">España</string>
+    <string name="phone_country_co">Colombia</string>
+    <string name="phone_country_ar">Argentina</string>
+    <string name="phone_number">Número</string>
+    <string name="phone_number_hint">773 000 0000</string>
+    <string name="phone_save">Guardar teléfono</string>
+    <string name="phone_invalid">Revisa el número: escríbelo sin la lada, solo con dígitos.</string>
+    <string name="phone_taken">Ese teléfono ya está en otra cuenta.</string>
     <string name="profile_editor_done">Listo</string>
     <string name="profile_editor_username">Usuario</string>
     <string name="profile_editor_bio">Bio</string>

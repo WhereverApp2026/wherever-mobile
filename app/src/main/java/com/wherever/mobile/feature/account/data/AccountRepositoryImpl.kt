@@ -24,4 +24,11 @@ class AccountRepositoryImpl @Inject constructor(
     override suspend fun requestDataExport(): Result<Unit> = safeApiCall { api.requestExport() }
 
     override suspend fun clearHistory(): Result<Unit> = safeApiCall { api.clearHistory() }
+
+    override suspend fun changePhone(e164: String): Result<Unit> = safeApiCall {
+        api.changePhone(PhoneDto(e164))
+        Unit
+    }
+
+    override suspend fun phoneRegistered(): Result<Boolean> = safeApiCall { api.phoneStatus().registered }
 }
