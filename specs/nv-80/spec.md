@@ -1,7 +1,7 @@
 # NV-80 — Datos personales: cambiar el teléfono
 
 > Rector: `.specify/memory/constitution.md`. Plantilla: `.specify/templates/spec-template.md`. Arquitectura: `specs/nv-04/spec.md`.
-> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Figma (Boceto 2).** Frames: 84_DatosPers (teléfono). Rama `feat/nv-80-telefono`. **Implementada el 2026-12-06 (Diego); falta el teléfono (`docs/pruebas-telefono.md` #75).**
+> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Figma (Boceto 2).** Frames: 84_DatosPers (teléfono). Rama `feat/nv-80-telefono`. **Implementada y probada en el teléfono el 2026-12-06 (Diego, `docs/pruebas-telefono.md` #75).**
 
 ## 1. Objetivo
 
@@ -60,7 +60,7 @@ El número es dato personal: no se registra en logs ni en analítica.
 - Security: `ArchitectureTest`, `SourceSecurityTest` y `security/PhoneSecurityTest` (sin Room, disco ni logs; la respuesta no trae el número).
 - Capturas: `84_datos_personales` (fila con teléfono) y `84_telefono` (hoja con el aviso de repetido), en claro, oscuro y chica con letra grande.
 - Contrato visto contra staging el 2026-12-06: sin número 422, sin `+` 422, largo inválido 422, con espacios 200 (la API los quita), mismo número 200, número de otra cuenta 409. QA A quedó con el número ficticio de la maqueta.
-- Teléfono: QA A cambia su número (`docs/pruebas-telefono.md` #75).
+- Teléfono (2026-12-06, Samsung SM-A346M): QA A ve la fila, el aviso de número corto, guarda con paréntesis y guiones y cambia la lada; el 409 en pantalla no se probó (`docs/pruebas-telefono.md` #75).
 
 ## 7. Plan de entrega
 
@@ -71,4 +71,4 @@ Un PR: "feat(nv-80): datos personales: cambiar el teléfono". Ver `plan.md`, `ta
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador con evidencia (Diego, 2026-12-06): implementada, compuertas locales y contrato contra staging; falta el teléfono y la firma de Osmar.
+**Estado:** Borrador con evidencia (Diego, 2026-12-06): implementada, compuertas locales, contrato contra staging y probada en el teléfono; falta la firma de Osmar.

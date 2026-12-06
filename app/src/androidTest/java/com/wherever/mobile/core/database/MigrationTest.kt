@@ -122,6 +122,33 @@ class MigrationTest {
         }
     }
 
+    @Test
+    fun migration5To6AddsOfflineTablesAndKeepsMessages() {
+        helper.createDatabase(DB_NAME, 5).use { db ->
+            db.execSQL(
+                "INSERT INTO group_message (id, groupId, clientId, authorId, authorName, authorPhoto, system, " +
+                    "text, deleted, sentAt, status) VALUES ('m1', 'g1', NULL, 'u1', 'Ana', NULL, 0, 'hola', 0, " +
+                    "'2026-11-20T18:00:00Z', 'SENT')"
+            )
+        }
+
+        helper.runMigrationsAndValidate(DB_NAME, 6, true, MIGRATION_5_6).use { db ->
+            db.execSQL(
+                "INSERT INTO offline_package (planId, planDate, json, etag, savedAt) " +
+                    "VALUES ('p1', '2026-12-06', '{}', NULL, 0)"
+            )
+            db.execSQL(
+                "INSERT INTO pending_action (clientId, type, planId, stopId, version, data, createdAt, status, " +
+                    "message) VALUES ('c1', 'plan.editar', 'p1', NULL, 3, NULL, 1, 'PENDING', NULL)"
+            )
+            db.execSQL("INSERT INTO sync_state (id, cursor) VALUES (1, NULL)")
+            db.query("SELECT COUNT(*) FROM group_message").use { cursor ->
+                assertTrue(cursor.moveToFirst())
+                assertEquals(1, cursor.getInt(0))
+            }
+        }
+    }
+
     private companion object {
         const val DB_NAME = "migration-test.db"
     }

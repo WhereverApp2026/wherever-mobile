@@ -2447,4 +2447,18 @@
     <string name="biz_badge_download">Descargar insignia</string>
     <string name="biz_badge_saved">Guardamos %1$s en Descargas.</string>
     <string name="biz_badge_no_seal">Tu negocio aún no tiene el Sello de Excelencia.</string>
+    <!-- nv-81: sin conexión (89_SinConexion) -->
+    <string name="offline_saved_at">Sin conexión. Datos guardados a las %1$s.</string>
+    <plurals name="offline_pending">
+        <item quantity="one">%d cambio por enviar al volver la red.</item>
+        <item quantity="many">%d cambios por enviar al volver la red.</item>
+        <item quantity="other">%d cambios por enviar al volver la red.</item>
+    </plurals>
+    <string name="offline_queued">Sin conexión: el cambio se enviará al volver la red.</string>
+    <string name="offline_action_rename">Cambiar nombre</string>
+    <string name="offline_action_remove_stop">Quitar parada</string>
+    <string name="offline_conflict">No se aplicó «%1$s»: el plan cambió en otro dispositivo. Ves la versión más reciente.</string>
+    <string name="offline_rejected">No se aplicó «%1$s».</string>
+    <string name="offline_rejected_reason">No se aplicó «%1$s»: %2$s</string>
+    <string name="offline_dismiss">Entendido</string>
 </resources>

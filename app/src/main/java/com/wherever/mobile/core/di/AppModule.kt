@@ -10,6 +10,7 @@ import com.wherever.mobile.core.database.MIGRATION_1_2
 import com.wherever.mobile.core.database.MIGRATION_2_3
 import com.wherever.mobile.core.database.MIGRATION_3_4
 import com.wherever.mobile.core.database.MIGRATION_4_5
+import com.wherever.mobile.core.database.MIGRATION_5_6
 import com.wherever.mobile.core.database.WhereverDatabase
 import com.wherever.mobile.core.database.migratePlaintextDatabase
 import com.wherever.mobile.core.database.rawKey
@@ -55,6 +56,7 @@ object AppModule {
             .addMigrations(MIGRATION_2_3)
             .addMigrations(MIGRATION_3_4)
             .addMigrations(MIGRATION_4_5)
+            .addMigrations(MIGRATION_5_6)
             .build()
     }
 }

@@ -147,6 +147,7 @@ import com.wherever.mobile.feature.plans.ui.PlanNavigateArrivedPreview
 import com.wherever.mobile.feature.plans.ui.PlanNavigatePreview
 import com.wherever.mobile.feature.plans.ui.PlanNavigateTripArrivedPreview
 import com.wherever.mobile.feature.plans.ui.PlanNavigateTripPreview
+import com.wherever.mobile.feature.plans.ui.PlanOfflinePreview
 import com.wherever.mobile.feature.plans.ui.PlanReadyPreview
 import com.wherever.mobile.feature.plans.ui.PlanSharePreview
 import com.wherever.mobile.feature.plans.ui.PlanTripEstimatedPreview
@@ -342,6 +343,7 @@ class ScreenshotTest {
         "generando_3" to { PlanGeneratingStep3Preview() },
         "generando_4" to { PlanReadyPreview() },
         "39_plan" to { PlanDetailPreview() },
+        "89_sin_conexion_plan" to { PlanOfflinePreview() },
         "plan_paseo_familiar" to { PlanFamilyPreview() },
         "reserva_del_plan_mixta" to { PlanBookingMixedPreview() },
         "40_cambiar" to { PlanChangePreview() },
