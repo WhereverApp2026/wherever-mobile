@@ -825,7 +825,7 @@
 - A evitar: tratar `siguiente_cursor: ""` como cursor: la última página lo manda vacío y «Ver más» pediría lo mismo otra vez.
 
 ## nv-80 datos personales: cambiar el teléfono (2026-12-06, Diego)
-- Estado: `feat/nv-80-telefono`. 84_DatosPers suma «Teléfono (opcional)» entre Correo y Ciudad; «Agregar/Cambiar teléfono» abre una hoja con lada (5 chips, México primero) y número → `PUT /usuarios/yo/telefono` en E.164. Contrato probado contra staging; falta el teléfono (`docs/pruebas-telefono.md` #75).
+- Estado: `feat/nv-80-telefono`. 84_DatosPers suma «Teléfono (opcional)» entre Correo y Ciudad; «Agregar/Cambiar teléfono» abre una hoja con lada (5 chips, México primero) y número → `PUT /usuarios/yo/telefono` en E.164. Contrato probado contra staging y en el teléfono el 2026-12-06 (`docs/pruebas-telefono.md` #75).
 - Decisión: D-80a, la API solo guarda el HMAC y no devuelve el número: la fila dice si hay uno (`telefono_registrado` de `GET /usuarios/yo`, sin Room ni migración) y la hoja abre vacía. Porqué: no hay número que mostrar y guardar un booleano en Room pedía migración por nada.
 - Decisión: D-80b, la app quita espacios, guiones, puntos y paréntesis y revisa E.164 antes de llamar; D-80c, `PhoneViewModel` aparte de `EditProfileViewModel`, con `AccountRepository`.
 - A evitar: probar en staging «formatos inválidos» con espacios: la API los quita y el número queda guardado (así quedó QA A con el de la maqueta). No hay `DELETE`: un número puesto no se puede quitar, solo cambiar.
