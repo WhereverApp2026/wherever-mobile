@@ -7,6 +7,7 @@ private const val VERSION_2 = 2
 private const val VERSION_3 = 3
 private const val VERSION_4 = 4
 private const val VERSION_5 = 5
+private const val VERSION_6 = 6
 
 /** nv-50: foto de perfil (`foto_url`). */
 val MIGRATION_2_3 = object : Migration(VERSION_2, VERSION_3) {
@@ -42,6 +43,25 @@ val MIGRATION_4_5 = object : Migration(VERSION_4, VERSION_5) {
         )
         db.execSQL(
             "CREATE INDEX IF NOT EXISTS `index_group_message_groupId_sentAt` ON `group_message` (`groupId`, `sentAt`)"
+        )
+    }
+}
+
+/** nv-81: paquete sin conexión del plan, acciones pendientes y cursor de cambios. Tablas nuevas. */
+val MIGRATION_5_6 = object : Migration(VERSION_5, VERSION_6) {
+    override fun migrate(db: SupportSQLiteDatabase) {
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `offline_package` (`planId` TEXT NOT NULL, `planDate` TEXT NOT NULL, " +
+                "`json` TEXT NOT NULL, `etag` TEXT, `savedAt` INTEGER NOT NULL, PRIMARY KEY(`planId`))"
+        )
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `pending_action` (`clientId` TEXT NOT NULL, `type` TEXT NOT NULL, " +
+                "`planId` TEXT, `stopId` TEXT, `version` INTEGER, `data` TEXT, `createdAt` INTEGER NOT NULL, " +
+                "`status` TEXT NOT NULL, `message` TEXT, PRIMARY KEY(`clientId`))"
+        )
+        db.execSQL("CREATE INDEX IF NOT EXISTS `index_pending_action_planId` ON `pending_action` (`planId`)")
+        db.execSQL(
+            "CREATE TABLE IF NOT EXISTS `sync_state` (`id` INTEGER NOT NULL, `cursor` TEXT, PRIMARY KEY(`id`))"
         )
     }
 }

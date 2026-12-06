@@ -32,8 +32,8 @@ Orden sugerido: nv-68 (pago) → nv-70 y nv-71 → nv-69 → el resto de Figma �
 | [nv-77](../specs/nv-77/spec.md) | Perfil de otra persona: momentos, planes, reseñas e insignias (implementada; probada en el teléfono el 2026-12-05, `docs/pruebas-telefono.md` #74) | Figma |
 | [nv-78](../specs/nv-78/spec.md) | Lugar: amigos que fueron y galería de postales | Figma |
 | [nv-79](../specs/nv-79/spec.md) | Cupones del cliente: guardar, quitar y cupones cerca | Figma |
-| [nv-80](../specs/nv-80/spec.md) | Datos personales: cambiar el teléfono (implementada en `feat/nv-80-telefono`; falta el teléfono, `docs/pruebas-telefono.md` #75) | Figma |
-| [nv-81](../specs/nv-81/spec.md) | Sin conexión: paquete del plan y sincronización | Figma |
+| [nv-80](../specs/nv-80/spec.md) | Datos personales: cambiar el teléfono (implementada en `feat/nv-80-telefono`; probada en el teléfono el 2026-12-06, `docs/pruebas-telefono.md` #75) | Figma |
+| [nv-81](../specs/nv-81/spec.md) | Sin conexión: paquete del plan y sincronización (implementada en `feat/nv-81-sin-conexion`; falta la prueba en el teléfono, `docs/pruebas-telefono.md` #76) | Figma |
 | [nv-82](../specs/nv-82/spec.md) | Vaca: mis deudas y editar o borrar gastos | Figma |
 | [nv-83](../specs/nv-83/spec.md) | Recuerdo del plan y editar o borrar momentos y postales | Figma |
 | [nv-84](../specs/nv-84/spec.md) | Búsqueda: autocompletar, conteo de filtros, recientes y buscar en favoritos | Figma |

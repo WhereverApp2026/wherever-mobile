@@ -36,7 +36,7 @@
 | `FavoritesRoute` | Mis favoritos | ninguno | release | nv-47 |
 | `BadgesRoute` | Insignias: nivel, puntos, ganadas y por desbloquear | ninguno | release | nv-14 |
 | `CreatePlanRoute(phrase)` | Crear plan con IA: IAPalabra, 17_AjustaPlan y Generando 1/4 a 4/4; luego el plan propuesto (Guardar u Otra idea) | ubicación aproximada (obligatoria para generar) | release | nv-48, nv-23 |
-| `PlanRoute(id)` | Plan: 39_Plan con resumen y paradas, hoja 40_Cambiar y 41_AgregarParada | ninguno | release | nv-48, nv-24 |
+| `PlanRoute(id)` | Plan: 39_Plan con resumen y paradas, hoja 40_Cambiar y 41_AgregarParada; sin red, el paquete guardado (89_SinConexion) | ninguno | release | nv-48, nv-24, nv-81 |
 | `PlanMapRoute(id, full)` | 13_Mapa (paradas numeradas y traslados reales; Cómo llegar a la primera → 15_Llegar) y 14_MapaFull (`full = true`: totales, Ver pasos → 15_Llegar e Iniciar ruta → 18_Navegando) | ninguno | release | nv-30 |
 | `PlanArriveRoute(id, stopId)` | 15_Llegar: ruta desde mi ubicación a una parada (`GET /geo/ruta`), pestañas A pie / Coche / Bus, hora de llegada, pasos e Iniciar ruta | ubicación aproximada (precisa al tocar Iniciar ruta) | release | nv-30 |
 | `PlanNavigateRoute(id, stopId, mode, trip)` | 18_Navegando: instrucción siguiente, Luego, recentrar, ver toda la ruta, recalcula al salirse del trazo y «Llegué» → `ArrivalRoute`. Con `trip = true` (modo plan, nv-94): «Parada N de M», todas las paradas desde `stopId`, «Siguiente parada», vuelta de 26_CheckinOk al tramo siguiente y «Terminar plan» → 39_Plan | ubicación precisa, pedida al tocar Iniciar ruta o Empezar; sin ella, aproximada | release | nv-30, nv-94 |
@@ -46,7 +46,7 @@
 | `ArrivalRoute(placeId, placeName, planId, nextName, nextMinutes)` | «Ya llegué»: check-in por ubicación o código del mostrador y 26_CheckinOk; se abre desde una parada del plan, 26_DetReserva o 33_Detalle (sin plan) | ubicación aproximada o cámara, al tocar | release | nv-30, nv-71 |
 | `NotificationsRoute` | Avisos: lista, filtros, marcar leídas y borrar | ninguno | release | nv-52 |
 | `ReserveRoute(placeId, placeName)` | Reservar: día, personas, turno, nota y resumen | ninguno | release | nv-54 |
-| `ReservationRoute(id)` | Reserva: código, detalle, calendario, cambiar hora y cancelar; el día de la reserva, «Registrar llegada» → `ArrivalRoute` | ninguno | release | nv-54, nv-71 |
+| `ReservationRoute(id)` | Reserva: código, detalle, calendario, cambiar hora y cancelar; el día de la reserva, «Registrar llegada» → `ArrivalRoute`; sin red, la reserva del paquete guardado solo para consultar | ninguno | release | nv-54, nv-71, nv-81 |
 | `PaymentRoute(reservationId)` | 35_Pasarela (total, negocio, fecha, aviso de seguridad y PaymentSheet de Stripe) y 36_PagoError (Intentar con otra tarjeta, Volver a mi reservación) en la misma ruta; al confirmar abre `ReservationRoute` (23_Confirmacion) | ninguno | release | nv-68 |
 | `MyReservationsRoute` | Mis reservas: próximas y pasadas | ninguno | release | nv-54 |
 | `FriendsRoute` | Amigos: lista, solicitudes recibidas y enviadas | ninguno | release | nv-53 |
@@ -353,3 +353,15 @@ Visto contra staging el 2026-12-06 (QA A y QA B). Si cambia en el backend, se ac
 | GET | `/api/v1/usuarios/yo` → solo se lee `telefono_registrado`; el número nunca vuelve | JWT, cuenta activa | global | 200/401 | nv-05 (A1) |
 
 Uso en la app: 84_DatosPers muestra «Teléfono (opcional)» con «Ya registraste un teléfono» o vacío, y «Agregar teléfono» o «Cambiar teléfono» abre la hoja: lada (México +52 primero, EE. UU. y Canadá, España, Colombia, Argentina) y número. La app quita espacios, guiones, puntos y paréntesis y manda E.164; si el número ya trae `+`, la lada no se usa. El 409 y el 422 muestran el texto de la API. No se guarda en Room ni se registra (D-80a a D-80c).
+
+## Contrato sin conexión (nv-81)
+
+Visto contra staging el 2026-12-06 (QA B, solo lectura) y en `docs/endpoints.md` del backend. Si cambia en el backend, se actualiza aquí y en `specs/nv-81`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| GET | `/api/v1/planes/{id}/paquete-offline` → `{plan, lugares[ficha], reservas[{id, codigo, negocio_id, parada_id?, fecha_hora, personas, estado}], generado_en, version, sync_seq}`; solo planes de hoy o mañana en hora de México (si no, 422 `fuera_de_ventana`); ETag `"{version}-{sync_seq}"` y 304 con `If-None-Match` | JWT | 30 por hora | 200/304/401/403/404/422/429 | nv-47 (A6) |
+| GET | `/api/v1/sync/cambios?desde=&limite=` → `{planes[], borrados[{tipo, id}], ajustes?, siguiente, hay_mas}`; sin `desde` es la descarga completa; `desde` = el `siguiente` anterior (opaco); de más de 30 días = 410 `requiere_completa`; inválido = 422 | JWT | global | 200/401/410/422 | nv-47 (A6) |
+| POST | `/api/v1/sync/pendientes` con `{acciones[{id_cliente (8 a 64), tipo, plan_id?, parada_id?, version?, datos?}]}` (1 a 100) → `{resultados[{id_cliente, resultado, resultado_original?, plan_id?, plan?, ajustes?, error?}]}` en el mismo orden; `resultado` es `aplicada`, `duplicada`, `conflicto` (viaja la copia del servidor) o `rechazada` (con `error`) | JWT | 30 lotes por minuto | 200/400/401/403/422/429/503 | nv-47 (A6) |
+
+Uso en la app: al abrir 39_Plan con red se guarda el paquete del plan de hoy o mañana en la base cifrada. Sin red, 39_Plan y 26_DetReserva lo leen con «Sin conexión. Datos guardados a las HH:mm.». Sin red solo se encolan «Cambiar nombre» (`plan.editar`) y «Quitar parada» (`parada.quitar`); `SyncWorker` (WorkManager, con red) los manda, una acción por plan en cada lote, y luego trae `sync/cambios` con el cursor guardado. Los conflictos y rechazos se ven en 39_Plan con «Entendido». El código de la reserva no se registra y todo se borra al cerrar sesión (D-81a a D-81e).

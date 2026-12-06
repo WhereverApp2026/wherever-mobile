@@ -825,7 +825,13 @@
 - A evitar: tratar `siguiente_cursor: ""` como cursor: la última página lo manda vacío y «Ver más» pediría lo mismo otra vez.
 
 ## nv-80 datos personales: cambiar el teléfono (2026-12-06, Diego)
-- Estado: `feat/nv-80-telefono`. 84_DatosPers suma «Teléfono (opcional)» entre Correo y Ciudad; «Agregar/Cambiar teléfono» abre una hoja con lada (5 chips, México primero) y número → `PUT /usuarios/yo/telefono` en E.164. Contrato probado contra staging; falta el teléfono (`docs/pruebas-telefono.md` #75).
+- Estado: `feat/nv-80-telefono`. 84_DatosPers suma «Teléfono (opcional)» entre Correo y Ciudad; «Agregar/Cambiar teléfono» abre una hoja con lada (5 chips, México primero) y número → `PUT /usuarios/yo/telefono` en E.164. Contrato probado contra staging y en el teléfono el 2026-12-06 (`docs/pruebas-telefono.md` #75).
 - Decisión: D-80a, la API solo guarda el HMAC y no devuelve el número: la fila dice si hay uno (`telefono_registrado` de `GET /usuarios/yo`, sin Room ni migración) y la hoja abre vacía. Porqué: no hay número que mostrar y guardar un booleano en Room pedía migración por nada.
 - Decisión: D-80b, la app quita espacios, guiones, puntos y paréntesis y revisa E.164 antes de llamar; D-80c, `PhoneViewModel` aparte de `EditProfileViewModel`, con `AccountRepository`.
 - A evitar: probar en staging «formatos inválidos» con espacios: la API los quita y el número queda guardado (así quedó QA A con el de la maqueta). No hay `DELETE`: un número puesto no se puede quitar, solo cambiar.
+
+## nv-81 sin conexión: paquete del plan y sincronización (2026-12-06, Diego)
+- Estado: `feat/nv-81-sin-conexion`. Al abrir 39_Plan con red, el plan de hoy o mañana baja `GET /planes/{id}/paquete-offline` (ETag/304) a Room v6 (`offline_package`, `pending_action`, `sync_state`, `MIGRATION_5_6`). Sin red, 39_Plan y 26_DetReserva leen el paquete con «Sin conexión. Datos guardados a las HH:mm.»; «Cambiar nombre» y «Quitar parada» se encolan y `SyncWorker` (WorkManager) los manda con `POST /sync/pendientes` y trae `GET /sync/cambios`. Falta la prueba en el teléfono (`docs/pruebas-telefono.md` #76).
+- Decisión: D-81a, paquete solo de hoy o mañana en hora de México y solo lo que pinta la parada; D-81b, el paquete se usa solo con error de red o tiempo de espera y la reserva sin red solo se consulta. Porqué: es la ventana del backend (fuera da 422) y el paquete no trae política ni anticipo.
+- Decisión: D-81c, solo se encolan renombrar y quitar parada (lo demás depende de búsquedas o del recálculo del servidor); D-81d, una acción por plan en cada lote con la versión que devolvió la anterior, conflicto marca también las que seguían; D-81e, `EntryPoint` de Hilt en vez de `hilt-work` (sin librería nueva).
+- A evitar: ordenar la cola solo por hora: con el mismo milisegundo el orden salía al azar (por el UUID). `createdAt` ahora siempre crece. Y dentro de un `CoroutineWorker`, `Result` es el de WorkManager: importar el nuestro con alias.

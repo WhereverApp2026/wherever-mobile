@@ -5,11 +5,16 @@ import com.wherever.mobile.R
 import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.ui.UiText
+import com.wherever.mobile.feature.offline.domain.OfflineAction
+import com.wherever.mobile.feature.offline.domain.OfflineActionStatus
+import com.wherever.mobile.feature.offline.domain.OfflineActionType
+import com.wherever.mobile.feature.offline.domain.SavedPlan
 import com.wherever.mobile.feature.plans.domain.Mobility
 import com.wherever.mobile.feature.plans.domain.PlansTab
 import com.wherever.mobile.feature.profile.domain.Tastes
 import com.wherever.mobile.testing.FakeLocationProvider
 import com.wherever.mobile.testing.FakeMemoriesRepository
+import com.wherever.mobile.testing.FakeOfflineRepository
 import com.wherever.mobile.testing.FakePlacesRepository
 import com.wherever.mobile.testing.FakePlanAssistantRepository
 import com.wherever.mobile.testing.FakePlansRepository
@@ -55,6 +60,7 @@ class PlansViewModelsTest {
     private val memories = FakeMemoriesRepository()
     private val location = FakeLocationProvider(granted = true)
     private val profiles = FakeProfileRepository(sampleProfile())
+    private val offline = FakeOfflineRepository()
 
     private fun TestScope.create(phrase: String = "antojo"): CreatePlanViewModel {
         val vm = CreatePlanViewModel(
@@ -79,7 +85,8 @@ class PlansViewModelsTest {
             FakePlacesRepository(),
             clock,
             SavedStateHandle(mapOf("id" to "plan1")),
-            memories
+            memories,
+            offline
         )
         advanceUntilIdle()
         return vm
@@ -618,4 +625,71 @@ class PlansViewModelsTest {
         assertNotNull(vm.state.value.message)
         assertFalse(vm.state.value.creatingMemory)
     }
+
+    @Test
+    fun `sin red muestra el paquete guardado con su hora y encola renombrar y quitar`() =
+        runTest(mainDispatcher.dispatcher) {
+            plans.getResult = Result.Failure(AppError.Network)
+            offline.saved = SavedPlan(samplePlan(), Instant.parse("2026-11-18T17:30:00Z"))
+            val vm = detail()
+
+            assertEquals("11:30", vm.state.value.savedAt)
+            assertEquals("Tarde de café", vm.state.value.plan?.name)
+            assertTrue(offline.syncs > 0)
+
+            vm.startRename()
+            vm.onRename("Cena tranquila")
+            vm.confirmRename()
+            advanceUntilIdle()
+            vm.removeStop(checkNotNull(vm.state.value.plan).stops.first())
+            advanceUntilIdle()
+
+            assertEquals("Cena tranquila", vm.state.value.plan?.name)
+            assertEquals(2, vm.state.value.plan?.stops?.size)
+            assertEquals(2, vm.state.value.pendingCount)
+            assertEquals(UiText.Res(R.string.offline_queued), vm.state.value.message)
+            assertEquals(listOf("get"), plans.calls)
+        }
+
+    @Test
+    fun `sin red y sin paquete queda el error y con red guarda el paquete del plan de hoy`() =
+        runTest(mainDispatcher.dispatcher) {
+            plans.getResult = Result.Failure(AppError.Network)
+            val vm = detail()
+            assertNull(vm.state.value.savedAt)
+            assertNotNull(vm.state.value.error)
+            assertTrue(offline.savedPackages.isEmpty())
+
+            plans.getResult = null
+            vm.load()
+            advanceUntilIdle()
+
+            assertEquals(listOf("plan1"), offline.savedPackages)
+            assertFalse(vm.state.value.offline)
+        }
+
+    @Test
+    fun `un plan fuera de hoy y manana no baja paquete`() = runTest(mainDispatcher.dispatcher) {
+        plans.plan = samplePlan().copy(date = "2026-11-25")
+        detail()
+
+        assertTrue(offline.savedPackages.isEmpty())
+    }
+
+    @Test
+    fun `un cambio sin red que vuelve con conflicto se muestra y Entendido lo descarta`() =
+        runTest(mainDispatcher.dispatcher) {
+            offline.actions.value = listOf(
+                OfflineAction("c9", OfflineActionType.RENAME, OfflineActionStatus.CONFLICT),
+                OfflineAction("c10", OfflineActionType.REMOVE_STOP, OfflineActionStatus.PENDING)
+            )
+            val vm = detail()
+            assertEquals(listOf("c9"), vm.state.value.offlineIssues.map { it.clientId })
+            assertEquals(1, vm.state.value.pendingCount)
+
+            vm.dismissOfflineIssue("c9")
+            advanceUntilIdle()
+
+            assertTrue(vm.state.value.offlineIssues.isEmpty())
+        }
 }

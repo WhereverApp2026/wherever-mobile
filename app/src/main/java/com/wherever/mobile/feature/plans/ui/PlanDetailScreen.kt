@@ -86,6 +86,11 @@ import com.wherever.mobile.feature.feed.ui.PlanSocialSection
 import com.wherever.mobile.feature.feed.ui.PlanSocialViewModel
 import com.wherever.mobile.feature.feed.ui.ReactionsBottomSheet
 import com.wherever.mobile.feature.feed.ui.actions
+import com.wherever.mobile.feature.offline.domain.OfflineAction
+import com.wherever.mobile.feature.offline.domain.OfflineActionStatus
+import com.wherever.mobile.feature.offline.domain.OfflineActionType
+import com.wherever.mobile.feature.offline.ui.OfflineIssueBanner
+import com.wherever.mobile.feature.offline.ui.SavedDataBanner
 import com.wherever.mobile.feature.places.domain.PlaceCard
 import com.wherever.mobile.feature.places.ui.categoryLabel
 import com.wherever.mobile.feature.plans.domain.Alternative
@@ -180,7 +185,8 @@ fun PlanDetailRoute(
             val next = ordered.getOrNull(ordered.indexOfFirst { it.id == stop.id } + 1)
             val transfer = plan?.transfers?.firstOrNull { it.fromStopId == stop.id && it.toStopId == next?.id }
             onArrived(ArrivalTarget(stop.placeId, stop.name, plan?.id.orEmpty(), next?.name, transfer?.minutes))
-        }
+        },
+        onDismissOfflineIssue = viewModel::dismissOfflineIssue
     )
     PlanDetailContent(
         state = state,
@@ -295,6 +301,8 @@ private fun PlanBody(
                 modifier = Modifier.testTag("plan_share")
             )
         }
+        state.savedAt?.let { SavedDataBanner(it, state.pendingCount, actions.onRetry) }
+        state.offlineIssues.forEach { OfflineIssueBanner(it, actions.onDismissOfflineIssue) }
         PlanSummaryRow(plan.stops, plan.transfers, plan.costPerPerson)
         if (plan.stops.isNotEmpty()) {
             // Todo el recorrido junto y la navegación parada por parada (specs/nv-94, D-94b).
@@ -708,6 +716,28 @@ internal fun PlanDetailPreview() {
     WhereverTheme {
         PlanDetailContent(
             PlanDetailUiState(loading = false, plan = samplePlanDetail()),
+            PlanDetailActions(),
+            null,
+            zone = PREVIEW_ZONE
+        )
+    }
+}
+
+/** 89_SinConexion sobre 39_Plan (specs/nv-81): datos guardados, un cambio por enviar y un conflicto. */
+@Preview(name = "39_Plan sin conexión")
+@Composable
+internal fun PlanOfflinePreview() {
+    WhereverTheme {
+        PlanDetailContent(
+            PlanDetailUiState(
+                loading = false,
+                plan = samplePlanDetail(),
+                savedAt = "11:30",
+                offlineActions = listOf(
+                    OfflineAction("c1", OfflineActionType.REMOVE_STOP, OfflineActionStatus.PENDING),
+                    OfflineAction("c2", OfflineActionType.RENAME, OfflineActionStatus.CONFLICT)
+                )
+            ),
             PlanDetailActions(),
             null,
             zone = PREVIEW_ZONE
