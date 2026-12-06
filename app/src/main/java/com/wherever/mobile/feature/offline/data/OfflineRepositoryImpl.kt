@@ -83,8 +83,17 @@ class OfflineRepositoryImpl @Inject constructor(
 
     override suspend fun removeStop(plan: Plan, stopId: String): Plan {
         enqueue(OfflineActionType.REMOVE_STOP, plan, stopId = stopId)
-        updateStored(plan.id) { dto -> dto.copy(stops = dto.stops.filterNot { it.id == stopId }) }
-        return plan.copy(stops = plan.stops.filterNot { it.id == stopId })
+        // Sin red no hay recálculo: se quitan la parada y sus traslados; el servidor manda lo demás al sincronizar.
+        updateStored(plan.id) { dto ->
+            dto.copy(
+                stops = dto.stops.filterNot { it.id == stopId },
+                transfers = dto.transfers.filterNot { it.from == stopId || it.to == stopId }
+            )
+        }
+        return plan.copy(
+            stops = plan.stops.filterNot { it.id == stopId },
+            transfers = plan.transfers.filterNot { it.fromStopId == stopId || it.toStopId == stopId }
+        )
     }
 
     override fun observeActions(planId: String): Flow<List<OfflineAction>> =
