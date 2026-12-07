@@ -14,7 +14,7 @@
 | `PermissionsRoute` | Permisos (paso 3 de 3) | ninguno | release | nv-11 |
 | `HomeRoute` | Inicio con recomendaciones, clima y eventos | ubicación aproximada (opcional, en contexto) | release | nv-47 |
 | `ExploreRoute(query, category, seal)` | Explorar: búsqueda, filtros (con «Con Sello») y recientes | ubicación aproximada (opcional) | release | nv-47 |
-| `PlaceRoute(id, origin)` | Ficha del lugar; con una reserva hoy aquí, «Registrar llegada» → `ArrivalRoute` | ninguno | release | nv-47, nv-71 |
+| `PlaceRoute(id, origin)` | Ficha del lugar; con una reserva hoy aquí, «Registrar llegada» → `ArrivalRoute`; amigos con un plan aquí y tira de postales → `PlacePostcardsRoute` | ninguno | release | nv-47, nv-71, nv-78 |
 | `SealRoute` | 34_Sello: qué es el Sello de Excelencia, su regla y los negocios con Sello cerca | ubicación aproximada (opcional) | release | nv-21 |
 | `MomentRoute(id)` | Publicación de un amigo (17_PostDetalle) | ninguno | release | nv-17 |
 | `FriendPlanRoute(id, join)` | Plan de un amigo con Me apunto o «Ya no voy», Hacer mi versión, me gusta y comentarios (29_PlanAmigo); `join` abre 14_MeApunto al cargar | ninguno | release | nv-17, nv-74 |
@@ -103,6 +103,7 @@
 | `GroupAdminRoute(id)` | 119 Administrar grupo: nombre, integrantes, «Agregar» y «Eliminar grupo»; solo el organizador | ninguno | release | nv-88 |
 | `NotificationChannelsRoute` | 121 Avisos por canal: push de planes y amigos, recordatorios, promociones por correo y «Quitar mi teléfono» | ninguno | release | nv-90 |
 | `PlaceMenuRoute(placeId, placeName)` | 112 Menú del lugar con chips por sección y 113 Detalle de producto, desde 33_Detalle | ninguno | release | nv-85 |
+| `PlacePostcardsRoute(placeId, placeName)` | Galería de postales públicas del lugar, paginada, desde «Ver todas las postales» de 33_Detalle | ninguno | release | nv-78 |
 | `BusinessMenuDestination` (interna) | 114 Mi menú, desde 58_NegPerfil | ninguno | release | nv-85 |
 | `BusinessDishDestination(sections)` (interna) | 115 Nuevo producto (foto con Photo Picker) | ninguno | release | nv-85 |
 | `EventRoute(id)` | Detalle de un evento de Inicio y «Ver el lugar» | ninguno | release | nv-86 |
@@ -211,6 +212,17 @@ Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-02). 
 |---|---|---|---|---|---|
 | GET | `/api/v1/lugares/{id}/menu` con `?q=&seccion=` → `{secciones[{nombre, platillos[{id, nombre, descripcion, precio, etiquetas, foto_url}]}]}` en el orden del dueño; solo negocios `aprobado` (404); oculta `disponible=false`; `q` de 2 a 60 usa `ix_menu_texto` (español, sin acentos); sin paginar | no | global | 200/404/422 | nv-56 (A5 §2) |
 | POST | `/api/v1/negocios/{id}/menu` con `{seccion (≤ 30), nombre (≤ 60), descripcion? (≤ 140), precio (pesos, 0–100 000), etiquetas? (vegetariano, picante, sin_gluten), imagen_id? (publicada por nv-45 de la persona), disponible? (true), orden?}` → 201 `{id, seccion, nombre, descripcion, precio, etiquetas, foto_url, disponible, orden, version, actualizado_en}`; hasta 200 platillos (409 `limite_menu`) | JWT dueño | global | 201/401/403/404/409/422/503 | nv-56 (A5 §2) |
+
+## Contrato de amigos y postales del lugar (nv-78)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`main`, 2026-12-06). Si cambia allá, se actualiza aquí y en `specs/nv-78`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| GET | `/api/v1/lugares/{id}/amigos` → `{total, amigos[{id, nombre, nombre_usuario, foto_url}], degradado}`; mis amigos (aceptados en Mongo) con un plan activo que incluye el negocio, según Neo4j; `amigos` muestra hasta 3; negocio no público o id mal formado = 404; Neo4j caído o lento (3 s) = `total: 0` con `degradado: true`; `Cache-Control: no-store`; sin quien no comparte planes u oculta su actividad (nv-82) | JWT | global | 200/401/403/404 | nv-53 (J2), nv-82 |
+| GET | `/api/v1/lugares/{id}/postales` con `?cursor=&limite=` → `PageResult[postal]` públicas y listas del negocio con `autor{id, nombre_usuario, foto_url}`; sin cuentas no activas y, con sesión, sin personas bloqueadas; negocio no aprobado = 404; sin las de quien tiene `compartir_postales: false` o `actividad: nadie`, salvo para la autora (nv-82) | opcional | global | 200/404/422 | nv-63 (J8), nv-82 |
+
+Uso en la app: 33_Detalle muestra hasta 3 avatares y el total; sin amigos, `degradado` o con error el bloque no aparece. La tira enseña 6 postales y «Ver todas las postales» abre la galería (20 por página, «Ver más postales»). Una postal sin `imagen_url` no se dibuja.
 
 ## Contrato de eventos del negocio (nv-86)
 

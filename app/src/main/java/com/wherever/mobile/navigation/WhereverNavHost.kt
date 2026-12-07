@@ -79,6 +79,7 @@ import com.wherever.mobile.feature.places.ui.ExploreRoute as ExploreScreen
 import com.wherever.mobile.feature.places.ui.FavoritesRoute as FavoritesScreen
 import com.wherever.mobile.feature.places.ui.PlaceDetailRoute as PlaceDetailScreen
 import com.wherever.mobile.feature.places.ui.PlaceMenuRoute as PlaceMenuScreen
+import com.wherever.mobile.feature.places.ui.PlacePostcardsRoute as PlacePostcardsScreen
 import com.wherever.mobile.feature.places.ui.SealRoute as SealScreen
 import com.wherever.mobile.feature.plans.ui.ArrivalTarget
 import com.wherever.mobile.feature.plans.ui.CreatePlanRoute as CreatePlanScreen
@@ -364,10 +365,12 @@ fun WhereverNavHost(
                 onReviews = { id, name -> navController.navigateFrom(e, PlaceReviewsRoute(id, name)) },
                 onSeal = { navController.navigateFrom(e, SealRoute) },
                 onMenu = { id, name -> navController.navigateFrom(e, PlaceMenuRoute(id, name)) },
-                onArrive = { id, name -> navController.navigateFrom(e, ArrivalRoute(id, name)) }
+                onArrive = { id, name -> navController.navigateFrom(e, ArrivalRoute(id, name)) },
+                onPostcards = { id, name -> navController.navigateFrom(e, PlacePostcardsRoute(id, name)) }
             )
         }
         composable<PlaceMenuRoute> { e -> PlaceMenuScreen(onBack = { navController.popFrom(e) }) }
+        composable<PlacePostcardsRoute> { e -> PlacePostcardsScreen(onBack = { navController.popFrom(e) }) }
         composable<SealRoute> { e ->
             SealScreen(
                 onBack = { navController.popFrom(e) },

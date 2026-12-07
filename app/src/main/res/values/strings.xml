@@ -440,6 +440,19 @@
     <string name="place_reviews">Reseñas</string>
     <string name="place_reviews_recent">Más recientes</string>
     <string name="place_reviews_stars">%1$d ★</string>
+    <!-- specs/nv-78: amigos con un plan en el lugar y galería de postales -->
+    <plurals name="place_friends_count">
+        <item quantity="one">%d amigo tiene un plan aquí</item>
+        <item quantity="many">%d amigos tienen un plan aquí</item>
+        <item quantity="other">%d amigos tienen un plan aquí</item>
+    </plurals>
+    <string name="place_postcards">Postales</string>
+    <string name="place_postcards_see_all">Ver todas las postales</string>
+    <string name="place_postcards_title">Postales de %1$s</string>
+    <string name="place_postcards_title_generic">Postales del lugar</string>
+    <string name="place_postcards_empty">Todavía nadie comparte postales de este lugar.</string>
+    <string name="place_postcards_more">Ver más postales</string>
+    <string name="place_postcard_a11y">Postal de %1$s</string>
     <string name="place_reviews_empty">Todavía no hay reseñas.</string>
     <string name="place_reviews_more">Ver más reseñas</string>
     <string name="place_review_anonymous">Usuario de Wherever</string>

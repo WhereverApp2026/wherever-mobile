@@ -103,6 +103,7 @@ fun PlaceDetailRoute(
     onSeal: () -> Unit = {},
     onMenu: (id: String, name: String) -> Unit = { _, _ -> },
     onArrive: (id: String, name: String) -> Unit = { _, _ -> },
+    onPostcards: (id: String, name: String) -> Unit = { _, _ -> },
     viewModel: PlaceDetailViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
@@ -123,7 +124,7 @@ fun PlaceDetailRoute(
                     state,
                     viewModel,
                     onBack,
-                    PlaceLinks(onReserve, onReviews, onSeal, onMenu, onArrive)
+                    PlaceLinks(onReserve, onReviews, onSeal, onMenu, onArrive, onPostcards)
                 )
                 state.loading -> LoadingState()
                 else -> ErrorState(state.error?.asString().orEmpty(), onRetry = viewModel::load)
@@ -163,7 +164,8 @@ private data class PlaceLinks(
     val onReviews: (id: String, name: String) -> Unit,
     val onSeal: () -> Unit,
     val onMenu: (id: String, name: String) -> Unit,
-    val onArrive: (id: String, name: String) -> Unit
+    val onArrive: (id: String, name: String) -> Unit,
+    val onPostcards: (id: String, name: String) -> Unit
 )
 
 @Composable
@@ -202,6 +204,7 @@ private fun PlaceContent(
             }
         }
         item { Header(place, links.onSeal) }
+        friendsItem(state)
         item { Actions(place, context) }
         arriveItem(place, state.canArrive, links.onArrive)
         if (place.acceptsReservations) {
@@ -234,6 +237,7 @@ private fun PlaceContent(
         if (place.services.isNotEmpty() || place.accessibility.isNotEmpty() || place.dietOptions.isNotEmpty()) {
             item { Section(R.string.place_services) { Features(place) } }
         }
+        postcardsItem(place, state.postcards, links.onPostcards)
         item { ReviewsHeader(state, viewModel) }
         // specs/nv-32: entrada a 80_ResLugar (filtros, Útil y Reportar).
         if (place.reviews > 0) {
