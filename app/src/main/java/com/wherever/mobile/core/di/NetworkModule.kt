@@ -2,6 +2,7 @@ package com.wherever.mobile.core.di
 
 import android.util.Log
 import com.wherever.mobile.BuildConfig
+import com.wherever.mobile.core.common.DispatcherProvider
 import com.wherever.mobile.core.network.ApiJson
 import com.wherever.mobile.core.network.AuthHeaderInterceptor
 import com.wherever.mobile.core.network.RedactedLoggingInterceptor
@@ -9,7 +10,10 @@ import com.wherever.mobile.core.network.RefreshApi
 import com.wherever.mobile.core.network.RequestIdInterceptor
 import com.wherever.mobile.core.network.RetryingDns
 import com.wherever.mobile.core.network.SessionEvents
+import com.wherever.mobile.core.network.SessionRefresher
+import com.wherever.mobile.core.network.SessionRenewer
 import com.wherever.mobile.core.network.TokenRefreshAuthenticator
+import com.wherever.mobile.core.network.TokenSessionRenewer
 import com.wherever.mobile.core.security.TokenStore
 import dagger.Module
 import dagger.Provides
@@ -69,18 +73,31 @@ object NetworkModule {
         .debugLogging()
         .build()
 
+    /** Un solo candado de renovación para el `Authenticator` y el alta del negocio (specs/nv-100, D-100a). */
+    @Provides
+    @Singleton
+    fun provideSessionRefresher(
+        tokenStore: TokenStore,
+        refreshApi: RefreshApi,
+        sessionEvents: SessionEvents
+    ): SessionRefresher = SessionRefresher(tokenStore, refreshApi, sessionEvents)
+
+    @Provides
+    @Singleton
+    fun provideSessionRenewer(refresher: SessionRefresher, dispatchers: DispatcherProvider): SessionRenewer =
+        TokenSessionRenewer(refresher, dispatchers)
+
     /** Orden fijo de la constitución §4: RequestId → AuthHeader → RedactedLogging. */
     @Provides
     @Singleton
     @AuthenticatedClient
-    fun provideClient(tokenStore: TokenStore, refreshApi: RefreshApi, sessionEvents: SessionEvents): OkHttpClient =
-        OkHttpClient.Builder()
-            .baseConfig()
-            .addInterceptor(RequestIdInterceptor())
-            .addInterceptor(AuthHeaderInterceptor(tokenStore))
-            .debugLogging()
-            .authenticator(TokenRefreshAuthenticator(tokenStore, refreshApi, sessionEvents))
-            .build()
+    fun provideClient(tokenStore: TokenStore, refresher: SessionRefresher): OkHttpClient = OkHttpClient.Builder()
+        .baseConfig()
+        .addInterceptor(RequestIdInterceptor())
+        .addInterceptor(AuthHeaderInterceptor(tokenStore))
+        .debugLogging()
+        .authenticator(TokenRefreshAuthenticator(refresher))
+        .build()
 
     @Provides
     @Singleton

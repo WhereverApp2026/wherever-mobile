@@ -843,6 +843,12 @@
 - A evitar: `SurfaceCard` solo trae margen vertical; un `Row` dentro necesita su propio margen horizontal o el primer avatar queda pegado al borde (se vio en el teléfono).
 - A evitar: fiarse de `foto_url: null`: staging manda `""` sin foto y `nombre_usuario` vacío en cuentas viejas; se tratan como ausentes (D-78c). Y repetir nombres de ayudantes de prueba: `samplePostcard` ya existía en `MemoriesFakes`; el de lugares es `samplePlacePostcard`.
 
+## nv-100 alta del negocio: renovar la sesión al volverse comerciante (2026-12-04, Borre)
+- Estado: `feat/nv-100-renovar-token-comerciante`. Con `requiere_refresh: true` de `POST /negocios`, 43_NegRegistro renueva la sesión antes de abrir 44_NegUbic; sin esa renovación `PATCH /negocios/{id}/alta/2` daba 403 «Sin permiso para este recurso» hasta que el token caducaba solo (Issue #78, visto en el Xiaomi). Si la renovación falla, 43 avisa y «Continuar» reintenta solo la renovación, sin crear otro negocio. Probada el 2026-12-07 en el A31 con Borree (#79): `refresh` 200 a 0,8 s de `POST /negocios` y `alta/2` 200.
+- Decisión: D-100a, `SessionRefresher` (`core/network`) guarda el candado y la lógica de renovar; lo usan el `TokenRefreshAuthenticator` (ante 401) y el alta (`SessionRenewer`). Porqué: la API rota el refresh y reusar uno rotado revoca todas las sesiones; dos candados podrían mandar dos refresh con el mismo token.
+- Decisión: D-100b, se renueva tras `requiere_refresh`, no ante cualquier 403. Porqué: un 403 normal (otro dueño, cuenta bloqueada) no se arregla renovando.
+- A evitar: guardar una bandera de la API sin usarla: `requiresRefresh` llegaba al borrador desde nv-34 y nadie la leía.
+
 ## nv-79 cupones del cliente: guardar, quitar y cupones cerca (2026-12-04, Borre)
 - Estado: `feat/nv-79-cupones-cliente`. Probada en el A31 el 2026-12-07 (`docs/pruebas-telefono.md` #80). 29_Cupones tiene «Cerca de ti» (`GET /cupones/cerca`, 5 km) con «Guardar» en cada boleto, y «Quitar» con «Deshacer» de 5 s antes del `DELETE /mis-cupones/{id}`. Verificado: `assembleDebug`, `ktlintCheck`, `lintDebug`, `testDebugUnitTest` (1215), `koverVerify` (82,62 %), `detekt` (JDK 17) y los scripts de puerta. **Falta la prueba en teléfono** (spec §6).
 - Decisión: D-79a, «Guardar» va en la tarjeta de «Cerca de ti» y no en 47_DetCupon. Porqué: ninguna pantalla abre un cupón público sin guardar (la ficha del lugar no muestra cupones). Se aparta de la spec original: falta el visto bueno de Osmar.
