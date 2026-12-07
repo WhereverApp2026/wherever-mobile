@@ -304,6 +304,10 @@ data class ReviewFormRoute(
 @Serializable
 data class PlaceReviewsRoute(val placeId: String, val placeName: String = "")
 
+/** Galería de postales públicas del lugar (specs/nv-78). PlacePostcardsViewModel lee `placeId` y `placeName`. */
+@Serializable
+data class PlacePostcardsRoute(val placeId: String, val placeName: String = "")
+
 /** Detalle de un evento de Inicio (specs/nv-86). EventDetailViewModel lee `id`. */
 @Serializable
 data class EventRoute(val id: String)
