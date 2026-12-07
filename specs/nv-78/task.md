@@ -6,7 +6,7 @@
 - [ ] 1. Spec aprobada por el revisor
 - [x] 2. Contrato, DTO y repositorio
 - [x] 3. ViewModel y pantalla
-- [ ] 4. Compuertas y prueba en teléfono
+- [x] 4. Compuertas y prueba en teléfono
 - [x] 5. `Memoria.md` y `docs/avance.md`
 
 ## T2 — Pruebas
