@@ -70,7 +70,12 @@ internal fun FriendsWent(friends: PlaceFriends, modifier: Modifier = Modifier) {
             .clearAndSetSemantics { contentDescription = label }
             .testTag("place_friends")
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(Spacing.M)) {
+        // SurfaceCard solo trae margen vertical: sin este, el primer avatar quedaba pegado al borde.
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(Spacing.M),
+            modifier = Modifier.padding(horizontal = Spacing.L, vertical = Spacing.S)
+        ) {
             val size = Sizes.IconXXL
             val shown = friends.shown.take(MAX_AVATARS)
             Box(modifier = Modifier.size(width = size + size * (shown.size - 1) * AVATAR_OVERLAP, height = size)) {

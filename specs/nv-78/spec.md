@@ -69,4 +69,4 @@ Un PR: "feat(nv-78): lugar: amigos que fueron y galería de postales". Ver `plan
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador (Osmar, 2026-12-02), implementada el 2026-12-06; contrato probado contra staging; falta el teléfono (`docs/pruebas-telefono.md`).
+**Estado:** Borrador (Osmar, 2026-12-02), implementada y probada en el teléfono el 2026-12-06 (`docs/pruebas-telefono.md` #77) salvo la galería con postales (staging no tiene públicas).
