@@ -1,7 +1,7 @@
 # NV-100 — Alta del negocio: renovar la sesión cuando el backend agrega el rol de comerciante
 
 > Rector: `.specify/memory/constitution.md`. Plantilla: `.specify/templates/spec-template.md`. Arquitectura: `specs/nv-04/spec.md`.
-> Sale de la prueba en teléfono del alta (2026-12-04, Xiaomi 22101320G, cuenta nueva, `main` en `9fdf90f`). **Origen: Figma (Boceto 2).** Frames: 43_NegRegistro y 44_NegUbic. Rama `feat/nv-100-renovar-token-comerciante`. **Implementada (2026-12-04); falta la prueba en teléfono.**
+> Sale de la prueba en teléfono del alta (2026-12-04, Xiaomi 22101320G, cuenta nueva, `main` en `9fdf90f`). **Origen: Figma (Boceto 2).** Frames: 43_NegRegistro y 44_NegUbic. Rama `feat/nv-100-renovar-token-comerciante`. **Implementada (2026-12-04) y probada en teléfono (#79, 2026-12-07).**
 
 ## 1. Objetivo
 
@@ -75,4 +75,4 @@ Un PR: "fix(nv-100): alta del negocio: renovar la sesión cuando el backend agre
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador con evidencia (Borre, 2026-12-07): falta la prueba en teléfono (§6) y la firma.
+**Estado:** Borrador con evidencia (Borre, 2026-12-07): compuertas locales verdes con `main` mezclado (1292 pruebas JVM; detekt con JDK 17) y probada en el Samsung SM-A315G con una cuenta nueva como comerciante (`docs/pruebas-telefono.md` #79). Falta la firma de Osmar.

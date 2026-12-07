@@ -6,7 +6,7 @@
 - [ ] 1. Spec aprobada por el revisor
 - [x] 2. `SessionRefresher` compartido por el `Authenticator` y el alta (D-100a)
 - [x] 3. Renovar tras `requiere_refresh` y reintentar si falla (D-100b)
-- [ ] 4. Compuertas (verdes el 2026-12-07) y prueba en teléfono
+- [x] 4. Compuertas (verdes el 2026-12-07) y prueba en teléfono (#79, 2026-12-07)
 - [x] 5. `Memoria.md`
 
 ## T2 — Pruebas
