@@ -61,6 +61,16 @@ fun ReserveRoute(
         if (state.placeName.isNotBlank()) {
             Text(state.placeName, style = MaterialTheme.typography.titleMedium)
         }
+        if (state.couponTitle.isNotBlank()) {
+            // El cupón no va en la reservación: se canjea con su código en el mostrador (specs/nv-101).
+            SurfaceCard(modifier = Modifier.testTag("reserve_coupon_note")) {
+                Text(
+                    stringResource(R.string.reserve_coupon_note, state.couponTitle),
+                    style = MaterialTheme.typography.bodyMedium,
+                    modifier = Modifier.padding(Spacing.L)
+                )
+            }
+        }
         Label(R.string.reserve_day)
         Days(state.dates, state.date, viewModel::onDate)
         Label(R.string.reserve_people)

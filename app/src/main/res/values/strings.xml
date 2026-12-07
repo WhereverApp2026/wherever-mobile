@@ -983,6 +983,7 @@
     <string name="reserve_no_slots">No hay horarios con lugar ese día. Prueba otro día o menos personas.</string>
     <string name="reserve_note">Nota para el lugar (opcional)</string>
     <string name="reserve_note_hint">Ej. es un cumpleaños, vamos con carriola</string>
+    <string name="reserve_coupon_note">Vas con tu cupón «%1$s». La reservación no lo registra: al llegar, muestra su código en el mostrador y ahí se canjea.</string>
     <string name="reserve_summary">Reserva para el %1$s a las %2$s, %3$s.</string>
     <string name="reserve_submit">Confirmar reserva</string>
     <string name="reserve_slot_taken">Ese horario se acaba de llenar. Elige otro.</string>
@@ -1036,6 +1037,7 @@
     <string name="reservation_cancel_no_refund">Esta reserva no tiene anticipo que devolver.</string>
     <string name="reservation_cancel_reason">Motivo (opcional)</string>
     <string name="reservation_cancelled">Cancelamos tu reserva.</string>
+    <string name="reservation_arrived_notice">Llegada registrada: el negocio confirmó tu código. ¡Disfruta tu visita!</string>
     <string name="reservation_status_held">Apartada</string>
     <string name="reservation_status_pending">Por confirmar</string>
     <string name="reservation_status_confirmed">Confirmada</string>
