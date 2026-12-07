@@ -69,4 +69,4 @@ Un PR: "fix(nv-101): «Recibir reservaciones» que sí cambia, aviso del cupón 
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador con evidencia (Borre, 2026-12-04). Falta la prueba en teléfono (§6) y la firma.
+**Estado:** Borrador con evidencia (Borre, 2026-12-07): compuertas locales verdes con `main` mezclado (1287 pruebas JVM; detekt con JDK 17). En el A31 se probó la llegada registrada y las pestañas; falta en teléfono el aviso del cupón en 55 y el switch de 58 con la cuenta de negocio, y la firma.
