@@ -854,3 +854,11 @@
 - Decisión: D-101b, el cupón no se liga a la reservación; solo se registra con su código al llegar (decisión de Borre). Porqué: `POST /reservas` no tiene campo de cupón y el canje en 50_NegCheckin ya cuenta para el negocio.
 - A evitar: tipar la respuesta de un `PUT` igual que el `GET` del mismo recurso sin revisar `docs/endpoints.md`: la API guardaba y la app decía que falló, así que cada toque dejaba la versión vieja.
 - A evitar: `navigateFrom(e, ExploreRoute())` desde una pantalla de otra pestaña: con `saveState`/`restoreState` la pestaña guarda Explorar encima y ya no se puede volver a ella. A una pestaña se va con `openTab` (o `openExplore` con filtros).
+
+## nv-79 cupones del cliente: guardar, quitar y cupones cerca (2026-12-04, Borre)
+- Estado: `feat/nv-79-cupones-cliente`. Probada en el A31 el 2026-12-07 (`docs/pruebas-telefono.md` #80). 29_Cupones tiene «Cerca de ti» (`GET /cupones/cerca`, 5 km) con «Guardar» en cada boleto, y «Quitar» con «Deshacer» de 5 s antes del `DELETE /mis-cupones/{id}`. Verificado: `assembleDebug`, `ktlintCheck`, `lintDebug`, `testDebugUnitTest` (1215), `koverVerify` (82,62 %), `detekt` (JDK 17) y los scripts de puerta. **Falta la prueba en teléfono** (spec §6).
+- Decisión: D-79a, «Guardar» va en la tarjeta de «Cerca de ti» y no en 47_DetCupon. Porqué: ninguna pantalla abre un cupón público sin guardar (la ficha del lugar no muestra cupones). Se aparta de la spec original: falta el visto bueno de Osmar.
+- Decisión: D-79b, «Deshacer» antes del `DELETE`, como Mis reseñas, porque la API no restaura; D-79c, «Cerca de ti» solo con el permiso de ubicación ya dado (29 no lo pide).
+- A recordar: el 409 de `POST /cupones/{id}/guardar` llega como `codigo: conflicto` con `mensaje` `ya_guardado` o `agotado` (`internal/cupones/cartera.go`).
+- A evitar: poner acciones junto a la vigencia en el boleto: con letra grande la vigencia quedaba en una columna de una letra. Van en su propia fila.
+- A recordar: `PlanTripRepositoryTest > los tres tramos van a la vez y se unen en orden` falló una vez con `ClassCastException` (línea 59) y pasó 3 de 3 sola: es intermitente y no es de nv-79.

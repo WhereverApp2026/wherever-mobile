@@ -72,6 +72,7 @@ import com.wherever.mobile.feature.coupons.ui.CouponDetailGiftPreview
 import com.wherever.mobile.feature.coupons.ui.CouponDetailPercentPreview
 import com.wherever.mobile.feature.coupons.ui.CouponDetailPreview
 import com.wherever.mobile.feature.coupons.ui.WalletCouponsEmptyPreview
+import com.wherever.mobile.feature.coupons.ui.WalletCouponsNearbyPreview
 import com.wherever.mobile.feature.coupons.ui.WalletCouponsPreview
 import com.wherever.mobile.feature.coupons.ui.WalletCouponsUsedPreview
 import com.wherever.mobile.feature.directchat.ui.DirectChatJoinedPreview
@@ -307,6 +308,7 @@ class ScreenshotTest {
         "80_res_lugar" to { PlaceReviewsPreview() },
         "29_cupones" to { WalletCouponsPreview() },
         "29_cupones_vacio" to { WalletCouponsEmptyPreview() },
+        "29_cupones_cerca" to { WalletCouponsNearbyPreview() },
         "29_cupones_usados" to { WalletCouponsUsedPreview() },
         "47_det_cupon" to { CouponDetailPreview() },
         "det_cupon_codigo" to { CouponDetailCodePreview() },

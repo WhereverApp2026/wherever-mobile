@@ -377,3 +377,15 @@ Visto contra staging el 2026-12-06 (QA B, solo lectura) y en `docs/endpoints.md`
 | POST | `/api/v1/sync/pendientes` con `{acciones[{id_cliente (8 a 64), tipo, plan_id?, parada_id?, version?, datos?}]}` (1 a 100) → `{resultados[{id_cliente, resultado, resultado_original?, plan_id?, plan?, ajustes?, error?}]}` en el mismo orden; `resultado` es `aplicada`, `duplicada`, `conflicto` (viaja la copia del servidor) o `rechazada` (con `error`) | JWT | 30 lotes por minuto | 200/400/401/403/422/429/503 | nv-47 (A6) |
 
 Uso en la app: al abrir 39_Plan con red se guarda el paquete del plan de hoy o mañana en la base cifrada. Sin red, 39_Plan y 26_DetReserva lo leen con «Sin conexión. Datos guardados a las HH:mm.». Sin red solo se encolan «Cambiar nombre» (`plan.editar`) y «Quitar parada» (`parada.quitar`); `SyncWorker` (WorkManager, con red) los manda, una acción por plan en cada lote, y luego trae `sync/cambios` con el cursor guardado. Los conflictos y rechazos se ven en 39_Plan con «Entendido». El código de la reserva no se registra y todo se borra al cerrar sesión (D-81a a D-81e).
+
+## Contrato de guardar, quitar y cupones cerca (nv-79)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-04). Si cambia allá, se actualiza aquí y en `specs/nv-79`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| GET | `/api/v1/cupones/cerca` con `?lat=&lng=&radio_km=&categoria=&cursor=&limite=` → `PageResult[cupón público con distancia_m]` del más cercano al más lejano; solo activos, vigentes y de negocios publicados; `radio_km` 0.1–20 (5 por omisión); no cuenta vistas | no | global | 200/422/429 | nv-61 (J6, P-14) |
+| POST | `/api/v1/cupones/{id}/guardar` → 201 cupón de la cartera `{id, cupon_id, negocio_id, titulo, tipo, valor, negocio_nombre, estado, vence_en, creado_en}`; ya guardado = 409 con `mensaje: ya_guardado`; agotado = 409 con `mensaje: agotado` | JWT consumidor | 30/h por usuario | 201/401/403/404/409/429 | nv-61 (J6) |
+| DELETE | `/api/v1/mis-cupones/{id}` → 204 sin cuerpo; quita el cupón de la cartera (no se restaura) | JWT consumidor | global | 204/401/403/404 | nv-61 (J6) |
+
+Uso en la app: «Cerca de ti» en la pestaña Disponibles de 29_Cupones, a 5 km y solo con el permiso de ubicación ya dado (D-79c); «Guardar» en esa tarjeta (D-79a). «Quitar» espera 5 s con «Deshacer» antes del `DELETE` (D-79b).

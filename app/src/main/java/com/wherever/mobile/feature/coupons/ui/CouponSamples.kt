@@ -59,3 +59,27 @@ internal fun previewDetailState(coupon: WalletCoupon, expiry: Expiry, withCode: 
     code = if (withCode) RedeemCode("K7Q2MX", "") else null,
     secondsLeft = if (withCode) PREVIEW_SECONDS else 0
 )
+
+private const val PREVIEW_NEAR_M = 350
+private const val PREVIEW_FAR_M = 1_200
+private const val PREVIEW_NEAR_DAYS = 2
+
+private val PreviewNearTacos =
+    WalletCoupon("n1", "n1", "p5", "Tacos El Güero", "2x1 en tacos al pastor", CouponKind.TWO_FOR_ONE, null, "", "")
+private val PreviewNearIceCream =
+    WalletCoupon("n2", "n2", "p6", "Nevería La Flor", "15% en helados", CouponKind.PERCENT, PREVIEW_PERCENT, "", "")
+
+/** 29_Cupones con «Cerca de ti» (specs/nv-79): dos cupones públicos que no están en la cartera. */
+internal fun previewNearbyState() = previewCouponsState().copy(
+    nearby = NearbySection.Loaded(
+        listOf(
+            NearbyCard(PreviewNearTacos, Expiry.InDays(PREVIEW_NEAR_DAYS), PREVIEW_NEAR_M),
+            NearbyCard(
+                PreviewNearIceCream,
+                Expiry.OnDate(LocalDate.of(PREVIEW_YEAR, PREVIEW_NOV, PREVIEW_DAY_30)),
+                PREVIEW_FAR_M
+            )
+        )
+    ),
+    saving = setOf("n2")
+)

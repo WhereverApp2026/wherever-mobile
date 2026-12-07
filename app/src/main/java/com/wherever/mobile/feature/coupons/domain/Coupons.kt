@@ -90,6 +90,23 @@ fun secondsLeft(code: RedeemCode, clock: Clock): Long {
     return ChronoUnit.SECONDS.between(clock.instant(), until).coerceAtLeast(0)
 }
 
+/** Radio de «Cerca de ti» en 29_Cupones (`radio_km`, 5 por omisión en la API, specs/nv-79). */
+const val NEARBY_RADIUS_KM = 5
+
+/** Cupón público de `GET /cupones/cerca`: el boleto se dibuja como uno de la cartera más la distancia. */
+data class NearbyCoupon(val coupon: WalletCoupon, val distanceM: Int?)
+
+/** Resultado de «Guardar» (`POST /cupones/{id}/guardar`). */
+sealed interface SaveOutcome {
+    data class Saved(val coupon: WalletCoupon) : SaveOutcome
+
+    /** 409 `ya_guardado`: ya estaba en la cartera; cuenta como guardado. */
+    data object AlreadySaved : SaveOutcome
+
+    /** 409 `agotado` o 404 (ya no vigente): no se puede guardar. */
+    data object Unavailable : SaveOutcome
+}
+
 /** Cupones del consumidor (specs/nv-29). La implementación vive en `data`. */
 interface CouponRepository {
     suspend fun wallet(tab: CouponsTab, cursor: String? = null): Result<PageResult<WalletCoupon>>
@@ -101,4 +118,12 @@ interface CouponRepository {
     suspend fun conditions(couponId: String): Result<String?>
 
     suspend fun redeem(walletId: String): Result<RedeemCode>
+
+    /** Cupones públicos a [NEARBY_RADIUS_KM] de la posición, del más cercano al más lejano (specs/nv-79). */
+    suspend fun nearby(lat: Double, lng: Double): Result<List<NearbyCoupon>>
+
+    suspend fun save(couponId: String): Result<SaveOutcome>
+
+    /** Quita el cupón de la cartera (`DELETE /mis-cupones/{id}`); la API no lo restaura. */
+    suspend fun remove(walletId: String): Result<Unit>
 }

@@ -3,12 +3,15 @@ package com.wherever.mobile.feature.coupons.ui
 import android.content.res.Configuration
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarResult
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -44,6 +47,20 @@ fun CouponsRoute(
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
     val snackbar = remember { SnackbarHostState() }
+    val removed = stringResource(R.string.coupons_removed)
+    val undo = stringResource(R.string.coupons_undo)
+    val undoable = state.undoable
+    LaunchedEffect(undoable?.card?.coupon?.id) {
+        if (undoable == null) {
+            snackbar.currentSnackbarData?.dismiss()
+        } else {
+            // Sin esperar en cola: tras «Guardar», el aviso de «Deshacer» salía cuando el plazo ya casi vencía.
+            snackbar.currentSnackbarData?.dismiss()
+            // El ViewModel decide cuándo vence el plazo (D-79b); el aviso dura hasta entonces.
+            val result = snackbar.showSnackbar(removed, actionLabel = undo, duration = SnackbarDuration.Indefinite)
+            if (result == SnackbarResult.ActionPerformed) viewModel.undo()
+        }
+    }
     val message = state.message?.asString()
     LaunchedEffect(message) {
         if (message != null) {
@@ -61,7 +78,10 @@ fun CouponsRoute(
                     onOpen = onOpen,
                     onExplore = onExplore,
                     onLoadMore = viewModel::loadMore,
-                    onRetry = viewModel::load
+                    onRetry = viewModel::load,
+                    onSave = viewModel::save,
+                    onRemove = viewModel::remove,
+                    onRetryNearby = viewModel::loadNearby
                 )
             )
         }
@@ -92,22 +112,7 @@ internal fun CouponsContent(state: CouponsUiState, actions: CouponsActions) {
             error != null -> ErrorState(error.asString(), actions.onRetry)
             state.current.isEmpty() -> Empty(state.tab, actions.onExplore)
             else -> {
-                Column(verticalArrangement = Arrangement.spacedBy(Spacing.M)) {
-                    val used = state.tab == CouponsTab.USED
-                    state.current.forEach { card ->
-                        CouponTicket(
-                            coupon = card.coupon,
-                            expiry = card.expiry,
-                            used = used,
-                            modifier = Modifier.testTag("coupon_${card.coupon.id}"),
-                            action = if (used) {
-                                null
-                            } else {
-                                { UseLink({ actions.onOpen(card.coupon) }, "coupon_use_${card.coupon.id}") }
-                            }
-                        )
-                    }
-                }
+                Wallet(state, actions)
                 if (state.cursor != null) {
                     WhereverTextLink(
                         stringResource(R.string.coupons_load_more),
@@ -116,6 +121,40 @@ internal fun CouponsContent(state: CouponsUiState, actions: CouponsActions) {
                     )
                 }
             }
+        }
+        // «Cerca de ti» va en Disponibles, con o sin cupones guardados (specs/nv-79, D-79a).
+        if (state.tab == CouponsTab.AVAILABLE && !state.loading && error == null) NearbyCoupons(state, actions)
+    }
+}
+
+@Composable
+private fun Wallet(state: CouponsUiState, actions: CouponsActions) {
+    Column(verticalArrangement = Arrangement.spacedBy(Spacing.M)) {
+        val used = state.tab == CouponsTab.USED
+        state.current.forEach { card ->
+            val id = card.coupon.id
+            CouponTicket(
+                coupon = card.coupon,
+                expiry = card.expiry,
+                used = used,
+                modifier = Modifier.testTag("coupon_$id"),
+                action = if (used) {
+                    null
+                } else {
+                    {
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            // specs/nv-79 (D-79b): quitar con «Deshacer».
+                            WhereverTextLink(
+                                stringResource(R.string.coupons_remove),
+                                { actions.onRemove(card) },
+                                modifier = Modifier.testTag("coupon_remove_$id"),
+                                color = MaterialTheme.colorScheme.onSurfaceVariant
+                            )
+                            UseLink({ actions.onOpen(card.coupon) }, "coupon_use_$id")
+                        }
+                    }
+                }
+            )
         }
     }
 }
@@ -154,4 +193,11 @@ internal fun WalletCouponsEmptyPreview() {
 @Composable
 internal fun WalletCouponsUsedPreview() {
     WhereverTheme { CouponsContent(previewCouponsState().copy(tab = CouponsTab.USED), CouponsActions()) }
+}
+
+@Preview
+@Preview(uiMode = Configuration.UI_MODE_NIGHT_YES)
+@Composable
+internal fun WalletCouponsNearbyPreview() {
+    WhereverTheme { CouponsContent(previewNearbyState(), CouponsActions()) }
 }

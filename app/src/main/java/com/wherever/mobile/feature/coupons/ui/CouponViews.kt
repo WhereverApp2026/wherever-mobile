@@ -79,6 +79,8 @@ internal fun CouponTicket(
     expiry: Expiry,
     modifier: Modifier = Modifier,
     used: Boolean = false,
+    /** Lo que va bajo el título; por omisión el negocio («Cerca de ti» agrega la distancia, specs/nv-79). */
+    detail: String = coupon.placeName,
     action: (@Composable () -> Unit)? = null
 ) {
     SurfaceCard(modifier = modifier) {
@@ -111,21 +113,26 @@ internal fun CouponTicket(
                     overflow = TextOverflow.Ellipsis
                 )
                 Text(
-                    coupon.placeName,
+                    detail,
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis
                 )
-                Row(verticalAlignment = Alignment.CenterVertically) {
-                    val text = if (used) stringResource(R.string.coupons_used_label) else expiryText(expiry)
-                    Text(
-                        text,
-                        style = MaterialTheme.typography.labelMedium,
-                        color = if (!used && expiry.soon) Sunset else MaterialTheme.colorScheme.onSurfaceVariant,
-                        modifier = Modifier.weight(1f).testTag("coupon_expiry_${coupon.id}")
-                    )
-                    action?.invoke()
+                val text = if (used) stringResource(R.string.coupons_used_label) else expiryText(expiry)
+                Text(
+                    text,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = if (!used && expiry.soon) Sunset else MaterialTheme.colorScheme.onSurfaceVariant,
+                    modifier = Modifier.testTag("coupon_expiry_${coupon.id}")
+                )
+                // Las acciones van en su propia fila: junto a la vigencia, con letra grande la aplastaban (nv-79).
+                if (action != null) {
+                    Row(
+                        horizontalArrangement = Arrangement.End,
+                        verticalAlignment = Alignment.CenterVertically,
+                        modifier = Modifier.fillMaxWidth()
+                    ) { action() }
                 }
             }
         }

@@ -5,7 +5,9 @@ import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.feature.coupons.domain.CouponKind
 import com.wherever.mobile.feature.coupons.domain.CouponRepository
 import com.wherever.mobile.feature.coupons.domain.CouponsTab
+import com.wherever.mobile.feature.coupons.domain.NearbyCoupon
 import com.wherever.mobile.feature.coupons.domain.RedeemCode
+import com.wherever.mobile.feature.coupons.domain.SaveOutcome
 import com.wherever.mobile.feature.coupons.domain.WalletCoupon
 
 fun sampleWalletCoupon(
@@ -43,4 +45,32 @@ class FakeCouponRepository : CouponRepository {
         calls += "redeem $walletId"
         return redeemResult
     }
+
+    // specs/nv-79: cupones cerca, guardar y quitar.
+    var nearbyResult: Result<List<NearbyCoupon>> = Result.Success(listOf(sampleNearbyCoupon()))
+    var saveResult: Result<SaveOutcome>? = null
+    var removeResult: Result<Unit> = Result.Success(Unit)
+
+    override suspend fun nearby(lat: Double, lng: Double): Result<List<NearbyCoupon>> {
+        calls += "nearby $lat,$lng"
+        return nearbyResult
+    }
+
+    override suspend fun save(couponId: String): Result<SaveOutcome> {
+        calls += "save $couponId"
+        return saveResult ?: Result.Success(
+            SaveOutcome.Saved(sampleWalletCoupon(id = "w-$couponId").copy(couponId = couponId))
+        )
+    }
+
+    override suspend fun remove(walletId: String): Result<Unit> {
+        calls += "remove $walletId"
+        return removeResult
+    }
 }
+
+/** Cupón público de «Cerca de ti» (nv-79): su id es el del cupón, no el de la cartera. */
+fun sampleNearbyCoupon(couponId: String = "c-n1", distanceM: Int? = 350) = NearbyCoupon(
+    WalletCoupon(couponId, couponId, "p5", "Tacos El Güero", "2x1 en tacos", CouponKind.TWO_FOR_ONE, null, "", ""),
+    distanceM
+)
