@@ -45,9 +45,19 @@ class FakeBusinessOnboardingRepository : BusinessOnboardingRepository {
 
     override suspend fun mine() = mineResult.also { calls += "mine" }
 
+    /** nv-100: el primer negocio de la cuenta responde `requiere_refresh`. */
+    var createRequiresRefresh = false
+    var activateResult: Result<Unit> = Result.Success(Unit)
+
     override suspend fun create(name: String, category: String, description: String): Result<BusinessDraft> {
         calls += "create:$name:$category"
-        return Result.Success(sampleBusinessDraft().copy(name = name, category = category, description = description))
+        val draft = sampleBusinessDraft().copy(name = name, category = category, description = description)
+        return Result.Success(draft.copy(requiresRefresh = createRequiresRefresh))
+    }
+
+    override suspend fun activateMerchant(): Result<Unit> {
+        calls += "activate"
+        return activateResult
     }
 
     /** Con valor, el paso 2 responde esto (nv-96: 422 de la dirección). */

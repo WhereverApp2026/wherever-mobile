@@ -191,7 +191,7 @@
 
 ## Bloqueos
 - **Backend:** no hay ruta para dar el consentimiento `datos_negocio` que exige `POST /negocios/{id}/documentos` (422 `consentimiento_requerido`). Se muestra el mensaje de la API.
-- **`core/network`:** `requiere_refresh` necesita renovar el token a propósito y el único refresco es el `Authenticator` (ante un 401). No se tocó `core/network`; se pide en un Issue. En el alta no estorba: los pasos piden «dueño», no el rol comerciante.
+- **`core/network`:** `requiere_refresh` necesita renovar el token a propósito y el único refresco es el `Authenticator` (ante un 401). No se tocó `core/network`; se pide en un Issue. En el alta no estorba: los pasos piden «dueño», no el rol comerciante. **Corrección (2026-12-04, nv-100):** sí estorba: con el token viejo `alta/2` responde 403. Resuelto con `SessionRefresher`.
 
 ## Pendiente de ti
 - Aprobar el negocio de prueba en staging para que Osmar pruebe el panel (nv-35).

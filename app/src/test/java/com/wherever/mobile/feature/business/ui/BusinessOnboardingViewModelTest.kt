@@ -97,6 +97,48 @@ class BusinessOnboardingViewModelTest {
         )
     }
 
+    /** nv-100: con el primer negocio el backend pide renovar antes del paso 2; sin renovar, `alta/2` da 403. */
+    @Test
+    fun `con requiere_refresh renueva la sesion antes de la ubicacion`() = runTest {
+        repository.createRequiresRefresh = true
+        val viewModel = create()
+        advanceUntilIdle()
+        viewModel.onName("Café Raíz")
+        viewModel.onCategory("cafeteria")
+
+        viewModel.next()
+        advanceUntilIdle()
+
+        assertEquals(OnboardingStep.LOCATION, viewModel.state.value.step)
+        assertEquals(listOf("create:Café Raíz:cafeteria", "activate"), repository.calls.drop(1))
+        assertFalse(viewModel.state.value.draft!!.requiresRefresh)
+    }
+
+    @Test
+    fun `si renovar falla se queda en el registro y Continuar reintenta sin crear otro negocio`() = runTest {
+        repository.createRequiresRefresh = true
+        repository.activateResult = Result.Failure(AppError.Network)
+        val viewModel = create()
+        advanceUntilIdle()
+        viewModel.onName("Café Raíz")
+        viewModel.onCategory("cafeteria")
+
+        viewModel.next()
+        advanceUntilIdle()
+        assertEquals(OnboardingStep.REGISTER, viewModel.state.value.step)
+        assertEquals(UiText.Res(R.string.business_activate_failed), viewModel.state.value.error)
+        assertNotNull("el negocio creado se conserva", viewModel.state.value.draft)
+        assertTrue(viewModel.state.value.canContinue)
+
+        repository.activateResult = Result.Success(Unit)
+        viewModel.next()
+        advanceUntilIdle()
+
+        assertEquals(OnboardingStep.LOCATION, viewModel.state.value.step)
+        assertEquals(1, repository.calls.count { it.startsWith("create") })
+        assertEquals(2, repository.calls.count { it == "activate" })
+    }
+
     @Test
     fun `retoma en el paso que sigue a paso_alta`() = runTest {
         repository.mineResult = Result.Success(listOf(sampleBusinessDraft(step = 2)))

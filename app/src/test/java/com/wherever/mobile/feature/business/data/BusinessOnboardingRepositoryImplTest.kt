@@ -8,6 +8,7 @@ import com.wherever.mobile.core.common.DispatcherProvider
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.location.GeoPoint
 import com.wherever.mobile.core.network.ApiJson
+import com.wherever.mobile.core.network.SessionRenewer
 import com.wherever.mobile.feature.business.domain.Address
 import com.wherever.mobile.feature.business.domain.BusinessState
 import com.wherever.mobile.feature.business.domain.DOCUMENT_MAX_BYTES
@@ -51,6 +52,11 @@ class BusinessOnboardingRepositoryImplTest {
         override val io: CoroutineContext = dispatcher
     }
     private val roles = FakeSessionRoles()
+    private var renewals = 0
+    private var renewResult: Result<Unit> = Result.Success(Unit)
+    private val renewer = object : SessionRenewer {
+        override suspend fun renew(): Result<Unit> = renewResult.also { renewals++ }
+    }
     private lateinit var repository: BusinessOnboardingRepositoryImpl
 
     @Before
@@ -62,7 +68,8 @@ class BusinessOnboardingRepositoryImplTest {
             testRetrofit(server.url("/")).create(BusinessOnboardingApi::class.java),
             context,
             dispatchers,
-            roles
+            roles,
+            renewer
         )
     }
 
@@ -84,6 +91,17 @@ class BusinessOnboardingRepositoryImplTest {
         assertEquals(1, draft.step)
         val body = ApiJson.decodeFromString(JsonObject.serializer(), take().body!!.utf8())
         assertEquals("Café Raíz", body["nombre"]!!.jsonPrimitive.content)
+    }
+
+    /** nv-100: renovar la sesión para el rol `comerciante` usa el candado compartido de `core/network`. */
+    @Test
+    fun `activar comerciante delega en la renovacion de la sesion`() = runTest(dispatcher) {
+        assertEquals(Result.Success(Unit), repository.activateMerchant())
+
+        renewResult = Result.Failure(AppError.Network)
+        assertEquals(Result.Failure(AppError.Network), repository.activateMerchant())
+        assertEquals(2, renewals)
+        assertEquals("no llama a la API del alta", 0, server.requestCount)
     }
 
     @Test
