@@ -1,7 +1,7 @@
 # NV-100 — Alta del negocio: renovar la sesión cuando el backend agrega el rol de comerciante
 
 > Rector: `.specify/memory/constitution.md`. Plantilla: `.specify/templates/spec-template.md`. Arquitectura: `specs/nv-04/spec.md`.
-> Sale de la prueba en teléfono del alta (2026-12-04, Xiaomi 22101320G, cuenta nueva, `main` en `9fdf90f`). **Origen: Figma (Boceto 2).** Frames: 43_NegRegistro y 44_NegUbic. Rama `feat/nv-100-renovar-token-comerciante`.
+> Sale de la prueba en teléfono del alta (2026-12-04, Xiaomi 22101320G, cuenta nueva, `main` en `9fdf90f`). **Origen: Figma (Boceto 2).** Frames: 43_NegRegistro y 44_NegUbic. Rama `feat/nv-100-renovar-token-comerciante`. **Implementada (2026-12-04); falta la prueba en teléfono.**
 
 ## 1. Objetivo
 
@@ -18,11 +18,11 @@ Que una cuenta que da de alta su primer negocio pase de 43_NegRegistro a 44_NegU
 
 ### Historias y criterios de aceptación
 
-- [ ] Si `POST /negocios` responde `requiere_refresh: true`, la app renueva la sesión (`POST /auth/refresh`) antes de abrir 44_NegUbic. El token nuevo trae `comerciante` y `alta/2` responde 200.
-- [ ] Sin `requiere_refresh` (una cuenta que ya era comerciante), no se renueva nada.
-- [ ] Si la renovación falla (sin red, 429 o 503), el negocio creado se conserva, 43 muestra «No pudimos activar tu cuenta de negocio. Revisa tu conexión y toca Continuar otra vez» y «Continuar» vuelve a intentar solo la renovación, sin crear otro negocio.
-- [ ] Si el refresh es rechazado (401 o 422), la sesión se cierra como hoy y la app manda al inicio de sesión.
-- [ ] La renovación usa el mismo candado que el `Authenticator`: nunca hay dos `POST /auth/refresh` a la vez con el mismo refresh, porque reusar uno rotado revoca todas las sesiones (D-100a).
+- [x] Si `POST /negocios` responde `requiere_refresh: true`, la app renueva la sesión (`POST /auth/refresh`) antes de abrir 44_NegUbic. El token nuevo trae `comerciante` y `alta/2` responde 200.
+- [x] Sin `requiere_refresh` (una cuenta que ya era comerciante), no se renueva nada.
+- [x] Si la renovación falla (sin red, 429 o 503), el negocio creado se conserva, 43 muestra «No pudimos activar tu cuenta de negocio. Revisa tu conexión y toca Continuar otra vez» y «Continuar» vuelve a intentar solo la renovación, sin crear otro negocio.
+- [x] Si el refresh es rechazado (401 o 422), la sesión se cierra como hoy y la app manda al inicio de sesión.
+- [x] La renovación usa el mismo candado que el `Authenticator`: nunca hay dos `POST /auth/refresh` a la vez con el mismo refresh, porque reusar uno rotado revoca todas las sesiones (D-100a).
 
 ### Decisiones
 
@@ -75,4 +75,4 @@ Un PR: "fix(nv-100): alta del negocio: renovar la sesión cuando el backend agre
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador (Borre, 2026-12-04).
+**Estado:** Borrador con evidencia (Borre, 2026-12-07): falta la prueba en teléfono (§6) y la firma.
