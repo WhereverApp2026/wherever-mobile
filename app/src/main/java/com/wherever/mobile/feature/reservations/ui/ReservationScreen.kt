@@ -50,6 +50,7 @@ import com.wherever.mobile.core.designsystem.WhereverTextButton
 import com.wherever.mobile.core.ui.formatDate
 import com.wherever.mobile.core.ui.formatDateTime
 import com.wherever.mobile.core.ui.formatTime
+import com.wherever.mobile.feature.offline.ui.SavedDataBanner
 import com.wherever.mobile.feature.reservations.domain.RefundQuote
 import com.wherever.mobile.feature.reservations.domain.Reservation
 import com.wherever.mobile.feature.reservations.domain.ReservationStatus
@@ -147,6 +148,7 @@ private fun ReservationContent(
         }
     ) {
         BackCircleButton(onClick = onBack)
+        state.savedAt?.let { SavedDataBanner(it, pending = 0, onRetry = viewModel::load) }
         state.message?.let { InfoBanner(it.asString(), tag = "reservation_message") }
         state.error?.let { ErrorBanner(it.asString()) }
         Column(

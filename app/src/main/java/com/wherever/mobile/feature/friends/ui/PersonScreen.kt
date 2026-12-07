@@ -47,11 +47,25 @@ fun PersonRoute(
     onBlocked: () -> Unit,
     onInvitePlan: (id: String, name: String) -> Unit = { _, _ -> },
     onMessage: (id: String, name: String) -> Unit = { _, _ -> },
-    viewModel: PersonViewModel = hiltViewModel()
+    content: PersonContentNavigation = PersonContentNavigation(),
+    viewModel: PersonViewModel = hiltViewModel(),
+    tabsViewModel: PersonTabsViewModel = hiltViewModel()
 ) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    val tabs by tabsViewModel.state.collectAsStateWithLifecycle()
     LaunchedEffect(state.blocked) { if (state.blocked) onBlocked() }
     val detail = state.detail
+    // Las pestañas esperan al perfil: con su privacidad cerrada no se pide ninguna lista (specs/nv-77).
+    LaunchedEffect(detail?.counters) { detail?.let { tabsViewModel.start(it.counters) } }
+    val tabActions = PersonTabsActions(
+        onTab = tabsViewModel::select,
+        onRetry = tabsViewModel::retry,
+        onMore = tabsViewModel::loadMore,
+        onMoment = content.onMoment,
+        onPlan = content.onPlan,
+        onPlace = content.onPlace,
+        onBadges = tabsViewModel::openBadges
+    )
     val loadError = state.loadError
     when {
         state.loading -> LoadingState()
@@ -68,9 +82,15 @@ fun PersonRoute(
             PersonLinks(
                 onInvitePlan = { onInvitePlan(detail.person.id, detail.person.name.substringBefore(' ')) },
                 onMessage = { onMessage(detail.person.id, detail.person.name) }
-            )
+            ),
+            tabs = {
+                PersonCountersRow(detail.counters)
+                PersonBadgeRow(detail.highlightedBadges, detail.badgesTotal, tabActions.onBadges)
+                PersonTabsSection(tabs, tabActions)
+            }
         )
     }
+    if (tabs.badgesOpen) PersonBadgesSheet(tabs, tabsViewModel::loadBadges, tabsViewModel::closeBadges)
     if (state.options && detail != null) {
         FriendOptionsSheet(
             detail = detail,
@@ -142,7 +162,9 @@ private fun PersonContent(
     state: PersonUiState,
     viewModel: PersonViewModel,
     onBack: () -> Unit,
-    links: PersonLinks
+    links: PersonLinks,
+    /** Contadores, insignias y pestañas (specs/nv-77). */
+    tabs: @Composable () -> Unit
 ) {
     FormScreen(footer = { Actions(detail.relation, state, viewModel, links) }) {
         BackCircleButton(onClick = onBack)
@@ -170,10 +192,26 @@ private fun PersonContent(
                 modifier = Modifier.testTag("person_relation")
             )
             FriendFacts(detail)
+            detail.description?.let {
+                Text(
+                    it,
+                    style = MaterialTheme.typography.bodyMedium,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.testTag("person_bio")
+                )
+            }
         }
         state.error?.let { ErrorBanner(it.asString()) }
+        tabs()
     }
 }
+
+/** A dónde llevan las pestañas de 26_PerfilAmigo (specs/nv-77). */
+data class PersonContentNavigation(
+    val onMoment: (String) -> Unit = {},
+    val onPlan: (String) -> Unit = {},
+    val onPlace: (String) -> Unit = {}
+)
 
 @Composable
 private fun FriendFacts(detail: PersonDetail) {

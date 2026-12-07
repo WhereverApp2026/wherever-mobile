@@ -26,14 +26,14 @@ Orden sugerido: nv-68 (pago) → nv-70 y nv-71 → nv-69 → el resto de Figma �
 | [nv-71](../specs/nv-71/spec.md) | Correcciones: rutas de comerciante y check-in desde la reserva | Figma |
 | [nv-72](../specs/nv-72/spec.md) | Negocio: canjear cupones en el mostrador, estadísticas y borrar | Figma |
 | [nv-73](../specs/nv-73/spec.md) | Negocio: cupo por hora, cobros, documentos e insignia del Sello | Figma |
-| [nv-74](../specs/nv-74/spec.md) | Planes de amigos: lista, me gusta, comentarios y salir de «me apunto» (implementada en `feat/nv-74-planes-amigos-social`; falta el teléfono, `docs/pruebas-telefono.md` #70) | Figma |
-| [nv-75](../specs/nv-75/spec.md) | Invitar a un plan, abrir un plan compartido y unirse por enlace | Figma |
-| [nv-76](../specs/nv-76/spec.md) | Votaciones: crear y «Falta tu voto» | Figma |
-| [nv-77](../specs/nv-77/spec.md) | Perfil de otra persona: momentos, planes, reseñas e insignias | Figma |
-| [nv-78](../specs/nv-78/spec.md) | Lugar: amigos que fueron y galería de postales | Figma |
+| [nv-74](../specs/nv-74/spec.md) | Planes de amigos: lista, me gusta, comentarios y salir de «me apunto» (implementada; probada en el teléfono el 2026-12-05, `docs/pruebas-telefono.md` #70) | Figma |
+| [nv-75](../specs/nv-75/spec.md) | Invitar a un plan, abrir un plan compartido y unirse por enlace (implementada; probada en el teléfono el 2026-12-05 salvo InvitarPlan desde ChatAmigo, `docs/pruebas-telefono.md` #72) | Figma |
+| [nv-76](../specs/nv-76/spec.md) | Votaciones: crear y «Falta tu voto» (implementada; probada en el teléfono el 2026-12-05, `docs/pruebas-telefono.md` #73) | Figma |
+| [nv-77](../specs/nv-77/spec.md) | Perfil de otra persona: momentos, planes, reseñas e insignias (implementada; probada en el teléfono el 2026-12-05, `docs/pruebas-telefono.md` #74) | Figma |
+| [nv-78](../specs/nv-78/spec.md) | Lugar: amigos que fueron y galería de postales (implementada en `feat/nv-78-lugar-amigos-postales`; probada en el teléfono el 2026-12-06 salvo la galería con postales, `docs/pruebas-telefono.md` #77) | Figma |
 | [nv-79](../specs/nv-79/spec.md) | Cupones del cliente: guardar, quitar y cupones cerca | Figma |
-| [nv-80](../specs/nv-80/spec.md) | Datos personales: cambiar el teléfono | Figma |
-| [nv-81](../specs/nv-81/spec.md) | Sin conexión: paquete del plan y sincronización | Figma |
+| [nv-80](../specs/nv-80/spec.md) | Datos personales: cambiar el teléfono (implementada en `feat/nv-80-telefono`; probada en el teléfono el 2026-12-06, `docs/pruebas-telefono.md` #75) | Figma |
+| [nv-81](../specs/nv-81/spec.md) | Sin conexión: paquete del plan y sincronización (implementada en `feat/nv-81-sin-conexion`; probada en el teléfono el 2026-12-06 salvo 26_DetReserva sin red, `docs/pruebas-telefono.md` #76) | Figma |
 | [nv-82](../specs/nv-82/spec.md) | Vaca: mis deudas y editar o borrar gastos | Figma |
 | [nv-83](../specs/nv-83/spec.md) | Recuerdo del plan y editar o borrar momentos y postales | Figma |
 | [nv-84](../specs/nv-84/spec.md) | Búsqueda: autocompletar, conteo de filtros, recientes y buscar en favoritos | Figma |

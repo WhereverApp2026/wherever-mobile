@@ -24,7 +24,13 @@ data class PersonDetail(
     val mutualFriends: Int? = null,
     val mutualGroups: Int? = null,
     /** Mi marca de silencio (nv-70): no veo sus avisos; la otra persona no se entera. */
-    val muted: Boolean = false
+    val muted: Boolean = false,
+    val description: String? = null,
+    /** Sin `contadores` en la respuesta (p. ej. por código de amigo) se tratan como ocultos. */
+    val counters: PersonCounters = PersonCounters(null, null, null),
+    /** Hasta 3 ganadas; con `actividad: nadie`, vacía. */
+    val highlightedBadges: List<PersonBadge> = emptyList(),
+    val badgesTotal: Int = 0
 )
 
 /** Bandejas de `GET /amistades?estado=`. */

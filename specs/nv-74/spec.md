@@ -59,7 +59,7 @@ La API decide quién ve cada plan; la app no muestra planes privados aunque reci
 - Implementado (2026-12-04): Unit `PlanSocialViewModelTest` y `FeedViewModelsTest` (ya no voy, organizador 409, sin apuntarse, ver más planes); Data `MomentSocialIntegrationTest` (rutas de planes) y `FeedIntegrationTest` (`DELETE me-apunto` y 409); contrato probado contra staging con QA A, QA B y QA C sobre un plan desechable.
 - Data: repositorio social con MockWebServer para las rutas de planes.
 - Security: `ArchitectureTest` y `SourceSecurityTest`; un plan privado ajeno da 404 y la app lo muestra como no disponible.
-- Teléfono: QA A y QA B con un plan público.
+- Teléfono (2026-12-05, Samsung SM-A346M): QA A, B y C con el plan desechable (`docs/pruebas-telefono.md` #70).
 
 ## 7. Plan de entrega
 
@@ -70,4 +70,4 @@ Un PR: "feat(nv-74): planes de amigos: lista, me gusta, comentarios y salir de �
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador con evidencia (2026-12-04, Diego): implementada; compuertas locales y contrato contra staging; faltan el teléfono (`docs/pruebas-telefono.md` #70) y la revisión de Osmar (D-74a y D-74b).
+**Estado:** Borrador con evidencia (2026-12-04, Diego): implementada; compuertas locales y contrato contra staging; probada en el teléfono el 2026-12-05 (`docs/pruebas-telefono.md` #70); falta la revisión de Osmar (D-74a y D-74b).

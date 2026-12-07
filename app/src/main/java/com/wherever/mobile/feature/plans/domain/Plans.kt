@@ -180,4 +180,7 @@ interface PlansRepository {
     suspend fun replaceStop(plan: Plan, stopId: String, placeId: String): Result<Plan>
 
     suspend fun share(plan: Plan): Result<ShareLink>
+
+    /** «Dejar de compartir»: el enlace deja de servir; sin enlace activo = `NotFound` (specs/nv-75). */
+    suspend fun stopSharing(planId: String): Result<Unit>
 }

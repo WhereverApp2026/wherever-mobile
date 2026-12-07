@@ -4,7 +4,9 @@ import androidx.lifecycle.SavedStateHandle
 import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.feature.places.domain.PlaceFilters
+import com.wherever.mobile.feature.places.domain.PlaceFriends
 import com.wherever.mobile.feature.places.domain.PlacePage
+import com.wherever.mobile.feature.places.domain.PlacePostcardPage
 import com.wherever.mobile.feature.places.domain.ReportReason
 import com.wherever.mobile.feature.places.domain.SortOrder
 import com.wherever.mobile.feature.reservations.domain.CancellationPolicy
@@ -13,10 +15,12 @@ import com.wherever.mobile.feature.reservations.domain.ReservationPage
 import com.wherever.mobile.feature.reservations.domain.ReservationStatus
 import com.wherever.mobile.feature.reservations.domain.ReservationsRepository
 import com.wherever.mobile.testing.FakeLocationProvider
+import com.wherever.mobile.testing.FakePlaceSocialRepository
 import com.wherever.mobile.testing.FakePlacesRepository
 import com.wherever.mobile.testing.MainDispatcherRule
 import com.wherever.mobile.testing.NETWORK_FAILURE
 import com.wherever.mobile.testing.samplePlace
+import com.wherever.mobile.testing.samplePlacePostcard
 import io.mockk.coEvery
 import io.mockk.mockk
 import java.time.Clock
@@ -43,6 +47,7 @@ class PlacesViewModelsTest {
     val mainDispatcher = MainDispatcherRule()
 
     private val places = FakePlacesRepository()
+    private val social = FakePlaceSocialRepository()
 
     // Miércoles 18 de noviembre de 2026, 12:00 en Ciudad de México.
     private val clock = Clock.fixed(Instant.parse("2026-11-18T18:00:00Z"), ZoneId.of("America/Mexico_City"))
@@ -83,6 +88,7 @@ class PlacesViewModelsTest {
             places,
             places,
             reservations,
+            social,
             clock,
             SavedStateHandle(
                 mapOf(
@@ -203,6 +209,38 @@ class PlacesViewModelsTest {
         vm.toggleFavorite()
         advanceUntilIdle()
         assertTrue(vm.state.value.favorite)
+    }
+
+    @Test
+    fun `la ficha muestra los amigos con un plan aqui y la tira de postales`() = runTest(mainDispatcher.dispatcher) {
+        social.friendsResult = Result.Success(FakePlaceSocialRepository.friends(5))
+        val strip = listOf(samplePlacePostcard("c1"), samplePlacePostcard("c2"))
+        social.pages[null] = Result.Success(PlacePostcardPage(strip, "k"))
+
+        val vm = detail()
+
+        val friends = checkNotNull(vm.state.value.friends)
+        assertTrue(friends.visible)
+        assertEquals(5, friends.total)
+        assertEquals(3, friends.shown.size)
+        assertEquals(listOf("c1", "c2"), vm.state.value.postcards.map { it.id })
+        assertEquals(Triple("p1", null, POSTCARD_PREVIEW), social.postcardCalls.single())
+    }
+
+    @Test
+    fun `sin amigos, degradado o con error el bloque de amigos no aparece`() = runTest(mainDispatcher.dispatcher) {
+        assertFalse(detail().state.value.friends!!.visible)
+
+        social.friendsResult = Result.Success(PlaceFriends(0, emptyList(), degraded = true))
+        assertFalse(detail().state.value.friends!!.visible)
+
+        social.friendsResult = NETWORK_FAILURE
+        social.pages[null] = NETWORK_FAILURE
+        val failed = detail().state.value
+        assertNull(failed.friends)
+        assertTrue(failed.postcards.isEmpty())
+        assertNull(failed.error)
+        assertNotNull(failed.place)
     }
 
     @Test

@@ -9,6 +9,7 @@ import com.wherever.mobile.feature.friends.domain.Friendship
 import com.wherever.mobile.feature.friends.domain.FriendshipList
 import com.wherever.mobile.feature.friends.domain.FriendshipPage
 import com.wherever.mobile.feature.friends.domain.Person
+import com.wherever.mobile.feature.friends.domain.PersonCounters
 import com.wherever.mobile.feature.friends.domain.PersonDetail
 import com.wherever.mobile.feature.friends.domain.Relation
 import javax.inject.Inject
@@ -72,7 +73,11 @@ internal fun PersonDetailDto.toDomain() = PersonDetail(
     level = level?.levelName()?.takeIf { it.isNotBlank() },
     mutualFriends = mutualFriends,
     mutualGroups = mutualGroups,
-    muted = muted
+    muted = muted,
+    description = description?.takeIf { it.isNotBlank() },
+    counters = counters?.toDomain() ?: PersonCounters(null, null, null),
+    highlightedBadges = highlightedBadges.map { it.toDomain() },
+    badgesTotal = badgesTotal.coerceAtLeast(highlightedBadges.size)
 )
 
 internal fun FriendshipDto.toDomain() = Friendship(

@@ -49,8 +49,10 @@ import com.wherever.mobile.feature.friends.ui.AddFriendRoute as AddFriendScreen
 import com.wherever.mobile.feature.friends.ui.FindFriendsRoute as FindFriendsScreen
 import com.wherever.mobile.feature.friends.ui.FriendsRoute as FriendsScreen
 import com.wherever.mobile.feature.friends.ui.MyCodeRoute as MyCodeScreen
+import com.wherever.mobile.feature.friends.ui.PersonContentNavigation
 import com.wherever.mobile.feature.friends.ui.PersonRoute as PersonScreen
 import com.wherever.mobile.feature.groups.ui.CreateGroupRoute as CreateGroupScreen
+import com.wherever.mobile.feature.groups.ui.CreateVoteRoute as CreateVoteScreen
 import com.wherever.mobile.feature.groups.ui.GroupAdminNavigation
 import com.wherever.mobile.feature.groups.ui.GroupAdminRoute as GroupAdminScreen
 import com.wherever.mobile.feature.groups.ui.GroupChatRoute as GroupChatScreen
@@ -77,6 +79,7 @@ import com.wherever.mobile.feature.places.ui.ExploreRoute as ExploreScreen
 import com.wherever.mobile.feature.places.ui.FavoritesRoute as FavoritesScreen
 import com.wherever.mobile.feature.places.ui.PlaceDetailRoute as PlaceDetailScreen
 import com.wherever.mobile.feature.places.ui.PlaceMenuRoute as PlaceMenuScreen
+import com.wherever.mobile.feature.places.ui.PlacePostcardsRoute as PlacePostcardsScreen
 import com.wherever.mobile.feature.places.ui.SealRoute as SealScreen
 import com.wherever.mobile.feature.plans.ui.ArrivalTarget
 import com.wherever.mobile.feature.plans.ui.CreatePlanRoute as CreatePlanScreen
@@ -89,6 +92,7 @@ import com.wherever.mobile.feature.plans.ui.PlanDetailRoute as PlanDetailScreen
 import com.wherever.mobile.feature.plans.ui.PlanMapRoute as PlanMapScreen
 import com.wherever.mobile.feature.plans.ui.PlanNavigateRoute as PlanNavigateScreen
 import com.wherever.mobile.feature.plans.ui.PlanTripRoute as PlanTripScreen
+import com.wherever.mobile.feature.plans.ui.SharedPlanRoute as SharedPlanScreen
 import com.wherever.mobile.feature.plans.ui.TRIP_ADVANCE_KEY
 import com.wherever.mobile.feature.profile.ui.BadgesRoute as BadgesScreen
 import com.wherever.mobile.feature.profile.ui.EditProfileRoute as EditProfileScreen
@@ -121,9 +125,15 @@ import com.wherever.mobile.feature.vaca.ui.MyDebtsRoute as MyDebtsScreen
 import com.wherever.mobile.feature.vaca.ui.VacaRoute as VacaScreen
 import java.time.LocalDate
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.emptyFlow
 
 @Composable
-fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes: Flow<PushDestination>) {
+fun WhereverNavHost(
+    start: StartDestination,
+    rootEvents: Flow<RootEvent>,
+    pushes: Flow<PushDestination>,
+    sharedPlans: Flow<String> = emptyFlow()
+) {
     val navController = rememberNavController()
     LaunchedEffect(navController) {
         rootEvents.collect { event ->
@@ -136,6 +146,15 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
     LaunchedEffect(navController) {
         pushes.collect { push ->
             navController.navigate(push.route()) {
+                popUpTo<HomeRoute> { inclusive = false }
+                launchSingleTop = true
+            }
+        }
+    }
+    LaunchedEffect(navController) {
+        // Enlace de un plan compartido (specs/nv-75): se abre sobre Inicio, como un push.
+        sharedPlans.collect { code ->
+            navController.navigate(SharedPlanRoute(code)) {
                 popUpTo<HomeRoute> { inclusive = false }
                 launchSingleTop = true
             }
@@ -245,7 +264,8 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                     onStory = { navController.navigateFrom(e, StoryRoute(it)) },
                     onEvent = { navController.navigateFrom(e, EventRoute(it)) },
                     onJoinFriendPlan = { navController.navigateFrom(e, FriendPlanRoute(it, join = true)) },
-                    onMessages = { navController.navigateFrom(e, MessagesRoute) }
+                    onMessages = { navController.navigateFrom(e, MessagesRoute) },
+                    onVote = { navController.navigateFrom(e, VoteRoute(it)) }
                 )
             )
         }
@@ -282,6 +302,16 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                     onMyCopy = { navController.navigateFrom(e, PlanRoute(it)) },
                     onPerson = { navController.navigateFrom(e, PersonRoute(it)) }
                 )
+            )
+        }
+        composable<SharedPlanRoute> { e ->
+            SharedPlanScreen(
+                onBack = { navController.popFrom(e) },
+                onJoined = { groupId ->
+                    navController.navigateFrom(e, GroupChatRoute(groupId)) {
+                        popUpTo<SharedPlanRoute> { inclusive = true }
+                    }
+                }
             )
         }
         composable<SearchRoute> { e ->
@@ -335,10 +365,12 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                 onReviews = { id, name -> navController.navigateFrom(e, PlaceReviewsRoute(id, name)) },
                 onSeal = { navController.navigateFrom(e, SealRoute) },
                 onMenu = { id, name -> navController.navigateFrom(e, PlaceMenuRoute(id, name)) },
-                onArrive = { id, name -> navController.navigateFrom(e, ArrivalRoute(id, name)) }
+                onArrive = { id, name -> navController.navigateFrom(e, ArrivalRoute(id, name)) },
+                onPostcards = { id, name -> navController.navigateFrom(e, PlacePostcardsRoute(id, name)) }
             )
         }
         composable<PlaceMenuRoute> { e -> PlaceMenuScreen(onBack = { navController.popFrom(e) }) }
+        composable<PlacePostcardsRoute> { e -> PlacePostcardsScreen(onBack = { navController.popFrom(e) }) }
         composable<SealRoute> { e ->
             SealScreen(
                 onBack = { navController.popFrom(e) },
@@ -579,7 +611,13 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
             )
         }
         composable<VoteRoute> { e ->
-            VoteScreen(onBack = { navController.popFrom(e) })
+            VoteScreen(
+                onBack = { navController.popFrom(e) },
+                onPropose = { navController.navigateFrom(e, CreateVoteRoute(e.toRoute<VoteRoute>().id)) }
+            )
+        }
+        composable<CreateVoteRoute> { e ->
+            CreateVoteScreen(onBack = { navController.popFrom(e) }, onCreated = { navController.popFrom(e) })
         }
         composable<MeetingPointRoute> { e ->
             MeetingPointScreen(onBack = { navController.popFrom(e) })
@@ -686,7 +724,12 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                 onBack = { navController.popFrom(e) },
                 onBlocked = { navController.popOnResult(e) },
                 onInvitePlan = { id, name -> navController.navigateFrom(e, InvitePlanRoute(id, name)) },
-                onMessage = { id, name -> navController.navigateFrom(e, DirectChatRoute(id, name)) }
+                onMessage = { id, name -> navController.navigateFrom(e, DirectChatRoute(id, name)) },
+                content = PersonContentNavigation(
+                    onMoment = { navController.navigateFrom(e, MomentRoute(it)) },
+                    onPlan = { navController.navigateFrom(e, FriendPlanRoute(it)) },
+                    onPlace = { navController.navigateFrom(e, PlaceRoute(it)) }
+                )
             )
         }
         composable<ProfileRoute> { e ->

@@ -10,17 +10,23 @@ import com.wherever.mobile.core.ui.UiText
 import com.wherever.mobile.core.ui.shiftIso
 import com.wherever.mobile.core.ui.toUiText
 import com.wherever.mobile.feature.memories.domain.MemoriesRepository
+import com.wherever.mobile.feature.offline.domain.OfflineAction
+import com.wherever.mobile.feature.offline.domain.OfflineActionStatus
+import com.wherever.mobile.feature.offline.domain.OfflineRepository
+import com.wherever.mobile.feature.offline.domain.inPackageWindow
 import com.wherever.mobile.feature.places.domain.PlaceCard
 import com.wherever.mobile.feature.places.domain.PlacesRepository
 import com.wherever.mobile.feature.plans.domain.Alternative
 import com.wherever.mobile.feature.plans.domain.Plan
 import com.wherever.mobile.feature.plans.domain.PlanStop
 import com.wherever.mobile.feature.plans.domain.PlansRepository
+import com.wherever.mobile.feature.plans.domain.ShareLink
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -63,6 +69,17 @@ data class AddStopSheet(
     val searching: Boolean = false
 )
 
+/**
+ * 42_Compartir (specs/nv-75): el enlace vigente de esta visita. La API no dice si el plan ya tiene uno,
+ * así que se crea al abrir la hoja la primera vez y se reusa mientras la pantalla siga abierta.
+ */
+data class ShareSheet(
+    val link: ShareLink? = null,
+    val loading: Boolean = true,
+    val confirmStop: Boolean = false,
+    val stopping: Boolean = false
+)
+
 data class PlanDetailUiState(
     val loading: Boolean = true,
     val plan: Plan? = null,
@@ -78,8 +95,19 @@ data class PlanDetailUiState(
     val past: Boolean = false,
     /** Ya tiene recuerdo: el botón dice «Actualizar recuerdo» y lo regenera. */
     val hasMemory: Boolean = false,
-    val creatingMemory: Boolean = false
+    val creatingMemory: Boolean = false,
+    val share: ShareSheet? = null,
+    /** Último enlace creado en esta visita: reabrir la hoja no crea otro (crear otro revoca el anterior). */
+    val sharedLink: ShareLink? = null,
+    /** Sin red: hora (HH:mm) del paquete guardado que se está mostrando (specs/nv-81). */
+    val savedAt: String? = null,
+    /** Acciones hechas sin red: por enviar, o devueltas con conflicto o rechazo. */
+    val offlineActions: List<OfflineAction> = emptyList()
 ) {
+    val offline: Boolean get() = savedAt != null
+    val pendingCount: Int get() = offlineActions.count { it.status == OfflineActionStatus.PENDING }
+    val offlineIssues: List<OfflineAction> get() = offlineActions.filter { it.status != OfflineActionStatus.PENDING }
+
     /** «Reservar el plan» (specs/nv-69): solo el dueño y con paradas; la API da 403 a los integrantes con `ver`. */
     val canBookPlan: Boolean get() = plan?.let { it.isOwner && it.stops.isNotEmpty() } == true
 }
@@ -103,7 +131,8 @@ class PlanDetailViewModel @Inject constructor(
     private val places: PlacesRepository,
     private val clock: Clock,
     savedStateHandle: SavedStateHandle,
-    private val memories: MemoriesRepository
+    private val memories: MemoriesRepository,
+    private val offline: OfflineRepository
 ) : ViewModel() {
     private val planId: String = checkNotNull(savedStateHandle["id"])
     private val mutableState = MutableStateFlow(PlanDetailUiState())
@@ -114,6 +143,14 @@ class PlanDetailViewModel @Inject constructor(
 
     init {
         load()
+        viewModelScope.launch {
+            offline.observeActions(planId).collect { actions ->
+                val before = state.value.pendingCount
+                mutableState.update { it.copy(offlineActions = actions) }
+                // La cola bajó: ya hubo red y se sincronizó; se recarga para ver lo que dejó el servidor.
+                if (state.value.offline && state.value.pendingCount < before) load()
+            }
+        }
     }
 
     fun load() {
@@ -122,12 +159,32 @@ class PlanDetailViewModel @Inject constructor(
             when (val result = plans.get(planId)) {
                 is Result.Success -> {
                     val past = result.data.isPast(clock.instant())
-                    mutableState.update { it.copy(loading = false, plan = result.data, past = past) }
+                    mutableState.update { it.copy(loading = false, plan = result.data, past = past, savedAt = null) }
+                    if (state.value.pendingCount > 0) offline.scheduleSync()
+                    // El plan de hoy o mañana se guarda para verlo sin señal (specs/nv-81, D-81a).
+                    if (inPackageWindow(result.data.date, clock)) launch { offline.savePackage(planId) }
                     if (past) loadMemory()
                 }
-                is Result.Failure -> mutableState.update { it.copy(loading = false, error = result.error.toUiText()) }
+                is Result.Failure -> showSavedOr(result.error)
             }
         }
+    }
+
+    /** Sin red, el paquete guardado; al volver la red, la sincronización actualiza lo guardado (D-81b). */
+    private suspend fun showSavedOr(error: AppError) {
+        val saved = if (error is AppError.Network || error is AppError.Timeout) offline.savedPlan(planId) else null
+        if (saved == null) {
+            mutableState.update { it.copy(loading = false, error = error.toUiText()) }
+            return
+        }
+        val time = DateTimeFormatter.ofPattern("HH:mm").withZone(clock.zone).format(saved.savedAt)
+        mutableState.update { it.copy(loading = false, plan = saved.plan, savedAt = time) }
+        offline.scheduleSync()
+    }
+
+    /** «Entendido» en el aviso de un cambio sin red que no se aplicó. */
+    fun dismissOfflineIssue(clientId: String) {
+        viewModelScope.launch { offline.dismiss(clientId) }
     }
 
     /** Si falla, el botón dice «Crear recuerdo»: crearlo de nuevo lo regenera igual. */
@@ -158,6 +215,10 @@ class PlanDetailViewModel @Inject constructor(
         val plan = state.value.plan ?: return
         if (plan.stops.size <= 1) {
             mutableState.update { it.copy(message = UiText.Res(R.string.plan_last_stop)) }
+            return
+        }
+        if (state.value.offline) {
+            queue { offline.removeStop(plan, stop.id) }
             return
         }
         edit({ plans.removeStop(plan, stop.id) }) { it.copy(removed = RemovedStop(stop)) }
@@ -303,17 +364,58 @@ class PlanDetailViewModel @Inject constructor(
         return shiftIso(last.arrives, last.minutes + GAP_MINUTES)
     }
 
-    /** US-061: enlace para compartir (vence en 7 días). */
+    /** US-061 y 42_Compartir: abre la hoja con el enlace (vence en 7 días); lo crea solo si no hay uno. */
     fun share() {
-        val plan = state.value.plan ?: return
-        mutableState.update { it.copy(busy = true) }
+        val current = state.value
+        val plan = current.plan
+        if (plan == null || current.share != null) return
+        val reused = current.sharedLink
+        mutableState.update { it.copy(share = ShareSheet(link = reused, loading = reused == null)) }
+        if (reused == null) createLink(plan)
+    }
+
+    private fun createLink(plan: Plan) {
         viewModelScope.launch {
             when (val result = plans.share(plan)) {
-                is Result.Success -> {
-                    mutableState.update { it.copy(busy = false) }
-                    eventChannel.send(PlanEvent.Share(result.data.link))
+                is Result.Success -> mutableState.update {
+                    it.copy(sharedLink = result.data, share = it.share?.copy(link = result.data, loading = false))
                 }
-                is Result.Failure -> mutableState.update { it.copy(busy = false, message = result.error.toUiText()) }
+                is Result.Failure -> mutableState.update { it.copy(share = null, message = result.error.toUiText()) }
+            }
+        }
+    }
+
+    /** «Compartir enlace»: el selector del sistema (WhatsApp, correo…). */
+    fun sendLink() {
+        val link = state.value.share?.link ?: return
+        viewModelScope.launch { eventChannel.send(PlanEvent.Share(link.link)) }
+    }
+
+    fun linkCopied() = mutableState.update { it.copy(message = UiText.Res(R.string.plan_share_copied)) }
+
+    fun closeShare() = mutableState.update { if (it.share?.stopping == true) it else it.copy(share = null) }
+
+    fun askStopSharing() = mutableState.update { it.copy(share = it.share?.copy(confirmStop = true)) }
+
+    fun cancelStopSharing() = mutableState.update { it.copy(share = it.share?.copy(confirmStop = false)) }
+
+    /** «Dejar de compartir»: el enlace deja de servir. Sin enlace activo (404) es lo mismo para quien lo pide. */
+    fun stopSharing() {
+        val sheet = state.value.share ?: return
+        if (sheet.stopping) return
+        mutableState.update { it.copy(share = sheet.copy(confirmStop = false, stopping = true)) }
+        viewModelScope.launch {
+            val result = plans.stopSharing(planId)
+            val done = result is Result.Success || (result as? Result.Failure)?.error is AppError.NotFound
+            mutableState.update {
+                if (done) {
+                    it.copy(share = null, sharedLink = null, message = UiText.Res(R.string.plan_share_stopped))
+                } else {
+                    it.copy(
+                        share = it.share?.copy(stopping = false),
+                        message = (result as Result.Failure).error.toUiText()
+                    )
+                }
             }
         }
     }
@@ -343,7 +445,19 @@ class PlanDetailViewModel @Inject constructor(
         val name = state.value.renaming?.trim().orEmpty()
         mutableState.update { it.copy(renaming = null) }
         if (name.isEmpty() || name == plan.name) return
+        if (state.value.offline) {
+            queue { offline.rename(plan, name) }
+            return
+        }
         edit({ plans.rename(plan, name) })
+    }
+
+    /** Sin red: el cambio se ve ya y se manda con `POST /sync/pendientes` al volver la red (D-81c). */
+    private fun queue(change: suspend () -> Plan) {
+        viewModelScope.launch {
+            val plan = change()
+            mutableState.update { it.copy(plan = plan, message = UiText.Res(R.string.offline_queued)) }
+        }
     }
 
     fun askDelete() = mutableState.update { it.copy(confirmDelete = true) }

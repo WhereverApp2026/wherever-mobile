@@ -150,9 +150,12 @@ class FakePlansRepository : PlansRepository {
     var created: ManualPlan? = null
     var createResult: Result<Plan>? = null
 
+    /** Nulo: una alternativa fija (Café Nuevo). */
+    var alternativesResult: Result<List<Alternative>>? = null
+
     override suspend fun alternatives(plan: Plan, stopId: String, query: String?): Result<List<Alternative>> {
         alternativeQueries += stopId to query
-        return Result.Success(listOf(Alternative("n7", "Café Nuevo", "cafeteria", 300.0, 4)))
+        return alternativesResult ?: Result.Success(listOf(Alternative("n7", "Café Nuevo", "cafeteria", 300.0, 4)))
     }
 
     override suspend fun create(plan: ManualPlan): Result<Plan> {
@@ -164,8 +167,19 @@ class FakePlansRepository : PlansRepository {
     override suspend fun replaceStop(plan: Plan, stopId: String, placeId: String): Result<Plan> =
         edited("replace:$stopId:$placeId")
 
-    override suspend fun share(plan: Plan): Result<ShareLink> =
+    var shareResult: Result<ShareLink> =
         Result.Success(ShareLink("enlace-de-prueba/plan#codigo=abc", "2026-11-25T00:00:00Z"))
+    var stopSharingResult: Result<Unit> = Result.Success(Unit)
+
+    override suspend fun share(plan: Plan): Result<ShareLink> {
+        calls += "share:${plan.id}"
+        return shareResult
+    }
+
+    override suspend fun stopSharing(planId: String): Result<Unit> {
+        calls += "stopSharing:$planId"
+        return stopSharingResult
+    }
 }
 
 /** «Reservar el plan» (nv-69): guarda cada llave y responde lo que se le pida, en orden. */

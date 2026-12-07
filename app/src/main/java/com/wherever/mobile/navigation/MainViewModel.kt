@@ -2,6 +2,7 @@ package com.wherever.mobile.navigation
 
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
+import com.wherever.mobile.BuildConfig
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.network.SessionEvents
 import com.wherever.mobile.core.notifications.DeviceRegistration
@@ -9,8 +10,10 @@ import com.wherever.mobile.core.notifications.InAppPush
 import com.wherever.mobile.core.notifications.InAppPushes
 import com.wherever.mobile.core.notifications.PushDestination
 import com.wherever.mobile.feature.auth.domain.AuthRepository
+import com.wherever.mobile.feature.plans.domain.sharedPlanCode
 import com.wherever.mobile.feature.profile.domain.ProfileRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
+import java.net.URI
 import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
@@ -31,6 +34,9 @@ enum class StartDestination { WELCOME, HOME }
 enum class RootEvent { SESSION_EXPIRED, ACCOUNT_DELETED }
 
 private const val STOP_TIMEOUT_MILLIS = 5_000L
+
+/** Host de los enlaces de plan: el backend arma `{APP_LINK_BASE}/plan#codigo=…` con el host de su API. */
+private val appLinkHost: String = URI(BuildConfig.API_BASE_URL).host.orEmpty()
 
 /** Tiempo que el aviso dentro de la app queda visible. */
 const val BANNER_MILLIS = 8_000L
@@ -63,6 +69,11 @@ class MainViewModel @Inject constructor(
 
     /** Destinos de los push tocados; la raíz los navega (specs/nv-46). */
     val pushes = pushChannel.receiveAsFlow()
+
+    private val sharedPlanChannel = Channel<String>(Channel.CONFLATED)
+
+    /** Códigos de enlaces de plan abiertos (specs/nv-75); la raíz abre la vista pública. */
+    val sharedPlans = sharedPlanChannel.receiveAsFlow()
 
     private val mutableBanner = MutableStateFlow<InAppPush?>(null)
 
@@ -130,6 +141,19 @@ class MainViewModel @Inject constructor(
      * Push tocado. Sin sesión, o con la cuenta en borrado, no navega: la app abre donde le toca
      * y el aviso sigue en la lista del servidor.
      */
+    /**
+     * Enlace abierto desde fuera (`https://{host de la API}/plan#codigo=…` o `wherever://plan/…`). Solo con
+     * sesión, como los push: unirse pide cuenta. Un enlace ajeno o mal formado se ignora (specs/nv-75 §5).
+     */
+    fun onLinkOpened(link: String?) {
+        val code = sharedPlanCode(link, appLinkHost) ?: return
+        viewModelScope.launch {
+            if (!authRepository.hasSession()) return@launch
+            if (profileRepository.observeProfile().firstOrNull()?.deleteAt != null) return@launch
+            sharedPlanChannel.send(code)
+        }
+    }
+
     fun onPushOpened(data: Map<String, String?>) {
         val destination = PushDestination.from(data) ?: return
         viewModelScope.launch {
