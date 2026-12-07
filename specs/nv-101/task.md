@@ -7,6 +7,7 @@
 - [x] 2. `reservas-config` con la respuesta corta en 58 (D-101a)
 - [x] 3. Aviso del cupón en 55 desde 47 (D-101b)
 - [x] 3b. Llegada registrada en 26 y refresco del día de la reserva (D-101c)
+- [x] 3c. Enlaces a Explorar que cambian de pestaña (D-101d)
 - [x] 4. `docs/routes.md`
 - [ ] 5. Compuertas y prueba en teléfono
 - [x] 6. `Memoria.md`

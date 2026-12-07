@@ -235,7 +235,7 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                     onCreate = { navController.openCreate(e, it) },
                     onSearch = { navController.navigateFrom(e, SearchRoute()) },
                     onPlan = { navController.navigateFrom(e, PlanRoute(it)) },
-                    onCategory = { navController.navigateFrom(e, ExploreRoute(category = it)) },
+                    onCategory = { navController.openExplore(e, ExploreRoute(category = it)) },
                     onPlace = { navController.navigateFrom(e, PlaceRoute(it, origin = "inicio")) },
                     onNotifications = { navController.navigateFrom(e, NotificationsRoute) },
                     onMoment = { navController.navigateFrom(e, MomentRoute(it)) },
@@ -292,7 +292,7 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
                     onPerson = { navController.navigateFrom(e, PersonRoute(it)) },
                     onPlan = { navController.navigateFrom(e, PlanRoute(it)) },
                     onAskAi = { navController.navigateFrom(e, CreatePlanRoute(phrase = it)) },
-                    onExplore = { navController.navigateFrom(e, ExploreRoute()) },
+                    onExplore = { navController.openTab(e, MainTab.EXPLORE) },
                     onSemantic = { navController.navigateFrom(e, SemanticSearchRoute(it)) }
                 )
             )
@@ -343,7 +343,7 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
             SealScreen(
                 onBack = { navController.popFrom(e) },
                 onPlace = { navController.navigateFrom(e, PlaceRoute(it, origin = "busqueda")) },
-                onSeeAll = { navController.navigateFrom(e, ExploreRoute(seal = true)) }
+                onSeeAll = { navController.openExplore(e, ExploreRoute(seal = true)) }
             )
         }
         composable<PlaceReviewsRoute> { e -> PlaceReviewsScreen(onBack = { navController.popFrom(e) }) }
@@ -717,7 +717,7 @@ fun WhereverNavHost(start: StartDestination, rootEvents: Flow<RootEvent>, pushes
             CouponsScreen(
                 onBack = { navController.popFrom(e) },
                 onOpen = { navController.navigateFrom(e, CouponDetailRoute(it.id)) },
-                onExplore = { navController.navigateFrom(e, ExploreRoute()) }
+                onExplore = { navController.openTab(e, MainTab.EXPLORE) }
             )
         }
         composable<CouponDetailRoute> { e ->
@@ -853,6 +853,17 @@ private fun NavHostController.openTab(from: NavBackStackEntry, tab: MainTab) {
         popUpTo<HomeRoute> { saveState = true }
         launchSingleTop = true
         restoreState = true
+    }
+}
+
+/**
+ * Explorar con filtros desde otra pantalla (specs/nv-101): cambia a la pestaña Explorar en vez de apilarla. Apilada
+ * dentro de Perfil, la pestaña guardaba Explorar encima y al volver a Perfil se abría Explorar.
+ */
+private fun NavHostController.openExplore(from: NavBackStackEntry, route: ExploreRoute) {
+    navigateFrom(from, route) {
+        popUpTo<HomeRoute> { saveState = true }
+        launchSingleTop = true
     }
 }
 
