@@ -852,7 +852,8 @@ private fun NavHostController.openTab(from: NavBackStackEntry, tab: MainTab) {
     navigateFrom(from, route) {
         popUpTo<HomeRoute> { saveState = true }
         launchSingleTop = true
-        restoreState = true
+        // Perfil abre siempre su pantalla principal, no la última que se vio dentro (specs/nv-101, D-101e).
+        restoreState = tab != MainTab.PROFILE
     }
 }
 
