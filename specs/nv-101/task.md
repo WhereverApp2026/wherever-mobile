@@ -10,7 +10,7 @@
 - [x] 3c. Enlaces a Explorar que cambian de pestaña (D-101d)
 - [x] 3d. La pestaña Perfil abre siempre Perfil (D-101e)
 - [x] 4. `docs/routes.md`
-- [ ] 5. Compuertas (verdes el 2026-12-07) y prueba en teléfono (falta el aviso del cupón y el switch)
+- [x] 5. Compuertas (verdes el 2026-12-07) y prueba en teléfono (#78, 2026-12-07)
 - [x] 6. `Memoria.md`
 
 ## T2 — Pruebas

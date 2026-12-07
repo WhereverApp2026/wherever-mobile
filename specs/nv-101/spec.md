@@ -1,7 +1,7 @@
 # NV-101 — «Recibir reservaciones» que sí cambia y cupón que se canjea en el mostrador
 
 > Rector: `.specify/memory/constitution.md`. Plantilla: `.specify/templates/spec-template.md`. Arquitectura: `specs/nv-04/spec.md`.
-> Sale de la prueba en teléfono del ciclo de cupones (Samsung SM-A346M, 2026-12-04). Frames: 58_NegPerfil, 47_DetCupon, 55_Reservar y 26_DetReserva. Rama `fix/nv-101-reservas-switch-cupon`. **Implementada (2026-12-04); falta la prueba en teléfono.**
+> Sale de la prueba en teléfono del ciclo de cupones (Samsung SM-A346M, 2026-12-04). Frames: 58_NegPerfil, 47_DetCupon, 55_Reservar y 26_DetReserva. Rama `fix/nv-101-reservas-switch-cupon`. **Implementada (2026-12-04) y probada en teléfono (#78, 2026-12-07).**
 
 ## 1. Objetivo
 
@@ -69,4 +69,4 @@ Un PR: "fix(nv-101): «Recibir reservaciones» que sí cambia, aviso del cupón 
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador con evidencia (Borre, 2026-12-07): compuertas locales verdes con `main` mezclado (1287 pruebas JVM; detekt con JDK 17). En el A31 se probó la llegada registrada y las pestañas; falta en teléfono el aviso del cupón en 55 y el switch de 58 con la cuenta de negocio, y la firma.
+**Estado:** Borrador con evidencia (Borre, 2026-12-07): compuertas locales verdes con `main` mezclado (1287 pruebas JVM; detekt con JDK 17). Probada en teléfono (`docs/pruebas-telefono.md` #78, 2026-12-07). Falta la firma.

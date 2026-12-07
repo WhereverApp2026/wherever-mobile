@@ -7,6 +7,6 @@
 - [x] Cobertura ≥45% (`koverVerify` verde)
 - [x] critic PASS, `check_sdd` SDD-OK, `check_specs` SPECS-OK, `check_routes` OK, `check_strings` OK. `check_specs` aún no cuenta specs de tres dígitos; lo arregla nv-100
 - [x] Sin secretos ni datos personales en logs
-- [ ] Probado en teléfono (`docs/pruebas-telefono.md`): llegada registrada y pestañas en el A31; faltan el aviso del cupón y el switch con la cuenta de negocio
+- [x] Probado en teléfono (`docs/pruebas-telefono.md` #78, 2026-12-07)
 - [x] `Memoria.md` actualizada
 - [ ] Aprobación: Revisor Osmar — fecha:
