@@ -28,7 +28,8 @@ reviewer='^- \[[ x]\] Revisor: [A-Z]'
 errors=()
 specs=()
 shopt -s nullglob
-for dir in specs/nv-[0-9][0-9]; do
+# Dos y tres dígitos: desde nv-100 las carpetas tienen tres (specs/nv-100).
+for dir in specs/nv-[0-9][0-9] specs/nv-[0-9][0-9][0-9]; do
     number="${dir##*nv-}"
     if [ "$((10#$number))" -ge 4 ]; then
         specs+=("$dir")

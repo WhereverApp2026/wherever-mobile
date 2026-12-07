@@ -8,6 +8,7 @@ import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.common.map
 import com.wherever.mobile.core.location.GeoPoint
 import com.wherever.mobile.core.network.ApiJson
+import com.wherever.mobile.core.network.SessionRenewer
 import com.wherever.mobile.core.network.safeApiCall
 import com.wherever.mobile.feature.business.domain.Address
 import com.wherever.mobile.feature.business.domain.BusinessDraft
@@ -44,11 +45,13 @@ private const val STEP_DOCUMENTS = 6
 private val DOCUMENT_TYPES = setOf("image/jpeg", "image/png", "application/pdf")
 
 /** Alta del negocio contra la API real (specs/nv-34). El expediente no se guarda en el teléfono. */
+@Suppress("TooManyFunctions") // Un método por paso y endpoint del alta, más activar el rol (nv-100).
 class BusinessOnboardingRepositoryImpl @Inject constructor(
     private val api: BusinessOnboardingApi,
     @ApplicationContext private val context: Context,
     private val dispatchers: DispatcherProvider,
-    private val roles: SessionRoles
+    private val roles: SessionRoles,
+    private val renewer: SessionRenewer
 ) : BusinessOnboardingRepository {
     override suspend fun catalog(): Result<Catalog> = safeApiCall { api.catalog() }.map { dto ->
         Catalog(dto.categories.map { Option(it.id, it.name) }, dto.services.map { Option(it.id, it.name) })
@@ -65,6 +68,8 @@ class BusinessOnboardingRepositoryImpl @Inject constructor(
 
     override suspend fun create(name: String, category: String, description: String): Result<BusinessDraft> =
         safeApiCall { api.create(BusinessCreateDto(name.trim(), category, description.trim())).toDomain() }
+
+    override suspend fun activateMerchant(): Result<Unit> = renewer.renew()
 
     override suspend fun saveLocation(draft: BusinessDraft, address: Address, point: GeoPoint): Result<BusinessDraft> =
         api.saveStep(

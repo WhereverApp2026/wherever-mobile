@@ -415,15 +415,37 @@ class BusinessOnboardingViewModel @Inject constructor(
     fun messageShown() = mutableState.update { it.copy(message = null) }
 
     private suspend fun register(current: OnboardingUiState) {
-        if (current.draft != null) {
-            mutableState.update { it.copy(saving = false, step = OnboardingStep.LOCATION) }
+        val existing = current.draft
+        if (existing != null) {
+            // Ya creado: si la renovación falló antes, «Continuar» la reintenta sin crear otro negocio (nv-100).
+            activate(existing)
             return
         }
         when (val result = repository.create(current.name, current.category, current.description)) {
-            is Result.Success -> mutableState.update {
-                it.copy(saving = false, draft = result.data, step = OnboardingStep.LOCATION)
+            is Result.Success -> {
+                mutableState.update { it.copy(draft = result.data) }
+                activate(result.data)
             }
             is Result.Failure -> fail(result.error)
+        }
+    }
+
+    /**
+     * Con el primer negocio el backend agrega el rol `comerciante` y pide renovar antes del paso 2
+     * (`requiere_refresh`); con el token viejo, `alta/2` responde 403 (specs/nv-100, D-100b).
+     */
+    private suspend fun activate(draft: BusinessDraft) {
+        if (!draft.requiresRefresh) {
+            mutableState.update { it.copy(saving = false, step = OnboardingStep.LOCATION) }
+            return
+        }
+        when (repository.activateMerchant()) {
+            is Result.Success -> mutableState.update {
+                it.copy(saving = false, draft = draft.copy(requiresRefresh = false), step = OnboardingStep.LOCATION)
+            }
+            is Result.Failure -> mutableState.update {
+                it.copy(saving = false, error = UiText.Res(R.string.business_activate_failed))
+            }
         }
     }
 

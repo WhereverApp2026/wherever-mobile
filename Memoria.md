@@ -842,3 +842,9 @@
 - Decisión: D-78a, `PlaceSocialRepository` y DTO propio con `autor` (el `PostcardDto` de memories es el de mis postales y no lo trae). D-78b, sin amigos, `degradado` o con error el bloque no aparece, y sin postales tampoco la tira. Porqué: son extras de la ficha y la spec pide que `degradado` no se note.
 - A evitar: `SurfaceCard` solo trae margen vertical; un `Row` dentro necesita su propio margen horizontal o el primer avatar queda pegado al borde (se vio en el teléfono).
 - A evitar: fiarse de `foto_url: null`: staging manda `""` sin foto y `nombre_usuario` vacío en cuentas viejas; se tratan como ausentes (D-78c). Y repetir nombres de ayudantes de prueba: `samplePostcard` ya existía en `MemoriesFakes`; el de lugares es `samplePlacePostcard`.
+
+## nv-100 alta del negocio: renovar la sesión al volverse comerciante (2026-12-04, Borre)
+- Estado: `feat/nv-100-renovar-token-comerciante`. Con `requiere_refresh: true` de `POST /negocios`, 43_NegRegistro renueva la sesión antes de abrir 44_NegUbic; sin esa renovación `PATCH /negocios/{id}/alta/2` daba 403 «Sin permiso para este recurso» hasta que el token caducaba solo (Issue #78, visto en el Xiaomi). Si la renovación falla, 43 avisa y «Continuar» reintenta solo la renovación, sin crear otro negocio. Probada el 2026-12-07 en el A31 con Borree (#79): `refresh` 200 a 0,8 s de `POST /negocios` y `alta/2` 200.
+- Decisión: D-100a, `SessionRefresher` (`core/network`) guarda el candado y la lógica de renovar; lo usan el `TokenRefreshAuthenticator` (ante 401) y el alta (`SessionRenewer`). Porqué: la API rota el refresh y reusar uno rotado revoca todas las sesiones; dos candados podrían mandar dos refresh con el mismo token.
+- Decisión: D-100b, se renueva tras `requiere_refresh`, no ante cualquier 403. Porqué: un 403 normal (otro dueño, cuenta bloqueada) no se arregla renovando.
+- A evitar: guardar una bandera de la API sin usarla: `requiresRefresh` llegaba al borrador desde nv-34 y nadie la leía.
