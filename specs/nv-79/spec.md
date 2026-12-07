@@ -1,7 +1,7 @@
 # NV-79 — Cupones del cliente: guardar, quitar y cupones cerca
 
 > Rector: `.specify/memory/constitution.md`. Plantilla: `.specify/templates/spec-template.md`. Arquitectura: `specs/nv-04/spec.md`.
-> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Figma (Boceto 2).** Frames: 29_Cupones, 47_DetCupon y 31_Filtros (filtro de cupón). Rama `feat/nv-79-cupones-cliente`. **Implementada (2026-12-04); falta la prueba en teléfono.**
+> Sale de comparar las rutas del backend con las que llama la app (2026-12-01). **Origen: Figma (Boceto 2).** Frames: 29_Cupones, 47_DetCupon y 31_Filtros (filtro de cupón). Rama `feat/nv-79-cupones-cliente`. **Implementada (2026-12-04) y probada en teléfono (#80, 2026-12-07).**
 
 ## 1. Objetivo
 
@@ -79,4 +79,4 @@ Un PR: "feat(nv-79): cupones del cliente: guardar, quitar y cupones cerca". Ver 
 - [ ] CHECKLIST_PR.md OK
 - [ ] Sin conflicto con constitución
 
-**Estado:** Borrador con evidencia (Borre, 2026-12-04): compuertas locales verdes (1215 pruebas JVM; detekt con JDK 17). Falta la prueba en teléfono (§6) y la firma de Osmar, en especial D-79a, que se aparta de la spec original.
+**Estado:** Borrador con evidencia (Borre, 2026-12-07): compuertas locales verdes con `main` mezclado y probada en el Samsung SM-A315G (`docs/pruebas-telefono.md` #80). Falta la firma de Osmar, en especial D-79a, que se aparta de la spec original.

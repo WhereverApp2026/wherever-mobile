@@ -6,8 +6,8 @@
 - [ ] 1. Spec aprobada por el revisor
 - [x] 2. Contrato, DTO y repositorio
 - [x] 3. ViewModel y pantalla
-- [ ] 4. Compuertas (verdes el 2026-12-04, detekt incluido) y prueba en teléfono (pendiente)
-- [ ] 5. `Memoria.md` (hecho) y `docs/avance.md` (al probar en teléfono)
+- [x] 4. Compuertas (verdes el 2026-12-04 y con `main` mezclado el 2026-12-07) y prueba en teléfono (#80, 2026-12-07)
+- [x] 5. `Memoria.md`; `docs/avance.md` no aplica (sin frames nuevos: 29 y 47 ya contaban)
 
 ## T2 — Pruebas
 - [x] Unit: ViewModel y mapeos.
