@@ -72,7 +72,13 @@ class BusinessProfileRepositoryImpl @Inject constructor(private val api: Busines
         safeApiCall {
             val base = configs[profile.id] ?: JsonObject(emptyMap())
             val body = JsonObject(base + ("acepta_reservas" to JsonPrimitive(accepts)))
-            api.saveConfig(profile.id, "\"${profile.version}\"", body).toDomain().keepAccounts(profile)
+            val saved = api.saveConfig(profile.id, "\"${profile.version}\"", body)
+            saved.reservationsConfig?.let { configs[profile.id] = it }
+            profile.copy(
+                acceptsReservations = saved.reservationsConfig?.get("acepta_reservas")?.jsonPrimitive?.booleanOrNull
+                    ?: accepts,
+                version = saved.version
+            )
         }
 
     override suspend fun pause(businessId: String, paused: Boolean, until: LocalDate?, reason: String?): Result<Unit> =

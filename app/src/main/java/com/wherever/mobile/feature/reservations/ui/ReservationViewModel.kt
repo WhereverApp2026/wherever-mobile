@@ -12,6 +12,7 @@ import com.wherever.mobile.feature.offline.domain.OfflineRepository
 import com.wherever.mobile.feature.places.domain.PlacesRepository
 import com.wherever.mobile.feature.reservations.domain.RefundQuote
 import com.wherever.mobile.feature.reservations.domain.Reservation
+import com.wherever.mobile.feature.reservations.domain.ReservationStatus
 import com.wherever.mobile.feature.reservations.domain.ReservationsRepository
 import com.wherever.mobile.feature.reservations.domain.TimeSlot
 import com.wherever.mobile.feature.reservations.domain.canRegisterArrival
@@ -22,6 +23,7 @@ import java.time.LocalDate
 import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -65,7 +67,11 @@ internal class ChangeTimeActions(
     val onDismiss: () -> Unit
 )
 
+/** Cada cuánto se vuelve a pedir la reserva mientras se espera que el negocio registre la llegada (specs/nv-101). */
+const val ARRIVAL_POLL_MS = 15_000L
+
 /** 56_ReservaConfirmada y detalle (US-076, US-077, US-088). */
+@Suppress("TooManyFunctions") // Un evento por control de 26, la hoja de cambiar hora y la pantalla visible.
 @HiltViewModel
 class ReservationViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
@@ -80,6 +86,30 @@ class ReservationViewModel @Inject constructor(
 
     init {
         load()
+    }
+
+    private var shownOnce = false
+    private var watchJob: Job? = null
+
+    /**
+     * La pantalla se ve (specs/nv-101): al volver se pide de nuevo, y el día de una reserva confirmada se vuelve a
+     * pedir cada [ARRIVAL_POLL_MS] para mostrar la llegada que registra el negocio (la API no avisa por push).
+     */
+    fun onVisible() {
+        if (shownOnce) load() else shownOnce = true
+        watchJob?.cancel()
+        watchJob = viewModelScope.launch {
+            while (true) {
+                delay(ARRIVAL_POLL_MS)
+                if (!state.value.awaitingArrival()) break
+                load()
+            }
+        }
+    }
+
+    fun onHidden() {
+        watchJob?.cancel()
+        watchJob = null
     }
 
     fun load() {
@@ -233,6 +263,13 @@ class ReservationViewModel @Inject constructor(
 
     private fun ReservationUiState.withReservation(reservation: Reservation) =
         copy(reservation = reservation, canArrive = reservation.canRegisterArrival(clock))
+
+    /** Confirmada para hoy: el negocio puede registrar la llegada en cualquier momento. */
+    private fun ReservationUiState.awaitingArrival(): Boolean {
+        val current = reservation ?: return false
+        val day = Instant.parse(current.dateTime).atZone(clock.zone).toLocalDate()
+        return current.status == ReservationStatus.CONFIRMED && day == LocalDate.now(clock)
+    }
 
     private fun working(block: suspend () -> Unit) {
         if (state.value.working) return

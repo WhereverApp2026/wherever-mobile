@@ -100,43 +100,50 @@ class BusinessProfileRepositoryImplTest {
     }
 
     @Test
-    fun `datos con PATCH e If-Match, recibir reservaciones conserva la configuracion`() = runTest {
-        routeProfile(
-            "PATCH /negocios/n1" to
-                MockResponse.Builder().code(200).body("""{"id":"n1","nombre":"Café Raíz","version":4}""").build(),
-            "PUT /negocios/n1/reservas-config" to MockResponse.Builder().code(200)
-                .body("""{"id":"n1","version":5,"reservas_config":{"acepta_reservas":false}}""").build()
-        )
-        val profile = (repository.profile("n1") as Result.Success).data
-        repeat(2) { take() }
+    fun `datos con PATCH e If-Match, recibir reservaciones conserva la configuracion y lee la respuesta corta`() =
+        runTest {
+            routeProfile(
+                "PATCH /negocios/n1" to
+                    MockResponse.Builder().code(200).body("""{"id":"n1","nombre":"Café Raíz","version":4}""").build(),
+                "PUT /negocios/n1/reservas-config" to MockResponse.Builder().code(200)
+                    .body(
+                        """{"reservas_config":{"acepta_reservas":false,"capacidad_por_horario":12},"version":5}"""
+                    ).build()
+            )
+            val profile = (repository.profile("n1") as Result.Success).data
+            repeat(2) { take() }
 
-        val updated = (
-            repository.updateData(
-                profile,
-                BusinessDataChange(
-                    " Café de especialidad ",
-                    "",
-                    listOf(DaySchedule(1, "09:00", "18:00", closed = false))
-                )
-            ) as Result.Success
-            ).data
-        val patch = take()
-        assertEquals("PATCH", patch.method)
-        assertEquals("\"3\"", patch.headers["If-Match"])
-        val body = patch.body!!.utf8()
-        assertTrue(body.contains("\"descripcion\":\"Café de especialidad\""))
-        assertFalse(body.contains("telefono"))
-        assertTrue(body.contains("\"horarios\":[{\"dia\":1,\"abre\":\"09:00\",\"cierra\":\"18:00\""))
-        assertEquals("1234", updated.depositAccount?.lastFour)
+            val updated = (
+                repository.updateData(
+                    profile,
+                    BusinessDataChange(
+                        " Café de especialidad ",
+                        "",
+                        listOf(DaySchedule(1, "09:00", "18:00", closed = false))
+                    )
+                ) as Result.Success
+                ).data
+            val patch = take()
+            assertEquals("PATCH", patch.method)
+            assertEquals("\"3\"", patch.headers["If-Match"])
+            val body = patch.body!!.utf8()
+            assertTrue(body.contains("\"descripcion\":\"Café de especialidad\""))
+            assertFalse(body.contains("telefono"))
+            assertTrue(body.contains("\"horarios\":[{\"dia\":1,\"abre\":\"09:00\",\"cierra\":\"18:00\""))
+            assertEquals("1234", updated.depositAccount?.lastFour)
 
-        val saved = (repository.setAcceptsReservations(updated, accepts = false) as Result.Success).data
-        val put = take()
-        assertEquals("\"4\"", put.headers["If-Match"])
-        val config = put.body!!.utf8()
-        assertTrue(config.contains("\"acepta_reservas\":false"))
-        assertTrue(config.contains("\"capacidad_por_horario\":12"))
-        assertEquals(false, saved.acceptsReservations)
-    }
+            val saved = (repository.setAcceptsReservations(updated, accepts = false) as Result.Success).data
+            val put = take()
+            assertEquals("\"4\"", put.headers["If-Match"])
+            val config = put.body!!.utf8()
+            assertTrue(config.contains("\"acepta_reservas\":false"))
+            assertTrue(config.contains("\"capacidad_por_horario\":12"))
+            assertEquals(false, saved.acceptsReservations)
+            // La API responde solo `{reservas_config, version}` (visto en el Samsung el 2026-12-04, nv-101).
+            assertEquals(5L, saved.version)
+            assertEquals("Café Raíz", saved.name)
+            assertEquals("1234", saved.depositAccount?.lastFour)
+        }
 
     @Test
     fun `pausa, eliminar con confirmacion y fotos`() = runTest {
