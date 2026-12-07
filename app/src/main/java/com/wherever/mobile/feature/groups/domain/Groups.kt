@@ -152,4 +152,20 @@ interface VotesRepository {
 
     /** Cerrar antes de tiempo (solo el organizador). */
     suspend fun closeVote(voteId: String): Result<Vote>
+
+    /** Proponer lugares para una parada (solo el organizador; una abierta por parada = 409; specs/nv-76). */
+    suspend fun propose(groupId: String, vote: NewVote): Result<Vote>
+
+    /** «Falta tu voto»: abiertas de mis grupos sin mi voto, la que cierra antes primero (specs/nv-76). */
+    suspend fun pending(): Result<List<PendingVote>>
 }
+
+/** Opciones por votación: el lugar actual de la parada más 1 o 2 propuestas (backend nv-39). */
+const val VOTE_MIN_OPTIONS = 2
+const val VOTE_MAX_OPTIONS = 3
+
+/** `POST /grupos/{id}/votaciones`: `options` son ids de negocios sin repetir; `closesAt` en RFC 3339. */
+data class NewVote(val stopId: String, val options: List<String>, val closesAt: String)
+
+/** Votación pendiente de `GET /votaciones/pendientes`; `groupName` es el del grupo o, sin él, el del plan. */
+data class PendingVote(val id: String, val groupId: String, val groupName: String, val closesAt: String)

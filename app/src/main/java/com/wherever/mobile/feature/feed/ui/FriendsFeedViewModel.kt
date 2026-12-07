@@ -12,10 +12,14 @@ import com.wherever.mobile.feature.friends.domain.FriendSuggestion
 import com.wherever.mobile.feature.friends.domain.FriendsRepository
 import com.wherever.mobile.feature.friends.domain.FriendshipList
 import com.wherever.mobile.feature.friends.domain.Person
+import com.wherever.mobile.feature.groups.domain.PendingVote
+import com.wherever.mobile.feature.groups.domain.VotesRepository
 import com.wherever.mobile.feature.places.domain.PlacesRepository
 import com.wherever.mobile.feature.plans.domain.PlansRepository
 import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
+import java.time.Duration
+import java.time.Instant
 import java.time.LocalDate
 import javax.inject.Inject
 import kotlinx.coroutines.async
@@ -28,6 +32,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.receiveAsFlow
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+
+/** Votación pendiente con los minutos que le quedan; nulos si la hora no se pudo leer. */
+data class PendingVoteItem(val vote: PendingVote, val minutesLeft: Long?)
 
 /** Un momento listo para pintar: con el nombre del amigo y del lugar ya resueltos. */
 data class FeedItem(
@@ -53,9 +60,12 @@ data class FriendsFeedUiState(
     val plansCursor: String? = null,
     val loadingMorePlans: Boolean = false,
     /** Plan que se está copiando con «Hacer mi versión». */
-    val copying: String? = null
+    val copying: String? = null,
+    /** «Falta tu voto» (`GET /votaciones/pendientes`, specs/nv-76): votaciones abiertas sin mi voto. */
+    val pendingVotes: List<PendingVoteItem> = emptyList()
 ) {
-    val empty: Boolean get() = !loading && error == null && items.isEmpty() && plans.isEmpty()
+    val empty: Boolean
+        get() = !loading && error == null && items.isEmpty() && plans.isEmpty() && pendingVotes.isEmpty()
 }
 
 /**
@@ -68,6 +78,7 @@ class FriendsFeedViewModel @Inject constructor(
     private val friends: FriendsRepository,
     private val places: PlacesRepository,
     private val plansRepository: PlansRepository,
+    private val votes: VotesRepository,
     private val clock: Clock
 ) : ViewModel() {
     private val mutableState = MutableStateFlow(FriendsFeedUiState())
@@ -95,7 +106,10 @@ class FriendsFeedViewModel @Inject constructor(
      */
     fun onResume() {
         if (!started || state.value.loading) return
-        viewModelScope.launch { loadPlans() }
+        viewModelScope.launch {
+            launch { loadPlans() }
+            loadPendingVotes()
+        }
     }
 
     fun refresh() {
@@ -106,7 +120,8 @@ class FriendsFeedViewModel @Inject constructor(
                 val people = async { loadFriends() }
                 val suggestions = async { loadSuggestions() }
                 val plans = async { loadPlans() }
-                Pair(page.await(), listOf(people, suggestions, plans).awaitAll())
+                val pending = async { loadPendingVotes() }
+                Pair(page.await(), listOf(people, suggestions, plans, pending).awaitAll())
             }
             when (page) {
                 is Result.Success -> {
@@ -169,6 +184,20 @@ class FriendsFeedViewModel @Inject constructor(
                 is Result.Failure -> mutableState.update { it.copy(copying = null, error = result.error.toUiText()) }
             }
         }
+    }
+
+    /**
+     * Al votar o al cerrarse una votación desaparece de la lista: se relee al volver. Si falla, se deja la
+     * lista anterior: no tapa el feed (spec nv-76 §4).
+     */
+    private suspend fun loadPendingVotes() {
+        val pending = (votes.pending() as? Result.Success)?.data ?: return
+        val now = clock.instant()
+        val items = pending.map { vote ->
+            val closes = runCatching { Instant.parse(vote.closesAt) }.getOrNull()
+            PendingVoteItem(vote, closes?.let { Duration.between(now, it).toMinutes().coerceAtLeast(1) })
+        }
+        mutableState.update { it.copy(pendingVotes = items) }
     }
 
     /** Sin planes no se muestra la sección: su error no tapa el feed de momentos. */
@@ -264,5 +293,7 @@ data class FriendsFeedActions(
     val onRetry: () -> Unit,
     val onLoadMore: () -> Unit,
     /** «Ver más planes» (specs/nv-74). */
-    val onMorePlans: () -> Unit = {}
+    val onMorePlans: () -> Unit = {},
+    /** «Falta tu voto»: abre 48_Votar del grupo (specs/nv-76). */
+    val onVote: (String) -> Unit = {}
 )

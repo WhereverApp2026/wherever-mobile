@@ -27,6 +27,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.hilt.lifecycle.viewmodel.compose.hiltViewModel
+import androidx.lifecycle.compose.LifecycleResumeEffect
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.wherever.mobile.R
 import com.wherever.mobile.core.designsystem.ErrorBanner
@@ -40,6 +41,7 @@ import com.wherever.mobile.core.designsystem.StatusPill
 import com.wherever.mobile.core.designsystem.Strokes
 import com.wherever.mobile.core.designsystem.SurfaceCard
 import com.wherever.mobile.core.designsystem.TopTitleRow
+import com.wherever.mobile.core.designsystem.WhereverOutlinedButton
 import com.wherever.mobile.core.designsystem.WhereverPrimaryButton
 import com.wherever.mobile.core.designsystem.WhereverProgressBar
 import com.wherever.mobile.core.designsystem.WhereverTextLink
@@ -51,8 +53,13 @@ import kotlinx.coroutines.delay
 
 /** 48_Votar (specs/nv-25). */
 @Composable
-fun VoteRoute(onBack: () -> Unit, viewModel: VoteViewModel = hiltViewModel()) {
+fun VoteRoute(onBack: () -> Unit, onPropose: () -> Unit, viewModel: VoteViewModel = hiltViewModel()) {
     val state by viewModel.state.collectAsStateWithLifecycle()
+    // Al volver de «Proponer votación» la nueva ya aparece (specs/nv-76).
+    LifecycleResumeEffect(viewModel) {
+        viewModel.load()
+        onPauseOrDispose { }
+    }
     LaunchedEffect(state.message) {
         if (state.message != null) {
             delay(VOTE_MESSAGE_MILLIS)
@@ -66,7 +73,8 @@ fun VoteRoute(onBack: () -> Unit, viewModel: VoteViewModel = hiltViewModel()) {
             onRetry = viewModel::load,
             onSelect = viewModel::select,
             onSend = viewModel::send,
-            onClose = viewModel::close
+            onClose = viewModel::close,
+            onPropose = onPropose
         )
     )
 }
@@ -91,6 +99,14 @@ internal fun VoteContent(state: VoteUiState, actions: VoteActions) {
                 modifier = Modifier.testTag("vote_empty")
             )
             else -> state.votes.forEachIndexed { index, vote -> VoteCard(index + 1, vote, state, actions) }
+        }
+        if (!state.loading && state.loadError == null && state.iAmOrganizer) {
+            WhereverOutlinedButton(
+                text = stringResource(R.string.vote_create_title),
+                onClick = actions.onPropose,
+                modifier = Modifier.fillMaxWidth(),
+                tag = "vote_propose"
+            )
         }
     }
 }
@@ -156,16 +172,20 @@ private fun closingText(vote: Vote, state: VoteUiState): String {
     if (!state.isOpen(vote)) return stringResource(R.string.vote_closed_label)
     val minutes =
         state.remaining(vote)?.toMinutes()?.coerceAtLeast(1) ?: return stringResource(R.string.vote_open_label)
-    return when {
-        minutes < MINUTES_PER_HOUR -> pluralStringResource(R.plurals.vote_closes_minutes, minutes.toInt(), minutes)
-        minutes < MINUTES_PER_HOUR * HOURS_PER_DAY -> {
-            val hours = minutes / MINUTES_PER_HOUR
-            pluralStringResource(R.plurals.vote_closes_hours, hours.toInt(), hours)
-        }
-        else -> {
-            val days = minutes / (MINUTES_PER_HOUR * HOURS_PER_DAY)
-            pluralStringResource(R.plurals.vote_closes_days, days.toInt(), days)
-        }
+    return closesInText(minutes)
+}
+
+/** «Cierra en 25 min / 3 h / 2 días»; también la usa «Falta tu voto» de Inicio (specs/nv-76). */
+@Composable
+internal fun closesInText(minutes: Long): String = when {
+    minutes < MINUTES_PER_HOUR -> pluralStringResource(R.plurals.vote_closes_minutes, minutes.toInt(), minutes)
+    minutes < MINUTES_PER_HOUR * HOURS_PER_DAY -> {
+        val hours = minutes / MINUTES_PER_HOUR
+        pluralStringResource(R.plurals.vote_closes_hours, hours.toInt(), hours)
+    }
+    else -> {
+        val days = minutes / (MINUTES_PER_HOUR * HOURS_PER_DAY)
+        pluralStringResource(R.plurals.vote_closes_days, days.toInt(), days)
     }
 }
 

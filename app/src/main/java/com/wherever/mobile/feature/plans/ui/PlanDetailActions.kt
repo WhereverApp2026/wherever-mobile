@@ -42,5 +42,17 @@ internal data class PlanDetailActions(
     /** «Cómo llegar»: 15_Llegar con la ruta a esa parada (specs/nv-30, D-30k). */
     val onDirections: (PlanStop) -> Unit = {},
     /** «Ya llegué»: check-in de la parada (specs/nv-30). */
-    val onArrived: (PlanStop) -> Unit = {}
+    val onArrived: (PlanStop) -> Unit = {},
+    /** «Entendido» en un cambio sin red que no se aplicó (specs/nv-81). */
+    val onDismissOfflineIssue: (String) -> Unit = {}
+)
+
+/** Eventos de 42_Compartir hacia [PlanDetailViewModel] (specs/nv-75). */
+internal data class PlanShareActions(
+    val onDismiss: () -> Unit = {},
+    val onSend: () -> Unit = {},
+    val onCopy: (String) -> Unit = {},
+    val onAskStop: () -> Unit = {},
+    val onCancelStop: () -> Unit = {},
+    val onStop: () -> Unit = {}
 )

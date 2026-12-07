@@ -86,13 +86,19 @@ import com.wherever.mobile.feature.feed.ui.FriendsFeedPreview
 import com.wherever.mobile.feature.feed.ui.MomentDetailOwnPreview
 import com.wherever.mobile.feature.feed.ui.MomentDetailPreview
 import com.wherever.mobile.feature.feed.ui.MomentSocialPreview
+import com.wherever.mobile.feature.feed.ui.PendingVotesPreview
 import com.wherever.mobile.feature.feed.ui.StoriesRowPreview
 import com.wherever.mobile.feature.feed.ui.StoryViewerPreview
 import com.wherever.mobile.feature.friends.ui.FindFriendsPreview
 import com.wherever.mobile.feature.friends.ui.MyCodePreview
 import com.wherever.mobile.feature.friends.ui.MyCodeScanPreview
+import com.wherever.mobile.feature.friends.ui.PersonPrivatePreview
+import com.wherever.mobile.feature.friends.ui.PersonReviewsPreview
+import com.wherever.mobile.feature.friends.ui.PersonTabsPreview
 import com.wherever.mobile.feature.groups.ui.CreateGroupPickPlanPreview
 import com.wherever.mobile.feature.groups.ui.CreateGroupPreview
+import com.wherever.mobile.feature.groups.ui.CreateVoteNoAlternativesPreview
+import com.wherever.mobile.feature.groups.ui.CreateVotePreview
 import com.wherever.mobile.feature.groups.ui.GroupAdminPreview
 import com.wherever.mobile.feature.groups.ui.GroupChatPreview
 import com.wherever.mobile.feature.groups.ui.GroupDetailPreview
@@ -141,12 +147,17 @@ import com.wherever.mobile.feature.plans.ui.PlanNavigateArrivedPreview
 import com.wherever.mobile.feature.plans.ui.PlanNavigatePreview
 import com.wherever.mobile.feature.plans.ui.PlanNavigateTripArrivedPreview
 import com.wherever.mobile.feature.plans.ui.PlanNavigateTripPreview
+import com.wherever.mobile.feature.plans.ui.PlanOfflinePreview
 import com.wherever.mobile.feature.plans.ui.PlanReadyPreview
+import com.wherever.mobile.feature.plans.ui.PlanSharePreview
 import com.wherever.mobile.feature.plans.ui.PlanTripEstimatedPreview
 import com.wherever.mobile.feature.plans.ui.PlanTripPreview
 import com.wherever.mobile.feature.plans.ui.PlanWordPreview
+import com.wherever.mobile.feature.plans.ui.SharedPlanGonePreview
+import com.wherever.mobile.feature.plans.ui.SharedPlanPreview
 import com.wherever.mobile.feature.profile.ui.BadgesPreview
 import com.wherever.mobile.feature.profile.ui.EditProfilePreview
+import com.wherever.mobile.feature.profile.ui.PhoneSheetPreview
 import com.wherever.mobile.feature.profile.ui.ProfileEditorPreview
 import com.wherever.mobile.feature.profile.ui.ProfilePreview
 import com.wherever.mobile.feature.reservations.ui.ChangeTimeSheetPreview
@@ -224,6 +235,10 @@ class ScreenshotTest {
         "08_permisos" to { PermissionsPreview() },
         "perfil" to { ProfilePreview() },
         "84_datos_personales" to { EditProfilePreview() },
+        "84_telefono" to { PhoneSheetPreview() },
+        "26_perfil_amigo_planes" to { PersonTabsPreview() },
+        "26_perfil_amigo_resenas" to { PersonReviewsPreview() },
+        "26_perfil_amigo_privado" to { PersonPrivatePreview() },
         "82_editar_perfil" to { ProfileEditorPreview() },
         "85_ajustes" to { SettingsPreview() },
         "28_priv_social" to { PrivacyPreview() },
@@ -237,6 +252,9 @@ class ScreenshotTest {
         "33_detalle_acciones" to { PlaceActionsPreview() },
         "29_plan_amigo" to { FriendPlanPreview() },
         "29_plan_amigo_va" to { FriendPlanGoingPreview() },
+        "42_compartir" to { PlanSharePreview() },
+        "plan_compartido" to { SharedPlanPreview() },
+        "plan_compartido_vencido" to { SharedPlanGonePreview() },
         "25_mi_codigo" to { MyCodePreview() },
         "07_encuentra_amigos" to { FindFriendsPreview() },
         "83_insignias" to { BadgesPreview() },
@@ -253,6 +271,9 @@ class ScreenshotTest {
         "historias_fila" to { StoriesRowPreview() },
         "historias_visor" to { StoryViewerPreview() },
         "48_votar" to { VotePreview() },
+        "48_proponer_votacion" to { CreateVotePreview() },
+        "48_proponer_sin_lugares" to { CreateVoteNoAlternativesPreview() },
+        "11_falta_tu_voto" to { PendingVotesPreview() },
         "43_crear_grupo" to { CreateGroupPreview() },
         "43_crear_grupo_elegir_plan" to { CreateGroupPickPlanPreview() },
         "invitar_al_grupo" to { InviteToGroupPreview() },
@@ -322,6 +343,7 @@ class ScreenshotTest {
         "generando_3" to { PlanGeneratingStep3Preview() },
         "generando_4" to { PlanReadyPreview() },
         "39_plan" to { PlanDetailPreview() },
+        "89_sin_conexion_plan" to { PlanOfflinePreview() },
         "plan_paseo_familiar" to { PlanFamilyPreview() },
         "reserva_del_plan_mixta" to { PlanBookingMixedPreview() },
         "40_cambiar" to { PlanChangePreview() },

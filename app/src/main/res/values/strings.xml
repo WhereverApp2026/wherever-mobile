@@ -440,6 +440,19 @@
     <string name="place_reviews">Reseñas</string>
     <string name="place_reviews_recent">Más recientes</string>
     <string name="place_reviews_stars">%1$d ★</string>
+    <!-- specs/nv-78: amigos con un plan en el lugar y galería de postales -->
+    <plurals name="place_friends_count">
+        <item quantity="one">%d amigo tiene un plan aquí</item>
+        <item quantity="many">%d amigos tienen un plan aquí</item>
+        <item quantity="other">%d amigos tienen un plan aquí</item>
+    </plurals>
+    <string name="place_postcards">Postales</string>
+    <string name="place_postcards_see_all">Ver todas las postales</string>
+    <string name="place_postcards_title">Postales de %1$s</string>
+    <string name="place_postcards_title_generic">Postales del lugar</string>
+    <string name="place_postcards_empty">Todavía nadie comparte postales de este lugar.</string>
+    <string name="place_postcards_more">Ver más postales</string>
+    <string name="place_postcard_a11y">Postal de %1$s</string>
     <string name="place_reviews_empty">Todavía no hay reseñas.</string>
     <string name="place_reviews_more">Ver más reseñas</string>
     <string name="place_review_anonymous">Usuario de Wherever</string>
@@ -593,6 +606,24 @@
     <string name="plan_last_stop">Un plan necesita al menos una parada.</string>
     <string name="plan_no_alternatives">No encontramos otros lugares abiertos cerca de esta parada.</string>
     <string name="plan_conflict">El plan cambió en otro dispositivo. Ya lo recargamos.</string>
+    <!-- 42_Compartir y plan compartido por enlace (specs/nv-75) -->
+    <string name="plan_share_title">Compartir el plan</string>
+    <string name="plan_share_body">Quien tenga el enlace ve el plan y puede unirse a tu grupo. Vence el %1$s.</string>
+    <string name="plan_share_send">Compartir enlace</string>
+    <string name="plan_share_copy">Copiar enlace</string>
+    <string name="plan_share_copied">Enlace copiado</string>
+    <string name="plan_share_stop">Dejar de compartir</string>
+    <string name="plan_share_stop_body">El enlace dejará de servir. Quienes ya se unieron siguen en el grupo.</string>
+    <string name="plan_share_stopped">Dejaste de compartir el plan. El enlace ya no sirve.</string>
+    <string name="shared_plan_title">Plan compartido</string>
+    <string name="shared_plan_summary">%1$s · %2$d personas · %3$s</string>
+    <string name="shared_plan_capacity">%1$d de %2$d lugares ocupados</string>
+    <string name="shared_plan_cost">$%1$d por persona</string>
+    <string name="shared_plan_info">Al unirte entras al grupo del plan y ves su chat. El enlace vence el %1$s.</string>
+    <string name="shared_plan_join">Unirme al plan</string>
+    <string name="shared_plan_full">El plan está lleno</string>
+    <string name="shared_plan_gone">Este enlace ya no sirve</string>
+    <string name="shared_plan_gone_body">Venció, lo dejaron de compartir o el plan se borró. Pide a quien te lo mandó un enlace nuevo.</string>
     <!-- 39_Plan, 40_Cambiar, 41_AgregarParada y CrearPlan (specs/nv-24) -->
     <string name="plan_minutes">%1$d min</string>
     <string name="plan_hours">%1$d h</string>
@@ -1812,6 +1843,27 @@
     <string name="vote_closed">Votación cerrada. El plan ya tiene el lugar ganador.</string>
     <string name="vote_closed_not_applied">Votación cerrada. El lugar ganador no cupo en el horario del plan, así que la parada quedó igual.</string>
     <string name="vote_not_applied">El lugar ganador no cupo en el horario; la parada quedó igual.</string>
+    <string name="vote_create_title">Proponer votación</string>
+    <string name="vote_create_stop">¿Qué parada?</string>
+    <string name="vote_create_stop_chip">%1$d. %2$s</string>
+    <string name="vote_create_pick_stop">Elige la parada que quieres someter a votación.</string>
+    <string name="vote_create_no_stops">El plan todavía no tiene paradas que votar.</string>
+    <string name="vote_create_places">Lugares a votar</string>
+    <string name="vote_create_places_hint">El lugar actual entra siempre; elige uno o dos más. Si empatan, se queda el actual.</string>
+    <string name="vote_create_current">Actual</string>
+    <string name="vote_create_no_alternatives">No encontramos otros lugares cerca para esta parada. Prueba con otra.</string>
+    <string name="vote_create_deadline">¿Cuándo cierra?</string>
+    <string name="vote_deadline_30_minutes">En 30 min</string>
+    <string name="vote_deadline_2_hours">En 2 horas</string>
+    <string name="vote_deadline_1_day">En 1 día</string>
+    <string name="vote_deadline_3_days">En 3 días</string>
+    <string name="vote_create_send">Abrir votación</string>
+    <string name="vote_create_conflict">Ya hay una votación abierta en esa parada. Espera a que cierre o ciérrala.</string>
+    <string name="vote_create_not_organizer">Solo quien organiza el grupo puede proponer una votación.</string>
+    <string name="vote_pending_title">Falta tu voto</string>
+    <string name="vote_pending_line">%1$s · %2$s</string>
+    <string name="vote_pending_group_fallback">Tu grupo</string>
+    <string name="vote_pending_open">Votar</string>
     <string name="vote_closed_now">Esta votación ya cerró. Te mostramos el resultado.</string>
     <string name="create_group_title">Nuevo grupo</string>
     <string name="create_group_invite_title">Invitar amigos</string>
@@ -1944,6 +1996,30 @@
         <item quantity="many">%1$d nuevas</item>
         <item quantity="other">%1$d nuevas</item>
     </plurals>
+    <string name="person_tab_moments">Momentos</string>
+    <string name="person_tab_reviews">Reseñas</string>
+    <string name="person_empty_moments">Todavía no ha compartido momentos.</string>
+    <string name="person_empty_plans">Todavía no tiene planes públicos.</string>
+    <string name="person_empty_reviews">Todavía no ha escrito reseñas.</string>
+    <string name="person_private">Esta persona no comparte su actividad contigo.</string>
+    <string name="person_private_plans">Prefiere no compartir sus planes.</string>
+    <string name="person_private_reviews">Prefiere no compartir sus reseñas.</string>
+    <string name="person_more">Ver más</string>
+    <string name="person_plan_cost">$%1$d por persona</string>
+    <plurals name="person_plan_stops">
+        <item quantity="one">%1$d parada</item>
+        <item quantity="many">%1$d paradas</item>
+        <item quantity="other">%1$d paradas</item>
+    </plurals>
+    <string name="person_review_rating">%1$d</string>
+    <string name="person_review_reply">Respuesta del negocio: %1$s</string>
+    <plurals name="person_badges_title">
+        <item quantity="one">%1$d insignia</item>
+        <item quantity="many">%1$d insignias</item>
+        <item quantity="other">%1$d insignias</item>
+    </plurals>
+    <string name="person_badges_all">Insignias ganadas</string>
+    <string name="person_badges_empty">Todavía no ha ganado insignias.</string>
     <string name="profile_tab_posts">Publicaciones</string>
     <string name="profile_tab_plans">Planes</string>
     <string name="profile_tab_saved">Guardados</string>
@@ -1953,6 +2029,27 @@
     <!-- 82_EditarPerfil y 84_DatosPers -->
     <string name="personal_data_title">Datos personales</string>
     <string name="personal_data_save">Guardar cambios</string>
+    <!-- nv-80: teléfono en 84_DatosPers -->
+    <string name="phone_label">Teléfono (opcional)</string>
+    <string name="phone_registered_value">Ya registraste un teléfono</string>
+    <string name="phone_empty">Sin teléfono</string>
+    <string name="phone_saved">Guardado</string>
+    <string name="phone_add">Agregar teléfono</string>
+    <string name="phone_change">Cambiar teléfono</string>
+    <string name="phone_sheet_title">Tu teléfono</string>
+    <string name="phone_sheet_body">Lo guardamos cifrado y no lo mostramos a nadie. Tus amigos solo te encuentran por él si lo permites en Privacidad.</string>
+    <string name="phone_dial_code">Lada</string>
+    <string name="phone_dial_option">%1$s +%2$s</string>
+    <string name="phone_country_mx">México</string>
+    <string name="phone_country_us">EE. UU. y Canadá</string>
+    <string name="phone_country_es">España</string>
+    <string name="phone_country_co">Colombia</string>
+    <string name="phone_country_ar">Argentina</string>
+    <string name="phone_number">Número</string>
+    <string name="phone_number_hint">773 000 0000</string>
+    <string name="phone_save">Guardar teléfono</string>
+    <string name="phone_invalid">Revisa el número: escríbelo sin la lada, solo con dígitos.</string>
+    <string name="phone_taken">Ese teléfono ya está en otra cuenta.</string>
     <string name="profile_editor_done">Listo</string>
     <string name="profile_editor_username">Usuario</string>
     <string name="profile_editor_bio">Bio</string>
@@ -2364,4 +2461,18 @@
     <string name="biz_badge_download">Descargar insignia</string>
     <string name="biz_badge_saved">Guardamos %1$s en Descargas.</string>
     <string name="biz_badge_no_seal">Tu negocio aún no tiene el Sello de Excelencia.</string>
+    <!-- nv-81: sin conexión (89_SinConexion) -->
+    <string name="offline_saved_at">Sin conexión. Datos guardados a las %1$s.</string>
+    <plurals name="offline_pending">
+        <item quantity="one">%d cambio por enviar al volver la red.</item>
+        <item quantity="many">%d cambios por enviar al volver la red.</item>
+        <item quantity="other">%d cambios por enviar al volver la red.</item>
+    </plurals>
+    <string name="offline_queued">Sin conexión: el cambio se enviará al volver la red.</string>
+    <string name="offline_action_rename">Cambiar nombre</string>
+    <string name="offline_action_remove_stop">Quitar parada</string>
+    <string name="offline_conflict">No se aplicó «%1$s»: el plan cambió en otro dispositivo. Ves la versión más reciente.</string>
+    <string name="offline_rejected">No se aplicó «%1$s».</string>
+    <string name="offline_rejected_reason">No se aplicó «%1$s»: %2$s</string>
+    <string name="offline_dismiss">Entendido</string>
 </resources>

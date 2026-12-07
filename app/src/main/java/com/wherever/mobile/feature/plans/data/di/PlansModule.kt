@@ -6,10 +6,13 @@ import com.wherever.mobile.feature.plans.data.PlanAssistantRepositoryImpl
 import com.wherever.mobile.feature.plans.data.PlanBookingRepositoryImpl
 import com.wherever.mobile.feature.plans.data.PlansApi
 import com.wherever.mobile.feature.plans.data.PlansRepositoryImpl
+import com.wherever.mobile.feature.plans.data.SharedPlansApi
+import com.wherever.mobile.feature.plans.data.SharedPlansRepositoryImpl
 import com.wherever.mobile.feature.plans.domain.DirectionsRepository
 import com.wherever.mobile.feature.plans.domain.PlanAssistantRepository
 import com.wherever.mobile.feature.plans.domain.PlanBookingRepository
 import com.wherever.mobile.feature.plans.domain.PlansRepository
+import com.wherever.mobile.feature.plans.domain.SharedPlansRepository
 import dagger.Binds
 import dagger.Module
 import dagger.Provides
@@ -37,11 +40,17 @@ abstract class PlansModule {
     @Singleton
     abstract fun bindBooking(impl: PlanBookingRepositoryImpl): PlanBookingRepository
 
+    @Binds
+    abstract fun bindShared(impl: SharedPlansRepositoryImpl): SharedPlansRepository
+
     companion object {
         @Provides
         fun provideApi(retrofit: Retrofit): PlansApi = retrofit.create(PlansApi::class.java)
 
         @Provides
         fun provideDirectionsApi(retrofit: Retrofit): DirectionsApi = retrofit.create(DirectionsApi::class.java)
+
+        @Provides
+        fun provideSharedApi(retrofit: Retrofit): SharedPlansApi = retrofit.create(SharedPlansApi::class.java)
     }
 }

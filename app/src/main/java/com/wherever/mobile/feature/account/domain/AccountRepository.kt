@@ -2,7 +2,7 @@ package com.wherever.mobile.feature.account.domain
 
 import com.wherever.mobile.core.common.Result
 
-/** Seguridad y datos de la cuenta (specs/nv-51): contraseña, correo, exportación e historial. */
+/** Seguridad y datos de la cuenta (specs/nv-51): contraseña, correo, teléfono (nv-80), exportación e historial. */
 interface AccountRepository {
     /** `PUT /auth/password`; la API cierra las otras sesiones. */
     suspend fun changePassword(current: String, new: String): Result<Unit>
@@ -15,4 +15,10 @@ interface AccountRepository {
 
     /** `DELETE /usuarios/yo/historial`; conserva la cuenta. */
     suspend fun clearHistory(): Result<Unit>
+
+    /** `PUT /usuarios/yo/telefono` con el número ya en E.164 (specs/nv-80). Repetido = `Conflict`. */
+    suspend fun changePhone(e164: String): Result<Unit>
+
+    /** `telefono_registrado` de `GET /usuarios/yo`; el número no se guarda en el teléfono. */
+    suspend fun phoneRegistered(): Result<Boolean>
 }

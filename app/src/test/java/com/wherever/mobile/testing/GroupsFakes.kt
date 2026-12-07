@@ -12,6 +12,8 @@ import com.wherever.mobile.feature.groups.domain.GroupMembersRepository
 import com.wherever.mobile.feature.groups.domain.GroupsRepository
 import com.wherever.mobile.feature.groups.domain.MemberStatus
 import com.wherever.mobile.feature.groups.domain.MessageStatus
+import com.wherever.mobile.feature.groups.domain.NewVote
+import com.wherever.mobile.feature.groups.domain.PendingVote
 import com.wherever.mobile.feature.groups.domain.Vote
 import com.wherever.mobile.feature.groups.domain.VoteOption
 import com.wherever.mobile.feature.groups.domain.VotesRepository
@@ -132,6 +134,19 @@ class FakeGroupsRepository :
     override suspend fun closeVote(voteId: String): Result<Vote> {
         calls += "close:$voteId"
         return voteResult ?: Result.Success(sampleVote(voteId, open = false))
+    }
+
+    var proposeResult: Result<Vote>? = null
+    var pendingResult: Result<List<PendingVote>> = Result.Success(emptyList())
+
+    override suspend fun propose(groupId: String, vote: NewVote): Result<Vote> {
+        calls += "propose:$groupId:${vote.stopId}:${vote.options.joinToString(",")}:${vote.closesAt}"
+        return proposeResult ?: Result.Success(sampleVote("v_new"))
+    }
+
+    override suspend fun pending(): Result<List<PendingVote>> {
+        calls += "pending"
+        return pendingResult
     }
 
     override suspend fun groups(cursor: String?): Result<PageResult<Group>> {
