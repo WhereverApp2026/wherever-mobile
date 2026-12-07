@@ -45,6 +45,10 @@ private class FakeAccountRepository : AccountRepository {
         calls += "clear"
         return clearResult
     }
+
+    override suspend fun changePhone(e164: String): Result<Unit> = Result.Success(Unit)
+
+    override suspend fun phoneRegistered(): Result<Boolean> = Result.Success(false)
 }
 
 /** nv-51: cambiar contraseña y correo, descargar mis datos y borrar historial. */

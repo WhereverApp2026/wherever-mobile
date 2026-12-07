@@ -188,33 +188,18 @@ class PlansRepositoryImpl @Inject constructor(private val api: PlansApi, private
     override suspend fun share(plan: Plan): Result<ShareLink> =
         safeApiCall { api.share(plan.id).let { ShareLink(it.link, it.expiresAt) } }
 
+    override suspend fun stopSharing(planId: String): Result<Unit> = safeApiCall { api.stopSharing(planId) }
+
     /**
      * Al guardar ([lookupMissing] = false) basta con los nombres del borrador; al leer el plan se pide una vez
      * la ficha de cada lugar que aún no se consultó, para su foto y su nivel de precio (39_Plan).
      */
     private suspend fun PlanDto.toPlan(lookupMissing: Boolean = true): Plan {
-        val stopsWithNames = stops.map { stop ->
+        val infos = stops.associate { stop ->
             val known = names[stop.placeId]
-            val info = if (known != null && (known.looked || !lookupMissing)) known else lookup(stop.placeId)
-            stop.toDomain(info.name, info.category).copy(photoUrl = info.photoUrl, priceLevel = info.priceLevel)
+            stop.placeId to if (known != null && (known.looked || !lookupMissing)) known else lookup(stop.placeId)
         }
-        return Plan(
-            id = id,
-            name = name,
-            date = date.take(DATE_LENGTH),
-            people = people,
-            budget = budget,
-            mobility = Mobility.from(mobility),
-            stops = stopsWithNames,
-            transfers = transfers.map { it.toDomain() },
-            totalCost = totalCost,
-            costPerPerson = costPerPerson,
-            isPublic = visibility == "publico",
-            version = version,
-            isOwner = myPermission == null,
-            likes = likes,
-            comments = comments
-        )
+        return toPlan { infos[it] ?: PlaceInfo("", "") }
     }
 
     /** Si la ficha falla (negocio pausado o dado de baja) la parada queda sin nombre, no rompe el plan. */
@@ -234,8 +219,33 @@ class PlansRepositoryImpl @Inject constructor(private val api: PlansApi, private
     }
 }
 
+/**
+ * El plan con el nombre, el giro, la foto y el precio de cada parada. Lo usa también el paquete sin
+ * conexión (specs/nv-81), que trae las fichas de los lugares junto al plan.
+ */
+internal fun PlanDto.toPlan(info: (String) -> PlaceInfo): Plan = Plan(
+    id = id,
+    name = name,
+    date = date.take(DATE_LENGTH),
+    people = people,
+    budget = budget,
+    mobility = Mobility.from(mobility),
+    stops = stops.map { stop ->
+        val place = info(stop.placeId)
+        stop.toDomain(place.name, place.category).copy(photoUrl = place.photoUrl, priceLevel = place.priceLevel)
+    },
+    transfers = transfers.map { it.toDomain() },
+    totalCost = totalCost,
+    costPerPerson = costPerPerson,
+    isPublic = visibility == "publico",
+    version = version,
+    isOwner = myPermission == null,
+    likes = likes,
+    comments = comments
+)
+
 /** Lo que se sabe de un lugar para pintar su parada; `looked` = ya se pidió su ficha. */
-private data class PlaceInfo(
+internal data class PlaceInfo(
     val name: String,
     val category: String,
     val photoUrl: String? = null,

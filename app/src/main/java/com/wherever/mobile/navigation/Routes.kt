@@ -199,6 +199,10 @@ data class MeetingPointRoute(val id: String)
 @Serializable
 data class VoteRoute(val id: String)
 
+/** «Proponer votación» del grupo, solo el organizador; CreateVoteViewModel lee `id` (specs/nv-76). */
+@Serializable
+data class CreateVoteRoute(val id: String)
+
 /**
  * 43_CrearGrupo: con `groupId` invita a más amigos a ese grupo; sin `planId` («Nuevo grupo») primero se elige
  * el plan; `fromPlan` = «Invitar amigos» de 39_Plan, sin nombre de grupo (specs/nv-25, D-25g y D-25h).
@@ -256,6 +260,13 @@ data class MomentRoute(val id: String)
 @Serializable
 data class FriendPlanRoute(val id: String, val join: Boolean = false)
 
+/**
+ * Plan compartido por enlace: vista pública y «Unirme» (specs/nv-75). El código no sale de la app: va en el
+ * cuerpo de `POST /planes/compartidos` y `POST /grupos/unirse`.
+ */
+@Serializable
+data class SharedPlanRoute(val code: String)
+
 /** Alta del negocio: 43_NegRegistro a 47_NegListo (specs/nv-34). 42_NegCuenta se salta con sesión. */
 @Serializable
 data object BusinessOnboardingRoute
@@ -292,6 +303,10 @@ data class ReviewFormRoute(
 /** 80_ResLugar (specs/nv-32). PlaceReviewsViewModel lee `placeId` y `placeName`. */
 @Serializable
 data class PlaceReviewsRoute(val placeId: String, val placeName: String = "")
+
+/** Galería de postales públicas del lugar (specs/nv-78). PlacePostcardsViewModel lee `placeId` y `placeName`. */
+@Serializable
+data class PlacePostcardsRoute(val placeId: String, val placeName: String = "")
 
 /** Detalle de un evento de Inicio (specs/nv-86). EventDetailViewModel lee `id`. */
 @Serializable

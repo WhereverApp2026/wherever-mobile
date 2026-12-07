@@ -10,6 +10,9 @@ import com.wherever.mobile.core.ui.toUiText
 import com.wherever.mobile.feature.places.domain.FavoritesRepository
 import com.wherever.mobile.feature.places.domain.MenuSection
 import com.wherever.mobile.feature.places.domain.PlaceDetail
+import com.wherever.mobile.feature.places.domain.PlaceFriends
+import com.wherever.mobile.feature.places.domain.PlacePostcard
+import com.wherever.mobile.feature.places.domain.PlaceSocialRepository
 import com.wherever.mobile.feature.places.domain.PlacesRepository
 import com.wherever.mobile.feature.places.domain.ReportReason
 import com.wherever.mobile.feature.places.domain.Review
@@ -33,6 +36,9 @@ import kotlinx.coroutines.launch
 
 private const val DAYS_IN_WEEK = 7
 internal const val REPORT_DETAIL_MAX = 300
+
+/** Postales en la tira de la ficha; «Ver todas» abre la galería paginada. */
+internal const val POSTCARD_PREVIEW = 6
 
 data class ReportForm(
     val reason: ReportReason? = null,
@@ -58,16 +64,21 @@ data class PlaceDetailUiState(
     val report: ReportForm? = null,
     val message: UiText? = null,
     /** Tengo una reserva hoy aquí: «Registrar llegada» (specs/nv-71). */
-    val canArrive: Boolean = false
+    val canArrive: Boolean = false,
+    /** Amigos con un plan aquí (specs/nv-78). `null`: sin cargar o falló; el bloque no aparece. */
+    val friends: PlaceFriends? = null,
+    val postcards: List<PlacePostcard> = emptyList()
 )
 
 /** 20_FichaNegocio. `id` y `origin` los lee de SavedStateHandle (PlaceRoute). */
+@Suppress("LongParameterList") // Hilt inyecta cada fuente de la ficha por separado.
 @HiltViewModel
 class PlaceDetailViewModel @Inject constructor(
     private val repository: PlacesRepository,
     private val reviewsRepository: ReviewsRepository,
     private val favorites: FavoritesRepository,
     private val reservations: ReservationsRepository,
+    private val social: PlaceSocialRepository,
     private val clock: Clock,
     savedStateHandle: SavedStateHandle
 ) : ViewModel() {
@@ -112,6 +123,17 @@ class PlaceDetailViewModel @Inject constructor(
             }
         }
         viewModelScope.launch { checkArrival() }
+        // specs/nv-78: amigos y postales; si fallan, sus bloques no aparecen y la ficha sigue igual.
+        viewModelScope.launch {
+            (social.friends(placeId) as? Result.Success)?.let { r ->
+                mutableState.update { it.copy(friends = r.data) }
+            }
+        }
+        viewModelScope.launch {
+            (social.postcards(placeId, null, POSTCARD_PREVIEW) as? Result.Success)?.let { r ->
+                mutableState.update { it.copy(postcards = r.data.items) }
+            }
+        }
         loadReviews(ReviewQuery())
     }
 

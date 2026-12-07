@@ -3,6 +3,7 @@
 
 package com.wherever.mobile.feature.plans.ui
 
+import android.content.ClipData
 import android.content.Intent
 import android.content.res.Configuration
 import androidx.compose.foundation.BorderStroke
@@ -36,9 +37,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.ClipEntry
+import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.testTag
 import androidx.compose.ui.res.stringResource
@@ -82,6 +86,11 @@ import com.wherever.mobile.feature.feed.ui.PlanSocialSection
 import com.wherever.mobile.feature.feed.ui.PlanSocialViewModel
 import com.wherever.mobile.feature.feed.ui.ReactionsBottomSheet
 import com.wherever.mobile.feature.feed.ui.actions
+import com.wherever.mobile.feature.offline.domain.OfflineAction
+import com.wherever.mobile.feature.offline.domain.OfflineActionStatus
+import com.wherever.mobile.feature.offline.domain.OfflineActionType
+import com.wherever.mobile.feature.offline.ui.OfflineIssueBanner
+import com.wherever.mobile.feature.offline.ui.SavedDataBanner
 import com.wherever.mobile.feature.places.domain.PlaceCard
 import com.wherever.mobile.feature.places.ui.categoryLabel
 import com.wherever.mobile.feature.plans.domain.Alternative
@@ -92,6 +101,7 @@ import java.time.ZoneId
 import java.time.format.DateTimeFormatter
 import java.time.format.DateTimeParseException
 import java.util.Locale
+import kotlinx.coroutines.launch
 
 private val LongDate = DateTimeFormatter.ofPattern("EEEE d 'de' MMMM", Locale.forLanguageTag("es-MX"))
 
@@ -175,7 +185,8 @@ fun PlanDetailRoute(
             val next = ordered.getOrNull(ordered.indexOfFirst { it.id == stop.id } + 1)
             val transfer = plan?.transfers?.firstOrNull { it.fromStopId == stop.id && it.toStopId == next?.id }
             onArrived(ArrivalTarget(stop.placeId, stop.name, plan?.id.orEmpty(), next?.name, transfer?.minutes))
-        }
+        },
+        onDismissOfflineIssue = viewModel::dismissOfflineIssue
     )
     PlanDetailContent(
         state = state,
@@ -188,7 +199,29 @@ fun PlanDetailRoute(
         }
     )
     social.sheet?.let { ReactionsBottomSheet(it, socialActions) }
+    state.share?.let { PlanShareSheet(it, shareActions(viewModel), ZoneId.systemDefault()) }
     RenameAndDelete(state, viewModel)
+}
+
+/** 42_Compartir (specs/nv-75): copiar va directo al portapapeles; lo demás pasa por el ViewModel. */
+@Composable
+private fun shareActions(viewModel: PlanDetailViewModel): PlanShareActions {
+    val clipboard = LocalClipboard.current
+    val scope = rememberCoroutineScope()
+    val label = stringResource(R.string.plan_share_title)
+    return PlanShareActions(
+        onDismiss = viewModel::closeShare,
+        onSend = viewModel::sendLink,
+        onCopy = { link ->
+            scope.launch {
+                clipboard.setClipEntry(ClipEntry(ClipData.newPlainText(label, link)))
+                viewModel.linkCopied()
+            }
+        },
+        onAskStop = viewModel::askStopSharing,
+        onCancelStop = viewModel::cancelStopSharing,
+        onStop = viewModel::stopSharing
+    )
 }
 
 @Composable
@@ -268,6 +301,8 @@ private fun PlanBody(
                 modifier = Modifier.testTag("plan_share")
             )
         }
+        state.savedAt?.let { SavedDataBanner(it, state.pendingCount, actions.onRetry) }
+        state.offlineIssues.forEach { OfflineIssueBanner(it, actions.onDismissOfflineIssue) }
         PlanSummaryRow(plan.stops, plan.transfers, plan.costPerPerson)
         if (plan.stops.isNotEmpty()) {
             // Todo el recorrido junto y la navegación parada por parada (specs/nv-94, D-94b).
@@ -681,6 +716,28 @@ internal fun PlanDetailPreview() {
     WhereverTheme {
         PlanDetailContent(
             PlanDetailUiState(loading = false, plan = samplePlanDetail()),
+            PlanDetailActions(),
+            null,
+            zone = PREVIEW_ZONE
+        )
+    }
+}
+
+/** 89_SinConexion sobre 39_Plan (specs/nv-81): datos guardados, un cambio por enviar y un conflicto. */
+@Preview(name = "39_Plan sin conexión")
+@Composable
+internal fun PlanOfflinePreview() {
+    WhereverTheme {
+        PlanDetailContent(
+            PlanDetailUiState(
+                loading = false,
+                plan = samplePlanDetail(),
+                savedAt = "11:30",
+                offlineActions = listOf(
+                    OfflineAction("c1", OfflineActionType.REMOVE_STOP, OfflineActionStatus.PENDING),
+                    OfflineAction("c2", OfflineActionType.RENAME, OfflineActionStatus.CONFLICT)
+                )
+            ),
             PlanDetailActions(),
             null,
             zone = PREVIEW_ZONE

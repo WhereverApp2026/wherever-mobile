@@ -82,6 +82,25 @@ class GroupsSecurityTest {
         }
     }
 
+    /** nv-76 §5: la API no dice quién votó qué y la app tampoco lo lee, guarda ni registra. */
+    @Test
+    fun `las votaciones no leen quien voto que ni lo registran`() {
+        val api = File("src/main/java/com/wherever/mobile/feature/groups/data/GroupsApi.kt").readText()
+        listOf("votantes", "votos_por", "quien_voto").forEach {
+            assertFalse("GroupsApi no debe leer $it", api.contains(it))
+        }
+        assertFalse(Regex("""@(Query|Path)\("(opciones|cierra_en)"\)""").containsMatchIn(api))
+        listOf(
+            "src/main/java/com/wherever/mobile/feature/groups/data/VotesRepositoryImpl.kt",
+            "src/main/java/com/wherever/mobile/feature/groups/ui/CreateVoteViewModel.kt",
+            "src/main/java/com/wherever/mobile/feature/groups/ui/VoteViewModel.kt",
+            "src/main/java/com/wherever/mobile/feature/feed/ui/FriendsFeedViewModel.kt"
+        ).forEach { path ->
+            val source = File(path).readText()
+            listOf("Log.", "println", "Timber").forEach { assertFalse("$path usa $it", source.contains(it)) }
+        }
+    }
+
     private object NoOnboarding : OnboardingPreferences {
         override fun isTastesSkipped(userId: String) = false
 

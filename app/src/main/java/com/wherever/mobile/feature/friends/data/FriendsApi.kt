@@ -31,7 +31,12 @@ data class PersonDetailDto(
     @SerialName("nivel") val level: JsonElement? = null,
     @SerialName("amigos_en_comun") val mutualFriends: Int? = null,
     @SerialName("grupos_en_comun") val mutualGroups: Int? = null,
-    @SerialName("silenciado") val muted: Boolean = false
+    @SerialName("silenciado") val muted: Boolean = false,
+    /** nv-77: descripción, contadores (nulos según su privacidad) e insignias destacadas. */
+    @SerialName("descripcion") val description: String? = null,
+    @SerialName("contadores") val counters: PersonCountersDto? = null,
+    @SerialName("insignias_destacadas") val highlightedBadges: List<PersonBadgeDto> = emptyList(),
+    @SerialName("insignias_total") val badgesTotal: Int = 0
 )
 
 @Serializable

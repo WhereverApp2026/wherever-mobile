@@ -14,10 +14,11 @@
 | `PermissionsRoute` | Permisos (paso 3 de 3) | ninguno | release | nv-11 |
 | `HomeRoute` | Inicio con recomendaciones, clima y eventos | ubicación aproximada (opcional, en contexto) | release | nv-47 |
 | `ExploreRoute(query, category, seal)` | Explorar: búsqueda, filtros (con «Con Sello») y recientes | ubicación aproximada (opcional) | release | nv-47 |
-| `PlaceRoute(id, origin)` | Ficha del lugar; con una reserva hoy aquí, «Registrar llegada» → `ArrivalRoute` | ninguno | release | nv-47, nv-71 |
+| `PlaceRoute(id, origin)` | Ficha del lugar; con una reserva hoy aquí, «Registrar llegada» → `ArrivalRoute`; amigos con un plan aquí y tira de postales → `PlacePostcardsRoute` | ninguno | release | nv-47, nv-71, nv-78 |
 | `SealRoute` | 34_Sello: qué es el Sello de Excelencia, su regla y los negocios con Sello cerca | ubicación aproximada (opcional) | release | nv-21 |
 | `MomentRoute(id)` | Publicación de un amigo (17_PostDetalle) | ninguno | release | nv-17 |
 | `FriendPlanRoute(id, join)` | Plan de un amigo con Me apunto o «Ya no voy», Hacer mi versión, me gusta y comentarios (29_PlanAmigo); `join` abre 14_MeApunto al cargar | ninguno | release | nv-17, nv-74 |
+| `SharedPlanRoute(code)` | Plan compartido por enlace: vista pública (paradas, cupo, costo por persona) y «Unirme al plan» → 45_GrupoChat; enlace vencido, revocado o de un plan borrado = «Este enlace ya no sirve». Se abre desde `https://{host de la API}/plan#codigo=…` o `wherever://plan/{codigo}`, solo con sesión | ninguno | release | nv-75 |
 | `PendingReviewsRoute` | Por reseñar (77_ResPend) | ninguno | release | nv-32 |
 | `MyReviewsRoute` | Mis reseñas, eliminar con Deshacer (79_MisRes) | ninguno | release | nv-32 |
 | `CouponsRoute` | Mis cupones: Disponibles y Usados (29_Cupones) | ninguno | release | nv-29 |
@@ -35,7 +36,7 @@
 | `FavoritesRoute` | Mis favoritos | ninguno | release | nv-47 |
 | `BadgesRoute` | Insignias: nivel, puntos, ganadas y por desbloquear | ninguno | release | nv-14 |
 | `CreatePlanRoute(phrase)` | Crear plan con IA: IAPalabra, 17_AjustaPlan y Generando 1/4 a 4/4; luego el plan propuesto (Guardar u Otra idea) | ubicación aproximada (obligatoria para generar) | release | nv-48, nv-23 |
-| `PlanRoute(id)` | Plan: 39_Plan con resumen y paradas, hoja 40_Cambiar y 41_AgregarParada | ninguno | release | nv-48, nv-24 |
+| `PlanRoute(id)` | Plan: 39_Plan con resumen y paradas, hoja 40_Cambiar y 41_AgregarParada; sin red, el paquete guardado (89_SinConexion) | ninguno | release | nv-48, nv-24, nv-81 |
 | `PlanMapRoute(id, full)` | 13_Mapa (paradas numeradas y traslados reales; Cómo llegar a la primera → 15_Llegar) y 14_MapaFull (`full = true`: totales, Ver pasos → 15_Llegar e Iniciar ruta → 18_Navegando) | ninguno | release | nv-30 |
 | `PlanArriveRoute(id, stopId)` | 15_Llegar: ruta desde mi ubicación a una parada (`GET /geo/ruta`), pestañas A pie / Coche / Bus, hora de llegada, pasos e Iniciar ruta | ubicación aproximada (precisa al tocar Iniciar ruta) | release | nv-30 |
 | `PlanNavigateRoute(id, stopId, mode, trip)` | 18_Navegando: instrucción siguiente, Luego, recentrar, ver toda la ruta, recalcula al salirse del trazo y «Llegué» → `ArrivalRoute`. Con `trip = true` (modo plan, nv-94): «Parada N de M», todas las paradas desde `stopId`, «Siguiente parada», vuelta de 26_CheckinOk al tramo siguiente y «Terminar plan» → 39_Plan | ubicación precisa, pedida al tocar Iniciar ruta o Empezar; sin ella, aproximada | release | nv-30, nv-94 |
@@ -45,7 +46,7 @@
 | `ArrivalRoute(placeId, placeName, planId, nextName, nextMinutes)` | «Ya llegué»: check-in por ubicación o código del mostrador y 26_CheckinOk; se abre desde una parada del plan, 26_DetReserva o 33_Detalle (sin plan) | ubicación aproximada o cámara, al tocar | release | nv-30, nv-71 |
 | `NotificationsRoute` | Avisos: lista, filtros, marcar leídas y borrar | ninguno | release | nv-52 |
 | `ReserveRoute(placeId, placeName)` | Reservar: día, personas, turno, nota y resumen | ninguno | release | nv-54 |
-| `ReservationRoute(id)` | Reserva: código, detalle, calendario, cambiar hora y cancelar; el día de la reserva, «Registrar llegada» → `ArrivalRoute` | ninguno | release | nv-54, nv-71 |
+| `ReservationRoute(id)` | Reserva: código, detalle, calendario, cambiar hora y cancelar; el día de la reserva, «Registrar llegada» → `ArrivalRoute`; sin red, la reserva del paquete guardado solo para consultar | ninguno | release | nv-54, nv-71, nv-81 |
 | `PaymentRoute(reservationId)` | 35_Pasarela (total, negocio, fecha, aviso de seguridad y PaymentSheet de Stripe) y 36_PagoError (Intentar con otra tarjeta, Volver a mi reservación) en la misma ruta; al confirmar abre `ReservationRoute` (23_Confirmacion) | ninguno | release | nv-68 |
 | `MyReservationsRoute` | Mis reservas: próximas y pasadas | ninguno | release | nv-54 |
 | `FriendsRoute` | Amigos: lista, solicitudes recibidas y enviadas | ninguno | release | nv-53 |
@@ -55,9 +56,10 @@
 | `ExploreMapRoute` | 32_ExpMapa: lugares en el mapa (osmdroid), Buscar en esta zona, filtros, Ver detalle y A mi plan | ubicación aproximada (opcional, solo para centrar) | release | nv-21 |
 | `StoryRoute(authorId)` | Visor de historias de amigos (24 h), con avance automático y «Ver publicación» | ninguno | release | nv-17 |
 | `GroupRoute(id)` | 46_Grupo: integrantes, plan, votaciones y La vaca; el organizador invita, renombra y saca | ninguno | release | nv-25 |
-| `VoteRoute(id)` | 48_Votar: votaciones del grupo, un voto por persona y cierre del organizador | ninguno | release | nv-25 |
+| `VoteRoute(id)` | 48_Votar: votaciones del grupo, un voto por persona y cierre del organizador; el organizador ve «Proponer votación». Se abre desde 46_Grupo y desde «Falta tu voto» de 11_InicioAmigos; se relee al volver | ninguno | release | nv-25, nv-76 |
+| `CreateVoteRoute(id)` | Proponer votación (solo el organizador): parada, el lugar actual más 1 o 2 alternativas y cuándo cierra (30 min, 2 h, 1 día o 3 días); al abrirla vuelve a 48_Votar | ninguno | release | nv-76 |
 | `CreateGroupRoute(planId, groupId, fromPlan)` | 43_CrearGrupo: grupo del plan con hasta 11 amigos, o invitar a más (`groupId`). Sin `planId` («Nuevo grupo» de 44_MisGrupos) primero se elige el plan; si el plan ya tiene grupo invita a ese o lleva al grupo (D-25g). `fromPlan` = «Invitar amigos» de 39_Plan: invitar al plan sin nombre de grupo; sin amigos va a `AddFriendRoute` (D-25h) | ninguno | release | nv-25 |
-| `InvitePlanRoute(personId, personName, conversationId)` | InvitarPlan: invitar a un amigo a uno de mis próximos planes; desde ChatAmigo el plan queda compartido en el chat | ninguno | release | nv-25 |
+| `InvitePlanRoute(personId, personName, conversationId)` | InvitarPlan: invitar a un amigo a uno de mis próximos planes con `POST /planes/{id}/invitaciones`; desde ChatAmigo el plan queda compartido en el chat | ninguno | release | nv-25, nv-75 |
 | `DirectChatRoute(personId, personName)` | ChatAmigo: chat 1 a 1 con un amigo, Invitar a un plan y tarjeta del plan con su invitación; si escribir da 404 (cuenta borrada) el campo se cambia por un aviso | ninguno | release | nv-25, nv-92 |
 | `MessagesRoute` | Mensajes: conversaciones con amigos (vista previa y no leídos), desde el botón junto a la campana de Inicio; 24_Amigos abre ChatAmigo con la burbuja de cada amigo | ninguno | release | nv-93 |
 | `VacaRoute(id)` | La Vaca virtual del grupo: total, quién pagó y quién debe a quién (28_Vaca y variantes) | ninguno | release | nv-26 |
@@ -65,10 +67,10 @@
 | `MyDebtsRoute` | Mis cuentas: lo que debo y me deben en todos mis grupos, pendientes o pagadas; toca para abrir la vaca | ninguno | release | nv-82 |
 | `AddFriendRoute` | Agregar amigos: buscar, código, sugerencias y mi usuario | ninguno | release | nv-53 |
 | `MyCodeRoute(scan)` | Mi código: QR para que me agreguen y Escanear (cámara del lector ZXing) | cámara, solo al escanear y en contexto | release | nv-20 |
-| `PersonRoute(id)` | Perfil de otra persona con su acción; 404 = «Persona no encontrada» | ninguno | release | nv-53, nv-92 |
+| `PersonRoute(id)` | 26_PerfilAmigo: perfil de otra persona con su acción, descripción, contadores, insignias destacadas (abren la hoja con todas las ganadas) y pestañas Momentos, Planes y Reseñas; privado = candado sin pedir listas; 404 = «Persona no encontrada» | ninguno | release | nv-53, nv-92, nv-77 |
 | `MyPlansRoute` | Mis planes (próximos, guardados y pasados) | ninguno | release | nv-48 |
 | `ProfileRoute` | Perfil | ninguno | release | nv-14 |
-| `EditProfileRoute` | 84_DatosPers: nombre, correo, ciudad, foto y eliminar la cuenta | ninguno | release | nv-14 |
+| `EditProfileRoute` | 84_DatosPers: nombre, correo, teléfono (hoja con lada y número), ciudad, foto y eliminar la cuenta | ninguno | release | nv-14, nv-80 |
 | `ProfileEditorRoute` | 82_EditarPerfil: nombre, usuario, bio, gustos y privacidad social | ninguno | release | nv-14 |
 | `SettingsRoute` | Ajustes | ninguno | release | nv-13 |
 | `BusinessOnboardingRoute` | Alta del negocio: registro, ubicación, operación, verificación y solicitud enviada (43 a 47) | ubicación aproximada al tocar «Estoy en mi negocio» | release | nv-34 |
@@ -101,6 +103,7 @@
 | `GroupAdminRoute(id)` | 119 Administrar grupo: nombre, integrantes, «Agregar» y «Eliminar grupo»; solo el organizador | ninguno | release | nv-88 |
 | `NotificationChannelsRoute` | 121 Avisos por canal: push de planes y amigos, recordatorios, promociones por correo y «Quitar mi teléfono» | ninguno | release | nv-90 |
 | `PlaceMenuRoute(placeId, placeName)` | 112 Menú del lugar con chips por sección y 113 Detalle de producto, desde 33_Detalle | ninguno | release | nv-85 |
+| `PlacePostcardsRoute(placeId, placeName)` | Galería de postales públicas del lugar, paginada, desde «Ver todas las postales» de 33_Detalle | ninguno | release | nv-78 |
 | `BusinessMenuDestination` (interna) | 114 Mi menú, desde 58_NegPerfil | ninguno | release | nv-85 |
 | `BusinessDishDestination(sections)` (interna) | 115 Nuevo producto (foto con Photo Picker) | ninguno | release | nv-85 |
 | `EventRoute(id)` | Detalle de un evento de Inicio y «Ver el lugar» | ninguno | release | nv-86 |
@@ -210,6 +213,17 @@ Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-02). 
 | GET | `/api/v1/lugares/{id}/menu` con `?q=&seccion=` → `{secciones[{nombre, platillos[{id, nombre, descripcion, precio, etiquetas, foto_url}]}]}` en el orden del dueño; solo negocios `aprobado` (404); oculta `disponible=false`; `q` de 2 a 60 usa `ix_menu_texto` (español, sin acentos); sin paginar | no | global | 200/404/422 | nv-56 (A5 §2) |
 | POST | `/api/v1/negocios/{id}/menu` con `{seccion (≤ 30), nombre (≤ 60), descripcion? (≤ 140), precio (pesos, 0–100 000), etiquetas? (vegetariano, picante, sin_gluten), imagen_id? (publicada por nv-45 de la persona), disponible? (true), orden?}` → 201 `{id, seccion, nombre, descripcion, precio, etiquetas, foto_url, disponible, orden, version, actualizado_en}`; hasta 200 platillos (409 `limite_menu`) | JWT dueño | global | 201/401/403/404/409/422/503 | nv-56 (A5 §2) |
 
+## Contrato de amigos y postales del lugar (nv-78)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`main`, 2026-12-06). Si cambia allá, se actualiza aquí y en `specs/nv-78`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| GET | `/api/v1/lugares/{id}/amigos` → `{total, amigos[{id, nombre, nombre_usuario, foto_url}], degradado}`; mis amigos (aceptados en Mongo) con un plan activo que incluye el negocio, según Neo4j; `amigos` muestra hasta 3; negocio no público o id mal formado = 404; Neo4j caído o lento (3 s) = `total: 0` con `degradado: true`; `Cache-Control: no-store`; sin quien no comparte planes u oculta su actividad (nv-82) | JWT | global | 200/401/403/404 | nv-53 (J2), nv-82 |
+| GET | `/api/v1/lugares/{id}/postales` con `?cursor=&limite=` → `PageResult[postal]` públicas y listas del negocio con `autor{id, nombre_usuario, foto_url}`; sin cuentas no activas y, con sesión, sin personas bloqueadas; negocio no aprobado = 404; sin las de quien tiene `compartir_postales: false` o `actividad: nadie`, salvo para la autora (nv-82) | opcional | global | 200/404/422 | nv-63 (J8), nv-82 |
+
+Uso en la app: 33_Detalle muestra hasta 3 avatares y el total; sin amigos, `degradado` o con error el bloque no aparece. La tira enseña 6 postales y «Ver todas las postales» abre la galería (20 por página, «Ver más postales»). Una postal sin `imagen_url` no se dibuja.
+
 ## Contrato de eventos del negocio (nv-86)
 
 Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-02). Si cambia allá, se actualiza aquí y en `specs/nv-86`.
@@ -291,6 +305,46 @@ Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-04). 
 
 Uso en la app: 29_PlanAmigo y 39_Plan muestran me gusta, comentarios y 13_Reacciones con los mismos componentes que 17_PostDetalle (`MomentSocialApi` con `{tipo}` = `momentos` o `planes`). `GET /planes/{id}` no dice si yo di me gusta ni si voy: se lee de `reacciones?pestana=todos`, donde la API me marca con `relacion: yo` (D-74a). Quien va ve «Ya no voy» con confirmación; 409 explica que el organizador disuelve el plan. Inicio pagina los planes de amigos con «Ver más planes».
 
+## Contrato de invitar, compartir y unirse por enlace (nv-75)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-04). Si cambia allá, se actualiza aquí y en `specs/nv-75`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| POST | `/api/v1/planes/{id}/invitaciones` con `{usuarios[ids]}` (al menos 1) → grupo; crea el grupo del plan si no existe | JWT, dueño del plan | 30 por hora | 200/400/401/403/404/409/422/429 | nv-37 (A4) |
+| POST | `/api/v1/planes/{id}/compartir` con `{permiso?}` → `{codigo, enlace, grupo_id, vence_en, permiso}`; `enlace` = `{APP_LINK_BASE}/plan#codigo=…`; vence en 7 días y revoca el anterior | JWT, dueño del plan | global | 201/401/403/404 | nv-38 (J3/A4) |
+| DELETE | `/api/v1/planes/{id}/compartir` → 204, revoca el enlace; sin enlace = 404 | JWT, dueño del plan | global | 204/401/403/404 | nv-38 (J3/A4) |
+| POST | `/api/v1/planes/compartidos` con `{codigo}` → `{nombre, fecha, personas, movilidad, costo_por_persona, paradas[{lugar?, llega, minutos}], cupo{max, ocupados}, vence_en}`; inexistente, revocado, vencido o plan borrado = el mismo 404 | no | 30 por minuto por IP | 200/400/404/422/429 | nv-38 (J3/A4) |
+| POST | `/api/v1/grupos/unirse` con `{codigo}` → grupo; entra confirmado; si ya estaba, lo devuelve igual; revocado o plan borrado = 404, vencido = 410, sin cupo = 409 | JWT | 30 por hora | 200/400/401/403/404/409/410/422/429 | nv-38 (J3) |
+
+Uso en la app: el icono Compartir de 39_Plan abre 42_Compartir con el enlace, «Compartir enlace», «Copiar enlace» y «Dejar de compartir» (con confirmación). El enlace se crea al abrir la hoja la primera vez y se reusa mientras la pantalla siga abierta, porque crear otro revoca el anterior y la API no dice si el plan ya tiene uno (D-75a). En staging `APP_LINK_BASE` es el host de la API, así que la app registra ese host con ruta `/plan` (sacado de `API_BASE_URL`) y `wherever://plan`, con `autoVerify` en `false` (D-75b). El código va solo en el cuerpo; nunca en la ruta ni en los logs.
+
+## Contrato del perfil de otra persona (nv-77)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-05). Si cambia allá, se actualiza aquí y en `specs/nv-77`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| GET | `/api/v1/personas/{id}` → `{…, descripcion, relacion, nivel, contadores{planes, amigos, resenas}, insignias_destacadas[{id, nombre, ganada_en}], insignias_total}`; contadores en `null` si su `actividad` no deja ver a quien mira, y `planes` o `resenas` en `null` con `compartir_planes` o `compartir_resenas` apagado; inexistente, propia o con bloqueo = el mismo 404 | JWT | 120 por hora | 200/401/403/404/422/429/503 | nv-70, nv-81, nv-82 |
+| GET | `/api/v1/personas/{id}/insignias` → `{insignias[{id, nombre, ganada_en}]}` solo las ganadas | JWT | 120 por hora (perfil) | 200/401/403/404/422/429/503 | nv-78, nv-82 |
+| GET | `/api/v1/personas/{id}/momentos` con `?cursor=` → `PageResult[momento]` como `GET /momentos/feed`; vacía según privacidad | JWT, cuenta activa | 120 por hora (perfil) | 200/401/403/404/422/429/503 | nv-81 |
+| GET | `/api/v1/personas/{id}/planes` con `?cursor=` → `PageResult[{id, nombre, personas, movilidad, costo_por_persona, veces_clonado, paradas[{lugar?, llega, minutos}]}]` solo `publico` | JWT, cuenta activa | 120 por hora (perfil) | 200/401/403/404/422/429/503 | nv-81 |
+| GET | `/api/v1/personas/{id}/resenas` con `?cursor=` → `PageResult[{id, negocio{id, nombre, slug}, calificacion, aspectos, chips, comentario, fotos, util, respuesta_negocio?, creado_en}]` | JWT, cuenta activa | 120 por hora (perfil) | 200/401/403/404/422/429/503 | nv-81 |
+
+Uso en la app: 26_PerfilAmigo pide cada pestaña la primera vez que se abre y «Ver más» sigue `siguiente_cursor` (que llega como `""` en la última página). Con los tres contadores en `null` no se pide ninguna lista y se muestra el candado; con solo `planes` o `resenas` en `null`, solo esa pestaña (D-77a). Las insignias destacadas abren una hoja con `GET .../insignias`, que se pide una vez (D-77b). Momentos abre 17_PostDetalle, Planes abre 29_PlanAmigo y Reseñas abre la ficha del lugar. Nada se guarda en Room.
+
+## Contrato de votaciones: crear y «Falta tu voto» (nv-76)
+
+Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-05). Si cambia allá, se actualiza aquí y en `specs/nv-76`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| POST | `/api/v1/grupos/{id}/votaciones` con `{parada_id, opciones[2 a 3 ids de negocios, sin repetir], cierra_en (RFC 3339, de 5 min a 7 días)}` → votación; una abierta por parada (409); parada fuera del plan u opción no disponible = 422 | JWT, organizador (integrante = 403) | global | 201/400/401/403/404/409/422 | nv-39 (J3) |
+| GET | `/api/v1/votaciones/pendientes` → `{items[{id, grupo{id, nombre}, cierra_en}]}`; abiertas, sin vencer y sin mi voto, la que cierra antes primero; `nombre` es el del grupo o el del plan | JWT, cuenta activa | global | 200/401/403/503 | nv-84 (J3) |
+| GET | `/api/v1/planes/{id}/paradas/{parada_id}/alternativas` → hasta 3 lugares cerca, del mismo giro y precio ±1 | JWT, dueño o integrante con `editar` | 60 por hora | 200/401/403/404/422/429/503 | nv-68 (A4) |
+
+Uso en la app: «Proponer votación» sale en 48_Votar solo para el organizador. Las opciones son el lugar actual de la parada (siempre primero, así un empate deja la parada igual) más 1 o 2 de sus alternativas (D-76a). El cierre se elige con 4 chips y se manda en UTC sin fracciones de segundo con el reloj inyectado (D-76b). 409 = «ya hay una abierta en esa parada»; 403 = «solo quien organiza»; 422 muestra el mensaje del campo. «Falta tu voto» va arriba de 11_InicioAmigos, se lee con el feed y al volver a Inicio; si falla no tapa el feed. 48_Votar y 45_GrupoChat se releen al volver, así el plan fijado ya trae la parada ganadora (D-76c).
+
 ## Contrato de publicar el negocio (nv-99)
 
 Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-03). Si cambia allá, se actualiza aquí y en `specs/nv-99`.
@@ -300,6 +354,29 @@ Copiado de `docs/endpoints.md` de wherever-backend (`origin/main`, 2026-12-03). 
 | POST | `/api/v1/negocios/{id}/publicar` (antes `enviar-revision`, que se retira) → el negocio `aprobado` y visible al momento, sin revisión de un administrador, con `paso_alta: 6`; exige pasos 1–5, ≥ 3 fotos, INE y comprobante vigentes y consentimiento (422 con la lista de lo que falta); nombre o descripción con palabras bloqueadas = 422; ya publicado = 409 `alta_cerrada`; `verificado` sigue en `false` | JWT dueño | global | 200/401/403/404/409/422/503 | nv-55, nv-105 (A5) |
 
 Uso en la app: «Publicar mi negocio» en 46_NegVerif, después de los pasos 4 y 6 y la CLABE si se escribió. Con 200 abre 47_NegListo publicado (D-99a). El consentimiento `datos_negocio` (`POST /usuarios/yo/consentimientos`) se registra al subir el primer documento, no al marcar la casilla (D-99b).
+
+## Contrato del teléfono de la cuenta (nv-80)
+
+Visto contra staging el 2026-12-06 (QA A y QA B). Si cambia en el backend, se actualiza aquí y en `specs/nv-80`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| PUT | `/api/v1/usuarios/yo/telefono` con `{telefono}` en E.164 (la API también quita espacios) → `{telefono_registrado: true}`; guarda solo el HMAC del número; el mismo número otra vez = 200; sin número = 422 «es obligatorio»; sin `+` o con largo inválido = 422 «debe estar en formato internacional»; el de otra cuenta = 409 | JWT, dueño | global | 200/401/409/422 | nv-05 (A1) |
+| GET | `/api/v1/usuarios/yo` → solo se lee `telefono_registrado`; el número nunca vuelve | JWT, cuenta activa | global | 200/401 | nv-05 (A1) |
+
+Uso en la app: 84_DatosPers muestra «Teléfono (opcional)» con «Ya registraste un teléfono» o vacío, y «Agregar teléfono» o «Cambiar teléfono» abre la hoja: lada (México +52 primero, EE. UU. y Canadá, España, Colombia, Argentina) y número. La app quita espacios, guiones, puntos y paréntesis y manda E.164; si el número ya trae `+`, la lada no se usa. El 409 y el 422 muestran el texto de la API. No se guarda en Room ni se registra (D-80a a D-80c).
+
+## Contrato sin conexión (nv-81)
+
+Visto contra staging el 2026-12-06 (QA B, solo lectura) y en `docs/endpoints.md` del backend. Si cambia en el backend, se actualiza aquí y en `specs/nv-81`.
+
+| Método | Ruta, cuerpo y respuesta | Auth | Límite | Estados | Spec backend |
+|---|---|---|---|---|---|
+| GET | `/api/v1/planes/{id}/paquete-offline` → `{plan, lugares[ficha], reservas[{id, codigo, negocio_id, parada_id?, fecha_hora, personas, estado}], generado_en, version, sync_seq}`; solo planes de hoy o mañana en hora de México (si no, 422 `fuera_de_ventana`); ETag `"{version}-{sync_seq}"` y 304 con `If-None-Match` | JWT | 30 por hora | 200/304/401/403/404/422/429 | nv-47 (A6) |
+| GET | `/api/v1/sync/cambios?desde=&limite=` → `{planes[], borrados[{tipo, id}], ajustes?, siguiente, hay_mas}`; sin `desde` es la descarga completa; `desde` = el `siguiente` anterior (opaco); de más de 30 días = 410 `requiere_completa`; inválido = 422 | JWT | global | 200/401/410/422 | nv-47 (A6) |
+| POST | `/api/v1/sync/pendientes` con `{acciones[{id_cliente (8 a 64), tipo, plan_id?, parada_id?, version?, datos?}]}` (1 a 100) → `{resultados[{id_cliente, resultado, resultado_original?, plan_id?, plan?, ajustes?, error?}]}` en el mismo orden; `resultado` es `aplicada`, `duplicada`, `conflicto` (viaja la copia del servidor) o `rechazada` (con `error`) | JWT | 30 lotes por minuto | 200/400/401/403/422/429/503 | nv-47 (A6) |
+
+Uso en la app: al abrir 39_Plan con red se guarda el paquete del plan de hoy o mañana en la base cifrada. Sin red, 39_Plan y 26_DetReserva lo leen con «Sin conexión. Datos guardados a las HH:mm.». Sin red solo se encolan «Cambiar nombre» (`plan.editar`) y «Quitar parada» (`parada.quitar`); `SyncWorker` (WorkManager, con red) los manda, una acción por plan en cada lote, y luego trae `sync/cambios` con el cursor guardado. Los conflictos y rechazos se ven en 39_Plan con «Entendido». El código de la reserva no se registra y todo se borra al cerrar sesión (D-81a a D-81e).
 
 ## Contrato de guardar, quitar y cupones cerca (nv-79)
 

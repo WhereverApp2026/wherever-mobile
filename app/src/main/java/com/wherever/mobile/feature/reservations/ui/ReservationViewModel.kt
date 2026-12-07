@@ -8,6 +8,7 @@ import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.ui.UiText
 import com.wherever.mobile.core.ui.toUiText
+import com.wherever.mobile.feature.offline.domain.OfflineRepository
 import com.wherever.mobile.feature.places.domain.PlacesRepository
 import com.wherever.mobile.feature.reservations.domain.RefundQuote
 import com.wherever.mobile.feature.reservations.domain.Reservation
@@ -18,6 +19,7 @@ import dagger.hilt.android.lifecycle.HiltViewModel
 import java.time.Clock
 import java.time.Instant
 import java.time.LocalDate
+import java.time.format.DateTimeFormatter
 import javax.inject.Inject
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -39,7 +41,9 @@ data class ReservationUiState(
     val message: UiText? = null,
     val error: UiText? = null,
     /** «Registrar llegada» en 26_DetReserva (specs/nv-71). */
-    val canArrive: Boolean = false
+    val canArrive: Boolean = false,
+    /** Sin red: hora (HH:mm) del paquete del plan del que sale la reserva (specs/nv-81). */
+    val savedAt: String? = null
 )
 
 /** 38_CambiarHora: día, turnos libres de ese día (sin la hora actual) y el elegido. */
@@ -67,7 +71,8 @@ class ReservationViewModel @Inject constructor(
     savedStateHandle: SavedStateHandle,
     private val repository: ReservationsRepository,
     private val places: PlacesRepository,
-    private val clock: Clock
+    private val clock: Clock,
+    private val offline: OfflineRepository
 ) : ViewModel() {
     private val reservationId: String = checkNotNull(savedStateHandle["id"])
     private val mutableState = MutableStateFlow(ReservationUiState())
@@ -82,17 +87,38 @@ class ReservationViewModel @Inject constructor(
         viewModelScope.launch {
             when (val result = repository.get(reservationId)) {
                 is Result.Success -> {
-                    mutableState.update { it.withReservation(result.data).copy(loading = false) }
+                    mutableState.update { it.withReservation(result.data).copy(loading = false, savedAt = null) }
                     if (state.value.placeName == null) {
                         (places.detail(result.data.placeId) as? Result.Success)?.let { place ->
                             mutableState.update { it.copy(placeName = place.data.name) }
                         }
                     }
                 }
-                is Result.Failure -> mutableState.update {
-                    it.copy(loading = false, loadError = result.error.toUiText())
-                }
+                is Result.Failure -> showSavedOr(result.error)
             }
+        }
+    }
+
+    /** Sin red, la reserva del paquete guardado del plan: solo se consulta (specs/nv-81, D-81b). */
+    private suspend fun showSavedOr(error: AppError) {
+        val saved = if (error is AppError.Network || error is AppError.Timeout) {
+            offline.savedReservation(reservationId)
+        } else {
+            null
+        }
+        if (saved == null) {
+            mutableState.update { it.copy(loading = false, loadError = error.toUiText()) }
+            return
+        }
+        val time = DateTimeFormatter.ofPattern("HH:mm").withZone(clock.zone).format(saved.savedAt)
+        mutableState.update {
+            it.copy(
+                reservation = saved.reservation,
+                placeName = it.placeName ?: saved.placeName,
+                loading = false,
+                canArrive = false,
+                savedAt = time
+            )
         }
     }
 

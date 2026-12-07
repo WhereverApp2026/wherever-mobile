@@ -244,6 +244,10 @@ interface PlansApi {
     @POST("planes/{id}/compartir")
     suspend fun share(@Path("id") id: String): ShareDto
 
+    /** Revoca el enlace; sin enlace = 404 (specs/nv-75). */
+    @DELETE("planes/{id}/compartir")
+    suspend fun stopSharing(@Path("id") id: String)
+
     /** Reservar todo el plan (nv-69): éxito parcial, un resultado por parada. */
     @POST("planes/{id}/reservas")
     suspend fun bookAll(

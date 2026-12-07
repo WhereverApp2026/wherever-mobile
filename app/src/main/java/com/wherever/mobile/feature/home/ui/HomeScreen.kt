@@ -112,7 +112,9 @@ data class HomeNavigation(
     /** «Me apunto» de una publicación de plan: 29_PlanAmigo con la hoja 14_MeApunto abierta. */
     val onJoinFriendPlan: (String) -> Unit = {},
     /** Botón de mensajes junto a la campana (specs/nv-93). */
-    val onMessages: () -> Unit = {}
+    val onMessages: () -> Unit = {},
+    /** «Falta tu voto»: 48_Votar del grupo (specs/nv-76). */
+    val onVote: (String) -> Unit = {}
 )
 
 /** 10_Inicio. */
@@ -181,7 +183,8 @@ fun HomeRouteScreen(
                     onRequest = feed::request,
                     onRetry = feed::refresh,
                     onLoadMore = feed::loadMore,
-                    onMorePlans = feed::loadMorePlans
+                    onMorePlans = feed::loadMorePlans,
+                    onVote = navigation.onVote
                 )
             ),
             actions = HomeActions(

@@ -6,6 +6,7 @@ import com.wherever.mobile.R
 import com.wherever.mobile.core.common.AppError
 import com.wherever.mobile.core.common.Result
 import com.wherever.mobile.core.ui.UiText
+import com.wherever.mobile.feature.offline.domain.SavedReservation
 import com.wherever.mobile.feature.reservations.domain.CancellationPolicy
 import com.wherever.mobile.feature.reservations.domain.DepositPayment
 import com.wherever.mobile.feature.reservations.domain.NewReservation
@@ -16,6 +17,7 @@ import com.wherever.mobile.feature.reservations.domain.ReservationPage
 import com.wherever.mobile.feature.reservations.domain.ReservationStatus
 import com.wherever.mobile.feature.reservations.domain.ReservationsRepository
 import com.wherever.mobile.feature.reservations.domain.TimeSlot
+import com.wherever.mobile.testing.FakeOfflineRepository
 import com.wherever.mobile.testing.FakePlacesRepository
 import com.wherever.mobile.testing.MainDispatcherRule
 import java.time.Clock
@@ -116,6 +118,7 @@ class ReservationsViewModelsTest {
 
     private val repository = FakeReservationsRepository()
     private val places = FakePlacesRepository()
+    private val offline = FakeOfflineRepository()
     private val clock: Clock = Clock.fixed(Instant.parse("2026-11-19T18:00:00Z"), ZoneId.of("America/Mexico_City"))
 
     private fun reserve() = ReserveViewModel(
@@ -234,7 +237,36 @@ class ReservationsViewModelsTest {
         assertEquals(UiText.Res(R.string.reserve_verify_email), vm.state.value.error)
     }
 
-    private fun detail() = ReservationViewModel(SavedStateHandle(mapOf("id" to "r1")), repository, places, clock)
+    private fun detail() =
+        ReservationViewModel(SavedStateHandle(mapOf("id" to "r1")), repository, places, clock, offline)
+
+    @Test
+    fun `sin red la reserva sale del paquete guardado y solo se consulta`() = runTest(mainDispatcher.dispatcher) {
+        repository.getResult = Result.Failure(AppError.Network)
+        offline.reservation = SavedReservation(
+            reservation().copy(canChange = false, canCancel = false),
+            "Café Andrade",
+            Instant.parse("2026-11-19T17:00:00Z")
+        )
+        val vm = detail()
+        advanceUntilIdle()
+
+        assertEquals("11:00", vm.state.value.savedAt)
+        assertEquals("K7M2P9", vm.state.value.reservation?.code)
+        assertEquals("Café Andrade", vm.state.value.placeName)
+        assertFalse(vm.state.value.canArrive)
+        assertNull(vm.state.value.loadError)
+    }
+
+    @Test
+    fun `sin red y sin paquete se muestra el error de siempre`() = runTest(mainDispatcher.dispatcher) {
+        repository.getResult = Result.Failure(AppError.Network)
+        val vm = detail()
+        advanceUntilIdle()
+
+        assertNull(vm.state.value.savedAt)
+        assertTrue(vm.state.value.loadError != null)
+    }
 
     @Test
     fun `la reserva carga con el nombre del lugar`() = runTest(mainDispatcher.dispatcher) {

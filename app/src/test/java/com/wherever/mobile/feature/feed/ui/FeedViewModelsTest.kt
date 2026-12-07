@@ -20,8 +20,10 @@ import com.wherever.mobile.feature.friends.domain.FriendshipPage
 import com.wherever.mobile.feature.friends.domain.Person
 import com.wherever.mobile.feature.friends.domain.PersonDetail
 import com.wherever.mobile.feature.friends.domain.Relation
+import com.wherever.mobile.feature.groups.domain.PendingVote
 import com.wherever.mobile.testing.FakeFeedRepository
 import com.wherever.mobile.testing.FakeFriendsRepository
+import com.wherever.mobile.testing.FakeGroupsRepository
 import com.wherever.mobile.testing.FakeMomentSocial
 import com.wherever.mobile.testing.FakePlacesRepository
 import com.wherever.mobile.testing.FakePlansRepository
@@ -66,7 +68,43 @@ class FeedViewModelsTest {
     private val plans = FakePlansRepository()
     private val social = FakeMomentSocial()
 
-    private fun feedViewModel() = FriendsFeedViewModel(feed, friends, places, plans, NOW)
+    private val votes = FakeGroupsRepository()
+
+    private fun feedViewModel() = FriendsFeedViewModel(feed, friends, places, plans, votes, NOW)
+
+    @Test
+    fun `falta tu voto se carga con el feed, cuenta los minutos y se relee al volver`() = runTest(mainRule.dispatcher) {
+        votes.pendingResult = Result.Success(
+            listOf(PendingVote("v1", "g1", "Cumple de Ana", "2026-11-20T13:30:00Z"), PendingVote("v2", "g2", "", "x"))
+        )
+        val vm = feedViewModel()
+        vm.onShown()
+        advanceUntilIdle()
+
+        assertEquals(listOf(90L, null), vm.state.value.pendingVotes.map { it.minutesLeft })
+        assertEquals("g1", vm.state.value.pendingVotes.first().vote.groupId)
+
+        votes.pendingResult = Result.Success(emptyList())
+        vm.onResume()
+        advanceUntilIdle()
+        assertTrue(vm.state.value.pendingVotes.isEmpty())
+        assertEquals(2, votes.calls.count { it == "pending" })
+    }
+
+    @Test
+    fun `si falla falta tu voto el feed sigue y no queda vacio con votos pendientes`() = runTest(mainRule.dispatcher) {
+        votes.pendingResult = Result.Success(listOf(PendingVote("v1", "g1", "Cumple", "2026-11-20T13:30:00Z")))
+        val vm = feedViewModel()
+        vm.onShown()
+        advanceUntilIdle()
+        assertFalse(vm.state.value.empty)
+
+        votes.pendingResult = Result.Failure(AppError.Network)
+        vm.onResume()
+        advanceUntilIdle()
+        assertEquals(1, vm.state.value.pendingVotes.size)
+        assertNull(vm.state.value.error)
+    }
 
     @Test
     fun `no carga hasta que se muestra la pestaña y luego solo una vez`() = runTest(mainRule.dispatcher) {
